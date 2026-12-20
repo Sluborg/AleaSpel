@@ -13,14 +13,20 @@ const VIEW_H = 700;
 const LOOKS_Y = 1065;
 const BUTTONS_Y = 1190;
 
-// The look shown last time, so coming back from Garderob keeps it.
-let shownOccasion = DEFAULT_OCCASION;
-
 // "Mitt lag": the team's selection screen. Choose a gymnast (◀ name ▶), browse her looks (one per
 // occasion: Vardag, Träning, Tävling, Fest, Chill) by tapping a look or swiping her, and "Ändra"
 // opens Garderob for that look. The shown gymnast is the active one (used in Tävlingar).
 export class AvatarEditorScene extends BaseScene {
   private layer?: Phaser.GameObjects.Container;
+
+  // The scene survives editor round trips. Keep navigation out of saved looks.
+  private readonly occasions = new Map<string, string>();
+  private get shownOccasion(): string {
+    return this.occasions.get(SaveService.activeGymnast().id) ?? DEFAULT_OCCASION;
+  }
+  private set shownOccasion(id: string) {
+    this.occasions.set(SaveService.activeGymnast().id, id);
+  }
 
   constructor() {
     super('AvatarEditor');
@@ -56,11 +62,16 @@ export class AvatarEditorScene extends BaseScene {
     if (n > 1) {
       layer.add(
         this.add
-          .text(GAME_WIDTH / 2, 262, `${index + 1} av ${n}`, {
-            fontFamily: FONT,
-            fontSize: '24px',
-            color: COLORS.textMuted,
-          })
+          .text(
+            GAME_WIDTH / 2,
+            262,
+            `${index + 1} av ${n} · ${OCCASIONS.find((o) => o.id === this.shownOccasion)?.name ?? ''}`,
+            {
+              fontFamily: FONT,
+              fontSize: '24px',
+              color: COLORS.textMuted,
+            },
+          )
           .setOrigin(0.5),
       );
       const go = (d: number) => {
@@ -86,7 +97,7 @@ export class AvatarEditorScene extends BaseScene {
       0.18,
     );
     layer.add(glow);
-    const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, shownOccasion);
+    const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, this.shownOccasion);
     view.setSize(420, VIEW_H).setInteractive({ useHandCursor: true });
     let downX: number | undefined;
     view.on('pointerdown', (p: Phaser.Input.Pointer) => (downX = p.x));
@@ -102,7 +113,7 @@ export class AvatarEditorScene extends BaseScene {
     // Look cards, one per occasion.
     const w = (GAME_WIDTH - 40) / OCCASIONS.length;
     OCCASIONS.forEach((o, i) => {
-      const selected = o.id === shownOccasion;
+      const selected = o.id === this.shownOccasion;
       const x = 20 + w * (i + 0.5);
       const c = createButton(
         this,
@@ -110,8 +121,8 @@ export class AvatarEditorScene extends BaseScene {
         LOOKS_Y,
         o.name,
         () => {
-          if (o.id === shownOccasion) return;
-          shownOccasion = o.id;
+          if (o.id === this.shownOccasion) return;
+          this.shownOccasion = o.id;
           this.build();
         },
         {
@@ -188,8 +199,8 @@ export class AvatarEditorScene extends BaseScene {
   }
 
   private stepLook(d: number): void {
-    const i = OCCASIONS.findIndex((o) => o.id === shownOccasion);
-    shownOccasion = OCCASIONS[(i + d + OCCASIONS.length) % OCCASIONS.length].id;
+    const i = OCCASIONS.findIndex((o) => o.id === this.shownOccasion);
+    this.shownOccasion = OCCASIONS[(i + d + OCCASIONS.length) % OCCASIONS.length].id;
     this.build();
   }
 
@@ -220,6 +231,6 @@ export class AvatarEditorScene extends BaseScene {
   // Garderob opens on the look shown here (Art reads `occasion`; older builds ignore it).
   // Garderob (clothes) and Ansikte (eyes, brows, mouth, hair and Smink) are two modes of Wardrobe.
   private openWardrobe(gymnastId: string, mode: 'clothes' | 'face'): void {
-    this.scene.start('Wardrobe', { gymnastId, occasion: shownOccasion, mode });
+    this.scene.start('Wardrobe', { gymnastId, occasion: this.shownOccasion, mode });
   }
 }
