@@ -2,9 +2,9 @@ import theme from '../ui/theme.json';
 import { FONT } from '../config';
 import { MENU_ENTRIES } from '../data/menu';
 import { waitingGifts } from '../services/Gifts';
-import { localDate, SaveService } from '../services/SaveService';
+import { SaveService } from '../services/SaveService';
 import { GymnastView } from '../ui/GymnastView';
-import { artImage, iconOrEmoji, medalLabel } from '../ui/art';
+import { artImage, medalLabel } from '../ui/art';
 import { meadow } from '../ui/meadow';
 import { BaseScene } from './BaseScene';
 
@@ -65,14 +65,14 @@ export class MainMenuScene extends BaseScene {
     logo.on('pointerup', () => hold?.remove());
     logo.on('pointerout', () => hold?.remove());
     pill(621, 88, 166, 75);
-    const balance = () =>
-      medalLabel(this, 621, 88, String(SaveService.get().medals), {
-        fontFamily: FONT,
-        fontSize: '34px',
-        color: ink,
-        fontStyle: 'bold',
-      });
-    let coins = balance();
+
+    medalLabel(this, 621, 88, String(SaveService.get().medals), {
+      fontFamily: FONT,
+      fontSize: '34px',
+      color: ink,
+      fontStyle: 'bold',
+    });
+
     const gift = art(86, 87, 'icon_menu_gift', 112);
     const n = waitingGifts();
     if (n) {
@@ -90,10 +90,33 @@ export class MainMenuScene extends BaseScene {
     go(86, 87, 148, 138, 'Gift');
     const place = (key: string, x: number, y: number, w: number, id?: string) => {
       const entry = MENU_ENTRIES.find((a) => a.scene === key);
-      this.add.ellipse(x, y - 38, w * 0.92, 52, 0x437853, 0.22);
-      art(x, y - 123, id ?? entry!.art, w, 212);
-      if (key === 'Pets') art(x + 71, y - 71, 'icon_menu_pets', 86);
-      if (key === 'Gym') art(x - 75, y - 75, 'garden_flowers', 93);
+      // Anchor each cut-out at its visible footprint, ignoring transparent padding.
+      const ground = y - 46;
+      const shadow = (cx: number, cy: number, width: number, height: number) => {
+        for (let i = 0; i < 8; i++) {
+          const scale = 1.15 - i * 0.1;
+          this.add.ellipse(cx, cy, width * scale, height * scale, 0x384f42, 0.04);
+        }
+      };
+      const beam = key === 'Gym';
+      const trampoline = key === 'Sky';
+      if (beam) {
+        shadow(x - 69, ground - 4, 87, 30);
+        shadow(x + 73, ground - 29, 87, 30);
+      } else {
+        shadow(x, ground - (trampoline ? 12 : 7), w, trampoline ? 58 : 46);
+      }
+      const piece = art(x, ground, id ?? entry!.art, w, 212);
+      // Lower edge of the feet in each square source image.
+      const baseline = beam
+        ? 405 / 512
+        : trampoline
+          ? 445 / 512
+          : key === 'Pets'
+            ? 483 / 512
+            : 246 / 256;
+      piece.setOrigin(0.5, baseline);
+      if (key === 'Pets') art(x + 71, ground - 32, 'icon_menu_pets', 86);
       const name = entry?.label ?? 'Stjärnhopp';
       pill(x, y, Math.max(166, name.length * 17 + 38), 58);
       label(x, y, name, 28);
@@ -101,12 +124,12 @@ export class MainMenuScene extends BaseScene {
     };
     place('Home', 157, 488, 232);
     place('Clubhouse', 560, 474, 231);
-    place('Gym', 146, 801, 231, 'equip_beam');
+    place('Gym', 146, 781, 231, 'equip_beam');
     place('Pets', 565, 781, 195, 'garden_pethouse');
     place('Sky', 545, 1044, 225, 'equip_trampoline');
     const hero = new GymnastView(this, 331, 910, 198, SaveService.activeGymnast());
     void hero.play('idle');
-    const move = (x: number, y: number, done?: () => void) => {
+    const move = (x: number, y: number) => {
       this.tweens.killTweensOf(hero);
       const duration = Math.min(670, Math.hypot(x - hero.x, y - hero.y) * 1.6 + 120);
       this.tweens.add({
@@ -120,7 +143,6 @@ export class MainMenuScene extends BaseScene {
         },
         onComplete: () => {
           hero.angle = 0;
-          done?.();
         },
       });
     };
@@ -129,74 +151,17 @@ export class MainMenuScene extends BaseScene {
       .setDepth(-1)
       .setInteractive()
       .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, p.y - 60));
-    const day = localDate();
-    const previous = SaveService.get().hunt;
-    let mask = previous?.day === day ? previous.mask : 0;
-    const count = () => [1, 2, 4].filter((b) => mask & b).length;
-    pill(360, 236, 390, 64, 0x60418c);
-    const hint = label(360, 235, '', 28).setColor('#fff');
-    const refresh = () =>
-      hint.setText(
-        mask === 7 ? 'Alla stjärnor hittade!' : 'Hitta stjärnorna   ' + count() + ' / 3',
-      );
-    refresh();
-    const points = [
-      [355, 386],
-      [344, 633],
-      [166, 958],
-    ];
-    points.forEach(([x, y], i) => {
-      const bit = 1 << i;
-      if (mask & bit) return;
-      this.add.circle(x, y, 42, 0xfffbea, 0.75).setName('halo' + i);
-      const star = iconOrEmoji(this, x, y, 'icon_star', '⭐', 75);
-      this.tweens.add({
-        targets: star,
-        y: y - 9,
-        duration: 650,
-        delay: i * 120,
-        ease: 'Sine.inOut',
-        yoyo: true,
-        repeat: -1,
-      });
-      const zone = this.add.zone(x, y, 108, 108).setInteractive({ useHandCursor: true });
-      zone.once('pointerup', () => {
-        zone.destroy();
-        star.destroy();
-        this.children.getByName('halo' + i)?.destroy();
-        mask |= bit;
-        const reward = mask === 7 ? 3 : 1;
-        SaveService.update((s) => {
-          s.hunt = { day, mask };
-          s.medals += reward;
-        });
-        refresh();
-        coins.destroy();
-        coins = balance();
-        move(i === 2 ? 324 : x, y - 38, () => {
-          void hero.play('happy');
-        });
-        const pop = label(x, y - 46, '+' + reward, 47).setStroke('#fff', 9);
-        this.tweens.add({
-          targets: pop,
-          y: y - 117,
-          alpha: 0,
-          duration: 1150,
-          onComplete: () => pop.destroy(),
-        });
-      });
-    });
-    pill(360, 1173, 684, 175);
+    pill(360, 1164, 684, 175);
     ['AvatarEditor', 'MinigameHub', 'Shop'].forEach((key, i) => {
       const e = MENU_ENTRIES.find((a) => a.scene === key)!;
       const x = 142 + 218 * i;
-      art(x, 1145, e.art, 114, 106);
-      label(x, 1221, e.label, 29);
-      go(x, 1170, 206, 173, key);
+      art(x, 1136, e.art, 114, 106);
+      label(x, 1212, e.label, 29);
+      go(x, 1161, 206, 173, key);
     });
     // Release name + version (CLAUDE.md: always visible on the main menu).
     this.add
-      .text(360, 1272, `${__APP_NAME__} · v${__APP_VERSION__}`, {
+      .text(360, 1266, `${__APP_NAME__} · v${__APP_VERSION__}`, {
         fontFamily: FONT,
         fontSize: '19px',
         color: ink,
