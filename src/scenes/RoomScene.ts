@@ -328,8 +328,12 @@ export abstract class RoomScene extends BaseScene {
     const stop = () => {
       chain.stop();
       if (hand.active) hand.destroy();
-      if (target.active) target.setPosition(home.x, home.y);
       this.input.off('pointerdown', stop);
+      // After this touch's own handlers: a piece she grabbed mid-demo stays in her hand (the drag
+      // saves it); anything else goes back where it was saved.
+      this.time.delayedCall(0, () => {
+        if (target.active && this.dragging !== target) target.setPosition(home.x, home.y);
+      });
     };
     this.input.once('pointerdown', stop);
   }
