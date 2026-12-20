@@ -4,11 +4,25 @@ Owned by Lead01 (Claude). Newest first.
 
 ## Now
 
-| Task  | Status  | Branch         | PR  | Note                                                            |
-| ----- | ------- | -------------- | --- | --------------------------------------------------------------- |
-| T-010 | Review  | `coordination` | -   | Coordination system up; waiting for Stefan's answers            |
-| T-030 | Blocked | -              | -   | Needs Astra's source (T-020); the hosted site is behind a login |
-| T-100 | Ready   | -              | -   | Next for Lead: does not depend on Astra                         |
+| Task  | Status | Branch            | PR  | Note                                                 |
+| ----- | ------ | ----------------- | --- | ---------------------------------------------------- |
+| T-010 | Review | `coordination`    | -   | Coordination system up; waiting for Stefan's answers |
+| T-030 | Done   | `integrate/alea2` | #39 | `integrate/alea2` = `031a285`                        |
+| T-100 | Ready  | -                 | -   | Next for Lead                                        |
+
+## Review of A-01 (`astra/alea2-sync` 031a285, draft #39)
+
+- **Checks:** CI green on #39; local build OK; smoke at 412x915: all 22 scenes open, no console
+  errors, main menu map and back navigation work.
+- **Accepted as is:** map main menu with Hitta stjärnorna, Stjärnhopp (`SkyScene`), Garderob
+  rework (Ångra, Gör om, Zooma, Före), Lådan in Mina hus, common buttons, theme tokens,
+  per-destination loading (the background `AssetStream` scene is gone).
+- **Follow-ups (not blocking):**
+  - Service worker art cache is `CacheFirst` with 7-day expiry and 300 entries: art not used
+    for a week, or beyond 300 items, is evicted and needs the network again. Offline play after
+    a week may miss art. → T-130.
+  - `GymnastView.ts` and `rig.ts` changed outside Motion's ownership (see `OWNERSHIP.md`).
+  - Optional save fields `hunt`, `skyBest` on v15: fine; next bump is T-110 (D-008).
 
 ## Architecture review of `main` (4c79dba, 2026-10-13)
 
@@ -27,6 +41,7 @@ Owned by Lead01 (Claude). Newest first.
 
 ## Log (newest first)
 
-| Date       | Task  | What happened                                                                    |
-| ---------- | ----- | -------------------------------------------------------------------------------- |
-| 2026-12-20 | T-010 | Read repo, docs, research, playtest. Created `coord/`. Astra's site returns 401. |
+| Date       | Task  | What happened                                                                            |
+| ---------- | ----- | ---------------------------------------------------------------------------------------- |
+| 2026-12-20 | T-030 | Reviewed A-01 (#39), smoke-tested, created `integrate/alea2` at 031a285; D-008 to D-010. |
+| 2026-12-20 | T-010 | Read repo, docs, research, playtest. Created `coord/`. Astra's site returns 401.         |

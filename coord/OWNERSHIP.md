@@ -3,8 +3,7 @@
 Only the owner edits a file. Anyone else asks with a GitHub issue (`agent:<owner>`). **Shared**
 files take small, separate commits; Lead resolves conflicts in them.
 
-🔸 Provisional: this map is based on `main` (4c79dba). Astra's newer version may have moved or
-added files; Lead updates this map in T-030 when `integrate/alea2` exists.
+Map of `integrate/alea2` at `031a285` (2026-12-20). Astra's A-01 added files are included.
 
 ## Lead01 (Claude)
 
@@ -49,6 +48,14 @@ added files; Lead updates this map in T-030 when `integrate/alea2` exists.
 | `public/assets/`              | Anyone adds files for their own rows; `npm run validate:art` must pass |
 | `src/config.ts`               | Astra owns colours and sizes, Lead owns the rest                       |
 | `docs/art-requests.md`        | Anyone adds rows                                                       |
+
+## Notes from the A-01 review
+
+- A-01 changed `src/ui/GymnastView.ts` and `src/ui/rig.ts` (Motion's area, Art's before): the
+  rig now shows only during rig moves, and tints go through `wornTint`. Accepted as part of
+  the integration; from now on changes there go through Motion.
+- `src/services/SaveService.ts`: A-01 added optional `hunt` and `skyBest` (no version bump
+  needed, old saves load). Next schema change is Lead's (D-004, D-008).
 
 ## Open ownership questions
 

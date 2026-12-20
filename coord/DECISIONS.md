@@ -17,6 +17,9 @@ Status: `Proposed`, `Accepted`, `Replaced by D-xxx`.
 | D-005 | 2026-12-20 | Stack stays Phaser 3 + Vite + TypeScript strict, PWA on GitHub Pages. A new runtime library needs a decision entry first.                                                  | Accepted |
 | D-006 | 2026-12-20 | Content stays data-driven: new items, interactions, rewards and moves are data rows; code is generalised once.                                                             | Accepted |
 | D-007 | 2026-12-20 | Asynchronous questions go in GitHub issues with `agent:<name>` labels; `docs/art-discussion.md` is closed for new threads.                                                 | Proposed |
+| D-008 | 2026-12-20 | The old reservation of save v16 for Visuals/Art (`docs/lead-loop.md`) is released: that session is not on the team. v16 is Lead's T-110.                                   | Accepted |
+| D-009 | 2026-12-20 | `integrate/alea2` starts at `031a285` (A-01, Sites v3 source on `main` 4c79dba). `main` and the live deploy stay unchanged until a release PR.                             | Accepted |
+| D-010 | 2026-12-20 | Motion owns `sandbox/motion/` exclusively. Prototypes there are not imported by the game; wiring one in is a separate reviewed task.                                       | Accepted |
 
 ## Product (D-100 and up), carried over from earlier sessions
 
