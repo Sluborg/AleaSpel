@@ -1,13 +1,19 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Position } from '../services/SaveService';
-import { applyHue, artImage } from '../ui/art';
+import { applyHue, artImage, type VisibleBox } from '../ui/art';
 import theme from '../ui/theme.json';
 import { paint, createButton } from '../ui/Button';
 import { ScrollList } from '../ui/ScrollList';
 import { BaseScene } from './BaseScene';
-import { furnitureArtKey, furnitureFoot, furnitureShape, furnitureSize } from '../ui/furnitureView';
+import {
+  furnitureArtKey,
+  furnitureBox,
+  furnitureFoot,
+  furnitureShape,
+  furnitureSize,
+} from '../ui/furnitureView';
 
 export interface Bounds {
   left: number;
@@ -30,6 +36,7 @@ export interface Placeable {
   foot?: number; // distance from the centre down to where it stands; default height / 2
   lift?: number; // extra depth for small pieces (drawn in front of big ones nearby)
   def?: string; // furniture id, for pieces of furniture
+  box?: VisibleBox; // visible part (shares of width/height) for taps and the outline; default all
 }
 
 export type FurnitureRoom = 'house' | 'clubhouse' | 'garden';
@@ -42,8 +49,9 @@ const EDGE = 42; // dragging an item this close to the screen edge scrolls the r
 const EDGE_SPEED = 0.42;
 const STANDING = 10000; // depth offset of standing things over flat ones
 // Small pieces (lamps, plants) usually stand on or next to bigger ones: sort them as if they stood
-// this much further forward, so a lamp by the bed is drawn in front of it.
-const SMALL_WIDTH = 120;
+// this much further forward, so a lamp by the bed is drawn in front of it. Small = the visible
+// part of the art is at most this wide.
+const SMALL_WIDTH = 180;
 const SMALL_LIFT = 140;
 const BAR_Y = GAME_HEIGHT - theme.footer / 2;
 
@@ -258,8 +266,11 @@ export abstract class RoomScene extends BaseScene {
     this.clampInto(obj, x, y);
   }
 
+  // In furniture rooms a piece may stand right down to the bottom bar: its visible foot, not the
+  // transparent margin under the art, is what has to stay above it.
   private clampInto(obj: Phaser.GameObjects.Container, x: number, y: number): void {
     const b = this.bounds();
+    const below = this.furnitureRoom ? (obj.getData('foot') as number) : obj.height / 2;
     obj.setPosition(
       Phaser.Math.Clamp(x, b.left + obj.width / 2, b.right - obj.width / 2),
       Phaser.Math.Clamp(
@@ -268,7 +279,7 @@ export abstract class RoomScene extends BaseScene {
         Math.max(
           b.top + obj.height / 2,
           (this.furnitureRoom ? Math.min(b.bottom, GAME_HEIGHT - theme.footer - 8) : b.bottom) -
-            obj.height / 2,
+            below,
         ),
       ),
     );
@@ -288,15 +299,29 @@ export abstract class RoomScene extends BaseScene {
       def: item.def,
     });
     if (this.furnitureRoom) this.clampInto(container, item.x, item.y);
-    const w = Math.max(110, item.width),
-      h = Math.max(110, item.height);
+    // Taps hit the visible part (at least MIN_TOUCH square), not the art's transparent margin.
+    const v = this.visibleRect(item.width, item.height, item.box);
+    container.setData('rect', v);
+    const w = Math.max(MIN_TOUCH, v.width),
+      h = Math.max(MIN_TOUCH, v.height);
     container.setInteractive({
       draggable: true,
       useHandCursor: true,
-      hitArea: new Phaser.Geom.Rectangle((item.width - w) / 2, (item.height - h) / 2, w, h),
+      hitArea: new Phaser.Geom.Rectangle(v.centerX - w / 2, v.centerY - h / 2, w, h),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
     });
     return container;
+  }
+
+  // The visible part of an item in its container's local space (0,0 = top-left of its size).
+  private visibleRect(width: number, height: number, box?: VisibleBox): Phaser.Geom.Rectangle {
+    const b = box ?? { left: 0, top: 0, right: 1, bottom: 1 };
+    return new Phaser.Geom.Rectangle(
+      b.left * width,
+      b.top * height,
+      (b.right - b.left) * width,
+      (b.bottom - b.top) * height,
+    );
   }
 
   // Standing things lower on screen are drawn in front; flat things (rugs, wall items) are
@@ -464,11 +489,12 @@ export abstract class RoomScene extends BaseScene {
     if (!this.outline) return;
     this.outline.clear();
     this.outline.lineStyle(6, COLORS.primary, 1);
+    const v = obj.getData('rect') as Phaser.Geom.Rectangle;
     this.outline.strokeRoundedRect(
-      obj.x - obj.width / 2 - 8,
-      obj.y - obj.height / 2 - 8,
-      obj.width + 16,
-      obj.height + 16,
+      obj.x - obj.width / 2 + v.x - 8,
+      obj.y - obj.height / 2 + v.y - 8,
+      v.width + 16,
+      v.height + 16,
       18,
     );
   }
@@ -526,8 +552,9 @@ export abstract class RoomScene extends BaseScene {
           z: f.z,
           flat: def.flat,
           foot: furnitureFoot(this, def),
-          lift: smallLift(def),
+          lift: smallLift(this, def),
           def: def.id,
+          box: furnitureBox(this, def),
           build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],
         };
       });
@@ -687,8 +714,9 @@ export abstract class RoomScene extends BaseScene {
       y,
       flat: def.flat,
       foot: furnitureFoot(this, def),
-      lift: smallLift(def),
+      lift: smallLift(this, def),
       def: def.id,
+      box: furnitureBox(this, def),
       build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],
     });
     this.sortByDepth();
@@ -726,6 +754,7 @@ export function pin<T extends Phaser.GameObjects.GameObject>(obj: T): T {
   return obj;
 }
 
-function smallLift(def: FurnitureDef): number {
-  return !def.flat && def.width <= SMALL_WIDTH ? SMALL_LIFT : 0;
+function smallLift(scene: Phaser.Scene, def: FurnitureDef): number {
+  const box = furnitureBox(scene, def);
+  return !def.flat && def.width * (box.right - box.left) <= SMALL_WIDTH ? SMALL_LIFT : 0;
 }
