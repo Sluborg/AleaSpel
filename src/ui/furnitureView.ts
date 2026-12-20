@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { FONT } from '../config';
 import type { FurnitureDef } from '../data/furniture';
-import { applyHue, artHeight, hasArt, visibleBottom } from './art';
+import { applyHue, artHeight, hasArt, visibleBottom, visibleBox, type VisibleBox } from './art';
 
 // Delivered furniture art (`furn_<id>`, or `def.art`) is scaled to the row's width, keeping its
 // aspect ratio. Without art the piece is a placeholder shape with its name.
@@ -25,6 +25,13 @@ export function furnitureFoot(scene: Phaser.Scene, def: FurnitureDef): number {
   const key = furnitureArtKey(scene, def);
   const { height } = furnitureSize(scene, def);
   return key ? (visibleBottom(scene, key) - 0.5) * height : height / 2;
+}
+
+// The visible part of the piece as shares of its size (0..1): art has transparent margins, so taps
+// and the selection outline use this instead of the whole picture.
+export function furnitureBox(scene: Phaser.Scene, def: FurnitureDef): VisibleBox {
+  const key = furnitureArtKey(scene, def);
+  return key ? visibleBox(scene, key) : { left: 0, top: 0, right: 1, bottom: 1 };
 }
 
 export function furnitureShape(

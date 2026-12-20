@@ -71,6 +71,10 @@ Decided with Alea (2026-09-30):
   bort) and Förråd; a manual layer holds until the piece is dragged again. Furniture is a list
   of pieces (`SaveData.furniture`, v12): several of a kind, each placed or stored. The 📦
   Förråd button lists stored pieces of that room; tap one to put it in the middle of the view.
+  Furniture is sized to the painted room (T-406, Stefan: the window was huge next to the bed):
+  in Mina hus a bed is nearly as wide as the window, in Klubbstugan pieces match the gymnast and
+  the gym door is clearly taller than her. Taps and the selection outline use the visible part of
+  the art, and a piece can stand right down to the bottom bar.
 
 - **Tap reactions (built):** tapping a piece of furniture selects it and, when its row has a
   `reaction` emoji, the piece wobbles and a few emojis float up (bed 💤, lamp 💡, tree 🍎...).
