@@ -41,7 +41,8 @@ Owned by Lead01 (Claude). Newest first.
 
 ## Log (newest first)
 
-| Date       | Task  | What happened                                                                            |
-| ---------- | ----- | ---------------------------------------------------------------------------------------- |
-| 2026-12-20 | T-030 | Reviewed A-01 (#39), smoke-tested, created `integrate/alea2` at 031a285; D-008 to D-010. |
-| 2026-12-20 | T-010 | Read repo, docs, research, playtest. Created `coord/`. Astra's site returns 401.         |
+| Date       | Task  | What happened                                                                                                                                                   |
+| ---------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-20 | T-050 | Reviewed and merged #46, #43, #44 into `integrate/alea2` (smoke: 22 scenes, no errors); split #45 into T-071 to T-073; added T-051, T-052, T-080, T-090, T-140. |
+| 2026-12-20 | T-030 | Reviewed A-01 (#39), smoke-tested, created `integrate/alea2` at 031a285; D-008 to D-010.                                                                        |
+| 2026-12-20 | T-010 | Read repo, docs, research, playtest. Created `coord/`. Astra's site returns 401.                                                                                |

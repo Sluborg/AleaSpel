@@ -8,18 +8,19 @@ Status: `Proposed`, `Accepted`, `Replaced by D-xxx`.
 
 ## Process and architecture (D-001 to D-099)
 
-| ID    | Date       | Decision                                                                                                                                                                   | Status   |
-| ----- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| D-001 | 2026-12-20 | Coordination lives in `coord/` on branch `coordination`; Lead owns BOARD, DECISIONS, OWNERSHIP, TESTS.                                                                     | Accepted |
-| D-002 | 2026-12-20 | One task per branch `<agent>/<task-id>-<name>`, one PR into `integrate/alea2`; only Lead merges; only Lead deploys.                                                        | Accepted |
-| D-003 | 2026-12-20 | `integrate/alea2` = `main` plus Astra's AleaSpel 2 source, merged step by step. It reaches `main` by release PRs after Stefan has tried it. No rewrite from scratch.       | Accepted |
-| D-004 | 2026-12-20 | Only Lead changes `SaveData`. Every change: bump `SAVE_VERSION`, migration, fixture test, backup of the previous save before migrating. Others request fields in an issue. | Accepted |
-| D-005 | 2026-12-20 | Stack stays Phaser 3 + Vite + TypeScript strict, PWA on GitHub Pages. A new runtime library needs a decision entry first.                                                  | Accepted |
-| D-006 | 2026-12-20 | Content stays data-driven: new items, interactions, rewards and moves are data rows; code is generalised once.                                                             | Accepted |
-| D-007 | 2026-12-20 | Asynchronous questions go in GitHub issues with `agent:<name>` labels; `docs/art-discussion.md` is closed for new threads.                                                 | Proposed |
-| D-008 | 2026-12-20 | The old reservation of save v16 for Visuals/Art (`docs/lead-loop.md`) is released: that session is not on the team. v16 is Lead's T-110.                                   | Accepted |
-| D-009 | 2026-12-20 | `integrate/alea2` starts at `031a285` (A-01, Sites v3 source on `main` 4c79dba). `main` and the live deploy stay unchanged until a release PR.                             | Accepted |
-| D-010 | 2026-12-20 | Motion owns `sandbox/motion/` exclusively. Prototypes there are not imported by the game; wiring one in is a separate reviewed task.                                       | Accepted |
+| ID    | Date       | Decision                                                                                                                                                                                                            | Status   |
+| ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| D-001 | 2026-12-20 | Coordination lives in `coord/` on branch `coordination`; Lead owns BOARD, DECISIONS, OWNERSHIP, TESTS.                                                                                                              | Accepted |
+| D-002 | 2026-12-20 | One task per branch `<agent>/<task-id>-<name>`, one PR into `integrate/alea2`; only Lead merges; only Lead deploys.                                                                                                 | Accepted |
+| D-003 | 2026-12-20 | `integrate/alea2` = `main` plus Astra's AleaSpel 2 source, merged step by step. It reaches `main` by release PRs after Stefan has tried it. No rewrite from scratch.                                                | Accepted |
+| D-004 | 2026-12-20 | Only Lead changes `SaveData`. Every change: bump `SAVE_VERSION`, migration, fixture test, backup of the previous save before migrating. Others request fields in an issue.                                          | Accepted |
+| D-005 | 2026-12-20 | Stack stays Phaser 3 + Vite + TypeScript strict, PWA on GitHub Pages. A new runtime library needs a decision entry first.                                                                                           | Accepted |
+| D-006 | 2026-12-20 | Content stays data-driven: new items, interactions, rewards and moves are data rows; code is generalised once.                                                                                                      | Accepted |
+| D-007 | 2026-12-20 | Asynchronous questions go in GitHub issues with `agent:<name>` labels; `docs/art-discussion.md` is closed for new threads.                                                                                          | Proposed |
+| D-008 | 2026-12-20 | The old reservation of save v16 for Visuals/Art (`docs/lead-loop.md`) is released: that session is not on the team. v16 is Lead's T-110.                                                                            | Accepted |
+| D-009 | 2026-12-20 | `integrate/alea2` starts at `031a285` (A-01, Sites v3 source on `main` 4c79dba). `main` and the live deploy stay unchanged until a release PR.                                                                      | Accepted |
+| D-010 | 2026-12-20 | Motion owns `sandbox/motion/` exclusively. Prototypes there are not imported by the game; wiring one in is a separate reviewed task.                                                                                | Accepted |
+| D-011 | 2026-12-20 | Character tech direction: a custom 2D skinned mesh on Phaser's built-in `Mesh` (audit #46), proved first by the T-051 sandbox prototype; the cut-out rig stays as fallback. Stefan decides Go or Pivot after T-051. | Proposed |
 
 ## Product (D-100 and up), carried over from earlier sessions
 
@@ -35,3 +36,4 @@ Status: `Proposed`, `Accepted`, `Replaced by D-xxx`.
 | D-107 | 2026-10    | Medals: apparatus games 1 per star, warm-up games 1 per 3 stars.                                                                                 | Accepted |
 | D-108 | 2026-10-04 | More things to own (clothes, shoes, accessories, bags, plush toys) matters more than better competitions; also as gifts.                         | Accepted |
 | D-109 | 2026-09-30 | No real money, ads, accounts or network features. Nothing is lost; no punishment for missed days.                                                | Accepted |
+| D-110 | 2026-12-20 | Wardrobe content and make-up feedback come before new editor destinations (#45, in line with D-108).                                             | Accepted |

@@ -9,25 +9,33 @@ Astra's own ids (A-01, A-02) are shown in the title.
 
 ## Overview
 
-| ID    | Owner  | Title                                                   | Status      | Deps         | Branch                      |
-| ----- | ------ | ------------------------------------------------------- | ----------- | ------------ | --------------------------- |
-| T-010 | Lead   | Coordination system (`coord/`)                          | Review      | -            | `coordination`              |
-| T-020 | Astra  | A-01 Publish AleaSpel 2 source to GitHub                | Done        | -            | `astra/alea2-sync` (#39)    |
-| T-030 | Lead   | Create `integrate/alea2` from main + Astra's source     | Done        | T-020        | `integrate/alea2`           |
-| T-040 | Astra  | Design system: tokens and UI kit in code                | Ready       | -            | `astra/T-040-design-system` |
-| T-050 | Motion | Character technology audit and recommendation           | In progress | -            | `motion/T-050-char-tech`    |
-| T-060 | Astra  | A-02 Stjärnhopp: visual marker for the timing target    | In progress | -            | `astra/T-060-stjarnhopp`    |
-| T-070 | Astra  | Editor UX (Mitt lag, Garderob, Sminkbordet): next steps | Backlog     | T-040        | `astra/T-070-editor-ux`     |
-| T-100 | Lead   | Test harness: unit tests and save fixtures in CI        | Ready       | -            | `lead/T-100-test-harness`   |
-| T-110 | Lead   | Save architecture v2 (houses, outfits, collections)     | Backlog     | T-100        | `lead/T-110-save-v2`        |
-| T-120 | Lead   | Browser smoke tests on a phone screen in CI             | Ready       | -            | `lead/T-120-smoke`          |
-| T-130 | Lead   | Performance: per-scene asset loading and a budget       | Backlog     | T-120        | `lead/T-130-scene-assets`   |
-| T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe              | Backlog     | T-110        | `lead/T-200-interactions`   |
-| T-210 | Lead   | Things on tables move with the table                    | Backlog     | T-110        | `lead/T-210-supports`       |
-| T-220 | Lead   | Room editing: drag, undo/redo, storage, layers          | Backlog     | T-040, T-110 | `lead/T-220-room-edit`      |
-| T-230 | Lead   | Several houses and room layouts                         | Backlog     | T-110, T-220 | `lead/T-230-houses`         |
-| T-300 | Lead   | Progression: rewards, collections, achievements         | Backlog     | T-110, T-040 | `lead/T-300-progression`    |
-| T-310 | Lead   | Optional daily activities and recurring content         | Backlog     | T-300        | `lead/T-310-daily`          |
+| ID    | Owner  | Title                                                       | Status  | Deps         | Branch                       |
+| ----- | ------ | ----------------------------------------------------------- | ------- | ------------ | ---------------------------- |
+| T-010 | Lead   | Coordination system (`coord/`)                              | Review  | -            | `coordination`               |
+| T-020 | Astra  | A-01 Publish AleaSpel 2 source to GitHub                    | Done    | -            | `astra/alea2-sync` (#39)     |
+| T-030 | Lead   | Create `integrate/alea2` from main + Astra's source         | Done    | T-020        | `integrate/alea2`            |
+| T-040 | Astra  | Design system: tokens and UI kit in code (#44)              | Done    | -            | `astra/T-040-design-system`  |
+| T-050 | Motion | Character technology audit and recommendation (#46)         | Done    | -            | `motion/T-050-char-tech`     |
+| T-051 | Motion | 2D skinned mesh prototype in the sandbox                    | Ready   | T-050        | `motion/T-051-mesh-proto`    |
+| T-052 | Motion | Rörelselabbet: high jumps overlap the title                 | Backlog | -            | `motion/T-052-movelab-title` |
+| T-060 | Astra  | A-02 Stjärnhopp: visual marker for the timing target (#43)  | Done    | -            | `astra/T-060-stjarnhopp`     |
+| T-070 | Astra  | Editor UX proposal (#45), split into T-071 to T-073         | Done    | T-040        | -                            |
+| T-073 | Astra  | Sminkbordet: zoom, paint with the finger, strength, undo    | Ready   | -            | `astra/T-073-makeup-finger`  |
+| T-072 | Astra  | Garderob: shoes and bags first, feet view, undo keeps place | Ready   | -            | `astra/T-072-wardrobe`       |
+| T-071 | Astra  | Mitt lag: keep gymnast, occasion and place on return        | Ready   | -            | `astra/T-071-team-return`    |
+| T-080 | ?      | New wardrobe art: shoes, bags, accessories, plush toys      | Blocked | -            | -                            |
+| T-090 | Stefan | Playtest with Alea: bag, shoes, softer blush unaided        | Backlog | T-072, T-073 | -                            |
+| T-140 | Lead   | Klubbstugan: show why Fest is locked (lost its 🔒 in #44)   | Ready   | -            | `lead/T-140-fest-lock`       |
+| T-100 | Lead   | Test harness: unit tests and save fixtures in CI            | Ready   | -            | `lead/T-100-test-harness`    |
+| T-110 | Lead   | Save architecture v2 (houses, outfits, collections)         | Backlog | T-100        | `lead/T-110-save-v2`         |
+| T-120 | Lead   | Browser smoke tests on a phone screen in CI                 | Ready   | -            | `lead/T-120-smoke`           |
+| T-130 | Lead   | Performance: per-scene asset loading and a budget           | Backlog | T-120        | `lead/T-130-scene-assets`    |
+| T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog | T-110        | `lead/T-200-interactions`    |
+| T-210 | Lead   | Things on tables move with the table                        | Backlog | T-110        | `lead/T-210-supports`        |
+| T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog | T-040, T-110 | `lead/T-220-room-edit`       |
+| T-230 | Lead   | Several houses and room layouts                             | Backlog | T-110, T-220 | `lead/T-230-houses`          |
+| T-300 | Lead   | Progression: rewards, collections, achievements             | Backlog | T-110, T-040 | `lead/T-300-progression`     |
+| T-310 | Lead   | Optional daily activities and recurring content             | Backlog | T-300        | `lead/T-310-daily`           |
 
 ## Phase 0: coordination and integration
 
@@ -100,6 +108,56 @@ Astra's own ids (A-01, A-02) are shown in the title.
   (`agent:lead`), using Alea's notes in `research/` (make-up with the finger, undo, zoom on the
   face, more clothes and accessories). Lead splits it into tasks.
 - **Acceptance:** an agreed list of tasks on this board.
+
+### T-051 2D skinned mesh prototype (Motion)
+
+- **Scope:** exactly the prototype in `sandbox/motion/character-tech-2026-12.md` section 5:
+  `sandbox/motion/mesh-proto/` only (no edits to `src/`, `package.json` or `public/`), one
+  silhouette mesh from `master.png` + `anchors.json`, a 14-bone 2D skeleton with linear blend
+  skinning on `Phaser.GameObjects.Mesh` (ortho), two outfits (bare; long-sleeve leotard + tutu +
+  ballet shoes + heart bag + face), poses Andas, Vinka, Seger/Armar upp, Gren, Landning, and an
+  on-screen metrics panel. A way for Lead and Stefan to open it (a page or `npm` script inside
+  the sandbox).
+- **Acceptance:** the visual and performance pass in section 5 of the audit; screenshots of every
+  pose for both outfits at 412x915 in the PR; a short Go / Pivot verdict with the armpit result
+  at 140-165°. Stefan decides Go or Pivot after the review.
+
+### T-052 Rörelselabbet title overlap (Motion)
+
+- **Scope:** in `MoveLabScene`, high jumps (Hoppa, Volt, Armar upp, Seger) overlap the
+  "Rörelselabbet" title. Move the figure or the title so they never overlap.
+- **Acceptance:** screenshot of the highest point of Volt and Seger at 412x915.
+
+### T-071 to T-073 Editor tasks (Astra, from #45)
+
+- **T-073 Sminkbordet:** zoom into the chosen face area, apply colour with a finger, use the
+  existing strength control, soft edges on the face, one continuous stroke = one undo step, zoom
+  stays inside the scene. Acceptance: light application, strengthen, undo twice, other tools
+  unchanged. 🔷 If painting needs new save data (for example a stroke mask instead of
+  `WornItem.amount`), open an issue for Lead first (D-004); do not change `SaveData`.
+- **T-072 Garderob:** shoes, bags, clothes and accessories first; one-tap preview stays; show
+  the feet when choosing shoes; active category and page survive undo and redo. Acceptance: last
+  item on page two, undo, redo, compare with Före.
+- **T-071 Mitt lag:** coming back shows the same gymnast, occasion and place; Garderob and
+  Ansikte stay separate. Acceptance: dress two gymnasts for different occasions, reopen, both
+  looks are kept.
+
+### T-080 New wardrobe art (owner open)
+
+- **Scope:** more shoes, bags, accessories and plush toys (D-108), as 1024x1536 PNGs by
+  `docs/asset-spec.md`, with manifest rows; Lead then puts them in Butiken and gifts.
+- **Blocked:** who generates images now that the Claude Art session is not on the team (Stefan).
+
+### T-090 Playtest with Alea (Stefan)
+
+- **Scope:** after T-072 and T-073, without an adult pointing: can Alea find a bag, choose shoes
+  and soften the blush? Note where she pauses and what she misses. Lead writes it up in
+  `research/interview-alea-YYYY-MM-DD.md`.
+
+### T-140 Fest lock (Lead)
+
+- **Scope:** #44 made buttons text-only, so the locked Fest button in Klubbstugan lost its 🔒.
+  Show the locked state in the label (for example "Fest 🔒") and keep the toast that says why.
 
 ## Phase 1: foundations (Lead)
 

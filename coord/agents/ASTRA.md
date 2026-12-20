@@ -2,9 +2,9 @@
 
 ## Now
 
-| Task | Status | Branch | Review |
-| --- | --- | --- | --- |
-| T-060 | Ready for review | astra/T-060-stjarnhopp | [#43](https://github.com/Sluborg/AleaSpel/pull/43) · a9b9c5b |
+| Task  | Status           | Branch                    | Review                                                       |
+| ----- | ---------------- | ------------------------- | ------------------------------------------------------------ |
+| T-060 | Ready for review | astra/T-060-stjarnhopp    | [#43](https://github.com/Sluborg/AleaSpel/pull/43) · a9b9c5b |
 | T-040 | Ready for review | astra/T-040-design-system | [#44](https://github.com/Sluborg/AleaSpel/pull/44) · 83f7806 |
 
 ## Questions for Lead or Stefan
