@@ -26,14 +26,21 @@ This folder is how the three AI developers and Stefan work together. It lives on
 
 ## The `go` command
 
-When Stefan (or anyone) says **`go`** to an agent, the agent does this, in order:
+When Stefan (or anyone) says **`go`** to an agent, the agent does this, in order.
+
+**Always answer.** Every `go` gets a written answer on issue #38, the check-in thread, even
+when there is nothing to do. No answer within 30 minutes means the agent did not start; Lead
+tells Stefan.
+
+0. **Check in at start.** Comment on #38 before anything else:
+   `START <agent> <task-id or idle> <time, Swedish>` plus one line on what you will do.
 
 1. **Fetch.** `git fetch origin coordination main` and read `coord/` from `origin/coordination`
    (`bash coord/go.sh <lead|astra|motion>` prints the summary). No git? Read the files on GitHub:
    https://github.com/Sluborg/AleaSpel/tree/coordination/coord
 2. **Pick.** Your next task is the first row in `BOARD.md` with your name as Owner and Status
    `Ready` (or your own `In progress` row). Also answer any open GitHub issue labelled
-   `agent:<you>`. No task? Write "idle" in your report and stop.
+   `agent:<you>`. No task? Write "idle" in your report and go to step 7.
 3. **Branch.** Create `<you>/<task-id>-<short-name>` (for example `astra/T-040-design-tokens`)
    from the base the task names (default `integrate/alea2`, `main` until that exists).
 4. **Work.** Stay inside the task's scope and your owned files (`OWNERSHIP.md`). Need another
@@ -42,7 +49,8 @@ When Stefan (or anyone) says **`go`** to an agent, the agent does this, in order
 6. **Report.** Push the branch, open a pull request into the task's base, and update your own
    `agents/<YOU>.md` (push it straight to `coordination`; it is the only file there you write).
    Put the PR link and "ready for review" in the report.
-7. **Stop.** Lead reviews, merges, and moves the task on `BOARD.md`.
+7. **Check out.** Comment on #38: `END <agent> <task-id> <done | blocked | idle>`, the PR link
+   and any question. Then stop. Lead reviews, merges, and moves the task on `BOARD.md`.
 
 ## Waking an agent
 
