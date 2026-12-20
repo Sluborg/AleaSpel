@@ -12,7 +12,7 @@ import { ROOM_WORLD_W, RoomScene, pin, type Placeable } from './RoomScene';
 
 const GYM_DOOR = 'ext_door_1';
 const DOOR_X_IN = 140; // door centre, from the room's right edge
-const DOOR_H = 300; // visible door height
+const DOOR_H = 380; // visible door height: clearly taller than the gymnast (GYMNAST_H)
 
 const ROOM = {
   left: 20,

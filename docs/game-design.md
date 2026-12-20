@@ -71,6 +71,10 @@ Decided with Alea (2026-09-30):
   bort) and Förråd; a manual layer holds until the piece is dragged again. Furniture is a list
   of pieces (`SaveData.furniture`, v12): several of a kind, each placed or stored. The 📦
   Förråd button lists stored pieces of that room; tap one to put it in the middle of the view.
+  Furniture is sized to the painted room (T-406, Stefan: the window was huge next to the bed):
+  in Mina hus a bed is nearly as wide as the window, in Klubbstugan pieces match the gymnast and
+  the gym door is clearly taller than her. Taps and the selection outline use the visible part of
+  the art, and a piece can stand right down to the bottom bar.
 
 - **Tap reactions (built):** tapping a piece of furniture selects it and, when its row has a
   `reaction` emoji, the piece wobbles and a few emojis float up (bed 💤, lamp 💡, tree 🍎...).
@@ -224,8 +228,11 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
 - Built: **Butiken** (`scenes/ShopScene.ts`, data in `data/shop.ts`): tabs Möbler and Kläder,
   tiles with price, "Köp" when affordable, "Köpt" when owned, "N till" otherwise. Furniture rows
   with a `price` in `data/furniture.ts` are for sale and appear in Mina hus once bought. Clothes
-  for sale are manifest ids in `CLOTHES_PRICES` (empty until Art adds priced clothes; the
-  wardrobe must hide them until owned). Owned ids in `SaveData.owned` (v6).
+  for sale are manifest ids in `CLOTHES_PRICES`: a wardrobe item without a row is a free starter,
+  every row is sold in Butiken (the wardrobe hides it until owned). Rows with `gift: true` are
+  also Daglig present surprises (T-403: they used to be gift-only). The Kläder tab has filter
+  chips by wardrobe category (`CLOTHES_GROUPS`: Alla, Skor, Väskor, Kläder, Pynt, Smink, Hår;
+  chips without items are hidden), and Alla lists shoes first. Owned ids in `SaveData.owned` (v6).
 
 ## 9. Retention without pressure
 
