@@ -30,15 +30,17 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-110 | Lead   | Save architecture v2 (houses, outfits, collections)         | Backlog     | T-100        | `lead/T-110-save-v2`         |
 | T-120 | Lead   | Browser smoke tests on a phone screen in CI                 | Ready       | -            | `lead/T-120-smoke`           |
 | T-130 | Lead   | Performance: per-scene loading (playtest: slow Gift scene)  | Ready       | -            | `lead/T-130-scene-assets`    |
+| T-410 | Lead   | Fullscreen without bands, finger hint in rooms (#57)        | Review      | -            | `lead/T-410-fullscreen`      |
 | T-150 | Lead   | Version label back on the main menu (#52, #53)              | Done        | -            | `lead/T-150-version-label`   |
 | T-400 | Lead   | Playtest: placement resets on every start (phone only)      | In progress | -            | `lead/T-400-save-persist`    |
-| T-402 | Astra  | Playtest: pants and dress together, no clipping (D-112)     | Ready       | -            | `astra/T-402-pants-dress`    |
+| T-402 | Astra  | Playtest: pants and dress together, no clipping (D-112)     | Done        | -            | `astra/T-402-pants-dress`    |
 | T-403 | Lead   | Playtest: Butiken sells too little (shoes etc.)             | Ready       | -            | `lead/T-403-shop-stock`      |
 | T-404 | Motion | Playtest: white cut-out edges around the head               | Ready       | -            | `motion/T-404-head-fringe`   |
 | T-405 | Motion | Playtest: bars move spins the gymnast around her head       | Ready       | -            | `motion/T-405-bars-pivot`    |
 | T-406 | Lead   | Playtest: Hemmet window far too big next to the bed         | Ready       | -            | `lead/T-406-room-scale`      |
-| T-407 | Astra  | Playtest: designer colour placement, pink default           | Ready       | -            | `astra/T-407-colour`         |
-| T-408 | Astra  | Playtest: main menu, remove star hunt (D-111), shadows, art | Ready       | -            | `astra/T-408-menu-polish`    |
+| T-407 | Astra  | Playtest: designer colour placement, pink default           | Done        | -            | `astra/T-407-colour`         |
+| T-408 | Astra  | Playtest: main menu, remove star hunt (D-111), shadows, art | Done        | -            | `astra/T-408-menu-polish`    |
+| T-409 | Astra  | Playtest: main menu background (paths) looks cheap, redo    | Ready       | -            | `astra/T-409-menu-art`       |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog     | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog     | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog     | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -224,6 +226,17 @@ without Lead).
   unused, until Lead's T-110. Fix the shadows under the map pieces (soft, under the feet).
   No floating pieces: the gym equipment stands on the ground or is replaced by a building.
 - **Acceptance:** screenshot of the menu at 412x915 approved by Stefan; no errors.
+
+### T-409 Main menu background (Astra)
+
+- **Stefan:** "the background with paths is extremely ugly, things don't match, feels like very
+  basic SVG art."
+- **Scope:** replace the drawn meadow (`src/ui/meadow.ts`) with one painted backdrop in the same
+  style as the buildings (soft, cute, lit like `bg_trampoline_field`), with ground spots where
+  each map piece stands. Paths optional, only if they match. New art goes through the manifest
+  with license and source. Must fill tall screens (draw past the edges, see issue #58).
+- **Acceptance:** Stefan approves a 412x915 screenshot; pieces look like they stand in the
+  picture; no errors.
 
 ## Phase 1: foundations (Lead)
 
