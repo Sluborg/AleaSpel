@@ -45,7 +45,7 @@ Updated 2026-12-20 by Lead01.
   new dependencies. No PR needed; Lead integrates it.
 - **Acceptance:** `npm ci && npm run build` works on the branch; the built game looks like the
   hosted one; the report answers the four questions above.
-- **Note:** the hosted site needs a login (HTTP 401), so Lead cannot read it.
+- **Note:** the hosted site needs a login (HTTP 401), so Lead cannot read it. Issue #40.
 
 ### T-030 Create `integrate/alea2` (Lead)
 
@@ -75,9 +75,10 @@ Updated 2026-12-20 by Lead01.
   (three.js or Babylon in a Phaser overlay). For each: look and feel for Alea, mobile
   performance, effect on the 1024x1536 wardrobe art, effort, risks. Write
   `research/motion/character-tech-2026-12.md` with a recommendation and a small prototype plan.
+  Base: `main` (research does not wait for the integration).
 - **Acceptance:** the doc answers "can the wardrobe items keep working?" for every option and
   names a first prototype that fits in one task.
-- **Note:** Stefan decided earlier to stay 2D (DECISIONS D-101). 3D is research, not a plan.
+- **Note:** Stefan decided earlier to stay 2D (DECISIONS D-101). 3D is research, not a plan. Issue #41.
 
 ## Phase 1: foundations (Lead)
 
