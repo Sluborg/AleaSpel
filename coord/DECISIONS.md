@@ -1,0 +1,34 @@
+# Decisions
+
+Numbered, never deleted. A changed decision gets a new entry that says which one it replaces.
+Anyone may propose a decision in a GitHub issue; Lead writes it here once agreed, and Stefan
+decides product questions.
+
+Status: `Proposed`, `Accepted`, `Replaced by D-xxx`.
+
+## Process and architecture (D-001 to D-099)
+
+| ID    | Date       | Decision                                                                                                                                                                   | Status   |
+| ----- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| D-001 | 2026-12-20 | Coordination lives in `coord/` on branch `coordination`; Lead owns BOARD, DECISIONS, OWNERSHIP, TESTS.                                                                     | Accepted |
+| D-002 | 2026-12-20 | One task per branch `<agent>/<task-id>-<name>`, one PR into `integrate/alea2`; only Lead merges; only Lead deploys.                                                        | Accepted |
+| D-003 | 2026-12-20 | `integrate/alea2` = `main` plus Astra's AleaSpel 2 source, merged step by step. It reaches `main` by release PRs after Stefan has tried it. No rewrite from scratch.       | Accepted |
+| D-004 | 2026-12-20 | Only Lead changes `SaveData`. Every change: bump `SAVE_VERSION`, migration, fixture test, backup of the previous save before migrating. Others request fields in an issue. | Accepted |
+| D-005 | 2026-12-20 | Stack stays Phaser 3 + Vite + TypeScript strict, PWA on GitHub Pages. A new runtime library needs a decision entry first.                                                  | Accepted |
+| D-006 | 2026-12-20 | Content stays data-driven: new items, interactions, rewards and moves are data rows; code is generalised once.                                                             | Accepted |
+| D-007 | 2026-12-20 | Asynchronous questions go in GitHub issues with `agent:<name>` labels; `docs/art-discussion.md` is closed for new threads.                                                 | Proposed |
+
+## Product (D-100 and up), carried over from earlier sessions
+
+| ID    | Date       | Decision                                                                                                                                         | Status   |
+| ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| D-100 | 2026-09-30 | Minigames use drawn finger patterns scored by accuracy, no swipes (Alea).                                                                        | Accepted |
+| D-101 | 2026-10    | Stay 2D, no 3D characters for now (Stefan: many cute things over fewer 3D figures). Motion's 3D work is research until Stefan decides otherwise. | Accepted |
+| D-102 | 2026-10-13 | Real Swedish gymnastics words for moves; no twist moves (cannot be shown on a flat figure); poses from the cut-out rig.                          | Accepted |
+| D-103 | 2026-10    | The figure must look like one body, not a paper doll: seams hidden; moves that cannot look good (spin) are removed.                              | Accepted |
+| D-104 | 2026-10    | No back views of the gymnast; she faces the viewer.                                                                                              | Accepted |
+| D-105 | 2026-10    | Face (Ansikte, Sminkbordet) and clothes (Garderob) are separate places.                                                                          | Accepted |
+| D-106 | 2026-10    | Buttons are text-only pills that fit their label; no art on buttons.                                                                             | Accepted |
+| D-107 | 2026-10    | Medals: apparatus games 1 per star, warm-up games 1 per 3 stars.                                                                                 | Accepted |
+| D-108 | 2026-10-04 | More things to own (clothes, shoes, accessories, bags, plush toys) matters more than better competitions; also as gifts.                         | Accepted |
+| D-109 | 2026-09-30 | No real money, ads, accounts or network features. Nothing is lost; no punishment for missed days.                                                | Accepted |
