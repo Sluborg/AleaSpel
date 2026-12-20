@@ -32,7 +32,7 @@ const MASTER_H = 1536;
 const SCALE = 1.99; // master px -> design px
 const FACE_X = GAME_WIDTH / 2;
 const FACE_Y = 489;
-const RUB_STEP = 160; // px of rubbing for one step
+const RUB_STEP = 32; // px of rubbing for one step
 const STEP = 0.2; // strength added per step
 const PANEL_TOP = 814;
 const VARIANT_W = 120;
@@ -52,7 +52,11 @@ export class MakeupScene extends BaseScene {
   private tool?: Tool;
   private undo: { layer: string; before: Layer | undefined }[] = [];
   private rubbed = 0;
-  private stroke?: { layer: string; before: Layer | undefined; changed: boolean };
+  private zoomed = false;
+  private faceImages: Phaser.GameObjects.Image[] = [];
+  private softened = new Set<string>();
+
+  private stroke?: { pointer: number; layer: string; before: Layer | undefined; changed: boolean };
   private hint?: Phaser.GameObjects.Text;
   private zoneMark?: Phaser.GameObjects.Graphics;
   private hintBg?: Phaser.GameObjects.Graphics;
@@ -71,6 +75,14 @@ export class MakeupScene extends BaseScene {
     this.layers.clear();
     this.images.clear();
     this.undo = [];
+    this.faceImages = [];
+    this.stroke = undefined;
+    this.zoomed = false;
+    this.colourPage = 0;
+    this.events.once('shutdown', () => {
+      for (const key of this.softened) this.textures.remove(key);
+      this.softened.clear();
+    });
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
     const outfit = outfitFor(this.gymnast, this.occasion);
     // One tool per kind of make-up that has art; worn make-up keeps its item, else the first one.
@@ -103,7 +115,25 @@ export class MakeupScene extends BaseScene {
     this.zoneMark = this.add.graphics().setDepth(15);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.startStroke(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.rub(p));
-    this.input.on('pointerup', () => this.endStroke());
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.endStroke(p));
+    this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => this.endStroke(p));
+    const toggle = () => {
+      const button = createButton(
+        this,
+        605,
+        75,
+        this.zoomed ? 'Hela' : 'Zooma',
+        () => {
+          this.zoomed = !this.zoomed;
+          this.pick(this.tool);
+          button.destroy();
+          toggle();
+        },
+        { width: 190, fontSize: theme.type.action },
+      ).setDepth(30);
+    };
+    toggle();
+
     this.pick(this.tools[0]);
   }
 
@@ -111,10 +141,13 @@ export class MakeupScene extends BaseScene {
   private drawFace(outfit: Record<string, WornItem>): void {
     const cx = FACE_REGION.x + FACE_REGION.w / 2;
     const cy = FACE_REGION.y + FACE_REGION.h / 2;
-    const at = (key: string) =>
-      this.add
+    const at = (key: string) => {
+      const image = this.add
         .image(FACE_X + (MASTER_W / 2 - cx) * SCALE, FACE_Y + (MASTER_H / 2 - cy) * SCALE, key)
         .setScale(SCALE);
+      this.faceImages.push(image);
+      return image;
+    };
     if (this.textures.exists(BASE_BODY_ID)) at(BASE_BODY_ID);
     const worn = Object.entries(outfit).filter(
       ([l, w]) => !this.layers.has(l) && this.textures.exists(w.item),
@@ -122,13 +155,47 @@ export class MakeupScene extends BaseScene {
     const all: [string, WornItem | Layer][] = [...worn, ...this.layers.entries()];
     all.sort(([a, wa], [b, wb]) => drawOrder(a, wa.item) - drawOrder(b, wb.item));
     for (const [layer, w] of all) {
-      const img = at(w.item);
+      const img = at(this.layers.has(layer) ? this.softArt(w.item) : w.item);
       if (w.tint !== undefined) wornTint(img, w.tint);
       if (this.layers.has(layer)) {
         img.setAlpha((w as Layer).amount);
         this.images.set(layer, img);
       }
     }
+  }
+
+  // Soften the alpha edge once per variant. Keep source art and saved item IDs unchanged.
+  private softArt(id: string) {
+    const key = 'makeup-soft/' + id;
+    if (this.softened.has(key)) return key;
+    const source = this.textures.get(id).getSourceImage() as HTMLImageElement;
+    const tex = this.textures.createCanvas(key, source.width, source.height);
+    if (!tex) return id;
+    tex.context.filter = 'blur(1.5px)';
+    tex.context.drawImage(source, 0, 0);
+    tex.refresh();
+    this.softened.add(key);
+    return key;
+  }
+
+  private focus(layer: string) {
+    const b = visibleBox(this, this.layers.get(layer)!.item);
+    const scale = this.zoomed
+      ? Math.min(4, 580 / ((b.right - b.left) * MASTER_W), 330 / ((b.bottom - b.top) * MASTER_H))
+      : SCALE;
+    const cx = this.zoomed
+      ? ((b.left + b.right) * MASTER_W) / 2
+      : FACE_REGION.x + FACE_REGION.w / 2;
+    const cy = this.zoomed
+      ? ((b.top + b.bottom) * MASTER_H) / 2
+      : FACE_REGION.y + FACE_REGION.h / 2;
+    for (const img of this.faceImages)
+      img
+        .setScale(scale)
+        .setPosition(
+          FACE_X + (MASTER_W / 2 - cx) * scale,
+          (this.zoomed ? 430 : FACE_Y) + (MASTER_H / 2 - cy) * scale,
+        );
   }
 
   // The rectangle (design px) where a make-up item is drawn: where she should rub.
@@ -147,6 +214,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private pick(tool: Tool | undefined): void {
+    this.endStroke();
     this.tool = tool;
     this.hint?.setText(tool ? tool.hint : 'Inget smink än');
     const hw = (this.hint?.width ?? 0) + 50;
@@ -157,6 +225,7 @@ export class MakeupScene extends BaseScene {
     this.drawUi();
     if (!tool) return;
     // Show where to rub: a soft blinking outline over the spot.
+    this.focus(tool.layer);
     const z = this.zone(tool.layer);
     this.zoneMark!.clear()
       .lineStyle(6, 0xffffff, 0.9)
@@ -326,7 +395,7 @@ export class MakeupScene extends BaseScene {
     const cur = this.layers.get(layer)!;
     if (cur.item === id) return;
     this.undo.push({ layer, before: { ...cur } });
-    this.images.get(layer)!.setTexture(id);
+
     // A new shape shows at once, even before any rubbing.
     this.apply(layer, { ...cur, item: id, amount: cur.amount || STEP * 2 });
     this.pick(this.tool);
@@ -350,15 +419,22 @@ export class MakeupScene extends BaseScene {
   }
 
   private startStroke(p: Phaser.Input.Pointer): void {
-    if (!this.tool || p.y >= 720) return;
+    if (
+      !this.tool ||
+      this.stroke ||
+      p.y >= 655 ||
+      p.y < 210 ||
+      !this.zone(this.tool.layer).contains(p.x, p.y)
+    )
+      return;
     const layer = this.tool.layer;
-    this.stroke = { layer, before: { ...this.layers.get(layer)! }, changed: false };
+    this.stroke = { pointer: p.id, layer, before: { ...this.layers.get(layer)! }, changed: false };
     this.rubbed = 0;
   }
 
   private rub(p: Phaser.Input.Pointer): void {
     const s = this.stroke;
-    if (!s || !p.isDown || s.changed) return; // one step per stroke
+    if (!s || s.pointer !== p.id || !p.isDown || s.changed || p.y >= 655 || p.y < 210) return; // one step per stroke
     if (!this.zone(s.layer).contains(p.x, p.y)) return;
     this.rubbed += Phaser.Math.Distance.Between(p.prevPosition.x, p.prevPosition.y, p.x, p.y);
     if (this.rubbed < RUB_STEP) return;
@@ -370,7 +446,8 @@ export class MakeupScene extends BaseScene {
     this.sparkle(p.x, p.y);
   }
 
-  private endStroke(): void {
+  private endStroke(p?: Phaser.Input.Pointer): void {
+    if (p && this.stroke?.pointer !== p.id) return;
     const s = this.stroke;
     this.stroke = undefined;
     if (s?.changed) this.undo.push({ layer: s.layer, before: s.before });
@@ -378,13 +455,16 @@ export class MakeupScene extends BaseScene {
 
   private doUndo(): void {
     const last = this.undo.pop();
-    if (last?.before) this.apply(last.layer, last.before);
+    if (last?.before) {
+      this.apply(last.layer, last.before);
+      if (last.layer === this.tool?.layer) this.pick(this.tool);
+    }
   }
 
   private apply(layer: string, value: Layer): void {
     this.layers.set(layer, value);
     const img = this.images.get(layer)!;
-    if (img.texture.key !== value.item) img.setTexture(value.item);
+    img.setTexture(this.softArt(value.item));
     img.setAlpha(value.amount);
     if (value.tint !== undefined) wornTint(img, value.tint);
     else img.clearTint();
