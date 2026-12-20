@@ -194,5 +194,14 @@ export class MainMenuScene extends BaseScene {
       label(x, 1221, e.label, 29);
       go(x, 1170, 206, 173, key);
     });
+    // Release name + version (CLAUDE.md: always visible on the main menu).
+    this.add
+      .text(360, 1272, `${__APP_NAME__} · v${__APP_VERSION__}`, {
+        fontFamily: FONT,
+        fontSize: '19px',
+        color: ink,
+      })
+      .setOrigin(0.5)
+      .setAlpha(0.75);
   }
 }
