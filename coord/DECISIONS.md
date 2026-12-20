@@ -37,3 +37,13 @@ Status: `Proposed`, `Accepted`, `Replaced by D-xxx`.
 | D-108 | 2026-10-04 | More things to own (clothes, shoes, accessories, bags, plush toys) matters more than better competitions; also as gifts.                         | Accepted |
 | D-109 | 2026-09-30 | No real money, ads, accounts or network features. Nothing is lost; no punishment for missed days.                                                | Accepted |
 | D-110 | 2026-12-20 | Wardrobe content and make-up feedback come before new editor destinations (#45, in line with D-108).                                             | Accepted |
+
+## D-111 Remove the star hunt from the main menu (Accepted 2026-12-20, Stefan)
+
+Stars were picked up from far away and added little. Removed in T-408. The `hunt` save field is
+left in place and dropped in a later save version.
+
+## D-112 Pants and dress can be worn together (Accepted 2026-12-20, Stefan)
+
+Wearing one no longer removes the other. Clipping is not acceptable: a pair that clips is fixed
+or blocked. Done in T-402.
