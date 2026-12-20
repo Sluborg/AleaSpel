@@ -9,25 +9,25 @@ Astra's own ids (A-01, A-02) are shown in the title.
 
 ## Overview
 
-| ID    | Owner  | Title                                                   | Status  | Deps         | Branch                      |
-| ----- | ------ | ------------------------------------------------------- | ------- | ------------ | --------------------------- |
-| T-010 | Lead   | Coordination system (`coord/`)                          | Review  | -            | `coordination`              |
-| T-020 | Astra  | A-01 Publish AleaSpel 2 source to GitHub                | Done    | -            | `astra/alea2-sync` (#39)    |
-| T-030 | Lead   | Create `integrate/alea2` from main + Astra's source     | Done    | T-020        | `integrate/alea2`           |
-| T-040 | Astra  | Design system: tokens and UI kit in code                | Ready   | -            | `astra/T-040-design-system` |
-| T-050 | Motion | Character technology audit and recommendation           | Ready   | -            | `motion/T-050-char-tech`    |
-| T-060 | Astra  | A-02 Stjärnhopp: visual marker for the timing target    | Ready   | -            | `astra/T-060-stjarnhopp`    |
-| T-070 | Astra  | Editor UX (Mitt lag, Garderob, Sminkbordet): next steps | Backlog | T-040        | `astra/T-070-editor-ux`     |
-| T-100 | Lead   | Test harness: unit tests and save fixtures in CI        | Ready   | -            | `lead/T-100-test-harness`   |
-| T-110 | Lead   | Save architecture v2 (houses, outfits, collections)     | Backlog | T-100        | `lead/T-110-save-v2`        |
-| T-120 | Lead   | Browser smoke tests on a phone screen in CI             | Ready   | -            | `lead/T-120-smoke`          |
-| T-130 | Lead   | Performance: per-scene asset loading and a budget       | Backlog | T-120        | `lead/T-130-scene-assets`   |
-| T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe              | Backlog | T-110        | `lead/T-200-interactions`   |
-| T-210 | Lead   | Things on tables move with the table                    | Backlog | T-110        | `lead/T-210-supports`       |
-| T-220 | Lead   | Room editing: drag, undo/redo, storage, layers          | Backlog | T-040, T-110 | `lead/T-220-room-edit`      |
-| T-230 | Lead   | Several houses and room layouts                         | Backlog | T-110, T-220 | `lead/T-230-houses`         |
-| T-300 | Lead   | Progression: rewards, collections, achievements         | Backlog | T-110, T-040 | `lead/T-300-progression`    |
-| T-310 | Lead   | Optional daily activities and recurring content         | Backlog | T-300        | `lead/T-310-daily`          |
+| ID    | Owner  | Title                                                   | Status      | Deps         | Branch                      |
+| ----- | ------ | ------------------------------------------------------- | ----------- | ------------ | --------------------------- |
+| T-010 | Lead   | Coordination system (`coord/`)                          | Review      | -            | `coordination`              |
+| T-020 | Astra  | A-01 Publish AleaSpel 2 source to GitHub                | Done        | -            | `astra/alea2-sync` (#39)    |
+| T-030 | Lead   | Create `integrate/alea2` from main + Astra's source     | Done        | T-020        | `integrate/alea2`           |
+| T-040 | Astra  | Design system: tokens and UI kit in code                | Ready       | -            | `astra/T-040-design-system` |
+| T-050 | Motion | Character technology audit and recommendation           | In progress | -            | `motion/T-050-char-tech`    |
+| T-060 | Astra  | A-02 Stjärnhopp: visual marker for the timing target    | In progress | -            | `astra/T-060-stjarnhopp`    |
+| T-070 | Astra  | Editor UX (Mitt lag, Garderob, Sminkbordet): next steps | Backlog     | T-040        | `astra/T-070-editor-ux`     |
+| T-100 | Lead   | Test harness: unit tests and save fixtures in CI        | Ready       | -            | `lead/T-100-test-harness`   |
+| T-110 | Lead   | Save architecture v2 (houses, outfits, collections)     | Backlog     | T-100        | `lead/T-110-save-v2`        |
+| T-120 | Lead   | Browser smoke tests on a phone screen in CI             | Ready       | -            | `lead/T-120-smoke`          |
+| T-130 | Lead   | Performance: per-scene asset loading and a budget       | Backlog     | T-120        | `lead/T-130-scene-assets`   |
+| T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe              | Backlog     | T-110        | `lead/T-200-interactions`   |
+| T-210 | Lead   | Things on tables move with the table                    | Backlog     | T-110        | `lead/T-210-supports`       |
+| T-220 | Lead   | Room editing: drag, undo/redo, storage, layers          | Backlog     | T-040, T-110 | `lead/T-220-room-edit`      |
+| T-230 | Lead   | Several houses and room layouts                         | Backlog     | T-110, T-220 | `lead/T-230-houses`         |
+| T-300 | Lead   | Progression: rewards, collections, achievements         | Backlog     | T-110, T-040 | `lead/T-300-progression`    |
+| T-310 | Lead   | Optional daily activities and recurring content         | Backlog     | T-300        | `lead/T-310-daily`          |
 
 ## Phase 0: coordination and integration
 
