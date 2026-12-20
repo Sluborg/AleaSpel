@@ -84,6 +84,8 @@ export interface Pet {
 }
 
 export interface SaveData {
+  hunt?: { day: string; mask: number };
+  skyBest?: number;
   version: number;
   furniture: FurnitureItem[]; // every piece in Mina hus and Klubbstugan, placed or stored
   gymnasts: Gymnast[];
@@ -112,7 +114,7 @@ export function createGymnast(index: number): Gymnast {
   return {
     id: `g${index}`,
     name: `Gymnast ${index}`,
-    outfit: {},
+    outfit: { onepiece: { item: 'leotard_basic', tint: 0xff56aa } },
     looks: {},
     bests: {},
     levels: {},

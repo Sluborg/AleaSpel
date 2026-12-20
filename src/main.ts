@@ -8,6 +8,7 @@ import { GardenScene } from './scenes/GardenScene';
 import { GiftScene } from './scenes/GiftScene';
 import { GymScene } from './scenes/GymScene';
 import { HomeScene } from './scenes/HomeScene';
+import { SkyScene } from './scenes/SkyScene';
 import { MainMenuScene } from './scenes/MainMenuScene';
 import { MinigameHubScene } from './scenes/MinigameHubScene';
 import { TeamCompetitionScene } from './scenes/TeamCompetitionScene';
@@ -24,7 +25,6 @@ import { BeamScene } from './scenes/minigames/BeamScene';
 import { TrampolineScene } from './scenes/minigames/TrampolineScene';
 import { VaultScene } from './scenes/minigames/VaultScene';
 import { PreloadScene } from './scenes/PreloadScene';
-import { AssetStreamScene } from './services/AssetStream';
 
 // Auto-update: a new deploy is picked up and the page reloads with it.
 registerSW({
@@ -57,8 +57,9 @@ const game = new Phaser.Game({
   scene: [
     BootScene,
     PreloadScene,
-    AssetStreamScene,
+
     MainMenuScene,
+    SkyScene,
     AvatarEditorScene,
     HomeScene,
     GardenScene,

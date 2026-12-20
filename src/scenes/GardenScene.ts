@@ -9,7 +9,12 @@ import { createButton } from '../ui/Button';
 import { houseView } from '../ui/houseView';
 import { ROOM_WORLD_W, RoomScene, pin, type Placeable } from './RoomScene';
 
-const GARDEN = { left: 20, top: 460, right: ROOM_WORLD_W - 20, bottom: GAME_HEIGHT - 20 };
+const GARDEN = {
+  left: 20,
+  top: 460,
+  right: ROOM_WORLD_W - 20,
+  bottom: GAME_HEIGHT - 20,
+};
 const HOUSE_X = 360;
 const GROUND = 830; // where the house stands
 const HOUSE_DEPTH = 10000 + GROUND; // sorts with standing things (RoomScene depth rule)
@@ -44,7 +49,12 @@ export class GardenScene extends RoomScene {
     SaveService.update((d) => {
       for (const f of free) {
         if (d.furniture.some((i) => i.def === f.id)) continue;
-        d.furniture.push({ uid: newUid(), def: f.id, x: f.defaultX, y: f.defaultY });
+        d.furniture.push({
+          uid: newUid(),
+          def: f.id,
+          x: f.defaultX,
+          y: f.defaultY,
+        });
       }
     });
   }
@@ -78,6 +88,7 @@ export class GardenScene extends RoomScene {
   protected afterBuild(): void {
     this.drawHouse();
     const build = createButton(this, 150, GAME_HEIGHT - 80, 'Bygg', () => this.openBuilder(), {
+      layout: 'row',
       icon: 'icon_build',
       emoji: '🎨',
       width: 240,
@@ -91,7 +102,15 @@ export class GardenScene extends RoomScene {
       GAME_HEIGHT - 80,
       'In',
       () => this.scene.start('Home'),
-      { width: 200, height: 110, fontSize: 34, color: 0xffb36b, icon: 'icon_door', emoji: '🚪' },
+      {
+        width: 200,
+        height: 110,
+        fontSize: 34,
+        color: 0xffb36b,
+        layout: 'row',
+        icon: 'icon_door',
+        emoji: '🚪',
+      },
     );
     pin(build).setDepth(40000);
     pin(inside).setDepth(40000);
@@ -103,7 +122,7 @@ export class GardenScene extends RoomScene {
     this.house = container.setDepth(HOUSE_DEPTH);
     // Tap the door to go inside.
     const zone = this.add.zone(door.x, door.y, Math.max(door.w, 110), Math.max(door.h, 110));
-    zone.setInteractive({ useHandCursor: true }).on('pointerup', () => this.scene.start('Home'));
+    zone.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start('Home'));
     container.add(zone);
   }
 
@@ -112,7 +131,12 @@ export class GardenScene extends RoomScene {
   private openBuilder(): void {
     this.deselect();
     this.builder?.destroy();
-    this.tweens.add({ targets: this.cameras.main, scrollX: 0, duration: 300, ease: 'Sine.inOut' });
+    this.tweens.add({
+      targets: this.cameras.main,
+      scrollX: 0,
+      duration: 300,
+      ease: 'Sine.inOut',
+    });
     const panel = this.add.container(0, 0).setDepth(50000);
     this.builder = panel;
     const bg = this.add.graphics();

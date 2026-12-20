@@ -1,5 +1,6 @@
 import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { SaveService, createGymnast } from '../services/SaveService';
+import theme from '../ui/theme.json';
 import { createButton } from '../ui/Button';
 import { GymnastView } from '../ui/GymnastView';
 import { openNameInput } from '../ui/NameInput';
@@ -12,14 +13,20 @@ const VIEW_H = 700;
 const LOOKS_Y = 1065;
 const BUTTONS_Y = 1190;
 
-// The look shown last time, so coming back from Garderob keeps it.
-let shownOccasion = DEFAULT_OCCASION;
-
 // "Mitt lag": the team's selection screen. Choose a gymnast (◀ name ▶), browse her looks (one per
 // occasion: Vardag, Träning, Tävling, Fest, Chill) by tapping a look or swiping her, and "Ändra"
 // opens Garderob for that look. The shown gymnast is the active one (used in Tävlingar).
 export class AvatarEditorScene extends BaseScene {
   private layer?: Phaser.GameObjects.Container;
+
+  // The scene survives editor round trips. Keep navigation out of saved looks.
+  private readonly occasions = new Map<string, string>();
+  private get shownOccasion(): string {
+    return this.occasions.get(SaveService.activeGymnast().id) ?? DEFAULT_OCCASION;
+  }
+  private set shownOccasion(id: string) {
+    this.occasions.set(SaveService.activeGymnast().id, id);
+  }
 
   constructor() {
     super('AvatarEditor');
@@ -55,11 +62,16 @@ export class AvatarEditorScene extends BaseScene {
     if (n > 1) {
       layer.add(
         this.add
-          .text(GAME_WIDTH / 2, 262, `${index + 1} av ${n}`, {
-            fontFamily: FONT,
-            fontSize: '24px',
-            color: COLORS.textMuted,
-          })
+          .text(
+            GAME_WIDTH / 2,
+            262,
+            `${index + 1} av ${n} · ${OCCASIONS.find((o) => o.id === this.shownOccasion)?.name ?? ''}`,
+            {
+              fontFamily: FONT,
+              fontSize: '24px',
+              color: COLORS.textMuted,
+            },
+          )
           .setOrigin(0.5),
       );
       const go = (d: number) => {
@@ -68,7 +80,11 @@ export class AvatarEditorScene extends BaseScene {
         this.build();
       };
       layer.add(createButton(this, 90, 230, '◀', () => go(-1), { width: MIN_TOUCH }));
-      layer.add(createButton(this, GAME_WIDTH - 90, 230, '▶', () => go(1), { width: MIN_TOUCH }));
+      layer.add(
+        createButton(this, GAME_WIDTH - 90, 230, '▶', () => go(1), {
+          width: MIN_TOUCH,
+        }),
+      );
     }
 
     // The gymnast, big, wearing the chosen look. Tap = Ändra; swipe = next/previous look.
@@ -81,7 +97,7 @@ export class AvatarEditorScene extends BaseScene {
       0.18,
     );
     layer.add(glow);
-    const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, shownOccasion);
+    const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, this.shownOccasion);
     view.setSize(420, VIEW_H).setInteractive({ useHandCursor: true });
     let downX: number | undefined;
     view.on('pointerdown', (p: Phaser.Input.Pointer) => (downX = p.x));
@@ -91,53 +107,41 @@ export class AvatarEditorScene extends BaseScene {
       if (Math.abs(dx) > 60) this.stepLook(dx < 0 ? 1 : -1);
       else this.openWardrobe(gymnast.id, 'clothes');
     });
-    void view.play('wave').then(() => view.play('idle'));
+    // Keep the original continuous drawing in the studio, including the neck and shoulders.
     layer.add(view);
 
     // Look cards, one per occasion.
     const w = (GAME_WIDTH - 40) / OCCASIONS.length;
     OCCASIONS.forEach((o, i) => {
-      const selected = o.id === shownOccasion;
+      const selected = o.id === this.shownOccasion;
       const x = 20 + w * (i + 0.5);
-      const c = this.add.container(x, LOOKS_Y);
-      const g = this.add.graphics();
-      g.fillStyle(selected ? COLORS.primary : 0x3a2752, 1).fillRoundedRect(
-        -w / 2 + 5,
-        -60,
-        w - 10,
-        120,
-        26,
+      const c = createButton(
+        this,
+        x,
+        LOOKS_Y,
+        o.name,
+        () => {
+          if (o.id === this.shownOccasion) return;
+          this.shownOccasion = o.id;
+          this.build();
+        },
+        {
+          width: w - 10,
+          height: 120,
+          tone: selected ? 'main' : 'light',
+          fontSize: theme.type.tab,
+        },
       );
-      if (selected)
-        g.lineStyle(5, 0xffffff, 0.9).strokeRoundedRect(-w / 2 + 5, -60, w - 10, 120, 26);
-      const icon = this.add.text(0, -18, o.icon, { fontSize: '40px' }).setOrigin(0.5);
-      const label = this.add
-        .text(0, 34, o.name, {
-          fontFamily: FONT,
-          fontSize: '24px',
-          color: COLORS.text,
-          fontStyle: 'bold',
-        })
-        .setOrigin(0.5);
-      label.setScale(Math.min(1, (w - 20) / label.width));
-      c.add([g, icon, label]);
-      c.setSize(w - 10, 120).setInteractive({ useHandCursor: true });
-      c.on('pointerup', () => {
-        if (o.id === shownOccasion) return;
-        shownOccasion = o.id;
-        this.build();
-      });
       layer.add(c);
     });
 
-    // Actions: Garderob and Smink side by side in the middle, rename and new gymnast as round
-    // icon buttons at the ends.
+    // Keep face and clothing actions separate.
     layer.add(
       createButton(
         this,
         70,
         BUTTONS_Y,
-        '',
+        'Namn',
         () =>
           openNameInput(this, gymnast.name, (newName) => {
             // gymnast is the object inside the save data.
@@ -146,23 +150,28 @@ export class AvatarEditorScene extends BaseScene {
             });
             this.build();
           }),
-        { width: MIN_TOUCH, height: MIN_TOUCH, color: 0x6b5a85, icon: 'icon_pencil', emoji: '✏️' },
+        {
+          width: MIN_TOUCH,
+          height: MIN_TOUCH,
+          color: 0x6b5a85,
+          fontSize: theme.type.tab,
+        },
       ),
     );
     const edit = createButton(
       this,
-      252,
+      253,
       BUTTONS_Y,
       'Garderob',
       () => this.openWardrobe(gymnast.id, 'clothes'),
-      { width: 250, fontSize: 28, icon: 'icon_hanger' },
+      { width: 220, fontSize: 28 },
     );
     layer.add(edit);
     // A gymnast with no saved look yet: Garderob pulses so a new player sees where to dress her.
     if (!Object.keys(gymnast.looks ?? {}).length) {
       const pulse = this.tweens.add({
         targets: edit,
-        scale: 1.08,
+        scale: 1.04,
         duration: 600,
         yoyo: true,
         repeat: -1,
@@ -171,7 +180,7 @@ export class AvatarEditorScene extends BaseScene {
       edit.once('destroy', () => pulse.remove());
     }
     layer.add(
-      createButton(this, 487, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
+      createButton(this, 480, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
         width: 190,
         fontSize: 28,
         color: 0xff6fae,
@@ -179,12 +188,10 @@ export class AvatarEditorScene extends BaseScene {
     );
     if (n < MAX_GYMNASTS) {
       layer.add(
-        createButton(this, GAME_WIDTH - 70, BUTTONS_Y, '', () => this.addGymnast(), {
-          icon: 'icon_plus',
-          emoji: '+',
+        createButton(this, GAME_WIDTH - 70, BUTTONS_Y, 'Ny', () => this.addGymnast(), {
           width: MIN_TOUCH,
           height: MIN_TOUCH,
-          fontSize: 44,
+          fontSize: theme.type.action,
           color: 0x6b5a85,
         }),
       );
@@ -192,8 +199,8 @@ export class AvatarEditorScene extends BaseScene {
   }
 
   private stepLook(d: number): void {
-    const i = OCCASIONS.findIndex((o) => o.id === shownOccasion);
-    shownOccasion = OCCASIONS[(i + d + OCCASIONS.length) % OCCASIONS.length].id;
+    const i = OCCASIONS.findIndex((o) => o.id === this.shownOccasion);
+    this.shownOccasion = OCCASIONS[(i + d + OCCASIONS.length) % OCCASIONS.length].id;
     this.build();
   }
 
@@ -224,6 +231,6 @@ export class AvatarEditorScene extends BaseScene {
   // Garderob opens on the look shown here (Art reads `occasion`; older builds ignore it).
   // Garderob (clothes) and Ansikte (eyes, brows, mouth, hair and Smink) are two modes of Wardrobe.
   private openWardrobe(gymnastId: string, mode: 'clothes' | 'face'): void {
-    this.scene.start('Wardrobe', { gymnastId, occasion: shownOccasion, mode });
+    this.scene.start('Wardrobe', { gymnastId, occasion: this.shownOccasion, mode });
   }
 }

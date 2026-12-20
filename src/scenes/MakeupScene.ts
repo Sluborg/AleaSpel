@@ -1,3 +1,4 @@
+import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
@@ -5,7 +6,8 @@ import { DEFAULT_OCCASION, lookTarget, outfitFor } from '../data/occasions';
 import { BASE_BODY_ID, DEFAULT_TINT, drawOrder, FACE_REGION } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, visibleBox } from '../ui/art';
-import { createButton } from '../ui/Button';
+import theme from '../ui/theme.json';
+import { createButton, paint } from '../ui/Button';
 import { BaseScene } from './BaseScene';
 
 // Sminkbordet: make-up by rubbing. The face fills the screen; she picks a kind of make-up and a
@@ -27,12 +29,12 @@ const TOOLS: Tool[] = [
 const COLOURS = [0xff6fae, 0xff4f7b, 0xff8a3d, 0xffd84d, 0x7ed957, 0x5aa9ff, 0x8f7bff, 0xc77dff];
 const MASTER_W = 1024;
 const MASTER_H = 1536;
-const SCALE = 2.6; // master px -> design px
+const SCALE = 1.99; // master px -> design px
 const FACE_X = GAME_WIDTH / 2;
-const FACE_Y = 540;
-const RUB_STEP = 160; // px of rubbing for one step
+const FACE_Y = 489;
+const RUB_STEP = 32; // px of rubbing for one step
 const STEP = 0.2; // strength added per step
-const PANEL_TOP = 840;
+const PANEL_TOP = 814;
 const VARIANT_W = 120;
 
 interface Layer {
@@ -50,7 +52,11 @@ export class MakeupScene extends BaseScene {
   private tool?: Tool;
   private undo: { layer: string; before: Layer | undefined }[] = [];
   private rubbed = 0;
-  private stroke?: { layer: string; before: Layer | undefined; changed: boolean };
+  private zoomed = false;
+  private faceImages: Phaser.GameObjects.Image[] = [];
+  private softened = new Set<string>();
+
+  private stroke?: { pointer: number; layer: string; before: Layer | undefined; changed: boolean };
   private hint?: Phaser.GameObjects.Text;
   private zoneMark?: Phaser.GameObjects.Graphics;
   private hintBg?: Phaser.GameObjects.Graphics;
@@ -69,6 +75,14 @@ export class MakeupScene extends BaseScene {
     this.layers.clear();
     this.images.clear();
     this.undo = [];
+    this.faceImages = [];
+    this.stroke = undefined;
+    this.zoomed = false;
+    this.colourPage = 0;
+    this.events.once('shutdown', () => {
+      for (const key of this.softened) this.textures.remove(key);
+      this.softened.clear();
+    });
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
     const outfit = outfitFor(this.gymnast, this.occasion);
     // One tool per kind of make-up that has art; worn make-up keeps its item, else the first one.
@@ -101,7 +115,25 @@ export class MakeupScene extends BaseScene {
     this.zoneMark = this.add.graphics().setDepth(15);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.startStroke(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.rub(p));
-    this.input.on('pointerup', () => this.endStroke());
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.endStroke(p));
+    this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => this.endStroke(p));
+    const toggle = () => {
+      const button = createButton(
+        this,
+        605,
+        75,
+        this.zoomed ? 'Hela' : 'Zooma',
+        () => {
+          this.zoomed = !this.zoomed;
+          this.pick(this.tool);
+          button.destroy();
+          toggle();
+        },
+        { width: 190, fontSize: theme.type.action },
+      ).setDepth(30);
+    };
+    toggle();
+
     this.pick(this.tools[0]);
   }
 
@@ -109,10 +141,13 @@ export class MakeupScene extends BaseScene {
   private drawFace(outfit: Record<string, WornItem>): void {
     const cx = FACE_REGION.x + FACE_REGION.w / 2;
     const cy = FACE_REGION.y + FACE_REGION.h / 2;
-    const at = (key: string) =>
-      this.add
+    const at = (key: string) => {
+      const image = this.add
         .image(FACE_X + (MASTER_W / 2 - cx) * SCALE, FACE_Y + (MASTER_H / 2 - cy) * SCALE, key)
         .setScale(SCALE);
+      this.faceImages.push(image);
+      return image;
+    };
     if (this.textures.exists(BASE_BODY_ID)) at(BASE_BODY_ID);
     const worn = Object.entries(outfit).filter(
       ([l, w]) => !this.layers.has(l) && this.textures.exists(w.item),
@@ -120,13 +155,47 @@ export class MakeupScene extends BaseScene {
     const all: [string, WornItem | Layer][] = [...worn, ...this.layers.entries()];
     all.sort(([a, wa], [b, wb]) => drawOrder(a, wa.item) - drawOrder(b, wb.item));
     for (const [layer, w] of all) {
-      const img = at(w.item);
-      if (w.tint !== undefined) img.setTint(w.tint);
+      const img = at(this.layers.has(layer) ? this.softArt(w.item) : w.item);
+      if (w.tint !== undefined) wornTint(img, w.tint);
       if (this.layers.has(layer)) {
         img.setAlpha((w as Layer).amount);
         this.images.set(layer, img);
       }
     }
+  }
+
+  // Soften the alpha edge once per variant. Keep source art and saved item IDs unchanged.
+  private softArt(id: string) {
+    const key = 'makeup-soft/' + id;
+    if (this.softened.has(key)) return key;
+    const source = this.textures.get(id).getSourceImage() as HTMLImageElement;
+    const tex = this.textures.createCanvas(key, source.width, source.height);
+    if (!tex) return id;
+    tex.context.filter = 'blur(1.5px)';
+    tex.context.drawImage(source, 0, 0);
+    tex.refresh();
+    this.softened.add(key);
+    return key;
+  }
+
+  private focus(layer: string) {
+    const b = visibleBox(this, this.layers.get(layer)!.item);
+    const scale = this.zoomed
+      ? Math.min(4, 580 / ((b.right - b.left) * MASTER_W), 330 / ((b.bottom - b.top) * MASTER_H))
+      : SCALE;
+    const cx = this.zoomed
+      ? ((b.left + b.right) * MASTER_W) / 2
+      : FACE_REGION.x + FACE_REGION.w / 2;
+    const cy = this.zoomed
+      ? ((b.top + b.bottom) * MASTER_H) / 2
+      : FACE_REGION.y + FACE_REGION.h / 2;
+    for (const img of this.faceImages)
+      img
+        .setScale(scale)
+        .setPosition(
+          FACE_X + (MASTER_W / 2 - cx) * scale,
+          (this.zoomed ? 430 : FACE_Y) + (MASTER_H / 2 - cy) * scale,
+        );
   }
 
   // The rectangle (design px) where a make-up item is drawn: where she should rub.
@@ -145,6 +214,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private pick(tool: Tool | undefined): void {
+    this.endStroke();
     this.tool = tool;
     this.hint?.setText(tool ? tool.hint : 'Inget smink än');
     const hw = (this.hint?.width ?? 0) + 50;
@@ -155,6 +225,7 @@ export class MakeupScene extends BaseScene {
     this.drawUi();
     if (!tool) return;
     // Show where to rub: a soft blinking outline over the spot.
+    this.focus(tool.layer);
     const z = this.zone(tool.layer);
     this.zoneMark!.clear()
       .lineStyle(6, 0xffffff, 0.9)
@@ -164,6 +235,7 @@ export class MakeupScene extends BaseScene {
     this.tweens.add({ targets: this.zoneMark, alpha: 0, duration: 500, yoyo: true, repeat: 2 });
   }
 
+  private colourPage = 0;
   private drawUi(): void {
     this.ui?.destroy();
     const ui = this.add.container(0, 0).setDepth(30);
@@ -173,8 +245,8 @@ export class MakeupScene extends BaseScene {
       0,
       PANEL_TOP,
       GAME_WIDTH,
-      GAME_HEIGHT - PANEL_TOP + 40,
-      40,
+      GAME_HEIGHT - PANEL_TOP + theme.panelRadius,
+      theme.panelRadius,
     );
     // Taps on the panel are not rubbing.
     const shield = this.add
@@ -188,7 +260,7 @@ export class MakeupScene extends BaseScene {
           width: w - 10,
           height: 110,
           fontSize: 28,
-          color: t === this.tool ? COLORS.primary : 0x6b5a85,
+          tone: t === this.tool ? 'main' : 'light',
         }),
       ),
     );
@@ -198,7 +270,7 @@ export class MakeupScene extends BaseScene {
       const variants = this.variants(this.tool.layer);
       variants.forEach((id, i) => {
         const x = GAME_WIDTH / 2 + (i - (variants.length - 1) / 2) * (VARIANT_W + 12);
-        const y = PANEL_TOP + 165;
+        const y = PANEL_TOP + 174;
         const tile = this.add.graphics();
         tile
           .fillStyle(0xf6e1ea, 1)
@@ -206,35 +278,103 @@ export class MakeupScene extends BaseScene {
           .lineStyle(5, id === cur.item ? COLORS.primary : 0xf6e1ea, 1)
           .strokeRoundedRect(x - VARIANT_W / 2, y - 45, VARIANT_W, 90, 20);
         const pic = artCropped(this, x, y, id, VARIANT_W - 24, 66);
-        pic.setTint(cur.tint ?? DEFAULT_TINT);
-        const hit = this.add.zone(x, y, VARIANT_W, 90).setInteractive({ useHandCursor: true });
+        wornTint(pic, cur.tint ?? DEFAULT_TINT);
+        const hit = this.add
+          .zone(x, y, VARIANT_W, theme.touch)
+          .setInteractive({ useHandCursor: true });
         hit.on('pointerup', () => this.setVariant(id));
         ui.add([tile, pic, hit]);
       });
     }
-    COLOURS.forEach((c, i) => {
-      const x = 60 + i * 86;
-      const dot = this.add.circle(x, PANEL_TOP + 268, 34, c);
-      if (cur?.tint === c) dot.setStrokeStyle(6, 0xffffff);
-      dot.setInteractive({ useHandCursor: true }).on('pointerup', () => this.setColour(c));
-      ui.add(dot);
+    if (cur && this.tool) {
+      const layer = this.tool.layer;
+      ui.add(
+        this.add
+          .graphics()
+          .fillStyle(0xfffbfd, 0.97)
+          .fillRoundedRect(22, 655, 676, 155, theme.panelRadius),
+      );
+      ui.add(
+        this.add
+          .text(360, 676, 'Styrka', {
+            fontFamily: FONT,
+            fontSize: '28px',
+            fontStyle: 'bold',
+            color: theme.plum,
+          })
+          .setOrigin(0.5),
+      );
+      for (let i = 0; i <= 5; i++) {
+        const x = 75 + i * 114,
+          amount = i / 5,
+          chosen = Math.abs(cur.amount - amount) < 0.01;
+        const disc = this.add.circle(
+          x,
+          752,
+          38,
+          chosen ? paint(theme.berry) : paint(theme.lavender),
+        );
+        const label = this.add
+          .text(x, 752, i * 20 + '%', {
+            fontFamily: FONT,
+            fontSize: '23px',
+            fontStyle: 'bold',
+            color: chosen ? theme.white : theme.plum,
+          })
+          .setOrigin(0.5);
+        const hit = this.add
+          .zone(x, 752, theme.touch, theme.touch)
+          .setInteractive()
+          .on('pointerup', () => {
+            if (chosen) return;
+            this.undo.push({ layer, before: { ...cur } });
+            this.apply(layer, { ...cur, amount });
+          });
+        ui.add([disc, label, hit]);
+      }
+    }
+    const swatches = 5;
+    const rowY = PANEL_TOP + 286;
+    COLOURS.slice(this.colourPage * swatches, (this.colourPage + 1) * swatches).forEach((c, i) => {
+      const x = 70 + i * 114;
+      const dot = this.add.circle(x, rowY, 34, c);
+      if (cur?.tint === c) dot.setStrokeStyle(6, paint(theme.white));
+      const hit = this.add
+        .zone(x, rowY, theme.touch, theme.touch)
+        .setInteractive()
+        .on('pointerup', () => this.setColour(c));
+      ui.add([dot, hit]);
     });
+    if (COLOURS.length > swatches)
+      ui.add(
+        createButton(
+          this,
+          644,
+          rowY,
+          'Fler',
+          () => {
+            this.colourPage = (this.colourPage + 1) % Math.ceil(COLOURS.length / swatches);
+            this.drawUi();
+          },
+          { width: theme.touch, fontSize: theme.type.tab, tone: 'light' },
+        ),
+      );
     ui.add(
-      createButton(this, 130, PANEL_TOP + 365, 'Ångra', () => this.doUndo(), {
+      createButton(this, 130, PANEL_TOP + 402, 'Ångra', () => this.doUndo(), {
         width: 220,
         fontSize: 34,
         color: 0x6b5a85,
       }),
     );
     ui.add(
-      createButton(this, 360, PANEL_TOP + 365, 'Sudda', () => this.clearTool(), {
+      createButton(this, 360, PANEL_TOP + 402, 'Sudda', () => this.clearTool(), {
         width: 200,
         fontSize: 34,
         color: 0x6b5a85,
       }),
     );
     ui.add(
-      createButton(this, 590, PANEL_TOP + 365, 'Klar', () => this.save(), {
+      createButton(this, 590, PANEL_TOP + 402, 'Klar', () => this.save(), {
         width: 220,
         fontSize: 38,
       }),
@@ -255,7 +395,7 @@ export class MakeupScene extends BaseScene {
     const cur = this.layers.get(layer)!;
     if (cur.item === id) return;
     this.undo.push({ layer, before: { ...cur } });
-    this.images.get(layer)!.setTexture(id);
+
     // A new shape shows at once, even before any rubbing.
     this.apply(layer, { ...cur, item: id, amount: cur.amount || STEP * 2 });
     this.pick(this.tool);
@@ -265,9 +405,8 @@ export class MakeupScene extends BaseScene {
     if (!this.tool) return;
     const layer = this.tool.layer;
     this.undo.push({ layer, before: { ...this.layers.get(layer)! } });
-    this.layers.get(layer)!.tint = c;
-    this.images.get(layer)!.setTint(c);
-    this.drawUi();
+    const cur = this.layers.get(layer)!;
+    this.apply(layer, { ...cur, tint: c, amount: cur.amount || STEP * 2 });
   }
 
   private clearTool(): void {
@@ -280,15 +419,22 @@ export class MakeupScene extends BaseScene {
   }
 
   private startStroke(p: Phaser.Input.Pointer): void {
-    if (!this.tool || p.y >= PANEL_TOP) return;
+    if (
+      !this.tool ||
+      this.stroke ||
+      p.y >= 655 ||
+      p.y < 210 ||
+      !this.zone(this.tool.layer).contains(p.x, p.y)
+    )
+      return;
     const layer = this.tool.layer;
-    this.stroke = { layer, before: { ...this.layers.get(layer)! }, changed: false };
+    this.stroke = { pointer: p.id, layer, before: { ...this.layers.get(layer)! }, changed: false };
     this.rubbed = 0;
   }
 
   private rub(p: Phaser.Input.Pointer): void {
     const s = this.stroke;
-    if (!s || !p.isDown || s.changed) return; // one step per stroke
+    if (!s || s.pointer !== p.id || !p.isDown || s.changed || p.y >= 655 || p.y < 210) return; // one step per stroke
     if (!this.zone(s.layer).contains(p.x, p.y)) return;
     this.rubbed += Phaser.Math.Distance.Between(p.prevPosition.x, p.prevPosition.y, p.x, p.y);
     if (this.rubbed < RUB_STEP) return;
@@ -300,7 +446,8 @@ export class MakeupScene extends BaseScene {
     this.sparkle(p.x, p.y);
   }
 
-  private endStroke(): void {
+  private endStroke(p?: Phaser.Input.Pointer): void {
+    if (p && this.stroke?.pointer !== p.id) return;
     const s = this.stroke;
     this.stroke = undefined;
     if (s?.changed) this.undo.push({ layer: s.layer, before: s.before });
@@ -308,15 +455,18 @@ export class MakeupScene extends BaseScene {
 
   private doUndo(): void {
     const last = this.undo.pop();
-    if (last?.before) this.apply(last.layer, last.before);
+    if (last?.before) {
+      this.apply(last.layer, last.before);
+      if (last.layer === this.tool?.layer) this.pick(this.tool);
+    }
   }
 
   private apply(layer: string, value: Layer): void {
     this.layers.set(layer, value);
     const img = this.images.get(layer)!;
-    if (img.texture.key !== value.item) img.setTexture(value.item);
+    img.setTexture(this.softArt(value.item));
     img.setAlpha(value.amount);
-    if (value.tint !== undefined) img.setTint(value.tint);
+    if (value.tint !== undefined) wornTint(img, value.tint);
     else img.clearTint();
     this.drawUi();
   }

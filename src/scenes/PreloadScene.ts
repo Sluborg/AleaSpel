@@ -5,7 +5,7 @@ import { PET_SPECIES } from '../data/pets';
 import { coreAssets, queueAssets } from '../services/AssetStream';
 import { PET_SVG_SIZE, petSvg, petTextureKey } from '../ui/petSvg';
 
-// Loads the core art only (see services/AssetStream.ts); the rest streams in the background.
+// Loads the core art only (see services/AssetStream.ts); each destination loads its own art.
 export class PreloadScene extends Phaser.Scene {
   constructor() {
     super('Preload');
@@ -43,7 +43,6 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.scene.launch('AssetStream');
     this.scene.start('MainMenu');
   }
 }

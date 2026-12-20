@@ -3,7 +3,12 @@ import { backdrop } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { ROOM_WORLD_W, RoomScene, pin, type Placeable } from './RoomScene';
 
-const ROOM = { left: 20, top: 160, right: ROOM_WORLD_W - 20, bottom: GAME_HEIGHT - 20 };
+const ROOM = {
+  left: 20,
+  top: 160,
+  right: ROOM_WORLD_W - 20,
+  bottom: GAME_HEIGHT - 20,
+};
 const FLOOR_Y = 620;
 
 // Mina hus: the gymnast's own room. Furniture pieces from the save (free ones, bought ones taken
@@ -37,7 +42,15 @@ export class HomeScene extends RoomScene {
       GAME_HEIGHT - 80,
       'Ute',
       () => this.scene.start('Garden'),
-      { width: 200, height: 110, fontSize: 34, color: 0x9ad97a, icon: 'icon_garden', emoji: '🌳' },
+      {
+        width: 200,
+        height: 110,
+        fontSize: 34,
+        color: 0x9ad97a,
+        layout: 'row',
+        icon: 'icon_garden',
+        emoji: '🌳',
+      },
     );
     pin(out).setDepth(40000);
   }

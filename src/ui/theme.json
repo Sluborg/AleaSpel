@@ -1,0 +1,40 @@
+{
+  "berry": "#BC3475",
+  "plum": "#473261",
+  "pressed": "#902356",
+  "lavender": "#EEE4FA",
+  "paper": "#FFFBFD",
+  "line": "#D7C6EB",
+  "mint": "#287867",
+  "night": "#2B1A3D",
+  "touch": 110,
+  "footer": 168,
+  "white": "#FFFFFF",
+  "shadow": "#371B52",
+  "scrim": "#000000",
+  "accent": "#FF6FAE",
+  "muted": "#C9B8E0",
+  "secondaryKey": "#6B5A85",
+  "successKey": "#4F8A5F",
+  "blush": "#FFEDF5",
+  "wall": "#F3E3C3",
+  "floor": "#C58B5A",
+  "skirting": "#8A5A36",
+  "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+  "type": {
+    "small": 24,
+    "tab": 26,
+    "action": 30,
+    "button": 40,
+    "title": 48
+  },
+  "space": {
+    "gap": 8,
+    "inset": 24,
+    "edge": 40
+  },
+  "panelRadius": 38,
+  "inputRadius": 24,
+  "pillRatio": 0.5,
+  "dragThreshold": 12
+}

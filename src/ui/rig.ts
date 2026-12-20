@@ -1,3 +1,4 @@
+import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { HEAD_LAYERS, LAYER_SKIPS, RIG_PARTS, rigLabelMap, type RigPart } from '../data/rig';
 
@@ -362,7 +363,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         .image(piece.x - p.joint[0], piece.y - p.joint[1], piece.key)
         .setOrigin(0)
         .setScale(1 / res);
-      if (l.tint !== undefined) img.setTint(l.tint);
+      if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
       (l.layer === 'hair_back' ? headBack : c).add(img);
     }

@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Position } from '../services/SaveService';
-import { applyHue, artImage, iconOrEmoji } from '../ui/art';
-import { buttonBackground, createButton } from '../ui/Button';
+import { applyHue, artImage } from '../ui/art';
+import theme from '../ui/theme.json';
+import { paint, createButton } from '../ui/Button';
 import { ScrollList } from '../ui/ScrollList';
 import { BaseScene } from './BaseScene';
 import { furnitureArtKey, furnitureFoot, furnitureShape, furnitureSize } from '../ui/furnitureView';
@@ -36,21 +37,21 @@ export type FurnitureRoom = 'house' | 'clubhouse' | 'garden';
 // Rooms are wider than the screen: drag the floor to look around, like Toca Boca.
 export const ROOM_WORLD_W = GAME_WIDTH * 2;
 
-const TAP_DISTANCE = 36; // a drag shorter than this counts as a tap (fingers wobble on phones)
-const EDGE = 80; // dragging an item this close to the screen edge scrolls the room
-const EDGE_SPEED = 14;
+const TAP_DISTANCE = 9; // a drag shorter than this counts as a tap (fingers wobble on phones)
+const EDGE = 42; // dragging an item this close to the screen edge scrolls the room
+const EDGE_SPEED = 0.42;
 const STANDING = 10000; // depth offset of standing things over flat ones
 // Small pieces (lamps, plants) usually stand on or next to bigger ones: sort them as if they stood
 // this much further forward, so a lamp by the bed is drawn in front of it.
 const SMALL_WIDTH = 120;
 const SMALL_LIFT = 140;
-const BAR_Y = GAME_HEIGHT - 95;
+const BAR_Y = GAME_HEIGHT - theme.footer / 2;
 
 const LAYER_BUTTONS = [
-  { icon: '⏫', art: 'icon_layer_front', label: 'Längst fram', dir: 'front' },
+  { icon: '⏫', art: 'icon_layer_front', label: 'Överst', dir: 'front' },
   { icon: '🔼', art: 'icon_layer_forward', label: 'Fram', dir: 'forward' },
-  { icon: '🔽', art: 'icon_layer_backward', label: 'Bak', dir: 'backward' },
-  { icon: '⏬', art: 'icon_layer_back', label: 'Längst bak', dir: 'back' },
+  { icon: '🔽', art: 'icon_layer_backward', label: 'Bakåt', dir: 'backward' },
+  { icon: '⏬', art: 'icon_layer_back', label: 'Underst', dir: 'back' },
 ] as const;
 type LayerDir = (typeof LAYER_BUTTONS)[number]['dir'];
 
@@ -67,7 +68,13 @@ export abstract class RoomScene extends BaseScene {
   private bar?: Phaser.GameObjects.Container;
   private outline?: Phaser.GameObjects.Graphics;
   private pan?: { x: number; scroll: number; moved: boolean };
-  private arrows: Phaser.GameObjects.Text[] = [];
+  private arrows: Phaser.GameObjects.Container[] = [];
+  private grip?: {
+    pointer: Phaser.Input.Pointer;
+    x: number;
+    y: number;
+    moving: boolean;
+  };
 
   protected abstract bounds(): Bounds;
   protected abstract drawRoom(): void;
@@ -91,42 +98,63 @@ export abstract class RoomScene extends BaseScene {
     this.cameras.main.setBounds(0, 0, ROOM_WORLD_W, GAME_HEIGHT);
     this.cameras.main.setScroll(0, 0);
     this.dragFrom.clear();
+    this.grip = undefined;
     this.dragging = undefined;
     this.selected = undefined;
     this.bar = undefined;
     this.pan = undefined;
     this.drawRoom();
     for (const obj of this.children.list) (obj as Phaser.GameObjects.Image).setDepth?.(-100000);
-    this.addTitle(this.title);
+    const title = this.addTitle(this.title, 79);
+    if (this.furnitureRoom) title.setX(329).setScale(Math.min(1, 345 / title.width));
     this.addBackButton();
     for (const item of [...this.furniturePlaceables(), ...this.placeables()]) this.place(item);
     this.sortByDepth();
     this.outline = this.add.graphics().setDepth(STANDING * 3);
+    if (this.furnitureRoom) {
+      this.add
+        .rectangle(0, GAME_HEIGHT - theme.footer, GAME_WIDTH, theme.footer, paint(theme.lavender))
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(39990);
+      if (this.furnitureRoom === 'house')
+        this.fixedText(228, BAR_Y, 'Tryck för att välja\nDra för att flytta', 28)
+          .setAlign('center')
+          .setColor(theme.plum);
+    }
     this.afterBuild();
     if (this.furnitureRoom) this.addStoreButton();
     // Arrows at the edges: tap to slide most of a screen that way (dragging the floor works too).
     this.arrows = [-1, 1].map((dir) => {
-      const t = this.fixedText(dir < 0 ? 40 : GAME_WIDTH - 40, 700, dir < 0 ? '‹' : '›', 110);
-      t.setAlpha(0.85).setStroke('#3a2a4a', 8);
-      t.setInteractive(
-        new Phaser.Geom.Rectangle(-30, -60, t.width + 60, t.height + 120),
-        Phaser.Geom.Rectangle.Contains,
+      const t = createButton(
+        this,
+        dir < 0 ? 48 : GAME_WIDTH - 48,
+        520,
+        dir < 0 ? '‹' : '›',
+        () => this.slide(dir),
+        { width: 80, height: 96, compact: true, tone: 'light', fontSize: 58 },
       );
-      t.on('pointerup', () => this.slide(dir));
-      return t;
+      return pin(t).setDepth(39000).setAlpha(0.91);
     });
     this.setupInput();
   }
 
-  update(): void {
+  update(_time: number, delta: number): void {
     const cam = this.cameras.main;
-    const p = this.input.activePointer;
-    if (this.dragging && p.isDown) {
-      const dx = p.x < EDGE ? -EDGE_SPEED : p.x > GAME_WIDTH - EDGE ? EDGE_SPEED : 0;
-      const before = cam.scrollX;
-      if (dx) cam.setScroll(Phaser.Math.Clamp(before + dx, 0, ROOM_WORLD_W - GAME_WIDTH), 0);
-      const moved = cam.scrollX - before;
-      if (moved) this.clampInto(this.dragging, this.dragging.x + moved, this.dragging.y);
+    const grip = this.grip;
+    if (this.dragging && grip?.moving && grip.pointer.isDown) {
+      const p = grip.pointer;
+      const dir = p.x < EDGE ? -1 : p.x > GAME_WIDTH - EDGE ? 1 : 0;
+      if (dir)
+        cam.setScroll(
+          Phaser.Math.Clamp(
+            cam.scrollX + dir * EDGE_SPEED * Math.min(33, delta),
+            0,
+            ROOM_WORLD_W - GAME_WIDTH,
+          ),
+          0,
+        );
+      this.positionAtPointer(this.dragging, p);
     }
     this.arrows[0]?.setVisible(cam.scrollX > 4);
     this.arrows[1]?.setVisible(cam.scrollX < ROOM_WORLD_W - GAME_WIDTH - 4);
@@ -143,7 +171,12 @@ export abstract class RoomScene extends BaseScene {
     const cam = this.cameras.main;
     const max = ROOM_WORLD_W - GAME_WIDTH;
     const to = Phaser.Math.Clamp(cam.scrollX + dir * GAME_WIDTH * 0.8, 0, max);
-    this.tweens.add({ targets: cam, scrollX: to, duration: 350, ease: 'Sine.inOut' });
+    this.tweens.add({
+      targets: cam,
+      scrollX: to,
+      duration: 350,
+      ease: 'Sine.inOut',
+    });
   }
 
   private setupInput(): void {
@@ -151,7 +184,8 @@ export abstract class RoomScene extends BaseScene {
     this.input.on(
       'pointerdown',
       (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-        if (over.length) return;
+        if (over.length || this.dragging) return;
+        this.tweens.killTweensOf(cam);
         this.pan = { x: p.x, scroll: cam.scrollX, moved: false };
       },
     );
@@ -165,24 +199,32 @@ export abstract class RoomScene extends BaseScene {
       this.pan = undefined;
     });
 
-    this.input.on('dragstart', (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => {
+    this.input.on('dragstart', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => {
+      if (this.dragging) return;
+      this.pan = undefined;
+      this.tweens.killTweensOf(cam);
+      this.tweens.killTweensOf(obj);
+      this.grip = {
+        pointer: p,
+        x: obj.x - cam.scrollX - p.x,
+        y: obj.y - p.y,
+        moving: false,
+      };
       this.dragFrom.set(obj.getData('id') as string, { x: obj.x, y: obj.y });
       this.dragging = obj;
-      obj.setScale(1.06).setDepth(STANDING * 2);
-    });
-    this.input.on(
-      'drag',
-      (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container, x: number, y: number) =>
-        this.clampInto(obj, x, y),
-    );
-    this.input.on('dragend', (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => {
-      this.dragging = undefined;
       obj.setScale(1);
+    });
+    this.input.on('drag', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) =>
+      this.positionAtPointer(obj, p),
+    );
+    this.input.on('dragend', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => {
+      if (obj !== this.dragging || this.grip?.pointer !== p) return;
+      this.positionAtPointer(obj, p);
+      const moving = this.grip.moving;
+      this.grip = undefined;
+      this.dragging = undefined;
       const id = obj.getData('id') as string;
-      const from = this.dragFrom.get(id);
-      const moved = from ? Phaser.Math.Distance.Between(from.x, from.y, obj.x, obj.y) : 0;
-      if (moved < TAP_DISTANCE) {
-        if (from) obj.setPosition(from.x, from.y);
+      if (!moving) {
         this.sortByDepth();
         const onTap = obj.getData('onTap') as (() => void) | undefined;
         if (onTap) onTap();
@@ -192,21 +234,43 @@ export abstract class RoomScene extends BaseScene {
         }
         return;
       }
-      obj.setData('z', undefined); // dragged: sort by where it stands again
+      // Manual depth survives moves until Auto is chosen.
       this.sortByDepth();
       const pos = { x: Math.round(obj.x), y: Math.round(obj.y) };
-      if (id.startsWith('furn:'))
-        this.saveFurniture(id.slice(5), (f) => Object.assign(f, pos, { z: undefined }));
+      if (id.startsWith('furn:')) this.saveFurniture(id.slice(5), (f) => Object.assign(f, pos));
       else this.savePosition(id, pos);
       if (this.selected === obj) this.drawOutline(obj);
     });
+  }
+
+  private positionAtPointer(obj: Phaser.GameObjects.Container, p: Phaser.Input.Pointer) {
+    const grip = this.grip;
+    if (!grip || this.dragging !== obj || p !== grip.pointer) return;
+    const x = p.x + this.cameras.main.scrollX + grip.x,
+      y = p.y + grip.y;
+    if (!grip.moving) {
+      const start = this.dragFrom.get(obj.getData('id'))!;
+      if (Math.hypot(x - start.x, y - start.y) < TAP_DISTANCE) return;
+      grip.moving = true;
+      if (this.selected !== obj) this.select(undefined);
+      obj.setDepth(STANDING * 2);
+    }
+    this.clampInto(obj, x, y);
   }
 
   private clampInto(obj: Phaser.GameObjects.Container, x: number, y: number): void {
     const b = this.bounds();
     obj.setPosition(
       Phaser.Math.Clamp(x, b.left + obj.width / 2, b.right - obj.width / 2),
-      Phaser.Math.Clamp(y, b.top + obj.height / 2, b.bottom - obj.height / 2),
+      Phaser.Math.Clamp(
+        y,
+        b.top + obj.height / 2,
+        Math.max(
+          b.top + obj.height / 2,
+          (this.furnitureRoom ? Math.min(b.bottom, GAME_HEIGHT - theme.footer - 8) : b.bottom) -
+            obj.height / 2,
+        ),
+      ),
     );
   }
 
@@ -223,12 +287,20 @@ export abstract class RoomScene extends BaseScene {
       selectable: item.id.startsWith('furn:'),
       def: item.def,
     });
-    container.setInteractive({ draggable: true, useHandCursor: true });
+    if (this.furnitureRoom) this.clampInto(container, item.x, item.y);
+    const w = Math.max(110, item.width),
+      h = Math.max(110, item.height);
+    container.setInteractive({
+      draggable: true,
+      useHandCursor: true,
+      hitArea: new Phaser.Geom.Rectangle((item.width - w) / 2, (item.height - h) / 2, w, h),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+    });
     return container;
   }
 
   // Standing things lower on screen are drawn in front; flat things (rugs, wall items) are
-  // always behind them. A manual layer (`z`) wins until the item is dragged again.
+  // always behind them. A manual layer (`z`) wins until the player selects Auto.
   private autoDepth(obj: Phaser.GameObjects.Container): number {
     return (
       (obj.getData('flat') ? 0 : STANDING) +
@@ -272,14 +344,42 @@ export abstract class RoomScene extends BaseScene {
       .setScrollFactor(0)
       .setDepth(STANDING * 4 + 10); // above the room's own bottom buttons (Ute, Fest, Bygg)
     const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 0.92).fillRoundedRect(10, BAR_Y - 80, GAME_WIDTH - 20, 160, 30);
+    bg.fillStyle(paint(theme.lavender)).fillRect(
+      0,
+      GAME_HEIGHT - theme.footer,
+      GAME_WIDTH,
+      theme.footer,
+    );
     // Taps on the bar never fall through to buttons hidden under it.
-    const shield = this.add.zone(GAME_WIDTH / 2, BAR_Y, GAME_WIDTH - 20, 160).setInteractive();
+    const shield = this.add.zone(GAME_WIDTH / 2, BAR_Y, GAME_WIDTH, theme.footer).setInteractive();
     bar.add([shield, bg]);
     const buttons = [
-      ...LAYER_BUTTONS.map((b) => ({ ...b, run: () => this.layer(obj, b.dir) })),
+      ...LAYER_BUTTONS.map((b) => ({
+        ...b,
+        run: () => this.layer(obj, b.dir),
+      })),
+      {
+        icon: '↕',
+        art: '',
+        label: 'Auto',
+        run: () => {
+          obj.setData('z', undefined);
+          this.saveFurniture((obj.getData('id') as string).slice(5), (f) => {
+            f.z = undefined;
+          });
+          this.sortByDepth();
+          this.select(obj);
+        },
+      },
       ...(this.furnitureRoom
-        ? [{ icon: '📦', art: 'icon_storage', label: 'Lådan', run: () => this.store(obj) }]
+        ? [
+            {
+              icon: '📦',
+              art: 'icon_storage',
+              label: 'Lådan',
+              run: () => this.store(obj),
+            },
+          ]
         : []),
     ];
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
@@ -292,8 +392,18 @@ export abstract class RoomScene extends BaseScene {
         }),
       );
     }
-    const step = (GAME_WIDTH - 40) / buttons.length;
-    buttons.forEach((b, i) => bar.add(this.iconButton(30 + step * (i + 0.5), BAR_Y, step - 10, b)));
+    const step = (GAME_WIDTH - 12) / buttons.length;
+    buttons.forEach((b, i) =>
+      bar.add(
+        this.iconButton(
+          6 + step * (i + 0.5),
+          BAR_Y,
+          step - 8,
+          b,
+          b.label === 'Auto' && obj.getData('z') === undefined,
+        ),
+      ),
+    );
     this.bar = pin(bar);
   }
 
@@ -302,48 +412,30 @@ export abstract class RoomScene extends BaseScene {
     y: number,
     w: number,
     b: { icon: string; art?: string; label: string; run: () => void },
-  ): Phaser.GameObjects.Container {
-    const c = this.add.container(x, y);
-    // UI kit art (ui_button_round, tinted) like createButton, drawn shape as fallback.
-    const bg = buttonBackground(this, w, 132);
-    bg.paint(0x6b5a85);
-    const g = bg.object;
-    const icon = iconOrEmoji(this, 0, -18, b.art, b.icon, 58);
-    // Near-square buttons use the round art (see buttonBackground): a smaller label, shrunk
-    // further if needed, so it stays inside the circle.
-    const round = w <= 132 * 1.15;
-    const label = this.add
-      .text(0, round ? 34 : 38, b.label, {
-        fontFamily: FONT,
-        fontSize: round ? '17px' : '20px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    if (round) label.setScale(Math.min(1, (w * 0.72) / label.width));
-    c.add([g, icon, label]);
-    c.setSize(w, 132).setInteractive({ useHandCursor: true });
-    c.on('pointerdown', () => {
-      c.setScale(0.94);
-      bg.paint(0x54466b);
+    active = false,
+  ) {
+    return createButton(this, x, y, b.label, b.run, {
+      width: w,
+      height: 124,
+      layout: 'stack',
+      icon: b.art,
+      emoji: b.icon,
+      fontSize: b.art ? 22 : 26,
+      tone: active ? 'main' : 'light',
     });
-    c.on('pointerout', () => {
-      c.setScale(1);
-      bg.paint(0x6b5a85);
-    });
-    c.on('pointerup', () => {
-      c.setScale(1);
-      bg.paint(0x6b5a85);
-      b.run();
-    });
-    return c;
   }
 
   // A tapped piece with a `reaction` wobbles and lets a few emojis float up.
   private react(obj: Phaser.GameObjects.Container): void {
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
     if (!def?.reaction) return;
-    this.tweens.add({ targets: obj, scaleX: 1.08, scaleY: 0.92, duration: 90, yoyo: true });
+    this.tweens.add({
+      targets: obj,
+      scaleX: 1.08,
+      scaleY: 0.92,
+      duration: 90,
+      yoyo: true,
+    });
     for (let i = 0; i < 4; i++) {
       const t = this.add
         .text(
@@ -405,6 +497,7 @@ export abstract class RoomScene extends BaseScene {
     }
     obj.setData('z', z);
     this.sortByDepth();
+    this.select(obj);
     const id = obj.getData('id') as string;
     if (id.startsWith('furn:')) this.saveFurniture(id.slice(5), (f) => (f.z = z));
     this.tweens.add({ targets: obj, scale: 1.08, duration: 90, yoyo: true });
@@ -454,6 +547,7 @@ export abstract class RoomScene extends BaseScene {
       f.z = undefined;
     });
     this.select(undefined);
+    obj.disableInteractive();
     this.tweens.add({
       targets: obj,
       scale: 0.2,
@@ -466,11 +560,13 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private addStoreButton(): void {
-    const c = this.iconButton(GAME_WIDTH - 75, 85, 110, {
-      icon: '📦',
-      art: 'icon_storage',
-      label: 'Lådan',
-      run: () => this.openStore(),
+    const c = createButton(this, GAME_WIDTH - 104, 79, 'Lådan', () => this.openStore(), {
+      width: 184,
+      height: 106,
+      icon: 'icon_storage',
+      layout: 'row',
+      tone: 'light',
+      fontSize: 30,
     });
     pin(c).setDepth(STANDING * 4);
   }
@@ -484,8 +580,8 @@ export abstract class RoomScene extends BaseScene {
     const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.5).setOrigin(0);
     shade.setInteractive(); // swallow taps behind the panel
     const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1060, 36);
-    const title = this.fixedText(GAME_WIDTH / 2, 215, 'Lådan', 52);
+    bg.fillStyle(paint(theme.lavender), 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1060, 36);
+    const title = this.fixedText(GAME_WIDTH / 2, 230, 'Lådan', 48).setColor(theme.plum);
     modal.add([shade, bg, title]);
 
     const defs = new Map(this.roomDefs().map((d) => [d.id, d]));
@@ -501,9 +597,14 @@ export abstract class RoomScene extends BaseScene {
     let list: ScrollList | undefined;
     if (!groups.length) {
       modal.add(
-        this.fixedText(GAME_WIDTH / 2, 560, 'Lådan är tom.\nKöp saker i Butiken!', 36).setAlign(
-          'center',
-        ),
+        this.fixedText(
+          GAME_WIDTH / 2,
+          560,
+          'Lådan är tom.\nVälj en sak i rummet och\ntryck på Lådan för att lägga\nundan den här.',
+          32,
+        )
+          .setColor(theme.plum)
+          .setAlign('center'),
       );
     } else {
       list = new ScrollList(this, 280, 1060);
@@ -515,7 +616,13 @@ export abstract class RoomScene extends BaseScene {
         const y = 20 + Math.floor(i / 2) * (tileH + 24) + tileH / 2;
         const c = this.add.container(x, y);
         const tg = this.add.graphics();
-        tg.fillStyle(0xf6e7d2, 1).fillRoundedRect(-tileW / 2, -tileH / 2, tileW, tileH, 26);
+        tg.fillStyle(paint(theme.paper), 1).fillRoundedRect(
+          -tileW / 2,
+          -tileH / 2,
+          tileW,
+          tileH,
+          26,
+        );
         c.add(tg);
         const key = furnitureArtKey(this, g.def);
         c.add(
@@ -532,7 +639,7 @@ export abstract class RoomScene extends BaseScene {
               {
                 fontFamily: FONT,
                 fontSize: '28px',
-                color: '#6b4a55',
+                color: theme.plum,
                 fontStyle: 'bold',
               },
             )
@@ -555,7 +662,10 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private makeCloseButton(onClose: () => void): Phaser.GameObjects.Container {
-    return this.iconButton(GAME_WIDTH - 110, 215, 110, { icon: '✕', label: 'Stäng', run: onClose });
+    return createButton(this, GAME_WIDTH - 127, 230, 'Stäng', onClose, {
+      width: 155,
+      fontSize: 30,
+    });
   }
 
   // Take a piece out of the Förråd and put it on the floor in the middle of the view.
@@ -583,7 +693,12 @@ export abstract class RoomScene extends BaseScene {
     });
     this.sortByDepth();
     obj.setScale(0.3);
-    this.tweens.add({ targets: obj, scale: 1, duration: 300, ease: 'Back.out' });
+    this.tweens.add({
+      targets: obj,
+      scale: 1,
+      duration: 300,
+      ease: 'Back.out',
+    });
     this.select(obj);
   }
 

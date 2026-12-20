@@ -14,7 +14,12 @@ const GYM_DOOR = 'ext_door_1';
 const DOOR_X_IN = 140; // door centre, from the room's right edge
 const DOOR_H = 300; // visible door height
 
-const ROOM = { left: 20, top: 250, right: ROOM_WORLD_W - 20, bottom: GAME_HEIGHT - 20 };
+const ROOM = {
+  left: 20,
+  top: 250,
+  right: ROOM_WORLD_W - 20,
+  bottom: GAME_HEIGHT - 20,
+};
 const FLOOR_Y = 700;
 const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecies.roomSize)
 const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
@@ -79,6 +84,7 @@ export class ClubhouseScene extends RoomScene {
         height: 110,
         fontSize: 34,
         color: unlocked ? 0xb06bff : 0x6b5a85,
+        layout: 'row',
         icon: unlocked ? 'icon_party' : 'icon_lock',
         emoji: unlocked ? '🎉' : '🔒',
       },
@@ -103,7 +109,7 @@ export class ClubhouseScene extends RoomScene {
     const door = this.add
       .zone(ROOM.right - DOOR_X_IN, FLOOR_Y - DOOR_H / 2, 200, DOOR_H)
       .setInteractive({ useHandCursor: true });
-    door.on('pointerup', () => this.scene.start('Gym'));
+    door.on('pointerdown', () => this.scene.start('Gym'));
 
     // No pet yet: a fixed button in the bottom bar (left of Fest), off the floor so furniture
     // never covers it.
