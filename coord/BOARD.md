@@ -41,6 +41,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-407 | Astra  | Playtest: designer colour placement, pink default           | Done        | -            | `astra/T-407-colour`         |
 | T-408 | Astra  | Playtest: main menu, remove star hunt (D-111), shadows, art | Done        | -            | `astra/T-408-menu-polish`    |
 | T-409 | Astra  | Playtest: main menu background (paths) looks cheap, redo    | Ready       | -            | `astra/T-409-menu-art`       |
+| T-500 | Astra  | Juldagar: Christmas event pack (art + data rows)            | Ready       | T-501        | `astra/T-500-juldagar`       |
+| T-501 | Lead   | Events: date-limited items in Butiken and Daglig present    | In progress | -            | `lead/T-501-events`          |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog     | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog     | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog     | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -237,6 +239,39 @@ without Lead).
   with license and source. Must fill tall screens (draw past the edges, see issue #58).
 - **Acceptance:** Stefan approves a 412x915 screenshot; pieces look like they stand in the
   picture; no errors.
+
+### T-500 Juldagar, Christmas event (Astra)
+
+- **Why:** Alea wants events with new cute things; it is 20 December. Ship by 22 December.
+- **Scope:** about 10 to 14 new items with Christmas art, same style as existing art:
+  - Wardrobe: jultröja (tops), luciaklänning (onepiece), tomteluva (head acc), röda skor or
+    snökängor (shoes), vantar or halsduk (neck/wrist). Follow docs/asset-spec.md, registered to
+    the master, `npm run validate:art` 0 errors.
+  - Furniture (Mina hus): julgran, pepparkakshus, adventsljusstake, hängande stjärna, julklappar.
+  - Data rows: wardrobe items in `src/data/wardrobe.ts`, furniture rows in `src/data/furniture.ts`
+    (sizes per the scale comment at the top), prices in `src/data/shop.ts` (`CLOTHES_PRICES`,
+    furniture prices), and the event in `src/data/events.ts` (see T-501): list every item id in
+    the `jul2026` event's `items`. About a third of them as Daglig present gifts only.
+  - Main menu: light snow or a small Christmas touch while `isEventActive('jul2026')`.
+- **Rules:** manifest entries with license and source; no `SaveData` change; touch furniture.ts
+  and shop.ts only by adding rows (Lead files).
+- **Acceptance:** with the date inside the event, every item is buyable or giftable and shows
+  correctly (wardrobe on the gymnast, furniture in Mina hus); outside the dates they are hidden
+  from Butiken and gifts but stay with whoever owns them. Screenshots at 412x915.
+
+### T-501 Events (Lead)
+
+- **Scope:** `src/data/events.ts`: `EVENTS = [{ id, name, from, to, items }]` and
+  `isEventActive(id, date?)`, `isItemAvailable(itemId, date?)`. Butiken and Daglig present skip
+  items that belong to an event that is not active. Owned items are never taken away.
+- **Acceptance:** unit-checked by date; Butiken shows an event label on its items.
+
+### T-080 New paid clothes (Astra, after T-500)
+
+- **Scope:** 12 to 15 new paid wardrobe items: 3 tops, 3 bottoms (pants, skirts), 3 dresses,
+  2 jackets, 2 shoes, 1 to 2 bags. Asset-spec, validate:art, prices in `CLOTHES_PRICES`.
+- **Acceptance:** each Butiken chip has several items; each item looks clean on the gymnast,
+  also with D-112 (pants under a dress).
 
 ## Phase 1: foundations (Lead)
 
