@@ -32,7 +32,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-130 | Lead   | Performance: per-scene loading (playtest: slow Gift scene)  | Ready       | -            | `lead/T-130-scene-assets`    |
 | T-410 | Lead   | Fullscreen without bands, finger hint in rooms (#57)        | Review      | -            | `lead/T-410-fullscreen`      |
 | T-150 | Lead   | Version label back on the main menu (#52, #53)              | Done        | -            | `lead/T-150-version-label`   |
-| T-400 | Lead   | Playtest: placement resets on every start (phone only)      | In progress | -            | `lead/T-400-save-persist`    |
+| T-400 | Lead   | Playtest: placement resets on every start (phone only)      | Done        | -            | `lead/T-400-save-persist`    |
 | T-402 | Astra  | Playtest: pants and dress together, no clipping (D-112)     | Done        | -            | `astra/T-402-pants-dress`    |
 | T-403 | Lead   | Playtest: Butiken sells too little (shoes etc.)             | Ready       | -            | `lead/T-403-shop-stock`      |
 | T-404 | Motion | Playtest: white cut-out edges around the head               | Ready       | -            | `motion/T-404-head-fringe`   |
