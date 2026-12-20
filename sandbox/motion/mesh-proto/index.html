@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>AleaSpel · T-051 2D Skinned Mesh Prototype</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #231433;
+        color: #fff6fc;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        overflow: hidden;
+      }
+      .shell {
+        width: 100%;
+        max-width: 412px;
+        height: 100dvh;
+        max-height: 915px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        background: #2b1a3d;
+        box-shadow: 0 0 32px rgba(0, 0, 0, 0.45);
+      }
+      header {
+        padding: 10px 12px 6px;
+        background: #231433;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      h1 {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 600;
+        background: #ff5fa8;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      #metrics {
+        margin-top: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        font-size: 11px;
+        color: #d8c6ee;
+        font-variant-numeric: tabular-nums;
+      }
+      #metrics b {
+        color: #fff;
+      }
+      #pose-desc {
+        margin-top: 4px;
+        font-size: 11px;
+        color: #b7a2d2;
+        min-height: 15px;
+      }
+      #stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+      .controls {
+        padding: 8px 10px 12px;
+        background: #231433;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .pose-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      button.pill {
+        flex: 1 1 auto;
+        min-height: 36px;
+        padding: 6px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        background: #3d2857;
+        color: #f7ebff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition:
+          background 0.12s ease,
+          border-color 0.12s ease;
+      }
+      button.pill.small {
+        min-height: 32px;
+        font-size: 11.5px;
+        padding: 4px 6px;
+      }
+      button.pill.active {
+        background: #ff5fa8;
+        border-color: #ff9bc8;
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <h1>
+          <span>T-051 · 2D Skinned Mesh</span>
+          <span class="badge">14-bone · Sandbox</span>
+        </h1>
+        <div id="metrics">Loading assets…</div>
+        <div id="pose-desc"></div>
+      </header>
+      <div id="stage"></div>
+      <section class="controls" aria-label="Prototype controls">
+        <div class="row">
+          <button id="btn-bare" class="pill small" type="button">Bare</button>
+          <button id="btn-dressed" class="pill small" type="button">Dressed</button>
+          <button id="btn-angle" class="pill small" type="button">2D-DQS</button>
+          <button id="btn-lbs" class="pill small" type="button">LBS</button>
+          <button id="btn-wire" class="pill small" type="button">Wire</button>
+          <button id="btn-freeze" class="pill small" type="button">Peak</button>
+          <button id="btn-save" class="pill small" type="button">PNG</button>
+        </div>
+        <div id="pose-grid" class="pose-grid"></div>
+      </section>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
