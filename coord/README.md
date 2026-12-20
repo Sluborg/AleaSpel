@@ -44,6 +44,14 @@ When Stefan (or anyone) says **`go`** to an agent, the agent does this, in order
    Put the PR link and "ready for review" in the report.
 7. **Stop.** Lead reviews, merges, and moves the task on `BOARD.md`.
 
+## Waking an agent
+
+| Agent  | How it is started                                                                |
+| ------ | -------------------------------------------------------------------------------- |
+| Astra  | Lead comments `go` on draft PR #42 "Astra wake" (Sluborg account); never merged  |
+| Motion | Manual: Lead tells Stefan in chat "start Motion", Stefan starts Gemini with `go` |
+| Lead   | A comment on draft PR #3 "AleaSpel Lead wake", or Stefan in chat                 |
+
 ## Branches
 
 | Branch            | Who writes                        | Purpose                                                               |
