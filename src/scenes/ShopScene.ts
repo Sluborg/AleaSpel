@@ -1,7 +1,14 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
-import { isNew, SHOP_TABS, shopItems, type ShopItem, type ShopKind } from '../data/shop';
+import {
+  CLOTHES_GROUPS,
+  isNew,
+  SHOP_TABS,
+  shopItems,
+  type ShopItem,
+  type ShopKind,
+} from '../data/shop';
 import { FURNITURE } from '../data/furniture';
 import { localDate, newUid, SaveService } from '../services/SaveService';
 import { furnitureArtKey } from '../ui/furnitureView';
@@ -27,10 +34,15 @@ function placeOf(item: ShopItem): { icon: string; place: string } {
 }
 const TILE_GAP = 14;
 const LIST_TOP = 350;
+// Kläder filter chips (Skor, Väskor, ...): rows below the tabs, at most CHIPS_PER_ROW a row.
+const CHIP_Y = 395;
+const CHIP_ROW = 120;
+const CHIPS_PER_ROW = 5;
 
 // Butiken: spend medals on furniture (and clothes, when Visuals adds priced items).
 export class ShopScene extends BaseScene {
   private tab: ShopKind = 'furniture';
+  private group = 0; // index in CLOTHES_GROUPS (Kläder tab)
   private layer?: Phaser.GameObjects.Container;
   private list?: ScrollList;
   private medalText?: Phaser.GameObjects.Container;
@@ -48,7 +60,8 @@ export class ShopScene extends BaseScene {
 
   private build(): void {
     this.layer?.destroy();
-    this.list?.content.destroy();
+    this.list?.destroy();
+    this.list = undefined;
     this.layer = this.add.container(0, 0);
     const save = SaveService.get();
     this.medalText?.destroy();
@@ -69,6 +82,7 @@ export class ShopScene extends BaseScene {
           t.label,
           () => {
             this.tab = t.kind;
+            this.group = 0;
             this.build();
           },
           {
@@ -81,9 +95,16 @@ export class ShopScene extends BaseScene {
       );
     });
 
-    const items = shopItems(
+    let items = shopItems(
       this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined,
     ).filter((i) => i.kind === this.tab);
+    let listTop = LIST_TOP;
+    if (this.tab === 'clothes' && items.length) {
+      const rows = this.chips(items);
+      listTop = CHIP_Y + rows * CHIP_ROW - CHIP_ROW / 2 + 10;
+      const cats = CLOTHES_GROUPS[this.group]?.categories;
+      if (cats) items = items.filter((i) => cats.includes(i.category ?? ''));
+    }
     if (!items.length) {
       this.layer.add(
         this.add
@@ -96,13 +117,45 @@ export class ShopScene extends BaseScene {
       );
       return;
     }
-    this.list = new ScrollList(this, LIST_TOP, GAME_HEIGHT - 20);
+    this.list = new ScrollList(this, listTop, GAME_HEIGHT - 20);
     items.forEach((item, i) => {
       const x = GAME_WIDTH / 2 + ((i % COLS) - (COLS - 1) / 2) * (TILE_W + TILE_GAP);
       const y = 20 + Math.floor(i / COLS) * (TILE_H + TILE_GAP) + TILE_H / 2;
       this.list!.content.add(this.tile(x, y, item, this.count(item), save.medals));
     });
     this.list.setContentHeight(20 + Math.ceil(items.length / COLS) * (TILE_H + TILE_GAP) + 20);
+  }
+
+  // Kläder chips: 'Alla' plus every group with something for sale. Returns the number of rows.
+  private chips(items: ShopItem[]): number {
+    const shown = CLOTHES_GROUPS.map((g, i) => ({ g, i })).filter(
+      ({ g }) => !g.categories || items.some((it) => g.categories!.includes(it.category ?? '')),
+    );
+    if (!shown.some(({ i }) => i === this.group)) this.group = 0;
+    const rows = Math.ceil(shown.length / CHIPS_PER_ROW);
+    shown.forEach(({ g, i }, n) => {
+      const row = Math.floor(n / CHIPS_PER_ROW);
+      const inRow = Math.min(CHIPS_PER_ROW, shown.length - row * CHIPS_PER_ROW);
+      const x = GAME_WIDTH / 2 + ((n % CHIPS_PER_ROW) - (inRow - 1) / 2) * 134;
+      this.layer!.add(
+        createButton(
+          this,
+          x,
+          CHIP_Y + row * CHIP_ROW,
+          g.label,
+          () => {
+            this.group = i;
+            this.build();
+          },
+          {
+            width: 126,
+            fontSize: 26,
+            tone: i === this.group ? 'main' : 'light',
+          },
+        ),
+      );
+    });
+    return rows;
   }
 
   // Furniture can be bought again and again (it goes to the Förråd); clothes once.

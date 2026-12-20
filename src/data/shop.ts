@@ -18,6 +18,7 @@ export interface ShopItem {
   art?: string; // manifest id for the tile picture
   hue?: number;
   release?: string; // YYYY-MM-DD: hidden before, marked NY! for NEW_DAYS after
+  category?: string; // clothes: the wardrobe category (for the Kläder chips)
 }
 
 // Veckans nyheter: a row with `release` stays out of Butiken (and the gifts) until that day and is
@@ -42,11 +43,17 @@ export const SHOP_TABS: { kind: ShopKind; label: string; art: string }[] = [
   { kind: 'clothes', label: 'Kläder', art: 'icon_tab_clothes' },
 ];
 
-// Clothes for sale: manifest id -> price and Swedish name. Free clothes are not listed.
-export const CLOTHES_PRICES: Record<
-  string,
-  { name: string; price: number; icon: string; release?: string }
-> = {
+// Clothes rows: manifest id -> price and Swedish name. A wardrobe item without a row is a free
+// starter; every row is sold in Butiken (so nothing paid is out of reach). `gift: true` rows are
+// also Daglig present surprises.
+export interface ClothesRow {
+  name: string;
+  price: number;
+  icon: string;
+  release?: string;
+  gift?: boolean;
+}
+export const CLOTHES_PRICES: Record<string, ClothesRow> = {
   // Art batch B30/B31 (row 170). The first five come at once, then three a week (Veckans nyheter).
   shoes_sneakers: { name: 'Sneakers', price: 6, icon: '👟' },
   shoes_ballet: { name: 'Ballerinaskor', price: 6, icon: '🩰' },
@@ -59,20 +66,47 @@ export const CLOTHES_PRICES: Record<
   shoes_gym: { name: 'Gympaskor', price: 4, icon: '👟', release: '2026-10-18' },
   hat_beanie: { name: 'Mössa', price: 7, icon: '🧢', release: '2026-10-18' },
   necklace_heart: { name: 'Hjärthalsband', price: 6, icon: '📿', release: '2026-10-18' },
+  // Were gift-only; sold too since T-403 (playtest: "dåligt utbud, t.ex. skor"), a bit dearer.
+  shoes_boots: { name: 'Glitterboots', price: 10, icon: '👢', gift: true },
+  headband_bunny: { name: 'Kanindiadem', price: 9, icon: '🐰', gift: true },
+  socks_frill: { name: 'Volangstrumpor', price: 6, icon: '🧦', gift: true },
+  clip_star: { name: 'Stjärnspänne', price: 6, icon: '⭐', gift: true },
+  bracelet_beads: { name: 'Pärlarmband', price: 7, icon: '📿', gift: true },
 };
 
-// Clothes that only come in Daglig present (never in Butiken).
-export const GIFT_CLOTHES: Record<string, { name: string; icon: string; release?: string }> = {
-  shoes_boots: { name: 'Glitterboots', icon: '👢' },
-  headband_bunny: { name: 'Kanindiadem', icon: '🐰' },
-  socks_frill: { name: 'Volangstrumpor', icon: '🧦' },
-  clip_star: { name: 'Stjärnspänne', icon: '⭐' },
-  bracelet_beads: { name: 'Pärlarmband', icon: '📿' },
-};
+// Clothes that can also come as a Daglig present surprise.
+export const GIFT_CLOTHES: Record<string, ClothesRow> = Object.fromEntries(
+  Object.entries(CLOTHES_PRICES).filter(([, c]) => c.gift),
+);
+
+// Filter chips in the Kläder tab, by wardrobe category. Chips without items are hidden; 'Alla'
+// (no categories) lists everything, grouped in this order so shoes come first.
+export interface ClothesGroup {
+  label: string;
+  categories?: string[];
+}
+export const CLOTHES_GROUPS: ClothesGroup[] = [
+  { label: 'Alla' },
+  { label: 'Skor', categories: ['shoes'] },
+  { label: 'Väskor', categories: ['acc_bag'] },
+  { label: 'Kläder', categories: ['onepiece', 'tops', 'bottoms', 'outerwear', 'socks'] },
+  {
+    label: 'Pynt',
+    categories: ['accessories', 'acc_head', 'acc_face', 'acc_neck', 'acc_wrist'],
+  },
+  { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },
+  { label: 'Hår', categories: ['hair_front', 'hair_back'] },
+];
+
+// Index of the chip a category belongs to (unknown categories sort last).
+export function clothesGroupIndex(category: string | undefined): number {
+  const i = CLOTHES_GROUPS.findIndex((g) => g.categories?.includes(category ?? ''));
+  return i < 0 ? CLOTHES_GROUPS.length : i;
+}
 
 // Garderob shows a clothing item only when it is free or the team owns it.
 export function isLockedClothing(id: string, owned: readonly string[]): boolean {
-  return (id in CLOTHES_PRICES || id in GIFT_CLOTHES) && !owned.includes(id);
+  return id in CLOTHES_PRICES && !owned.includes(id);
 }
 
 export function shopItems(manifest: AssetManifest | undefined, today = localDate()): ShopItem[] {
@@ -96,9 +130,9 @@ export function shopItems(manifest: AssetManifest | undefined, today = localDate
     hue: e.hue,
     release: e.release,
   }));
-  const known = new Set((manifest?.assets ?? []).map((a) => a.id));
+  const category = new Map((manifest?.assets ?? []).map((a) => [a.id, a.category]));
   const clothes: ShopItem[] = Object.entries(CLOTHES_PRICES)
-    .filter(([id]) => known.has(id))
+    .filter(([id]) => category.has(id))
     .map(([id, c]) => ({
       id,
       kind: 'clothes' as const,
@@ -106,20 +140,22 @@ export function shopItems(manifest: AssetManifest | undefined, today = localDate
       price: c.price,
       icon: c.icon,
       release: c.release,
+      category: category.get(id),
     }));
-  // New things first, then by price.
+  // New things first, then clothes by chip (shoes first), then by price.
   return [...furniture, ...gym, ...clothes]
     .filter((i) => isReleased(i.release, today))
     .sort(
       (a, b) =>
-        Number(isNew(b.release, today)) - Number(isNew(a.release, today)) || a.price - b.price,
+        Number(isNew(b.release, today)) - Number(isNew(a.release, today)) ||
+        clothesGroupIndex(a.category) - clothesGroupIndex(b.category) ||
+        a.price - b.price,
     );
 }
 
 export function isForSale(id: string): boolean {
   return (
     id in CLOTHES_PRICES ||
-    id in GIFT_CLOTHES ||
     FURNITURE.some((f) => f.id === id && f.price) ||
     GYM_EQUIPMENT.some((e) => e.id === id && e.price)
   );
