@@ -2,7 +2,7 @@ import { createButton, paint } from '../ui/Button';
 import theme from '../ui/theme.json';
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_WIDTH } from '../config';
+import { COLORS, FONT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
 import {
   ANCHORS_KEY,
@@ -250,7 +250,8 @@ export class WardrobeScene extends BaseScene {
         );
       }
     } else if (this.mode === 'face') button(635, 625, 145, 98, 'Smink', () => this.makeup(), true);
-    box(360, 1011, 720, 618, paint(theme.lavender), theme.panelRadius);
+    // Reaches past the design bottom on tall screens (config BLEED).
+    box(360, 1011 + BLEED / 2, 720, 618 + BLEED, paint(theme.lavender), theme.panelRadius);
     if (this.palette && tintable) {
       const pageSize = shadesPerPage;
       const pages = Math.ceil(PALETTE.length / pageSize);

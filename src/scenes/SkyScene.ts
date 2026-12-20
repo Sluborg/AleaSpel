@@ -1,4 +1,4 @@
-import { FONT } from '../config';
+import { BLEED, FONT } from '../config';
 import { SaveService } from '../services/SaveService';
 import { artImage, backdrop } from '../ui/art';
 import { GymnastView } from '../ui/GymnastView';
@@ -12,7 +12,7 @@ export class SkyScene extends BaseScene {
   }
   create() {
     backdrop(this, 'bg_trampoline_field');
-    this.add.rectangle(360, 640, 720, 1280, 0x372752, 0.17);
+    this.add.rectangle(360, 640, 720, 1280 + 2 * BLEED, 0x372752, 0.17);
     this.addBackButton();
     const text = (x: number, y: number, msg: string, size = 36) =>
       this.add
@@ -47,7 +47,7 @@ export class SkyScene extends BaseScene {
     let score = 0,
       round = 0,
       open = false;
-    const tap = this.add.zone(360, 640, 720, 1280).setInteractive();
+    const tap = this.add.zone(360, 640, 720, 1280 + 2 * BLEED).setInteractive();
     tap.on('pointerdown', () => {
       if (!open) return;
       open = false;

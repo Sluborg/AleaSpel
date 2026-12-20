@@ -84,7 +84,7 @@ export default defineConfig({
         description: 'Gymnastics game for Alea',
         theme_color: '#ff6fae',
         background_color: '#2b1a3d',
-        display: 'standalone',
+        display: 'fullscreen',
         orientation: 'portrait',
         start_url: '.',
         scope: '.',

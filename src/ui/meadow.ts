@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { BLEED } from '../config';
 
 // One texture shared across visits. Drawing on a canvas keeps the paths smooth on small phones.
 export function meadow(scene: Phaser.Scene) {
@@ -81,4 +82,7 @@ export function meadow(scene: Phaser.Scene) {
     t.refresh();
   }
   scene.add.image(0, 0, 'meadow').setOrigin(0);
+  // Tall screens (config BLEED): sky above, grass below.
+  scene.add.rectangle(0, 0, 720, BLEED, 0x76d7ff).setOrigin(0, 1);
+  scene.add.rectangle(0, 1280, 720, BLEED, 0x76d5a3).setOrigin(0);
 }
