@@ -29,11 +29,20 @@ export class SkyScene extends BaseScene {
     text(360, 75, 'Stjärnhopp', 46);
     const best = SaveService.get().skyBest ?? 0;
     const info = text(360, 163, 'Rekord  ' + best + ' / 5');
-    const hint = text(360, 1140, 'Tryck när magen är i ringen!', 34);
+    const hint = text(360, 1140, 'Tryck när stjärnan är i ringen!', 34);
     artImage(this, 360, 956, 'equip_trampoline', 520, 303);
     const ring = this.add.circle(360, 380, 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
-    const star = artImage(this, 243, 380, 'icon_star', 68, 68);
+    const radius = ring.radius;
+    const inTarget = () => Math.abs(hero.y - ring.y) <= radius;
     const hero = new GymnastView(this, 360, 803, 286, SaveService.activeGymnast(), 'traning');
+    // A sibling stays at the scoring origin even while the pose changes.
+    const halo = this.add.circle(hero.x, hero.y, 35, 0x473261).setStrokeStyle(4, 0xffffff);
+    const star = this.add.star(hero.x, hero.y, 5, 14, 29, 0xffda43).setStrokeStyle(3, 0xfffbdf);
+    const syncMarker = () => {
+      halo.setY(hero.y);
+      star.setY(hero.y);
+      if (open) ring.setStrokeStyle(10, inTarget() ? 0x17865e : 0xffbc28);
+    };
     const feedback = text(540, 430, '', 32);
     let score = 0,
       round = 0,
@@ -42,7 +51,7 @@ export class SkyScene extends BaseScene {
     tap.on('pointerdown', () => {
       if (!open) return;
       open = false;
-      const hit = Math.abs(hero.y - ring.y) <= 85;
+      const hit = inTarget();
       if (hit) {
         score++;
         void hero.play('pose_tuck');
@@ -54,6 +63,7 @@ export class SkyScene extends BaseScene {
     const finish = () => {
       tap.destroy();
       ring.destroy();
+      halo.destroy();
       star.destroy();
       feedback.destroy();
       hint.destroy();
@@ -73,11 +83,12 @@ export class SkyScene extends BaseScene {
       info.setText('Hopp ' + round + ' / 5     Träffar ' + score);
       feedback.setText('');
       ring.setY(y).setStrokeStyle(10, 0xffbc28);
-      star.setY(y);
+
       this.time.delayedCall(500, () => {
         open = true;
         this.tweens.add({
           targets: hero,
+          onUpdate: syncMarker,
           y: 340,
           duration: 1040,
           yoyo: true,
@@ -86,6 +97,7 @@ export class SkyScene extends BaseScene {
             open = false;
             this.tweens.add({
               targets: hero,
+              onUpdate: syncMarker,
               y: 826,
               scaleY: 0.91,
               duration: 130,
