@@ -2,13 +2,14 @@
 
 ## Now
 
-- T-402 ready for review · [astra/T-402-pants-dress](https://github.com/Sluborg/AleaSpel/pull/56) · f25677c
-- T-407 ready for review · [astra/T-407-colour](https://github.com/Sluborg/AleaSpel/pull/54) · 2321161
-- T-408 ready for review · [astra/T-408-menu-polish](https://github.com/Sluborg/AleaSpel/pull/55) · 5e9c6e0
+- T-409 ready for review · [astra/T-409-menu-art](https://github.com/Sluborg/AleaSpel/pull/60) · 2554b27
 
-Idle pending Lead review. No unsubmitted Ready tasks or open questions.
+Idle pending Lead review and Stefan’s visual check. No unsubmitted Ready tasks.
 
 ## Log (newest first)
+
+- 2026-12-20 [wake 7892599483](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7892599483). T-409 #60 from integrate/alea2 78b4a5f. Painted menu background with flexible bleed. Acknowledged #58. Five local checks passed, 212 assets, zero errors and 16 existing warnings. Chromium tested 412×915, 360×640, 360×900, maximum bleed and navigation after resizing. Screenshots in PR. Local cold menu bytes 5,760,616 → 5,875,858, median 2.67 → 1.04 s over three runs each. Both above 5 MB. Lead can defer 743,479 bytes of exterior decorations in AssetStream.
+- Earlier submissions now in the integration base: T-402 #56, T-407 #54 and T-408 #55.
 
 - 2026-12-20 [wake 7892236110](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7892236110). Three independent PRs from integrate/alea2 b11e91e. Lint, format, types, art (211 assets, zero errors, 16 existing warnings) and build passed on each. PRs include 412 × 915 Chromium screenshots. Stefan’s device and visual approval remain pending.
 - T-402 #56: both shorts sit under the hem, leggings show below. Preserved tutu exclusion with dresses and compatibility with leotards. Production build tested through Garderob and Mitt lag for all three pairs. 16 rule cases passed separately and with #54 combined locally.
