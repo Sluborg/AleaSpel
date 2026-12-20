@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 
-const DRAG_THRESHOLD = 12;
+import theme from './theme.json';
+import { paint } from './Button';
+const DRAG_THRESHOLD = theme.dragThreshold;
 
 // Vertical drag-to-scroll container clipped to a viewport. Put items into `content`.
 // Taps still reach children: check `wasDragged()` in a child's pointerup to ignore scroll drags.
@@ -21,7 +23,7 @@ export class ScrollList {
   ) {
     this.content = scene.add.container(0, top);
     this.maskShape = scene.make.graphics({}, false);
-    this.maskShape.fillStyle(0xffffff).fillRect(0, top, scene.scale.width, bottom - top);
+    this.maskShape.fillStyle(paint(theme.white)).fillRect(0, top, scene.scale.width, bottom - top);
     this.content.setMask(this.maskShape.createGeometryMask());
 
     this.handlers = [

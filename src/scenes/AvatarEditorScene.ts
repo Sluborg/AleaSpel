@@ -1,5 +1,6 @@
 import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { SaveService, createGymnast } from '../services/SaveService';
+import theme from '../ui/theme.json';
 import { createButton } from '../ui/Button';
 import { GymnastView } from '../ui/GymnastView';
 import { openNameInput } from '../ui/NameInput';
@@ -117,22 +118,19 @@ export class AvatarEditorScene extends BaseScene {
           width: w - 10,
           height: 120,
           tone: selected ? 'main' : 'light',
-          layout: 'stack',
-          emoji: o.icon,
-          fontSize: 24,
+          fontSize: theme.type.tab,
         },
       );
       layer.add(c);
     });
 
-    // Actions: Garderob and Smink side by side in the middle, rename and new gymnast as round
-    // icon buttons at the ends.
+    // Keep face and clothing actions separate.
     layer.add(
       createButton(
         this,
         70,
         BUTTONS_Y,
-        '',
+        'Namn',
         () =>
           openNameInput(this, gymnast.name, (newName) => {
             // gymnast is the object inside the save data.
@@ -145,25 +143,24 @@ export class AvatarEditorScene extends BaseScene {
           width: MIN_TOUCH,
           height: MIN_TOUCH,
           color: 0x6b5a85,
-          icon: 'icon_pencil',
-          emoji: '✏️',
+          fontSize: theme.type.tab,
         },
       ),
     );
     const edit = createButton(
       this,
-      252,
+      253,
       BUTTONS_Y,
       'Garderob',
       () => this.openWardrobe(gymnast.id, 'clothes'),
-      { width: 250, fontSize: 28, icon: 'icon_hanger' },
+      { width: 220, fontSize: 28 },
     );
     layer.add(edit);
     // A gymnast with no saved look yet: Garderob pulses so a new player sees where to dress her.
     if (!Object.keys(gymnast.looks ?? {}).length) {
       const pulse = this.tweens.add({
         targets: edit,
-        scale: 1.08,
+        scale: 1.04,
         duration: 600,
         yoyo: true,
         repeat: -1,
@@ -172,7 +169,7 @@ export class AvatarEditorScene extends BaseScene {
       edit.once('destroy', () => pulse.remove());
     }
     layer.add(
-      createButton(this, 487, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
+      createButton(this, 480, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
         width: 190,
         fontSize: 28,
         color: 0xff6fae,
@@ -180,12 +177,10 @@ export class AvatarEditorScene extends BaseScene {
     );
     if (n < MAX_GYMNASTS) {
       layer.add(
-        createButton(this, GAME_WIDTH - 70, BUTTONS_Y, '', () => this.addGymnast(), {
-          icon: 'icon_plus',
-          emoji: '+',
+        createButton(this, GAME_WIDTH - 70, BUTTONS_Y, 'Ny', () => this.addGymnast(), {
           width: MIN_TOUCH,
           height: MIN_TOUCH,
-          fontSize: 44,
+          fontSize: theme.type.action,
           color: 0x6b5a85,
         }),
       );

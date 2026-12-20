@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { createButton } from './Button';
+import theme from './theme.json';
+import { createButton, paint } from './Button';
 
 const MAX_LENGTH = 16;
 
@@ -15,17 +16,17 @@ export function openNameInput(
   const close = () => parts.forEach((p) => p.destroy());
 
   const dim = scene.add
-    .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.6)
+    .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, paint(theme.scrim), 0.6)
     .setOrigin(0)
     .setInteractive()
     .setDepth(2000);
   const panel = scene.add.graphics().setDepth(2001);
   panel.fillStyle(COLORS.background, 1);
-  panel.fillRoundedRect(40, 380, GAME_WIDTH - 80, 460, 36);
+  panel.fillRoundedRect(40, 380, GAME_WIDTH - 80, 460, theme.panelRadius);
   const title = scene.add
     .text(GAME_WIDTH / 2, 450, options.title ?? 'Vad heter hon?', {
       fontFamily: FONT,
-      fontSize: '48px',
+      fontSize: theme.type.title + 'px',
       color: COLORS.text,
       fontStyle: 'bold',
     })
@@ -40,12 +41,12 @@ export function openNameInput(
   input.autocomplete = 'off';
   Object.assign(input.style, {
     width: '560px',
-    height: '100px',
-    fontSize: '48px',
+    height: theme.touch + 'px',
+    fontSize: theme.type.title + 'px',
     fontFamily: FONT,
-    padding: '0 24px',
-    border: '4px solid #ff6fae',
-    borderRadius: '24px',
+    padding: '0 ' + theme.space.inset + 'px',
+    border: '4px solid ' + theme.accent,
+    borderRadius: theme.inputRadius + 'px',
     boxSizing: 'border-box',
     userSelect: 'text',
     webkitUserSelect: 'text',
@@ -74,7 +75,7 @@ export function openNameInput(
     },
     {
       width: 240,
-      color: 0x6b5a85,
+      tone: 'secondary',
     },
   );
   ok.setDepth(2002);
