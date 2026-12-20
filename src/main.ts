@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { registerSW } from 'virtual:pwa-register';
-import { COLORS, GAME_HEIGHT, GAME_WIDTH } from './config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, measureBleed, view } from './config';
 import { AvatarEditorScene } from './scenes/AvatarEditorScene';
 import { BootScene } from './scenes/BootScene';
 import { ClubhouseScene } from './scenes/ClubhouseScene';
@@ -25,6 +25,7 @@ import { BeamScene } from './scenes/minigames/BeamScene';
 import { TrampolineScene } from './scenes/minigames/TrampolineScene';
 import { VaultScene } from './scenes/minigames/VaultScene';
 import { PreloadScene } from './scenes/PreloadScene';
+import { fitCamera } from './ui/fit';
 
 // Auto-update: a new deploy is picked up and the page reloads with it.
 registerSW({
@@ -42,6 +43,7 @@ document.addEventListener('touchmove', (e) => e.touches.length > 1 && e.preventD
 });
 document.addEventListener('dblclick', prevent);
 
+view.bleed = measureBleed();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -50,7 +52,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
     width: GAME_WIDTH,
-    height: GAME_HEIGHT,
+    height: GAME_HEIGHT + 2 * view.bleed,
   },
   input: { activePointers: 2 },
   dom: { createContainer: true },
@@ -88,3 +90,16 @@ const game = new Phaser.Game({
 if (new URLSearchParams(location.search).has('debug')) {
   (window as unknown as { __game: Phaser.Game }).__game = game;
 }
+
+// Follow the screen: rotation, a split screen or the browser bar changing the height.
+let resizeTimer: number | undefined;
+window.addEventListener('resize', () => {
+  window.clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(() => {
+    const bleed = measureBleed();
+    if (bleed === view.bleed) return;
+    view.bleed = bleed;
+    game.scale.setGameSize(GAME_WIDTH, GAME_HEIGHT + 2 * bleed);
+    for (const scene of game.scene.getScenes(true)) fitCamera(scene);
+  }, 150);
+});

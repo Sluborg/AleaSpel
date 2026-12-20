@@ -150,7 +150,7 @@ export class MainMenuScene extends BaseScene {
       .zone(360, 685, 720, 800)
       .setDepth(-1)
       .setInteractive()
-      .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, p.y - 60));
+      .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, p.worldY - 60));
     pill(360, 1164, 684, 175);
     ['AvatarEditor', 'MinigameHub', 'Shop'].forEach((key, i) => {
       const e = MENU_ENTRIES.find((a) => a.scene === key)!;

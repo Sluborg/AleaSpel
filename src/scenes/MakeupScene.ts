@@ -1,6 +1,6 @@
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, lookTarget, outfitFor } from '../data/occasions';
 import { BASE_BODY_ID, DEFAULT_TINT, drawOrder, FACE_REGION } from '../data/wardrobe';
@@ -245,7 +245,7 @@ export class MakeupScene extends BaseScene {
       0,
       PANEL_TOP,
       GAME_WIDTH,
-      GAME_HEIGHT - PANEL_TOP + theme.panelRadius,
+      GAME_HEIGHT - PANEL_TOP + BLEED,
       theme.panelRadius,
     );
     // Taps on the panel are not rubbing.
@@ -422,9 +422,9 @@ export class MakeupScene extends BaseScene {
     if (
       !this.tool ||
       this.stroke ||
-      p.y >= 655 ||
-      p.y < 210 ||
-      !this.zone(this.tool.layer).contains(p.x, p.y)
+      p.worldY >= 655 ||
+      p.worldY < 210 ||
+      !this.zone(this.tool.layer).contains(p.x, p.worldY)
     )
       return;
     const layer = this.tool.layer;
@@ -434,8 +434,9 @@ export class MakeupScene extends BaseScene {
 
   private rub(p: Phaser.Input.Pointer): void {
     const s = this.stroke;
-    if (!s || s.pointer !== p.id || !p.isDown || s.changed || p.y >= 655 || p.y < 210) return; // one step per stroke
-    if (!this.zone(s.layer).contains(p.x, p.y)) return;
+    if (!s || s.pointer !== p.id || !p.isDown || s.changed || p.worldY >= 655 || p.worldY < 210)
+      return; // one step per stroke
+    if (!this.zone(s.layer).contains(p.x, p.worldY)) return;
     this.rubbed += Phaser.Math.Distance.Between(p.prevPosition.x, p.prevPosition.y, p.x, p.y);
     if (this.rubbed < RUB_STEP) return;
     this.rubbed = 0;
@@ -443,7 +444,7 @@ export class MakeupScene extends BaseScene {
     if (cur.amount >= 1) return;
     this.apply(s.layer, { ...cur, amount: Math.min(1, Math.round((cur.amount + STEP) * 10) / 10) });
     s.changed = true;
-    this.sparkle(p.x, p.y);
+    this.sparkle(p.x, p.worldY);
   }
 
   private endStroke(p?: Phaser.Input.Pointer): void {

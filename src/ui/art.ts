@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { BLEED, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_TINT } from '../data/wardrobe';
 
@@ -35,8 +35,36 @@ export function backdrop(
     const sy = img.height / GAME_HEIGHT;
     img.setScale(GAME_WIDTH / img.width, 1 / sy);
     if (area) img.setCrop(0, area.top * sy, img.width, (area.bottom - area.top) * sy);
+    // Tall screens: stretch the top and bottom pixel rows past the design edges (config BLEED).
+    if (!area || area.top <= 0) edge(scene, key, i, 'top');
+    if (!area || area.bottom >= GAME_HEIGHT) edge(scene, key, i, 'bottom');
   }
   return true;
+}
+
+function edge(scene: Phaser.Scene, key: string, i: number, side: 'top' | 'bottom'): void {
+  // The average colour of the edge row: a stretched row of pixels shows as stripes.
+  const { width, height } = scene.textures.get(key).getSourceImage() as {
+    width: number;
+    height: number;
+  };
+  const y = side === 'top' ? 0 : height - 1;
+  let r = 0,
+    g = 0,
+    b = 0;
+  const n = 32;
+  for (let k = 0; k < n; k++) {
+    const c = scene.textures.getPixel(Math.floor(((k + 0.5) * width) / n), y, key);
+    if (!c) return;
+    r += c.red;
+    g += c.green;
+    b += c.blue;
+  }
+  const color = Phaser.Display.Color.GetColor(r / n, g / n, b / n);
+  scene.add
+    .rectangle(i * GAME_WIDTH, side === 'top' ? 0 : GAME_HEIGHT, GAME_WIDTH, BLEED, color)
+    .setOrigin(0, side === 'top' ? 1 : 0)
+    .setDepth(-100000);
 }
 
 // A medal count: icon_medal image (or the emoji) followed by text. originX 0, 0.5 or 1.

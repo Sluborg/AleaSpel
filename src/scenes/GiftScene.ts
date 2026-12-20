@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { FURNITURE } from '../data/furniture';
 import type { ShopItem } from '../data/shop';
@@ -33,7 +33,7 @@ export class GiftScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     if (backdrop(this, 'bg_welcome')) {
       this.add
-        .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.background, 0.6)
+        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, COLORS.background, 0.6)
         .setOrigin(0)
         .setDepth(-50000);
     }

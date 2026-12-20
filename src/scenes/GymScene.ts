@@ -1,4 +1,4 @@
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { FONT, GAME_HEIGHT } from '../config';
 import { GYM_EQUIPMENT, equipmentArtId, type EquipmentDef } from '../data/gymEquipment';
 import { MINIGAMES } from '../data/minigames';
 import { SaveService, type Position } from '../services/SaveService';
@@ -30,17 +30,6 @@ export class GymScene extends RoomScene {
     for (const x of [80, 300, 520]) g.fillRoundedRect(x, HALL.top + 30, 120, 110, 14);
     g.fillStyle(0x6fa8dc, 1).fillRect(HALL.left, WALL_Y, w, HALL.bottom - WALL_Y);
     g.fillStyle(0x4f8fd0, 1).fillRect(HALL.left, WALL_Y - 10, w, 10);
-  }
-
-  protected afterBuild(): void {
-    this.add
-      .text(GAME_WIDTH / 2, 190, 'Tryck för att träna, dra för att flytta', {
-        fontFamily: FONT,
-        fontSize: '28px',
-        color: COLORS.textMuted,
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0);
   }
 
   protected placeables(): Placeable[] {

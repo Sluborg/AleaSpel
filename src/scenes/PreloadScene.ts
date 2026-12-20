@@ -3,12 +3,17 @@ import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { PET_SPECIES } from '../data/pets';
 import { coreAssets, queueAssets } from '../services/AssetStream';
+import { fitCamera } from '../ui/fit';
 import { PET_SVG_SIZE, petSvg, petTextureKey } from '../ui/petSvg';
 
 // Loads the core art only (see services/AssetStream.ts); each destination loads its own art.
 export class PreloadScene extends Phaser.Scene {
   constructor() {
     super('Preload');
+  }
+
+  init(): void {
+    fitCamera(this);
   }
 
   preload(): void {

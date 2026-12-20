@@ -31,9 +31,9 @@ export class ScrollList {
         'pointerdown',
         (p: Phaser.Input.Pointer) => {
           this.dragged = false;
-          if (p.y < top || p.y > bottom) return;
+          if (p.worldY < top || p.worldY > bottom) return;
           this.dragging = true;
-          this.dragStartY = p.y;
+          this.dragStartY = p.worldY;
           this.startScroll = this.content.y;
         },
       ],
@@ -41,8 +41,8 @@ export class ScrollList {
         'pointermove',
         (p: Phaser.Input.Pointer) => {
           if (!this.dragging || !p.isDown) return;
-          if (Math.abs(p.y - this.dragStartY) > DRAG_THRESHOLD) this.dragged = true;
-          if (this.dragged) this.scrollTo(this.startScroll + (p.y - this.dragStartY));
+          if (Math.abs(p.worldY - this.dragStartY) > DRAG_THRESHOLD) this.dragged = true;
+          if (this.dragged) this.scrollTo(this.startScroll + (p.worldY - this.dragStartY));
         },
       ],
       ['pointerup', () => (this.dragging = false)],
@@ -61,8 +61,8 @@ export class ScrollList {
 
   // Keep the list (and its clip) fixed on screen in a scene whose camera scrolls.
   setScrollFactor(f: number): this {
-    this.content.setScrollFactor(f);
-    this.maskShape.setScrollFactor(f);
+    this.content.setScrollFactor(f, 1);
+    this.maskShape.setScrollFactor(f, 1);
     return this;
   }
 

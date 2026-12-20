@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { SaveService, type Position } from '../services/SaveService';
 import { backdrop, hasArt, visibleBox } from '../ui/art';
 import { createButton } from '../ui/Button';
@@ -142,7 +142,7 @@ export class ClubhouseScene extends RoomScene {
         },
       )
       .setOrigin(0.5)
-      .setScrollFactor(0)
+      .setScrollFactor(0, 1)
       .setDepth(40001);
     this.tweens.add({
       targets: t,
@@ -161,7 +161,9 @@ export class ClubhouseScene extends RoomScene {
     this.gymnastView?.refresh(gymnast, 'fest');
     const party = this.add.container(0, 0).setDepth(30000);
     this.party = party;
-    const dark = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1a0f2e, 0.45).setOrigin(0);
+    const dark = this.add
+      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x1a0f2e, 0.45)
+      .setOrigin(0);
     party.add(dark);
     const colours = [0xff6fae, 0xffd84d, 0x7ec8ff, 0x9ad97a, 0xc9a2ff];
     colours.forEach((c, i) => {
@@ -276,7 +278,9 @@ export class ClubhouseScene extends RoomScene {
       .reverse()
       .sort((a, b) => a.place - b.place);
     const modal = this.add.container(0, 0).setDepth(60000);
-    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.5).setOrigin(0);
+    const shade = this.add
+      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.5)
+      .setOrigin(0);
     shade.setInteractive();
     const bg = this.add.graphics();
     bg.fillStyle(COLORS.background, 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1000, 36);
