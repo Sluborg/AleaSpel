@@ -57,6 +57,7 @@ export class WardrobeScene extends BaseScene {
   private shadePage = 0;
   private zoom = false;
   private page = 0;
+  private readonly pagesByTab = new Map<string, number>();
   private items: AssetEntry[] = [];
   constructor() {
     super('Wardrobe');
@@ -77,8 +78,10 @@ export class WardrobeScene extends BaseScene {
     this.panel = undefined;
     this.page = 0;
     this.palette = false;
-    this.zoom = this.mode === 'face';
-    this.tab = this.tabs()[0]?.label ?? '';
+    this.pagesByTab.clear();
+    const first = this.tabs()[0];
+    this.tab = first?.label ?? '';
+    this.zoom = this.mode === 'face' || first?.categories[0] === 'shoes';
     this.add.ellipse(360, 489, 620, 724, 0xfffbfd);
     this.add.ellipse(360, 676, 229, 24, 0xd3a4ca, 0.36);
     this.view = new GymnastView(this, 360, 394, 640, this.gymnast, this.occasion);
@@ -97,6 +100,11 @@ export class WardrobeScene extends BaseScene {
           }))
         : [t],
     ).filter((t) => t.categories.some((c) => this.items.some((i) => i.category === c)));
+    if (this.mode === 'clothes') {
+      const priority = (category: string) =>
+        category === 'shoes' ? 0 : category === 'acc_bag' ? 1 : 2;
+      all.sort((a, b) => priority(a.categories[0]) - priority(b.categories[0]));
+    }
     return all.filter(
       (t) =>
         this.mode === 'all' ||
@@ -162,7 +170,7 @@ export class WardrobeScene extends BaseScene {
     const factor = this.zoom ? (this.mode === 'face' ? 4.15 : 2.45) : 1;
     const focus =
       cat === 'shoes' || cat === 'socks'
-        ? 1330
+        ? 1380
         : cat === 'bottoms'
           ? 983
           : cat === 'acc_neck'
@@ -270,8 +278,11 @@ export class WardrobeScene extends BaseScene {
         78,
         t.label,
         () => {
+          if (this.tab === t.label) return;
+          this.pagesByTab.set(this.tab, this.page);
           this.tab = t.label;
-          this.page = 0;
+          this.page = this.pagesByTab.get(this.tab) ?? 0;
+          this.zoom = this.mode === 'face' || ['shoes', 'socks'].includes(t.categories[0]);
           this.renderPanel();
         },
         t.label === this.tab,
@@ -282,8 +293,10 @@ export class WardrobeScene extends BaseScene {
     const capacity = rows * 5;
     const list = [null, ...options];
     const pages = Math.ceil(list.length / capacity);
+    // Keep the viewport independent of outfit snapshots in both history directions.
+    this.page = Math.min(this.page, pages - 1);
     if (pages > 1) {
-      button(360, 635, 211, 74, this.page + 1 + ' / ' + pages + '   ›', () => {
+      button(360, 635, 211, 74, 'Fler  ' + (this.page + 1) + ' / ' + pages, () => {
         this.page = (this.page + 1) % pages;
         this.renderPanel();
       });
