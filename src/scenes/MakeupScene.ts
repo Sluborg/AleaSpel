@@ -6,7 +6,8 @@ import { DEFAULT_OCCASION, lookTarget, outfitFor } from '../data/occasions';
 import { BASE_BODY_ID, DEFAULT_TINT, drawOrder, FACE_REGION } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, visibleBox } from '../ui/art';
-import { createButton } from '../ui/Button';
+import theme from '../ui/theme.json';
+import { createButton, paint } from '../ui/Button';
 import { BaseScene } from './BaseScene';
 
 // Sminkbordet: make-up by rubbing. The face fills the screen; she picks a kind of make-up and a
@@ -33,7 +34,7 @@ const FACE_X = GAME_WIDTH / 2;
 const FACE_Y = 489;
 const RUB_STEP = 160; // px of rubbing for one step
 const STEP = 0.2; // strength added per step
-const PANEL_TOP = 840;
+const PANEL_TOP = 814;
 const VARIANT_W = 120;
 
 interface Layer {
@@ -165,6 +166,7 @@ export class MakeupScene extends BaseScene {
     this.tweens.add({ targets: this.zoneMark, alpha: 0, duration: 500, yoyo: true, repeat: 2 });
   }
 
+  private colourPage = 0;
   private drawUi(): void {
     this.ui?.destroy();
     const ui = this.add.container(0, 0).setDepth(30);
@@ -174,8 +176,8 @@ export class MakeupScene extends BaseScene {
       0,
       PANEL_TOP,
       GAME_WIDTH,
-      GAME_HEIGHT - PANEL_TOP + 40,
-      40,
+      GAME_HEIGHT - PANEL_TOP + theme.panelRadius,
+      theme.panelRadius,
     );
     // Taps on the panel are not rubbing.
     const shield = this.add
@@ -189,7 +191,7 @@ export class MakeupScene extends BaseScene {
           width: w - 10,
           height: 110,
           fontSize: 28,
-          color: t === this.tool ? COLORS.primary : 0x6b5a85,
+          tone: t === this.tool ? 'main' : 'light',
         }),
       ),
     );
@@ -199,7 +201,7 @@ export class MakeupScene extends BaseScene {
       const variants = this.variants(this.tool.layer);
       variants.forEach((id, i) => {
         const x = GAME_WIDTH / 2 + (i - (variants.length - 1) / 2) * (VARIANT_W + 12);
-        const y = PANEL_TOP + 165;
+        const y = PANEL_TOP + 174;
         const tile = this.add.graphics();
         tile
           .fillStyle(0xf6e1ea, 1)
@@ -208,39 +210,51 @@ export class MakeupScene extends BaseScene {
           .strokeRoundedRect(x - VARIANT_W / 2, y - 45, VARIANT_W, 90, 20);
         const pic = artCropped(this, x, y, id, VARIANT_W - 24, 66);
         wornTint(pic, cur.tint ?? DEFAULT_TINT);
-        const hit = this.add.zone(x, y, VARIANT_W, 90).setInteractive({ useHandCursor: true });
+        const hit = this.add
+          .zone(x, y, VARIANT_W, theme.touch)
+          .setInteractive({ useHandCursor: true });
         hit.on('pointerup', () => this.setVariant(id));
         ui.add([tile, pic, hit]);
       });
     }
     if (cur && this.tool) {
       const layer = this.tool.layer;
-      ui.add(this.add.graphics().fillStyle(0xfffbfd, 0.97).fillRoundedRect(22, 723, 676, 105, 38));
       ui.add(
         this.add
-          .text(51, 776, 'Styrka', {
+          .graphics()
+          .fillStyle(0xfffbfd, 0.97)
+          .fillRoundedRect(22, 655, 676, 155, theme.panelRadius),
+      );
+      ui.add(
+        this.add
+          .text(360, 676, 'Styrka', {
             fontFamily: FONT,
             fontSize: '28px',
             fontStyle: 'bold',
-            color: '#553158',
+            color: theme.plum,
           })
-          .setOrigin(0, 0.5),
+          .setOrigin(0.5),
       );
       for (let i = 0; i <= 5; i++) {
-        const x = 202 + i * 88,
+        const x = 75 + i * 114,
           amount = i / 5,
           chosen = Math.abs(cur.amount - amount) < 0.01;
-        const disc = this.add.circle(x, 776, 38, chosen ? 0xb73476 : 0xf2e5f7);
+        const disc = this.add.circle(
+          x,
+          752,
+          38,
+          chosen ? paint(theme.berry) : paint(theme.lavender),
+        );
         const label = this.add
-          .text(x, 776, i * 20 + '%', {
+          .text(x, 752, i * 20 + '%', {
             fontFamily: FONT,
             fontSize: '23px',
             fontStyle: 'bold',
-            color: chosen ? '#fff' : '#553158',
+            color: chosen ? theme.white : theme.plum,
           })
           .setOrigin(0.5);
         const hit = this.add
-          .zone(x, 776, 86, 98)
+          .zone(x, 752, theme.touch, theme.touch)
           .setInteractive()
           .on('pointerup', () => {
             if (chosen) return;
@@ -250,29 +264,48 @@ export class MakeupScene extends BaseScene {
         ui.add([disc, label, hit]);
       }
     }
-    COLOURS.forEach((c, i) => {
-      const x = 60 + i * 86;
-      const dot = this.add.circle(x, PANEL_TOP + 268, 34, c);
-      if (cur?.tint === c) dot.setStrokeStyle(6, 0xffffff);
-      dot.setInteractive({ useHandCursor: true }).on('pointerup', () => this.setColour(c));
-      ui.add(dot);
+    const swatches = 5;
+    const rowY = PANEL_TOP + 286;
+    COLOURS.slice(this.colourPage * swatches, (this.colourPage + 1) * swatches).forEach((c, i) => {
+      const x = 70 + i * 114;
+      const dot = this.add.circle(x, rowY, 34, c);
+      if (cur?.tint === c) dot.setStrokeStyle(6, paint(theme.white));
+      const hit = this.add
+        .zone(x, rowY, theme.touch, theme.touch)
+        .setInteractive()
+        .on('pointerup', () => this.setColour(c));
+      ui.add([dot, hit]);
     });
+    if (COLOURS.length > swatches)
+      ui.add(
+        createButton(
+          this,
+          644,
+          rowY,
+          'Fler',
+          () => {
+            this.colourPage = (this.colourPage + 1) % Math.ceil(COLOURS.length / swatches);
+            this.drawUi();
+          },
+          { width: theme.touch, fontSize: theme.type.tab, tone: 'light' },
+        ),
+      );
     ui.add(
-      createButton(this, 130, PANEL_TOP + 365, 'Ångra', () => this.doUndo(), {
+      createButton(this, 130, PANEL_TOP + 402, 'Ångra', () => this.doUndo(), {
         width: 220,
         fontSize: 34,
         color: 0x6b5a85,
       }),
     );
     ui.add(
-      createButton(this, 360, PANEL_TOP + 365, 'Sudda', () => this.clearTool(), {
+      createButton(this, 360, PANEL_TOP + 402, 'Sudda', () => this.clearTool(), {
         width: 200,
         fontSize: 34,
         color: 0x6b5a85,
       }),
     );
     ui.add(
-      createButton(this, 590, PANEL_TOP + 365, 'Klar', () => this.save(), {
+      createButton(this, 590, PANEL_TOP + 402, 'Klar', () => this.save(), {
         width: 220,
         fontSize: 38,
       }),

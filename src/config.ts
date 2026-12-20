@@ -8,13 +8,13 @@ export const MIN_TOUCH = theme.touch;
 
 export const COLORS = {
   background: parseInt(theme.night.slice(1), 16),
-  primary: 0xff6fae,
+  primary: parseInt(theme.accent.slice(1), 16),
   primaryDark: parseInt(theme.pressed.slice(1), 16),
-  text: '#ffffff',
-  textMuted: '#c9b8e0',
-  wall: 0xf3e3c3,
-  floor: 0xc58b5a,
-  skirting: 0x8a5a36,
+  text: theme.white,
+  textMuted: theme.muted,
+  wall: parseInt(theme.wall.slice(1), 16),
+  floor: parseInt(theme.floor.slice(1), 16),
+  skirting: parseInt(theme.skirting.slice(1), 16),
 };
 
-export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const FONT = theme.font;

@@ -175,8 +175,12 @@
   <script type="module">
     const $ = (q) => document.querySelector(q),
       { theme, screens, assets } = await (await fetch('index.json')).json();
-    for (const [k, v] of Object.entries(theme))
-      document.documentElement.style.setProperty('--' + k, v);
+    const tokens = Object.entries(theme).flatMap(([key, value]) =>
+      typeof value === 'object'
+        ? Object.entries(value).map(([name, n]) => [key + '.' + name, n])
+        : [[key, value]],
+    );
+    for (const [k, v] of tokens) document.documentElement.style.setProperty('--' + k, v);
     let mode = 0;
     const nav = $('nav'),
       q = $('input'),
@@ -197,9 +201,9 @@
       line: 'Kant på ljus knapp',
       mint: 'Klart eller köpt',
       night: 'Mörk scenbakgrund',
-      touch: 'Minsta ordinarie knappmått',
+      touch: 'Minsta knappmått',
       footer: 'Reserverad yta för rumsknappar',
-      radius: 'Hörnradie för knappar',
+      pillRatio: 'Knappens radie som andel av kortsidan',
     };
     function choose(i) {
       mode = i;
@@ -215,7 +219,7 @@
     function draw() {
       grid.replaceChildren();
       grid.className = mode === 1 ? 'art' : '';
-      const list = mode === 0 ? screens : mode === 1 ? assets : Object.entries(theme);
+      const list = mode === 0 ? screens : mode === 1 ? assets : tokens;
       let rows = list.filter(
         (a) =>
           (!filter.value || (a.group || a.category) === filter.value) &&
@@ -223,7 +227,11 @@
       );
       $('#count').textContent =
         mode === 2
-          ? 'Designmått anges för spelplanen 720 × 1280. Kompakta kontroller kan vara mindre.'
+          ? 'Designmått anges för spelplanen 720 × 1280. Minsta knappmått är ' +
+            theme.touch +
+            ' × ' +
+            theme.touch +
+            '.'
           : rows.length +
             ' av ' +
             list.length +
@@ -234,7 +242,7 @@
         const card = el(grid, 'article');
         if (mode === 2) {
           const [key, v] = a;
-          if (typeof v === 'string') {
+          if (typeof v === 'string' && v.startsWith('#')) {
             const sw = el(card, 'div');
             sw.className = 'swatch';
             sw.style.background = v;

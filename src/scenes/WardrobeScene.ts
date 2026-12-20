@@ -54,6 +54,7 @@ export class WardrobeScene extends BaseScene {
   private tab = '';
   private focusLayer = '';
   private palette = false;
+  private shadePage = 0;
   private zoom = false;
   private page = 0;
   private items: AssetEntry[] = [];
@@ -61,7 +62,7 @@ export class WardrobeScene extends BaseScene {
     super('Wardrobe');
   }
   create(data: { gymnastId?: string; occasion?: string; mode?: WardrobeMode }) {
-    this.cameras.main.setBackgroundColor(0xffedf5);
+    this.cameras.main.setBackgroundColor(paint(theme.blush));
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();
@@ -144,8 +145,8 @@ export class WardrobeScene extends BaseScene {
       const hit = createButton(this, x, y, label, action, {
         width: w,
         height: h,
-        compact: true,
-        fontSize: h > 90 ? 30 : 26,
+
+        fontSize: h > 90 ? theme.type.action : theme.type.tab,
         tone: active ? 'main' : 'light',
       });
       ui.add(hit);
@@ -174,7 +175,7 @@ export class WardrobeScene extends BaseScene {
     this.view
       .setScale(factor)
       .setY(this.zoom ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : 394);
-    box(360, 61, 720, 122, 0xffedf5, 0);
+    box(360, 61, 720, 122, paint(theme.blush), 0);
     button(98, 63, 160, 91, 'Klar', () => this.scene.start('AvatarEditor'), true);
     text(360, 44, this.mode === 'face' ? 'Ansikte' : 'Garderob', 40);
     const subtitle = text(
@@ -220,6 +221,7 @@ export class WardrobeScene extends BaseScene {
         98,
         this.palette ? 'Plagg' : 'Färg',
         () => {
+          this.shadePage = 0;
           this.palette = !this.palette;
           this.renderPanel();
         },
@@ -227,35 +229,44 @@ export class WardrobeScene extends BaseScene {
       );
       if (!this.palette)
         ui.add(
-          this.add.circle(635, 554, 24, worn.tint ?? DEFAULT_TINT).setStrokeStyle(5, 0xffffff),
+          this.add.circle(635, 539, 24, worn.tint ?? DEFAULT_TINT).setStrokeStyle(5, 0xffffff),
         );
     } else if (this.mode === 'face') button(635, 625, 145, 98, 'Smink', () => this.makeup(), true);
-    box(360, 1011, 720, 618, paint(theme.lavender), 38);
+    box(360, 1011, 720, 618, paint(theme.lavender), theme.panelRadius);
     if (this.palette && tintable) {
-      text(360, 763, 'Välj färg', 36);
-      PALETTE.forEach((color, i) => {
-        const x = 89 + (i % 6) * 108,
-          y = 840 + Math.floor(i / 6) * 78;
-        const dot = this.add.circle(x, y, 31, color).setStrokeStyle(4, 0xffffff);
-        if (worn.tint === color) dot.setStrokeStyle(6, 0x493060);
-        ui.add([
-          dot,
-          this.add
-            .zone(x, y, 103, 77)
-            .setInteractive()
-            .on('pointerup', () => this.setTint(this.focusLayer, color)),
-        ]);
-      });
+      const pageSize = 24;
+      const pages = Math.ceil(PALETTE.length / pageSize);
+      if (pages > 1)
+        button(360, 766, 360, 110, 'Fler färger  ' + (this.shadePage + 1) + ' / ' + pages, () => {
+          this.shadePage = (this.shadePage + 1) % pages;
+          this.renderPanel();
+        });
+      PALETTE.slice(this.shadePage * pageSize, (this.shadePage + 1) * pageSize).forEach(
+        (color, i) => {
+          const x = 70 + (i % 6) * 116,
+            y = 883 + Math.floor(i / 6) * theme.touch;
+          const dot = this.add.circle(x, y, 31, color).setStrokeStyle(4, 0xffffff);
+          if (worn.tint === color) dot.setStrokeStyle(6, 0x493060);
+          ui.add([
+            dot,
+            this.add
+              .zone(x, y, theme.touch, theme.touch)
+              .setInteractive()
+              .on('pointerup', () => this.setTint(this.focusLayer, color)),
+          ]);
+        },
+      );
       return;
     }
     const tabs = this.tabs().filter((t) => t.label !== 'Smink');
     const cols = this.mode === 'face' ? Math.max(1, tabs.length) : 4;
     const step = 688 / cols;
+    const pitch = theme.touch + theme.space.gap;
     tabs.forEach((t, i) => {
       button(
         16 + ((i % cols) + 0.5) * step,
-        758 + Math.floor(i / cols) * 86,
-        step - 8,
+        712 + theme.touch / 2 + Math.floor(i / cols) * pitch,
+        step - theme.space.gap,
         78,
         t.label,
         () => {
@@ -266,7 +277,7 @@ export class WardrobeScene extends BaseScene {
         t.label === this.tab,
       );
     });
-    const top = 718 + Math.ceil(tabs.length / cols) * 86;
+    const top = 712 + Math.ceil(tabs.length / cols) * pitch;
     const rows = Math.max(1, Math.floor((1280 - top) / 139));
     const capacity = rows * 5;
     const list = [null, ...options];
