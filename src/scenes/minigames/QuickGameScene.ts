@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../../config';
 import { medalsFor, MINIGAMES, type MinigameDef } from '../../data/minigames';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { backdrop } from '../../ui/art';
@@ -55,7 +55,7 @@ export abstract class QuickGameScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     if (backdrop(this, 'bg_gym_hall')) {
       this.add
-        .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.background, 0.55)
+        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, COLORS.background, 0.55)
         .setOrigin(0)
         .setDepth(-50000);
     }
