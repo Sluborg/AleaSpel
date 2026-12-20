@@ -261,17 +261,17 @@ const rub: Runner = (ctx) => {
   const move = (p: Phaser.Input.Pointer) => {
     if (!p.isDown) return (last = null);
     const onBelly =
-      Math.abs(p.x - ctx.home.x) < 130 && p.y > ctx.home.y - 20 && p.y < ctx.home.y + 180;
+      Math.abs(p.x - ctx.home.x) < 130 && p.worldY > ctx.home.y - 20 && p.worldY < ctx.home.y + 180;
     if (!onBelly) return (last = null);
     if (last) {
-      const d = Phaser.Math.Distance.Between(p.x, p.y, last.x, last.y);
+      const d = Phaser.Math.Distance.Between(p.x, p.worldY, last.x, last.y);
       dist += d;
       total += d;
     }
-    last = new Phaser.Math.Vector2(p.x, p.y);
+    last = new Phaser.Math.Vector2(p.x, p.worldY);
     if (dist > 250) {
       dist = 0;
-      ctx.sparkle(p.x, p.y - 40, '💗', 1);
+      ctx.sparkle(p.x, p.worldY - 40, '💗', 1);
       ctx.scene.tweens.add({
         targets: ctx.pet,
         angle: { from: -4, to: 4 },

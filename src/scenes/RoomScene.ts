@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
+import { BLEED, COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Position } from '../services/SaveService';
 import { applyHue, artImage, type VisibleBox } from '../ui/art';
 import theme from '../ui/theme.json';
 import { paint, createButton } from '../ui/Button';
 import { ScrollList } from '../ui/ScrollList';
+import { fitCamera } from '../ui/fit';
 import { BaseScene } from './BaseScene';
 import {
   furnitureArtKey,
@@ -105,6 +106,7 @@ export abstract class RoomScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     this.cameras.main.setBounds(0, 0, ROOM_WORLD_W, GAME_HEIGHT);
     this.cameras.main.setScroll(0, 0);
+    fitCamera(this);
     this.dragFrom.clear();
     this.grip = undefined;
     this.dragging = undefined;
@@ -121,17 +123,20 @@ export abstract class RoomScene extends BaseScene {
     this.outline = this.add.graphics().setDepth(STANDING * 3);
     if (this.furnitureRoom) {
       this.add
-        .rectangle(0, GAME_HEIGHT - theme.footer, GAME_WIDTH, theme.footer, paint(theme.lavender))
+        .rectangle(
+          0,
+          GAME_HEIGHT - theme.footer,
+          GAME_WIDTH,
+          theme.footer + BLEED,
+          paint(theme.lavender),
+        )
         .setOrigin(0)
-        .setScrollFactor(0)
+        .setScrollFactor(0, 1)
         .setDepth(39990);
-      if (this.furnitureRoom === 'house')
-        this.fixedText(228, BAR_Y, 'Tryck för att välja\nDra för att flytta', 28)
-          .setAlign('center')
-          .setColor(theme.plum);
     }
     this.afterBuild();
     if (this.furnitureRoom) this.addStoreButton();
+    this.showFinger();
     // Arrows at the edges: tap to slide most of a screen that way (dragging the floor works too).
     this.arrows = [-1, 1].map((dir) => {
       const t = createButton(
@@ -160,7 +165,7 @@ export abstract class RoomScene extends BaseScene {
             0,
             ROOM_WORLD_W - GAME_WIDTH,
           ),
-          0,
+          cam.scrollY,
         );
       this.positionAtPointer(this.dragging, p);
     }
@@ -200,7 +205,7 @@ export abstract class RoomScene extends BaseScene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (!this.pan || !p.isDown) return;
       if (Math.abs(p.x - this.pan.x) > TAP_DISTANCE) this.pan.moved = true;
-      if (this.pan.moved) cam.setScroll(this.pan.scroll - (p.x - this.pan.x), 0);
+      if (this.pan.moved) cam.setScroll(this.pan.scroll - (p.x - this.pan.x), cam.scrollY);
     });
     this.input.on('pointerup', () => {
       if (this.pan && !this.pan.moved) this.select(undefined);
@@ -285,6 +290,50 @@ export abstract class RoomScene extends BaseScene {
     );
   }
 
+  // Instead of a text box: the first time a room opens after the game starts, a finger drags a
+  // piece a little way and back. Any touch stops it and puts the piece back.
+  private static fingerShown = new Set<string>();
+  private showFinger(): void {
+    if (RoomScene.fingerShown.has(this.scene.key)) return;
+    const cam = this.cameras.main;
+    const target = this.children.list.find(
+      (o): o is Phaser.GameObjects.Container =>
+        o instanceof Phaser.GameObjects.Container &&
+        typeof o.getData('id') === 'string' &&
+        o.input?.draggable === true &&
+        Math.abs(o.x - cam.scrollX - GAME_WIDTH / 2) < GAME_WIDTH / 2 - 140,
+    );
+    if (!target) return;
+    RoomScene.fingerShown.add(this.scene.key);
+    const home = { x: target.x, y: target.y };
+    const dx = home.x - cam.scrollX > GAME_WIDTH / 2 ? -150 : 150;
+    const hand = this.add
+      .text(home.x, home.y, '👆', { fontSize: '96px' })
+      .setOrigin(0.35, 0.05)
+      .setDepth(STANDING * 6)
+      .setAlpha(0);
+    const both = [hand, target];
+    const chain = this.tweens.chain({
+      tweens: [
+        { targets: hand, alpha: 1, duration: 300, delay: 700 },
+        { targets: hand, scale: 0.85, duration: 180 },
+        { targets: both, x: `+=${dx}`, duration: 750, ease: 'Sine.inOut' },
+        { targets: both, x: `-=${dx}`, duration: 650, ease: 'Sine.inOut', delay: 250 },
+        { targets: hand, scale: 1, duration: 180 },
+        { targets: hand, alpha: 0, duration: 300, delay: 300 },
+      ],
+      repeat: 1,
+      onComplete: () => stop(),
+    });
+    const stop = () => {
+      chain.stop();
+      if (hand.active) hand.destroy();
+      if (target.active) target.setPosition(home.x, home.y);
+      this.input.off('pointerdown', stop);
+    };
+    this.input.once('pointerdown', stop);
+  }
+
   private place(item: Placeable): Phaser.GameObjects.Container {
     const container = this.add.container(item.x, item.y, item.build());
     container.setSize(item.width, item.height);
@@ -366,14 +415,14 @@ export abstract class RoomScene extends BaseScene {
     this.drawOutline(obj);
     const bar = this.add
       .container(0, 0)
-      .setScrollFactor(0)
+      .setScrollFactor(0, 1)
       .setDepth(STANDING * 4 + 10); // above the room's own bottom buttons (Ute, Fest, Bygg)
     const bg = this.add.graphics();
     bg.fillStyle(paint(theme.lavender)).fillRect(
       0,
       GAME_HEIGHT - theme.footer,
       GAME_WIDTH,
-      theme.footer,
+      theme.footer + BLEED,
     );
     // Taps on the bar never fall through to buttons hidden under it.
     const shield = this.add.zone(GAME_WIDTH / 2, BAR_Y, GAME_WIDTH, theme.footer).setInteractive();
@@ -602,9 +651,11 @@ export abstract class RoomScene extends BaseScene {
     this.select(undefined);
     const modal = this.add
       .container(0, 0)
-      .setScrollFactor(0)
+      .setScrollFactor(0, 1)
       .setDepth(STANDING * 5);
-    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.5).setOrigin(0);
+    const shade = this.add
+      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.5)
+      .setOrigin(0);
     shade.setInteractive(); // swallow taps behind the panel
     const bg = this.add.graphics();
     bg.fillStyle(paint(theme.lavender), 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1060, 36);
@@ -739,7 +790,7 @@ export abstract class RoomScene extends BaseScene {
         fontStyle: 'bold',
       })
       .setOrigin(0.5)
-      .setScrollFactor(0)
+      .setScrollFactor(0, 1)
       .setDepth(STANDING * 4);
   }
 }
@@ -749,7 +800,7 @@ type SaveFurniture = ReturnType<typeof SaveService.get>['furniture'][number];
 // Fix a UI object and everything inside it to the screen. Input hit tests use each object's own
 // scroll factor, so children of a pinned container must be pinned too.
 export function pin<T extends Phaser.GameObjects.GameObject>(obj: T): T {
-  (obj as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor?.(0);
+  (obj as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor?.(0, 1);
   if (obj instanceof Phaser.GameObjects.Container) obj.list.forEach((c) => pin(c));
   return obj;
 }

@@ -462,7 +462,7 @@ export abstract class PatternGameScene extends BaseScene {
     if (!this.live || this.evaluated) return;
     this.drawing = true;
     this.pending = false;
-    this.stroke = [{ x: p.x, y: p.y }];
+    this.stroke = [{ x: p.x, y: p.worldY }];
     this.trail.clear();
   }
 
@@ -470,13 +470,13 @@ export abstract class PatternGameScene extends BaseScene {
     if (!this.drawing) return;
     const last = this.stroke[this.stroke.length - 1];
     if (!last) {
-      this.stroke.push({ x: p.x, y: p.y });
+      this.stroke.push({ x: p.x, y: p.worldY });
       return;
     }
-    if (Math.hypot(p.x - last.x, p.y - last.y) < 4) return;
-    this.stroke.push({ x: p.x, y: p.y });
+    if (Math.hypot(p.x - last.x, p.worldY - last.y) < 4) return;
+    this.stroke.push({ x: p.x, y: p.worldY });
     this.trail.lineStyle(14, 0xff4f7b, 0.9);
-    this.trail.beginPath().moveTo(last.x, last.y).lineTo(p.x, p.y).strokePath();
+    this.trail.beginPath().moveTo(last.x, last.y).lineTo(p.x, p.worldY).strokePath();
   }
 
   private onUp(): void {

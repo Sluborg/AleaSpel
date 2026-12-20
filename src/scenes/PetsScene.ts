@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, BLEED } from '../config';
 import { PET_FOODS, PET_GAMES, type PetFood, type PetGame } from '../data/petActivities';
 import { PET_COLORS, PET_SPECIES, petSpecies } from '../data/pets';
 import { applyDecay, care, react, rollTraits, wish } from '../services/PetCare';
@@ -337,14 +337,14 @@ export class PetsScene extends BaseScene {
     let last: Phaser.Math.Vector2 | null = null;
     let dist = 0;
     const move = (p: Phaser.Input.Pointer) => {
-      if (brush && p.isDown) brush.setPosition(p.x + 40, p.y - 30);
+      if (brush && p.isDown) brush.setPosition(p.x + 40, p.worldY - 30);
       if (!p.isDown) return (last = null);
-      if (Phaser.Math.Distance.Between(p.x, p.y, PET_X, PET_Y) > PET_SIZE * 0.42) return;
-      if (last) dist += Phaser.Math.Distance.Between(p.x, p.y, last.x, last.y);
-      last = new Phaser.Math.Vector2(p.x, p.y);
+      if (Phaser.Math.Distance.Between(p.x, p.worldY, PET_X, PET_Y) > PET_SIZE * 0.42) return;
+      if (last) dist += Phaser.Math.Distance.Between(p.x, p.worldY, last.x, last.y);
+      last = new Phaser.Math.Vector2(p.x, p.worldY);
       if (dist > 60) {
         dist = 0;
-        this.sparkle(p.x, p.y, '✨', 1);
+        this.sparkle(p.x, p.worldY, '✨', 1);
         SaveService.update(() => care(pet, 'clean', 4));
         if (pet.needs.clean >= 100) {
           this.sparkle(PET_X, PET_Y - 120, '❤', 5);
@@ -405,7 +405,7 @@ export class PetsScene extends BaseScene {
   private modal(title: string): Phaser.GameObjects.Container {
     const modal = this.add.container(0, 0).setDepth(1500);
     const dim = this.add
-      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65)
+      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.65)
       .setOrigin(0)
       .setInteractive();
     const panel = this.add.graphics();
@@ -522,7 +522,7 @@ export class PetsScene extends BaseScene {
   private openAdopt(): void {
     const modal = this.add.container(0, 0).setDepth(1500);
     const dim = this.add
-      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65)
+      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.65)
       .setOrigin(0)
       .setInteractive();
     const panel = this.add.graphics();
@@ -561,7 +561,7 @@ export class PetsScene extends BaseScene {
   private pickColor(species: string): void {
     const modal = this.add.container(0, 0).setDepth(1500);
     const dim = this.add
-      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65)
+      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.65)
       .setOrigin(0)
       .setInteractive();
     const panel = this.add.graphics();

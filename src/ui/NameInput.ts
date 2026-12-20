@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import theme from './theme.json';
 import { createButton, paint } from './Button';
 
@@ -16,7 +16,7 @@ export function openNameInput(
   const close = () => parts.forEach((p) => p.destroy());
 
   const dim = scene.add
-    .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, paint(theme.scrim), 0.6)
+    .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.scrim), 0.6)
     .setOrigin(0)
     .setInteractive()
     .setDepth(2000);

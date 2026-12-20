@@ -36,26 +36,6 @@ export class MainMenuScene extends BaseScene {
       const z = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true });
       z.on('pointerup', () => this.scene.start(key));
     };
-    for (const x of [65, 253, 460, 655]) art(x, 319, 'ext_fence', 208, 75);
-    for (const [x, y, w] of [
-      [12, 328, 182],
-      [680, 317, 178],
-      [69, 323, 121],
-      [706, 626, 212],
-      [5, 639, 184],
-      [35, 924, 170],
-      [675, 978, 209],
-    ])
-      art(x, y, 'garden_tree', w);
-    for (const [x, y] of [
-      [20, 487],
-      [654, 485],
-      [65, 679],
-      [680, 705],
-      [28, 1040],
-      [639, 1056],
-    ])
-      art(x, y, 'garden_bush', 126);
     art(188, 965, 'garden_pond', 260, 173);
     const logo = art(360, 108, 'logo_aleaspel', 364, 185).setInteractive();
     let hold: Phaser.Time.TimerEvent | undefined;
@@ -150,7 +130,7 @@ export class MainMenuScene extends BaseScene {
       .zone(360, 685, 720, 800)
       .setDepth(-1)
       .setInteractive()
-      .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, p.y - 60));
+      .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, p.worldY - 60));
     pill(360, 1164, 684, 175);
     ['AvatarEditor', 'MinigameHub', 'Shop'].forEach((key, i) => {
       const e = MENU_ENTRIES.find((a) => a.scene === key)!;
