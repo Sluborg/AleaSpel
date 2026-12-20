@@ -449,10 +449,18 @@ export class WardrobeScene extends BaseScene {
         ? { item: item.id, tint: prevTint ?? DEFAULT_TINT }
         : { item: item.id };
       // Clipping rules: this item takes off what it excludes, and anything that excludes this
-      // layer comes off (a dress replaces tops and bottoms, a top takes off the dress).
-      for (const l of itemRule(item.id)?.excludes ?? []) delete lookTarget(g, this.occasion, l)[l];
+      // layer comes off (a dress replaces tops, a top takes off the dress).
+      const rule = itemRule(item.id);
+      for (const l of rule?.excludes ?? []) delete lookTarget(g, this.occasion, l)[l];
       for (const [l, w] of Object.entries(target)) {
-        if (l !== layer && itemRule(w.item)?.excludes?.includes(layer)) delete target[l];
+        if (l === layer) continue;
+        const other = itemRule(w.item);
+        if (
+          other?.excludes?.includes(layer) ||
+          rule?.excludesItem?.test(w.item) ||
+          other?.excludesItem?.test(item.id)
+        )
+          delete target[l];
       }
     });
   }

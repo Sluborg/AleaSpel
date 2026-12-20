@@ -83,15 +83,18 @@ export const HEAD_CENTRE_Y = 265;
 
 // Item rules against clipping, matched on the item id:
 //   order    draw order that replaces the layer's order (a tutu goes over a leotard)
-//   excludes layers taken off when this item is worn (a dress replaces tops and bottoms);
+//   excludes layers taken off when this item is worn (a dress replaces tops);
 //            wearing something in an excluded layer takes this item off again.
 export interface ItemRule {
   match: RegExp;
   order?: number;
   excludes?: string[];
+  excludesItem?: RegExp;
 }
 export const ITEM_RULES: ItemRule[] = [
-  { match: /^dress_/, excludes: ['tops', 'bottoms'] },
+  // A tutu draws above a leotard and would cut across the dress. Keep only this
+  // skirt conflict, leaving shorts and leggings underneath the dress.
+  { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
   { match: /^skirt_tutu/, order: 55 },
 ];
 
