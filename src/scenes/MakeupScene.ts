@@ -1,3 +1,4 @@
+import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
@@ -27,9 +28,9 @@ const TOOLS: Tool[] = [
 const COLOURS = [0xff6fae, 0xff4f7b, 0xff8a3d, 0xffd84d, 0x7ed957, 0x5aa9ff, 0x8f7bff, 0xc77dff];
 const MASTER_W = 1024;
 const MASTER_H = 1536;
-const SCALE = 2.6; // master px -> design px
+const SCALE = 1.99; // master px -> design px
 const FACE_X = GAME_WIDTH / 2;
-const FACE_Y = 540;
+const FACE_Y = 489;
 const RUB_STEP = 160; // px of rubbing for one step
 const STEP = 0.2; // strength added per step
 const PANEL_TOP = 840;
@@ -121,7 +122,7 @@ export class MakeupScene extends BaseScene {
     all.sort(([a, wa], [b, wb]) => drawOrder(a, wa.item) - drawOrder(b, wb.item));
     for (const [layer, w] of all) {
       const img = at(w.item);
-      if (w.tint !== undefined) img.setTint(w.tint);
+      if (w.tint !== undefined) wornTint(img, w.tint);
       if (this.layers.has(layer)) {
         img.setAlpha((w as Layer).amount);
         this.images.set(layer, img);
@@ -206,11 +207,48 @@ export class MakeupScene extends BaseScene {
           .lineStyle(5, id === cur.item ? COLORS.primary : 0xf6e1ea, 1)
           .strokeRoundedRect(x - VARIANT_W / 2, y - 45, VARIANT_W, 90, 20);
         const pic = artCropped(this, x, y, id, VARIANT_W - 24, 66);
-        pic.setTint(cur.tint ?? DEFAULT_TINT);
+        wornTint(pic, cur.tint ?? DEFAULT_TINT);
         const hit = this.add.zone(x, y, VARIANT_W, 90).setInteractive({ useHandCursor: true });
         hit.on('pointerup', () => this.setVariant(id));
         ui.add([tile, pic, hit]);
       });
+    }
+    if (cur && this.tool) {
+      const layer = this.tool.layer;
+      ui.add(this.add.graphics().fillStyle(0xfffbfd, 0.97).fillRoundedRect(22, 723, 676, 105, 38));
+      ui.add(
+        this.add
+          .text(51, 776, 'Styrka', {
+            fontFamily: FONT,
+            fontSize: '28px',
+            fontStyle: 'bold',
+            color: '#553158',
+          })
+          .setOrigin(0, 0.5),
+      );
+      for (let i = 0; i <= 5; i++) {
+        const x = 202 + i * 88,
+          amount = i / 5,
+          chosen = Math.abs(cur.amount - amount) < 0.01;
+        const disc = this.add.circle(x, 776, 38, chosen ? 0xb73476 : 0xf2e5f7);
+        const label = this.add
+          .text(x, 776, i * 20 + '%', {
+            fontFamily: FONT,
+            fontSize: '23px',
+            fontStyle: 'bold',
+            color: chosen ? '#fff' : '#553158',
+          })
+          .setOrigin(0.5);
+        const hit = this.add
+          .zone(x, 776, 86, 98)
+          .setInteractive()
+          .on('pointerup', () => {
+            if (chosen) return;
+            this.undo.push({ layer, before: { ...cur } });
+            this.apply(layer, { ...cur, amount });
+          });
+        ui.add([disc, label, hit]);
+      }
     }
     COLOURS.forEach((c, i) => {
       const x = 60 + i * 86;
@@ -265,9 +303,8 @@ export class MakeupScene extends BaseScene {
     if (!this.tool) return;
     const layer = this.tool.layer;
     this.undo.push({ layer, before: { ...this.layers.get(layer)! } });
-    this.layers.get(layer)!.tint = c;
-    this.images.get(layer)!.setTint(c);
-    this.drawUi();
+    const cur = this.layers.get(layer)!;
+    this.apply(layer, { ...cur, tint: c, amount: cur.amount || STEP * 2 });
   }
 
   private clearTool(): void {
@@ -280,7 +317,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private startStroke(p: Phaser.Input.Pointer): void {
-    if (!this.tool || p.y >= PANEL_TOP) return;
+    if (!this.tool || p.y >= 720) return;
     const layer = this.tool.layer;
     this.stroke = { layer, before: { ...this.layers.get(layer)! }, changed: false };
     this.rubbed = 0;
@@ -316,7 +353,7 @@ export class MakeupScene extends BaseScene {
     const img = this.images.get(layer)!;
     if (img.texture.key !== value.item) img.setTexture(value.item);
     img.setAlpha(value.amount);
-    if (value.tint !== undefined) img.setTint(value.tint);
+    if (value.tint !== undefined) wornTint(img, value.tint);
     else img.clearTint();
     this.drawUi();
   }

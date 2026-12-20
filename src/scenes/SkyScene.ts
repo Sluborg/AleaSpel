@@ -1,0 +1,107 @@
+import { FONT } from '../config';
+import { SaveService } from '../services/SaveService';
+import { artImage, backdrop } from '../ui/art';
+import { GymnastView } from '../ui/GymnastView';
+import { createButton } from '../ui/Button';
+import { BaseScene } from './BaseScene';
+
+// Tap once per jump as the gymnast passes the gold ring. The target moves with each jump.
+export class SkyScene extends BaseScene {
+  constructor() {
+    super('Sky');
+  }
+  create() {
+    backdrop(this, 'bg_trampoline_field');
+    this.add.rectangle(360, 640, 720, 1280, 0x372752, 0.17);
+    this.addBackButton();
+    const text = (x: number, y: number, msg: string, size = 36) =>
+      this.add
+        .text(x, y, msg, {
+          fontFamily: FONT,
+          fontSize: size + 'px',
+          fontStyle: 'bold',
+          align: 'center',
+          color: '#462964',
+          stroke: '#ffffff',
+          strokeThickness: 8,
+        })
+        .setOrigin(0.5);
+    text(360, 75, 'Stjärnhopp', 46);
+    const best = SaveService.get().skyBest ?? 0;
+    const info = text(360, 163, 'Rekord  ' + best + ' / 5');
+    const hint = text(360, 1140, 'Tryck när magen är i ringen!', 34);
+    artImage(this, 360, 956, 'equip_trampoline', 520, 303);
+    const ring = this.add.circle(360, 380, 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
+    const star = artImage(this, 243, 380, 'icon_star', 68, 68);
+    const hero = new GymnastView(this, 360, 803, 286, SaveService.activeGymnast(), 'traning');
+    const feedback = text(540, 430, '', 32);
+    let score = 0,
+      round = 0,
+      open = false;
+    const tap = this.add.zone(360, 640, 720, 1280).setInteractive();
+    tap.on('pointerdown', () => {
+      if (!open) return;
+      open = false;
+      const hit = Math.abs(hero.y - ring.y) <= 85;
+      if (hit) {
+        score++;
+        void hero.play('pose_tuck');
+      }
+      ring.setStrokeStyle(10, hit ? 0x32d4a3 : 0xff899f);
+      feedback.setText(hit ? 'Snyggt!' : 'Nästan!').setY(ring.y - 85);
+      info.setText('Hopp ' + round + ' / 5     Träffar ' + score);
+    });
+    const finish = () => {
+      tap.destroy();
+      ring.destroy();
+      star.destroy();
+      feedback.destroy();
+      hint.destroy();
+      SaveService.update((s) => {
+        s.medals += score;
+        s.skyBest = Math.max(score, best);
+      });
+      info.setText('Rekord  ' + Math.max(score, best) + ' / 5');
+      this.add.graphics().fillStyle(0xfffafc, 0.97).fillRoundedRect(60, 266, 600, 295, 54);
+      text(360, 348, score > best ? 'Nytt rekord!' : 'Bra jobbat!', 54);
+      text(360, 463, score + ' av 5   •   +' + score + (score === 1 ? ' medalj' : ' medaljer'), 37);
+      void hero.play('victory');
+      createButton(this, 360, 1130, 'Hoppa igen', () => this.scene.restart());
+    };
+    const jump = () => {
+      const y = [355, 422, 480, 382, 518][round++];
+      info.setText('Hopp ' + round + ' / 5     Träffar ' + score);
+      feedback.setText('');
+      ring.setY(y).setStrokeStyle(10, 0xffbc28);
+      star.setY(y);
+      this.time.delayedCall(500, () => {
+        open = true;
+        this.tweens.add({
+          targets: hero,
+          y: 340,
+          duration: 1040,
+          yoyo: true,
+          ease: 'Quad.out',
+          onComplete: () => {
+            open = false;
+            this.tweens.add({
+              targets: hero,
+              y: 826,
+              scaleY: 0.91,
+              duration: 130,
+              yoyo: true,
+              onComplete: () => {
+                if (round === 5) finish();
+                else jump();
+              },
+            });
+          },
+        });
+      });
+    };
+    const start = createButton(this, 360, 1021, 'Börja', () => {
+      start.destroy();
+      jump();
+    });
+  }
+}

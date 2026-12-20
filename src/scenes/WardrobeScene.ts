@@ -1,5 +1,8 @@
+import { createButton, paint } from '../ui/Button';
+import theme from '../ui/theme.json';
+import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
+import { COLORS, FONT, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
 import {
   ANCHORS_KEY,
@@ -19,337 +22,302 @@ import {
 import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occasions';
 import { isLockedClothing } from '../data/shop';
 import { SaveService, type Gymnast } from '../services/SaveService';
-import { createButton } from '../ui/Button';
+
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
 import { itemBounds } from '../ui/itemBounds';
 import { BaseScene } from './BaseScene';
 
-// Layout, top to bottom: title and look name, the gymnast, then the panel: tab row, colour row
-// (only when the worn item can be coloured), item grid.
-const PANEL_TOP = 720;
-const PANEL_BOTTOM = 1260;
-const TAB_Y = PANEL_TOP + 65;
-const TAB_ZONE_BOTTOM = PANEL_TOP + 130;
-const COLOR_ROW_H = 112;
-const SWATCH_STEP = 100;
-const TILE = 140;
-const TILE_GAP = 20;
+const TILE = 121;
 const TILE_ART = 'ui_tile';
-// Four whole tabs fit the panel; the strip snaps to whole tabs after a drag.
-const TAB_X0 = 40;
-const TAB_W = 148;
-const TAB_STEP = 160;
-const DRAG_THRESHOLD = 14;
-// Gymnast view: full body, or zoomed to the head for face tabs.
-const VIEW_Y = 455;
-const VIEW_H = 500;
-const FACE_ZOOM = 3.6;
-const FACE_HEAD_Y = 440;
-
-type Zone = 'tabs' | 'colors' | 'grid';
-// Mitt lag opens Garderob for clothes or Ansikte for the face; Smink opens Sminkbordet.
+const INK = theme.plum;
 export type WardrobeMode = 'clothes' | 'face' | 'all';
 const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Hår']);
-const SMINK = 'Smink';
+const accessoryNames: Record<string, string> = {
+  acc_head: 'Huvud',
+  acc_face: 'Glasögon',
+  acc_neck: 'Hals',
+  acc_wrist: 'Armband',
+  acc_bag: 'Väskor',
+  accessories: 'Pynt',
+};
+const snapshot = (g: Gymnast): Gymnast => JSON.parse(JSON.stringify(g));
 
-// Garderob: pick clothes per category and colour tintable items. Items come from the manifest.
 export class WardrobeScene extends BaseScene {
   private gymnast!: Gymnast;
+  private startLook!: Gymnast;
   private view!: GymnastView;
   private panel?: Phaser.GameObjects.Container;
-  private tab = ''; // tab label
-  private occasion = DEFAULT_OCCASION; // which look is being dressed
-  private mode: WardrobeMode = 'all'; // clothes, face (Ansikte) or both (older callers)
-  private focusLayer = ''; // layer the colour swatches apply to
-  // Drag scrolling: the tab strip scrolls sideways, the item grid up and down.
-  private tabStrip?: Phaser.GameObjects.Container;
-  private grid?: Phaser.GameObjects.Container;
-  private colorStrip?: Phaser.GameObjects.Container;
-  private tabScroll = 0;
-  private gridScroll = 0;
-  private colorScroll = 0;
-  private tabMin = 0;
-  private gridMin = 0;
-  private colorMin = 0;
-  private colorBottom = TAB_ZONE_BOTTOM; // bottom of the colour row (= its top when hidden)
-  private dragZone: Zone | null = null;
-  private dragged = false;
-  private dragStart = { x: 0, y: 0, scroll: 0 };
-  private zoomed = false;
-
+  private past: Gymnast[] = [];
+  private future: Gymnast[] = [];
+  private mode: WardrobeMode = 'clothes';
+  private occasion = DEFAULT_OCCASION;
+  private tab = '';
+  private focusLayer = '';
+  private palette = false;
+  private zoom = false;
+  private page = 0;
+  private items: AssetEntry[] = [];
   constructor() {
     super('Wardrobe');
   }
-
-  // Mitt lag chooses the gymnast and the look (occasion) and opens Garderob for it.
-  create(data: { gymnastId?: string; occasion?: string; mode?: WardrobeMode }): void {
-    this.cameras.main.setBackgroundColor(COLORS.background);
-    const gymnasts = SaveService.get().gymnasts;
-    this.gymnast = gymnasts.find((g) => g.id === data.gymnastId) ?? gymnasts[0];
-    this.occasion = OCCASIONS.some((o) => o.id === data.occasion)
-      ? (data.occasion as string)
-      : DEFAULT_OCCASION;
-    this.mode = data.mode ?? 'all';
-    this.zoomed = false;
-    this.tabScroll = 0;
-    this.gridScroll = 0;
-    this.colorScroll = 0;
-    this.addTitle(this.gymnast.name);
-    const occ = OCCASIONS.find((o) => o.id === this.occasion);
-    this.add
-      .text(GAME_WIDTH / 2, 150, occ?.name ?? '', {
-        fontFamily: FONT,
-        fontSize: '30px',
-        color: COLORS.textMuted,
-      })
-      .setOrigin(0.5);
-    this.addBackButton('AvatarEditor');
-    this.view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, this.gymnast, this.occasion);
-    // Keep the zoomed gymnast out of the panel area.
-    const clip = this.make.graphics({}, false);
-    clip.fillStyle(0xffffff, 1);
-    clip.fillRect(0, 0, GAME_WIDTH, PANEL_TOP - 4);
-    this.view.setMask(clip.createGeometryMask());
-    void this.view.play('idle');
-
-    const tabs = this.tabs();
-    // Open on clothes unless this is Ansikte (the playtest found starting on Ögon confusing).
-    const first =
-      this.mode === 'face'
-        ? tabs[0]
-        : (tabs.find((t) => !FACE_TABS.has(t.label) && t.label !== SMINK) ?? tabs[0]);
-    this.tab = first?.label ?? '';
-    this.buildPanel();
-    this.setupDragScroll();
-  }
-
-  private setupDragScroll(): void {
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.dragged = false;
-      this.dragZone =
-        p.y < PANEL_TOP || p.y > PANEL_BOTTOM
-          ? null
-          : p.y < TAB_ZONE_BOTTOM
-            ? 'tabs'
-            : p.y < this.colorBottom
-              ? 'colors'
-              : 'grid';
-      const scroll =
-        this.dragZone === 'tabs'
-          ? this.tabScroll
-          : this.dragZone === 'colors'
-            ? this.colorScroll
-            : this.gridScroll;
-      this.dragStart = { x: p.x, y: p.y, scroll };
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!p.isDown || !this.dragZone) return;
-      const dx = p.x - this.dragStart.x;
-      const dy = p.y - this.dragStart.y;
-      if (!this.dragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-      this.dragged = true;
-      if (this.dragZone === 'tabs') {
-        this.tabScroll = Phaser.Math.Clamp(this.dragStart.scroll + dx, this.tabMin, 0);
-        this.tabStrip?.setX(this.tabScroll);
-      } else if (this.dragZone === 'colors') {
-        this.colorScroll = Phaser.Math.Clamp(this.dragStart.scroll + dx, this.colorMin, 0);
-        this.colorStrip?.setX(this.colorScroll);
-      } else {
-        this.gridScroll = Phaser.Math.Clamp(this.dragStart.scroll + dy, this.gridMin, 0);
-        this.grid?.setY(this.gridScroll);
-      }
-    });
-    // After a sideways drag the tab strip settles on whole tabs, so none is cut in half.
-    this.input.on('pointerup', () => {
-      if (this.dragZone !== 'tabs' || !this.dragged || !this.tabStrip) return;
-      const snapped = Phaser.Math.Clamp(
-        Math.round(this.tabScroll / TAB_STEP) * TAB_STEP,
-        this.tabMin,
-        0,
-      );
-      this.tabScroll = snapped;
-      this.tweens.add({ targets: this.tabStrip, x: snapped, duration: 160, ease: 'Sine.easeOut' });
-    });
-  }
-
-  // A tap counts only if it was not a drag and started in the zone the control belongs to.
-  private tap(zone: Zone, action: () => void): () => void {
-    return () => {
-      if (!this.dragged && this.dragZone === zone) action();
-    };
-  }
-
-  // The outfit shown and edited: shared face and hair plus the current occasion's look.
-  private look() {
-    return outfitFor(this.gymnast, this.occasion);
-  }
-
-  private maskRect(x: number, y: number, w: number, h: number) {
-    const g = this.make.graphics({}, false);
-    g.fillStyle(0xffffff, 1);
-    g.fillRect(x, y, w, h);
-    return g.createGeometryMask();
-  }
-
-  // Shop and gift-only clothes show up here only once the team owns them.
-  private items(): AssetEntry[] {
-    const owned = SaveService.get().owned;
-    return wardrobeItems(
-      this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined,
-    ).filter((i) => !isLockedClothing(i.id, owned));
-  }
-
-  private tabs() {
-    const items = this.items();
-    const withItems = CATEGORY_TABS.filter((t) =>
-      items.some((i) => t.categories.includes(i.category)),
+  create(data: { gymnastId?: string; occasion?: string; mode?: WardrobeMode }) {
+    this.cameras.main.setBackgroundColor(0xffedf5);
+    this.gymnast =
+      SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
+      SaveService.activeGymnast();
+    this.occasion = OCCASIONS.find((o) => o.id === data.occasion)?.id ?? DEFAULT_OCCASION;
+    this.mode = data.mode ?? 'clothes';
+    this.startLook = snapshot(this.gymnast);
+    this.past = [];
+    this.future = [];
+    this.items = wardrobeItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest).filter(
+      (i) => this.textures.exists(i.id) && !isLockedClothing(i.id, SaveService.get().owned),
     );
-    if (this.mode === 'clothes')
-      return withItems.filter((t) => !FACE_TABS.has(t.label) && t.label !== SMINK);
-    if (this.mode === 'face') {
-      // Make-up lives at Sminkbordet: the Smink tab opens it instead of a grid.
-      const face = withItems.filter((t) => FACE_TABS.has(t.label));
-      return [...face, { label: SMINK, categories: [] as string[] }];
-    }
-    return withItems;
+    this.panel = undefined;
+    this.page = 0;
+    this.palette = false;
+    this.zoom = this.mode === 'face';
+    this.tab = this.tabs()[0]?.label ?? '';
+    this.add.ellipse(360, 489, 620, 724, 0xfffbfd);
+    this.add.ellipse(360, 676, 229, 24, 0xd3a4ca, 0.36);
+    this.view = new GymnastView(this, 360, 394, 640, this.gymnast, this.occasion);
+    const clip = this.make.graphics({}, false);
+    clip.fillStyle(0xffffff).fillRect(0, 123, GAME_WIDTH, 580);
+    this.view.setMask(clip.createGeometryMask());
+    this.events.once('shutdown', () => clip.destroy());
+    this.renderPanel();
   }
-
+  private tabs() {
+    const all = CATEGORY_TABS.flatMap((t) =>
+      t.label === 'Pynt'
+        ? t.categories.map((c) => ({
+            label: accessoryNames[c],
+            categories: [c],
+          }))
+        : [t],
+    ).filter((t) => t.categories.some((c) => this.items.some((i) => i.category === c)));
+    return all.filter(
+      (t) =>
+        this.mode === 'all' ||
+        (this.mode === 'face') === (FACE_TABS.has(t.label) || t.label === 'Smink'),
+    );
+  }
   private currentTab() {
     return this.tabs().find((t) => t.label === this.tab);
   }
-
-  private buildPanel(): void {
+  private look() {
+    return outfitFor(this.gymnast, this.occasion);
+  }
+  private renderPanel() {
     this.panel?.destroy();
-    const panel = this.add.container(0, 0);
-    this.panel = panel;
-    const bg = this.add.graphics();
-    bg.fillStyle(0x3a2752, 1);
-    bg.fillRoundedRect(20, PANEL_TOP, GAME_WIDTH - 40, PANEL_BOTTOM - PANEL_TOP, 36);
-    panel.add(bg);
-
-    const tabs = this.tabs();
-    if (!tabs.length) {
-      panel.add(this.label(GAME_WIDTH / 2, PANEL_TOP + 200, 'Inga kläder ännu'));
+    const ui = this.add.container(0, 0);
+    this.panel = ui;
+    const box = (x: number, y: number, w: number, h: number, bg: number, r = 26) => {
+      const g = this.add.graphics();
+      g.fillStyle(bg).fillRoundedRect(x - w / 2, y - h / 2, w, h, r);
+      ui.add(g);
+      return g;
+    };
+    const text = (x: number, y: number, label: string, size: number, color = INK) => {
+      const t = this.add
+        .text(x, y, label, {
+          fontFamily: FONT,
+          fontStyle: 'bold',
+          fontSize: size + 'px',
+          color,
+          align: 'center',
+        })
+        .setOrigin(0.5);
+      ui.add(t);
+      return t;
+    };
+    const button = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      label: string,
+      action: () => void,
+      active = false,
+      enabled = true,
+    ) => {
+      const hit = createButton(this, x, y, label, action, {
+        width: w,
+        height: h,
+        compact: true,
+        fontSize: h > 90 ? 30 : 26,
+        tone: active ? 'main' : 'light',
+      });
+      ui.add(hit);
+      if (!enabled) hit.disableInteractive().setAlpha(0.46);
+      return hit;
+    };
+    const tab = this.currentTab();
+    const cat = tab?.categories[0] ?? '';
+    this.focusLayer = layerOfCategory(cat) ?? cat;
+    const worn = this.look()[this.focusLayer];
+    const options = this.items.filter((i) => tab?.categories.includes(i.category));
+    const tintable = options.find((i) => i.id === worn?.item)?.tintable;
+    const factor = this.zoom ? (this.mode === 'face' ? 4.15 : 2.45) : 1;
+    const focus =
+      cat === 'shoes' || cat === 'socks'
+        ? 1330
+        : cat === 'bottoms'
+          ? 983
+          : cat === 'acc_neck'
+            ? 395
+            : cat === 'acc_bag' || cat === 'acc_wrist'
+              ? 718
+              : this.mode === 'face' || cat === 'acc_head' || cat === 'acc_face'
+                ? HEAD_CENTRE_Y
+                : 603;
+    this.view
+      .setScale(factor)
+      .setY(this.zoom ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : 394);
+    box(360, 61, 720, 122, 0xffedf5, 0);
+    button(98, 63, 160, 91, 'Klar', () => this.scene.start('AvatarEditor'), true);
+    text(360, 44, this.mode === 'face' ? 'Ansikte' : 'Garderob', 40);
+    const subtitle = text(
+      360,
+      91,
+      this.gymnast.name + ' · ' + (OCCASIONS.find((o) => o.id === this.occasion)?.name ?? ''),
+      24,
+    );
+    subtitle.setScale(Math.min(1, 317 / subtitle.width));
+    button(623, 63, 158, 91, this.zoom ? 'Hel figur' : 'Zooma', () => {
+      this.zoom = !this.zoom;
+      this.renderPanel();
+    });
+    button(
+      85,
+      226,
+      145,
+      98,
+      'Ångra',
+      () => this.restore(this.past, this.future),
+      false,
+      !!this.past.length,
+    );
+    button(
+      635,
+      226,
+      145,
+      98,
+      'Gör om',
+      () => this.restore(this.future, this.past),
+      false,
+      !!this.future.length,
+    );
+    const compare = button(85, 625, 145, 98, 'Före', () => {});
+    compare.on('pointerdown', () => this.view.refresh(this.startLook, this.occasion));
+    const release = () => this.view.refresh(this.gymnast, this.occasion);
+    compare.on('pointerup', release).on('pointerout', release);
+    if (tintable) {
+      button(
+        635,
+        625,
+        145,
+        98,
+        this.palette ? 'Plagg' : 'Färg',
+        () => {
+          this.palette = !this.palette;
+          this.renderPanel();
+        },
+        this.palette,
+      );
+      if (!this.palette)
+        ui.add(
+          this.add.circle(635, 554, 24, worn.tint ?? DEFAULT_TINT).setStrokeStyle(5, 0xffffff),
+        );
+    } else if (this.mode === 'face') button(635, 625, 145, 98, 'Smink', () => this.makeup(), true);
+    box(360, 1011, 720, 618, paint(theme.lavender), 38);
+    if (this.palette && tintable) {
+      text(360, 763, 'Välj färg', 36);
+      PALETTE.forEach((color, i) => {
+        const x = 89 + (i % 6) * 108,
+          y = 840 + Math.floor(i / 6) * 78;
+        const dot = this.add.circle(x, y, 31, color).setStrokeStyle(4, 0xffffff);
+        if (worn.tint === color) dot.setStrokeStyle(6, 0x493060);
+        ui.add([
+          dot,
+          this.add
+            .zone(x, y, 103, 77)
+            .setInteractive()
+            .on('pointerup', () => this.setTint(this.focusLayer, color)),
+        ]);
+      });
       return;
     }
-
-    // Category tabs: one row, drag sideways when there are more than fit.
-    const strip = this.add.container(this.tabScroll, 0);
-    this.tabStrip = strip;
+    const tabs = this.tabs().filter((t) => t.label !== 'Smink');
+    const cols = this.mode === 'face' ? Math.max(1, tabs.length) : 4;
+    const step = 688 / cols;
     tabs.forEach((t, i) => {
-      const selected = t.label === this.tab;
-      strip.add(
-        createButton(
-          this,
-          TAB_X0 + TAB_W / 2 + i * TAB_STEP,
-          TAB_Y,
-          t.label,
-          this.tap('tabs', () => {
-            if (this.mode === 'face' && t.label === SMINK) {
-              this.scene.start('Makeup', { gymnastId: this.gymnast.id, occasion: this.occasion });
-              return;
-            }
-            this.tab = t.label;
-            this.focusLayer = '';
-            this.gridScroll = 0;
-            this.colorScroll = 0;
-            this.buildPanel();
-          }),
-          { width: TAB_W, fontSize: 26, color: selected ? COLORS.primary : 0x6b5a85 },
+      button(
+        16 + ((i % cols) + 0.5) * step,
+        758 + Math.floor(i / cols) * 86,
+        step - 8,
+        78,
+        t.label,
+        () => {
+          this.tab = t.label;
+          this.page = 0;
+          this.renderPanel();
+        },
+        t.label === this.tab,
+      );
+    });
+    const top = 718 + Math.ceil(tabs.length / cols) * 86;
+    const rows = Math.max(1, Math.floor((1280 - top) / 139));
+    const capacity = rows * 5;
+    const list = [null, ...options];
+    const pages = Math.ceil(list.length / capacity);
+    if (pages > 1) {
+      button(360, 635, 211, 74, this.page + 1 + ' / ' + pages + '   ›', () => {
+        this.page = (this.page + 1) % pages;
+        this.renderPanel();
+      });
+    }
+    list.slice(this.page * capacity, (this.page + 1) * capacity).forEach((item, i) => {
+      const selected = item ? item.id === worn?.item : !worn;
+      ui.add(
+        this.tile(
+          84 + (i % 5) * 138,
+          top + 75 + Math.floor(i / 5) * 139,
+          item,
+          selected,
+          worn?.tint,
         ),
       );
     });
-    const visibleTabs = Math.floor((GAME_WIDTH - 2 * TAB_X0 + (TAB_STEP - TAB_W)) / TAB_STEP);
-    this.tabMin = -Math.max(0, tabs.length - visibleTabs) * TAB_STEP;
-    this.tabScroll = Phaser.Math.Clamp(this.tabScroll, this.tabMin, 0);
-    strip.setX(this.tabScroll);
-    // Clip to whole tabs only, so no tab shows half at the edge.
-    const clipW = visibleTabs * TAB_STEP - (TAB_STEP - TAB_W) + 12;
-    strip.setMask(this.maskRect(TAB_X0 - 6, PANEL_TOP, clipW, TAB_ZONE_BOTTOM - PANEL_TOP));
-    panel.add(strip);
-    // Small arrows at the panel edges show that more tabs are hidden on that side.
-    if (this.tabScroll < 0) panel.add(this.edgeHint(TAB_X0 - 14, '‹'));
-    if (this.tabScroll > this.tabMin) panel.add(this.edgeHint(GAME_WIDTH - TAB_X0 + 10, '›'));
-
-    const tab = this.currentTab();
-    this.setZoom(!!tab && tab.categories.every((c) => FACE_CATEGORIES.has(c)));
-    const layers = (tab?.categories ?? []).map((c) => layerOfCategory(c) ?? c);
-    const look = this.look();
-    const wornIn = layers.filter((l) => look[l]);
-    if (!wornIn.includes(this.focusLayer)) this.focusLayer = wornIn[0] ?? '';
-    const items = this.items().filter((i) => tab?.categories.includes(i.category));
-
-    // Colour row right under the tabs, for the worn item when it can be coloured; drag sideways.
-    const worn = look[this.focusLayer];
-    const layer = this.focusLayer;
-    const wornEntry = items.find((i) => i.id === worn?.item);
-    this.colorBottom = TAB_ZONE_BOTTOM;
-    this.colorStrip = undefined;
-    if (wornEntry?.tintable) {
-      this.colorBottom = TAB_ZONE_BOTTOM + COLOR_ROW_H;
-      const rowY = TAB_ZONE_BOTTOM + COLOR_ROW_H / 2;
-      const colors = this.add.container(0, 0);
-      this.colorStrip = colors;
-      const x0 = TAB_X0 + SWATCH_STEP / 2;
-      PALETTE.forEach((color, i) => {
-        colors.add(
-          this.swatch(x0 + i * SWATCH_STEP, rowY, color, worn?.tint === color, () =>
-            this.setTint(layer, color),
-          ),
-        );
-      });
-      const visible = GAME_WIDTH - 2 * TAB_X0;
-      this.colorMin = Math.min(0, visible - PALETTE.length * SWATCH_STEP);
-      // Keep the chosen colour in view.
-      const sel = PALETTE.findIndex((c) => c === worn?.tint);
-      if (sel >= 0) {
-        const left = sel * SWATCH_STEP + this.colorScroll;
-        if (left < 0 || left > visible - SWATCH_STEP)
-          this.colorScroll = -(sel * SWATCH_STEP - visible / 2 + SWATCH_STEP / 2);
-      }
-      this.colorScroll = Phaser.Math.Clamp(this.colorScroll, this.colorMin, 0);
-      colors.setX(this.colorScroll);
-      colors.setMask(this.maskRect(20, TAB_ZONE_BOTTOM, GAME_WIDTH - 40, COLOR_ROW_H));
-      panel.add(colors);
-    }
-
-    // Item grid ("none" first, then every item in the tab), drag up/down.
-    const gridTop = this.colorBottom;
-    const rowY = gridTop + 16 + TILE / 2;
-    const grid = this.add.container(0, this.gridScroll);
-    this.grid = grid;
-    const tiles: (AssetEntry | null)[] = [null, ...items];
-    const perRow = 4;
-    const startX = GAME_WIDTH / 2 - ((perRow - 1) * (TILE + TILE_GAP)) / 2;
-    let lastY = rowY;
-    tiles.forEach((item, i) => {
-      const x = startX + (i % perRow) * (TILE + TILE_GAP);
-      const y = rowY + Math.floor(i / perRow) * (TILE + TILE_GAP);
-      lastY = y;
-      const w = item ? look[layerOfCategory(item.category) ?? ''] : undefined;
-      const selected = item ? w?.item === item.id : wornIn.length === 0;
-      grid.add(this.tile(x, y, item, selected, w?.tint));
+  }
+  private makeup() {
+    this.scene.start('Makeup', {
+      gymnastId: this.gymnast.id,
+      occasion: this.occasion,
     });
-    const contentBottom = lastY + TILE / 2;
-    this.gridMin = Math.min(0, PANEL_BOTTOM - 20 - contentBottom);
-    this.gridScroll = Phaser.Math.Clamp(this.gridScroll, this.gridMin, 0);
-    grid.setY(this.gridScroll);
-    grid.setMask(this.maskRect(20, gridTop, GAME_WIDTH - 40, PANEL_BOTTOM - gridTop));
-    panel.add(grid);
   }
-
-  private edgeHint(x: number, arrow: string) {
-    return this.add
-      .text(x, TAB_Y, arrow, {
-        fontFamily: FONT,
-        fontSize: '44px',
-        color: '#ffffff',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5)
-      .setAlpha(0.8);
+  private restore(from: Gymnast[], to: Gymnast[]) {
+    const prior = from.pop();
+    if (!prior) return;
+    to.push(snapshot(this.gymnast));
+    SaveService.update(() => {
+      this.gymnast.outfit = prior.outfit;
+      this.gymnast.looks = prior.looks;
+    });
+    this.palette = false;
+    this.view.refresh(this.gymnast, this.occasion);
+    this.renderPanel();
   }
-
+  private save(change: (g: Gymnast) => void) {
+    const before = snapshot(this.gymnast);
+    SaveService.update(() => change(this.gymnast));
+    if (JSON.stringify(before) === JSON.stringify(this.gymnast)) return;
+    this.past.push(before);
+    if (this.past.length > 60) this.past.shift();
+    this.future = [];
+    this.view.refresh(this.gymnast, this.occasion);
+    this.renderPanel();
+  }
   private tile(x: number, y: number, item: AssetEntry | null, selected: boolean, tint?: number) {
     const c = this.add.container(x, y);
     // Tile art (ui_tile: white inside a soft lilac frame) with the drawn tile as fallback.
@@ -375,7 +343,7 @@ export class WardrobeScene extends BaseScene {
             layerOfCategory(item.category) ?? '',
             this.cache.json.get(ANCHORS_KEY) as Anchors,
           ));
-      const inner = art ? TILE - 34 : TILE - 16;
+      const inner = face ? TILE - 18 : art ? TILE - 34 : TILE - 16;
       const s = Math.min(inner / r.w, inner / r.h);
       const layerImage = (key: string) =>
         this.add
@@ -383,14 +351,32 @@ export class WardrobeScene extends BaseScene {
           .setOrigin(0)
           .setCrop(r.x, r.y, r.w, r.h)
           .setScale(s);
-      if (face && this.textures.exists(BASE_BODY_ID)) c.add(layerImage(BASE_BODY_ID));
+      if (face && this.textures.exists(BASE_BODY_ID)) {
+        c.add(layerImage(BASE_BODY_ID));
+        for (const [key, other] of Object.entries(this.look())) {
+          if (
+            key !== this.focusLayer &&
+            FACE_CATEGORIES.has(key) &&
+            this.textures.exists(other.item)
+          ) {
+            const part = layerImage(other.item);
+            if (other.tint !== undefined) wornTint(part, other.tint);
+            part.setAlpha(other.amount ?? 1);
+            c.add(part);
+          }
+        }
+      }
       const img = layerImage(item.id);
-      if (item.tintable) img.setTint(selected && tint !== undefined ? tint : DEFAULT_TINT);
+      if (item.tintable) wornTint(img, selected && tint !== undefined ? tint : DEFAULT_TINT);
       c.add(img);
     } else {
       c.add(
         this.add
-          .text(0, 0, '✕', { fontFamily: FONT, fontSize: '64px', color: '#9a86b8' })
+          .text(0, 0, '✕', {
+            fontFamily: FONT,
+            fontSize: '64px',
+            color: '#9a86b8',
+          })
           .setOrigin(0.5),
       );
     }
@@ -411,67 +397,8 @@ export class WardrobeScene extends BaseScene {
       );
     }
     c.setSize(TILE, TILE).setInteractive({ useHandCursor: true });
-    c.on(
-      'pointerup',
-      this.tap('grid', () => this.wear(item)),
-    );
+    c.on('pointerup', () => this.wear(item));
     return c;
-  }
-
-  private swatch(x: number, y: number, color: number, selected: boolean, onPick: () => void) {
-    const c = this.add.container(x, y);
-    const g = this.add.graphics();
-    if (selected) {
-      g.fillStyle(0xffffff, 1);
-      g.fillCircle(0, 0, 46);
-    }
-    g.fillStyle(color, 1);
-    g.fillCircle(0, 0, 38);
-    g.lineStyle(3, 0x000000, 0.2);
-    g.strokeCircle(0, 0, 38);
-    c.add(g);
-    c.setSize(Math.max(100, MIN_TOUCH - 10), 100).setInteractive({ useHandCursor: true });
-    c.on('pointerup', this.tap('colors', onPick));
-    return c;
-  }
-
-  // Face tabs zoom the gymnast to her head; other tabs show the full body.
-  private setZoom(face: boolean): void {
-    if (face === this.zoomed) return;
-    this.zoomed = face;
-    const headOffset = ((HEAD_CENTRE_Y - MASTER_H / 2) * VIEW_H) / MASTER_H;
-    const scale = face ? FACE_ZOOM : 1;
-    const y = face ? FACE_HEAD_Y - headOffset * FACE_ZOOM : VIEW_Y;
-    this.tweens.add({ targets: this.view, scale, y, duration: 350, ease: 'Sine.easeInOut' });
-  }
-
-  // A few little stars when something is put on (instead of a hop).
-  private sparkle(): void {
-    const cx = GAME_WIDTH / 2;
-    const cy = this.zoomed ? FACE_HEAD_Y : VIEW_Y - 60;
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
-      const star = this.add
-        .text(cx, cy, '✦', { fontFamily: FONT, fontSize: '34px', color: '#fff3a8' })
-        .setOrigin(0.5)
-        .setAlpha(0.95);
-      this.tweens.add({
-        targets: star,
-        x: cx + Math.cos(a) * 170,
-        y: cy + Math.sin(a) * 150,
-        alpha: 0,
-        scale: 0.4,
-        duration: 650,
-        ease: 'Quad.easeOut',
-        onComplete: () => star.destroy(),
-      });
-    }
-  }
-
-  private label(x: number, y: number, text: string) {
-    return this.add
-      .text(x, y, text, { fontFamily: FONT, fontSize: '40px', color: COLORS.textMuted })
-      .setOrigin(0.5);
   }
 
   private wear(item: AssetEntry | null): void {
@@ -511,13 +438,5 @@ export class WardrobeScene extends BaseScene {
       const w = lookTarget(g, this.occasion, layer)[layer];
       if (w) w.tint = color;
     });
-  }
-
-  // this.gymnast is the object inside the save data, so the change is visible right away.
-  private save(change: (g: Gymnast) => void): void {
-    SaveService.update(() => change(this.gymnast));
-    this.view.refresh(this.gymnast, this.occasion);
-    this.sparkle();
-    this.buildPanel();
   }
 }

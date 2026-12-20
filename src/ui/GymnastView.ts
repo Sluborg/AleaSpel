@@ -1,3 +1,4 @@
+import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
@@ -66,6 +67,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         gen === this.playGen && this.rig ? this.play(moveId) : undefined,
       );
     }
+    if (this.rig) this.showRig(moveUsesRig(move));
     const h = this.viewHeight;
     const feetY = this.feet.y;
     return new Promise((resolve) => {
@@ -105,7 +107,10 @@ export class GymnastView extends Phaser.GameObjects.Container {
       this.tweenChain = this.scene.tweens.chain({
         tweens,
         loop: move.loop ? -1 : 0,
-        onComplete: () => resolve(),
+        onComplete: () => {
+          if (this.rig && gen === this.playGen) this.showRig(false);
+          resolve();
+        },
       });
       // Moves play at real speed even when a scene slows its other tweens (easy levels).
       this.tweenChain.setTimeScale(1 / (this.scene.tweens.timeScale || 1));
@@ -119,7 +124,15 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const feetY = (FEET_Y - CENTRE_Y) * this.scale0;
     this.feet.setPosition(0, feetY).setScale(1);
     this.spinner.setAngle(0);
-    if (this.rig) this.setPose({});
+    if (this.rig) {
+      this.setPose({});
+      this.showRig(false);
+    }
+  }
+  private showRig(enabled: boolean) {
+    for (const child of this.spinner.list) {
+      (child as Phaser.GameObjects.Image).setVisible((child === this.rig?.root) === enabled);
+    }
   }
 
   // Joint angles and part lengths (`<part>_len`, 1 = as drawn). Lengths are absolute: a child
@@ -156,9 +169,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     this.rig.root
       .setPosition((-MASTER_W / 2) * scale, offY - (MASTER_H / 2) * scale)
       .setScale(scale);
-    this.spinner.each((c: Phaser.GameObjects.GameObject) =>
-      (c as Phaser.GameObjects.Image).setVisible(false),
-    );
+    this.rig.root.setVisible(false);
     this.spinner.add(this.rig.root);
   }
 
@@ -183,7 +194,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     for (const [layer, w] of worn) {
       const img = this.scene.add.image(0, offY, w.item).setScale(scale);
       const alpha = w.amount === undefined ? undefined : Math.max(0, Math.min(1, w.amount));
-      if (w.tint !== undefined) img.setTint(w.tint);
+      if (w.tint !== undefined) wornTint(img, w.tint);
       if (alpha !== undefined) img.setAlpha(alpha);
       this.spinner.add(img);
       this.layers.push({ key: w.item, layer, tint: w.tint, alpha });

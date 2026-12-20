@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="sv">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>AleaSpel · Designindex</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #faf7fd;
+      color: #473261;
+      font: 16px/1.45 system-ui;
+    }
+    main {
+      max-width: 1120px;
+      padding: 24px 16px 70px;
+      margin: auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    a {
+      color: #93245e;
+      text-decoration: none;
+      font-weight: 650;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      margin: 8px 0 16px;
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 6px 0;
+    }
+    nav,
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      background: white;
+      padding: 11px 12px;
+      border: 1px solid #dfd4ec;
+      border-radius: 14px;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      flex: 1;
+    }
+    button[aria-pressed='true'] {
+      color: white;
+      background: var(--berry);
+      border-color: transparent;
+    }
+    input {
+      flex: 1;
+      min-width: 148px;
+    }
+    select {
+      max-width: 45%;
+    }
+    article {
+      background: white;
+      border: 1px solid #e8def2;
+      border-radius: 18px;
+      padding: 16px;
+      overflow-wrap: anywhere;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr));
+      gap: 12px;
+    }
+    section.art {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    .art article {
+      padding: 10px;
+    }
+    .art h2 {
+      font-size: 14px;
+    }
+    img {
+      background: #f3eef9;
+      border-radius: 10px;
+      display: block;
+      width: 100%;
+      height: 136px;
+      object-fit: contain;
+    }
+    p,
+    summary,
+    small {
+      font-size: 14px;
+      color: #68597c;
+    }
+    summary {
+      cursor: pointer;
+      padding: 9px 0;
+      font-weight: 600;
+    }
+    small {
+      display: block;
+    }
+    code {
+      font-size: 12px;
+    }
+    strong {
+      font-size: 13px;
+      color: var(--berry);
+    }
+    .swatch {
+      height: 60px;
+      border-radius: 12px;
+      border: 1px solid #0001;
+    }
+    footer {
+      margin-top: 24px;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--lavender);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    nav button {
+      white-space: nowrap;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      background: #faf7fd;
+      padding: 8px 0;
+    }
+    img:hover {
+      background: #aa94c6;
+    }
+  </style>
+  <main>
+    <header><a href="../">← AleaSpel 2</a><a href="index.json" download>Hämta JSON ↓</a></header>
+    <h1>Designindex</h1>
+    <nav></nav>
+    <div class="filters">
+      <input type="search" placeholder="Sök på namn, id eller fil" aria-label="Sök" /><select
+        aria-label="Filtrera"
+      ></select>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <section></section>
+    <footer>
+      <small
+        >Byggs från spelets scenlista, källkod, tema och bildmanifest. Filkopplingar visar
+        ordagranna id:n. Dynamiskt valda bilder kan sakna träffar. En egen träffyta kan vara en
+        spelgest eller ett kort.</small
+      >
+    </footer>
+  </main>
+  <script type="module">
+    const $ = (q) => document.querySelector(q),
+      { theme, screens, assets } = await (await fetch('index.json')).json();
+    for (const [k, v] of Object.entries(theme))
+      document.documentElement.style.setProperty('--' + k, v);
+    let mode = 0;
+    const nav = $('nav'),
+      q = $('input'),
+      filter = $('select'),
+      grid = $('section');
+    const el = (p, n, s) => {
+      let a = document.createElement(n);
+      if (s !== undefined) a.textContent = s;
+      p.append(a);
+      return a;
+    };
+    const styles = {
+      berry: 'Primär handling och aktivt val',
+      plum: 'Text och sekundär handling',
+      pressed: 'Nedtryckt knapp',
+      lavender: 'Verktygsfält och panel',
+      paper: 'Ljus knapp och kort',
+      line: 'Kant på ljus knapp',
+      mint: 'Klart eller köpt',
+      night: 'Mörk scenbakgrund',
+      touch: 'Minsta ordinarie knappmått',
+      footer: 'Reserverad yta för rumsknappar',
+      radius: 'Hörnradie för knappar',
+    };
+    function choose(i) {
+      mode = i;
+      q.value = '';
+      filter.replaceChildren(new Option('Alla', ''));
+      filter.hidden = i === 2;
+      q.hidden = i === 2;
+      const groups = i === 0 ? screens.map((x) => x.group) : assets.map((x) => x.category);
+      for (const g of [...new Set(groups)].sort()) filter.add(new Option(g, g));
+      Array.from(nav.children).forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+      draw();
+    }
+    function draw() {
+      grid.replaceChildren();
+      grid.className = mode === 1 ? 'art' : '';
+      const list = mode === 0 ? screens : mode === 1 ? assets : Object.entries(theme);
+      let rows = list.filter(
+        (a) =>
+          (!filter.value || (a.group || a.category) === filter.value) &&
+          JSON.stringify(a).toLowerCase().includes(q.value.toLowerCase()),
+      );
+      $('#count').textContent =
+        mode === 2
+          ? 'Designmått anges för spelplanen 720 × 1280. Kompakta kontroller kan vara mindre.'
+          : rows.length +
+            ' av ' +
+            list.length +
+            (mode === 0
+              ? ' skärmar · knappar och träffytor räknas i koden, inklusive basklasser.'
+              : ' bilder · öppna en bild för att se den i originalstorlek.');
+      for (const a of rows) {
+        const card = el(grid, 'article');
+        if (mode === 2) {
+          const [key, v] = a;
+          if (typeof v === 'string') {
+            const sw = el(card, 'div');
+            sw.className = 'swatch';
+            sw.style.background = v;
+          }
+          el(card, 'h2', styles[key] || key);
+          el(card, 'code', key + ' · ' + v);
+          continue;
+        }
+        if (mode === 0) {
+          el(card, 'strong', a.group + ' / ' + a.id);
+          el(card, 'h2', a.title);
+          el(card, 'p', a.details);
+          el(card, 'span', a.buttons + ' knappanrop · ' + a.custom + ' egna träffytor').className =
+            'tag';
+          const d = el(card, 'details');
+          el(d, 'summary', 'Källfiler och bild-id');
+          a.chain.forEach((f) => el(d, 'small', 'src/' + f));
+          el(d, 'p', a.refs.join(', ') || 'Inga direkta bild-id');
+          continue;
+        }
+        const link = el(card, 'a');
+        link.href = '../assets/' + a.file;
+        const img = el(link, 'img');
+        img.loading = 'lazy';
+        img.alt = a.id;
+        img.src = link.href;
+        el(card, 'h2', a.id);
+        el(card, 'small', a.category + ' · ' + a.w + ' × ' + a.h);
+        el(card, 'small', a.kb + ' kB' + (a.tintable ? ' · färgbar' : ''));
+        const d = el(card, 'details');
+        el(d, 'summary', 'Fil och lager');
+        el(d, 'small', a.file);
+        el(d, 'small', a.layer || '');
+        for (const f of a.refs) el(d, 'small', f);
+      }
+    }
+    ['Skärmar', 'Bilder', 'Stilregler'].forEach(
+      (t, i) => (el(nav, 'button', t).onclick = () => choose(i)),
+    );
+    q.oninput = filter.onchange = draw;
+    choose(0);
+  </script>
+</html>

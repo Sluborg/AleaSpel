@@ -68,7 +68,11 @@ export class AvatarEditorScene extends BaseScene {
         this.build();
       };
       layer.add(createButton(this, 90, 230, '◀', () => go(-1), { width: MIN_TOUCH }));
-      layer.add(createButton(this, GAME_WIDTH - 90, 230, '▶', () => go(1), { width: MIN_TOUCH }));
+      layer.add(
+        createButton(this, GAME_WIDTH - 90, 230, '▶', () => go(1), {
+          width: MIN_TOUCH,
+        }),
+      );
     }
 
     // The gymnast, big, wearing the chosen look. Tap = Ändra; swipe = next/previous look.
@@ -91,7 +95,7 @@ export class AvatarEditorScene extends BaseScene {
       if (Math.abs(dx) > 60) this.stepLook(dx < 0 ? 1 : -1);
       else this.openWardrobe(gymnast.id, 'clothes');
     });
-    void view.play('wave').then(() => view.play('idle'));
+    // Keep the original continuous drawing in the studio, including the neck and shoulders.
     layer.add(view);
 
     // Look cards, one per occasion.
@@ -99,34 +103,25 @@ export class AvatarEditorScene extends BaseScene {
     OCCASIONS.forEach((o, i) => {
       const selected = o.id === shownOccasion;
       const x = 20 + w * (i + 0.5);
-      const c = this.add.container(x, LOOKS_Y);
-      const g = this.add.graphics();
-      g.fillStyle(selected ? COLORS.primary : 0x3a2752, 1).fillRoundedRect(
-        -w / 2 + 5,
-        -60,
-        w - 10,
-        120,
-        26,
+      const c = createButton(
+        this,
+        x,
+        LOOKS_Y,
+        o.name,
+        () => {
+          if (o.id === shownOccasion) return;
+          shownOccasion = o.id;
+          this.build();
+        },
+        {
+          width: w - 10,
+          height: 120,
+          tone: selected ? 'main' : 'light',
+          layout: 'stack',
+          emoji: o.icon,
+          fontSize: 24,
+        },
       );
-      if (selected)
-        g.lineStyle(5, 0xffffff, 0.9).strokeRoundedRect(-w / 2 + 5, -60, w - 10, 120, 26);
-      const icon = this.add.text(0, -18, o.icon, { fontSize: '40px' }).setOrigin(0.5);
-      const label = this.add
-        .text(0, 34, o.name, {
-          fontFamily: FONT,
-          fontSize: '24px',
-          color: COLORS.text,
-          fontStyle: 'bold',
-        })
-        .setOrigin(0.5);
-      label.setScale(Math.min(1, (w - 20) / label.width));
-      c.add([g, icon, label]);
-      c.setSize(w - 10, 120).setInteractive({ useHandCursor: true });
-      c.on('pointerup', () => {
-        if (o.id === shownOccasion) return;
-        shownOccasion = o.id;
-        this.build();
-      });
       layer.add(c);
     });
 
@@ -146,7 +141,13 @@ export class AvatarEditorScene extends BaseScene {
             });
             this.build();
           }),
-        { width: MIN_TOUCH, height: MIN_TOUCH, color: 0x6b5a85, icon: 'icon_pencil', emoji: '✏️' },
+        {
+          width: MIN_TOUCH,
+          height: MIN_TOUCH,
+          color: 0x6b5a85,
+          icon: 'icon_pencil',
+          emoji: '✏️',
+        },
       ),
     );
     const edit = createButton(

@@ -1,0 +1,13 @@
+{
+  "berry": "#BC3475",
+  "plum": "#473261",
+  "pressed": "#902356",
+  "lavender": "#EEE4FA",
+  "paper": "#FFFBFD",
+  "line": "#D7C6EB",
+  "mint": "#287867",
+  "night": "#2B1A3D",
+  "radius": 28,
+  "touch": 110,
+  "footer": 168
+}

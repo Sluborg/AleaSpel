@@ -90,8 +90,18 @@ export default defineConfig({
         scope: '.',
         lang: 'sv',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          {
+            src: 'icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
           {
             src: 'icon-maskable-512.png',
             sizes: '512x512',
@@ -101,11 +111,22 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json,png,webp,mp3,ogg}'],
+        globPatterns: ['**/*.{js,css,html,svg,json}', '*.png'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/.*\.(?:png|webp|mp3|ogg)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'alea-art-v2',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 300, maxAgeSeconds: 604800 },
+            },
+          },
+        ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         // The preview page is a separate document, never answer it with the game shell.
-        navigateFallbackDenylist: [/\/preview\//],
+        navigateFallbackDenylist: [/\/design(?:\/|$)/, /\/preview\//],
         clientsClaim: true,
         skipWaiting: true,
       },
