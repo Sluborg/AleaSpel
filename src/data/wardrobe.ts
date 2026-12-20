@@ -19,6 +19,15 @@ export interface WardrobeLayer {
 
 export const LAYERS: WardrobeLayer[] = [...wardrobe.layers].sort((a, b) => a.order - b.order);
 
+// Full-colour pieces registered to the master in the manifest.
+export const JUL_CLOTHES = [
+  'top_jul',
+  'dress_lucia',
+  'hat_tomte',
+  'shoes_snow',
+  'scarf_jul',
+] as const;
+
 // Tabs in the wardrobe, in this order. Only tabs with items are shown. A tab can hold several
 // categories (Smink: one layer per kind of make-up, so they combine).
 export interface WardrobeTab {

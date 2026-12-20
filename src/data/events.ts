@@ -1,3 +1,5 @@
+import { JUL_CLOTHES } from './wardrobe';
+
 // Events: things that are only in Butiken and Daglig present during a date window (Juldagar,
 // Påsk, ...). Adding an event or an item to one is a data row. Owned items are never taken away.
 // Dates are local YYYY-MM-DD, both days included.
@@ -10,7 +12,13 @@ export interface GameEvent {
 }
 
 export const EVENTS: GameEvent[] = [
-  { id: 'jul2026', name: 'Jul', from: '2026-12-01', to: '2027-01-06', items: [] },
+  {
+    id: 'jul2026',
+    name: 'Jul',
+    from: '2026-12-01',
+    to: '2027-01-06',
+    items: [...JUL_CLOTHES, 'julgran', 'advent', 'julstjarna', 'pepparkakshus', 'julklappar'],
+  },
 ];
 
 export function isEventActive(id: string, today: string): boolean {

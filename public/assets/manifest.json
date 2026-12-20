@@ -1908,6 +1908,96 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-20, T-409, painted menu background based on AleaSpel bg_trampoline_field. WebP at original 841x1870."
+    },
+    {
+      "id": "top_jul",
+      "category": "tops",
+      "layer": "tops",
+      "file": "wardrobe/tops/top_jul.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, top_jul, master-registered full-colour layer"
+    },
+    {
+      "id": "dress_lucia",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/dress_lucia.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, dress_lucia, master-registered full-colour layer"
+    },
+    {
+      "id": "hat_tomte",
+      "category": "acc_head",
+      "layer": "acc_head",
+      "file": "wardrobe/acc_head/hat_tomte.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, hat_tomte, master-registered full-colour layer"
+    },
+    {
+      "id": "shoes_snow",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/shoes_snow.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, shoes_snow, master-registered full-colour layer"
+    },
+    {
+      "id": "scarf_jul",
+      "category": "acc_neck",
+      "layer": "acc_neck",
+      "file": "wardrobe/acc_neck/scarf_jul.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, scarf_jul, master-registered full-colour layer"
+    },
+    {
+      "id": "furn_julgran",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_julgran.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_julgran, extract-object.mjs"
+    },
+    {
+      "id": "furn_advent",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_advent.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_advent, extract-object.mjs"
+    },
+    {
+      "id": "furn_julstjarna",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_julstjarna.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_julstjarna, extract-object.mjs"
+    },
+    {
+      "id": "furn_pepparkakshus",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_pepparkakshus.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_pepparkakshus, extract-object.mjs"
+    },
+    {
+      "id": "furn_julklappar",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_julklappar.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_julklappar, extract-object.mjs"
     }
   ]
 }
