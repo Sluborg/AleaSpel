@@ -8,7 +8,6 @@ import {
   ANCHORS_KEY,
   BASE_BODY_ID,
   CATEGORY_TABS,
-  DEFAULT_TINT,
   FACE_CATEGORIES,
   FACE_REGION,
   HEAD_CENTRE_Y,
@@ -54,6 +53,8 @@ export class WardrobeScene extends BaseScene {
   private tab = '';
   private focusLayer = '';
   private palette = false;
+  // Session brush, independent of undo snapshots and each gymnast's saved look.
+  private lastTint?: number;
   private shadePage = 0;
   private zoom = false;
   private page = 0;
@@ -221,28 +222,37 @@ export class WardrobeScene extends BaseScene {
     compare.on('pointerdown', () => this.view.refresh(this.startLook, this.occasion));
     const release = () => this.view.refresh(this.gymnast, this.occasion);
     compare.on('pointerup', release).on('pointerout', release);
+    const shadesPerPage = 24;
     if (tintable) {
-      button(
-        635,
-        625,
-        145,
-        98,
+      // Track the garment in full view and stay beside the detail when zoomed.
+      const colorY = this.zoom
+        ? 391
+        : Phaser.Math.Clamp(394 + ((focus - MASTER_H / 2) * 640) / MASTER_H, 355, 622);
+      const toggle = button(
+        614,
+        colorY,
+        184,
+        theme.touch,
         this.palette ? 'Plagg' : 'Färg',
         () => {
-          this.shadePage = 0;
+          const index = PALETTE.indexOf(worn.tint ?? -1);
+          this.shadePage = Math.max(0, Math.floor(index / shadesPerPage));
           this.palette = !this.palette;
           this.renderPanel();
         },
         this.palette,
       );
-      if (!this.palette)
-        ui.add(
-          this.add.circle(635, 539, 24, worn.tint ?? DEFAULT_TINT).setStrokeStyle(5, 0xffffff),
+      if (!this.palette) {
+        const caption = toggle.getAt(1) as Phaser.GameObjects.Text;
+        caption.setX(24);
+        toggle.add(
+          this.add.circle(-51, 0, 23, worn.tint ?? 0xffffff).setStrokeStyle(4, paint(theme.plum)),
         );
+      }
     } else if (this.mode === 'face') button(635, 625, 145, 98, 'Smink', () => this.makeup(), true);
     box(360, 1011, 720, 618, paint(theme.lavender), theme.panelRadius);
     if (this.palette && tintable) {
-      const pageSize = 24;
+      const pageSize = shadesPerPage;
       const pages = Math.ceil(PALETTE.length / pageSize);
       if (pages > 1)
         button(360, 766, 360, 110, 'Fler färger  ' + (this.shadePage + 1) + ' / ' + pages, () => {
@@ -391,7 +401,8 @@ export class WardrobeScene extends BaseScene {
         }
       }
       const img = layerImage(item.id);
-      if (item.tintable) wornTint(img, selected && tint !== undefined ? tint : DEFAULT_TINT);
+      const preview = selected ? tint : this.lastTint;
+      if (item.tintable && preview !== undefined) wornTint(img, preview);
       c.add(img);
     } else {
       c.add(
@@ -444,10 +455,11 @@ export class WardrobeScene extends BaseScene {
         delete target[layer];
         return;
       }
-      const prevTint = target[layer]?.tint;
-      target[layer] = item.tintable
-        ? { item: item.id, tint: prevTint ?? DEFAULT_TINT }
-        : { item: item.id };
+      if (target[layer]?.item === item.id) return;
+      target[layer] =
+        item.tintable && this.lastTint !== undefined
+          ? { item: item.id, tint: this.lastTint }
+          : { item: item.id };
       // Clipping rules: this item takes off what it excludes, and anything that excludes this
       // layer comes off (a dress replaces tops and bottoms, a top takes off the dress).
       for (const l of itemRule(item.id)?.excludes ?? []) delete lookTarget(g, this.occasion, l)[l];
@@ -460,7 +472,9 @@ export class WardrobeScene extends BaseScene {
   private setTint(layer: string, color: number): void {
     this.save((g) => {
       const w = lookTarget(g, this.occasion, layer)[layer];
-      if (w) w.tint = color;
+      if (!w) return;
+      this.lastTint = color;
+      w.tint = color;
     });
   }
 }
