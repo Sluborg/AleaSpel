@@ -6,10 +6,9 @@ import { createButton } from '../ui/Button';
 import { GymnastView } from '../ui/GymnastView';
 import { BaseScene } from './BaseScene';
 
-// Rörelselabbet: a test bench for the gymnast's moves (Stefan and Art, not part of the game
-// loop). Every row in data/moves.ts gets a button; poses planned for the body-part rig (movement
-// plan stage 2) show as greyed "Snart" buttons until their rows exist. Reached with a long press
-// on the logo in the main menu.
+// Rörelselabbet: a test bench for the gymnast's moves (Stefan and Motion, not part of the game
+// loop). Floor/air moves sit on the default page; slot 16 ("Barr") switches to the bar rail where
+// every bars move turns around the raised hands on the bar. Reached with a long press on the logo.
 const NAMES: Record<string, string> = {
   idle: 'Andas',
   happy: 'Glad',
@@ -27,29 +26,57 @@ const NAMES: Record<string, string> = {
   pose_tuck: 'Grupperad',
   pose_pike: 'Pikerad',
   pose_straddle: 'Gren',
+  bar_swing: 'Sväng',
+  bar_hip_circle: 'Bukomsväng',
+  bar_kip: 'Kipp',
+  bar_handstand: 'Handstående',
+  bar_knee_lift: 'Knälyft',
+  bar_release: 'Släpp & fång',
+  bar_giant: 'Jättesväng',
 };
 const PLANNED = ['wave', 'victory', 'arms_up', 'star', 'landing', 'sit'];
-// Four columns so every move and planned pose fits above the bottom edge (13 today).
+const BAR_MOVES = [
+  'bar_swing',
+  'bar_hip_circle',
+  'bar_kip',
+  'bar_handstand',
+  'bar_knee_lift',
+  'bar_release',
+  'bar_giant',
+];
+// Four columns so every move fits above the bottom edge at MIN_TOUCH (110).
 const COLS = 4;
 const BTN_W = 160;
 const BTN_H = 110;
 const GRID_TOP = 830;
+const BAR_Y = 465;
+const FLOOR_H = 580;
+const BAR_H = 320;
 
 export class MoveLabScene extends BaseScene {
   private view?: GymnastView;
   private status?: Phaser.GameObjects.Text;
+  private shadow?: Phaser.GameObjects.Ellipse;
+  private barRail?: Phaser.GameObjects.Graphics;
+  private grid?: Phaser.GameObjects.Container;
+  private mode: 'floor' | 'bars' = 'floor';
 
   constructor() {
     super('MoveLab');
   }
 
   create(): void {
+    this.mode = 'floor';
     this.cameras.main.setBackgroundColor(COLORS.background);
     this.addTitle('Rörelselabbet');
     this.addBackButton();
-    this.add.ellipse(GAME_WIDTH / 2, 760, 300, 50, 0x000000, 0.25);
-    this.view = new GymnastView(this, GAME_WIDTH / 2, 470, 580, SaveService.activeGymnast());
-    void this.view.prepareRig();
+    this.shadow = this.add.ellipse(GAME_WIDTH / 2, 760, 300, 50, 0x000000, 0.25);
+    this.barRail = this.add.graphics().setVisible(false);
+    this.barRail.fillStyle(0x7a7a85, 1);
+    this.barRail.fillRect(120, 340, 18, 430).fillRect(GAME_WIDTH - 138, 340, 18, 430);
+    this.barRail.fillStyle(0xd9b48c, 1);
+    this.barRail.fillRoundedRect(108, BAR_Y - 11, GAME_WIDTH - 216, 22, 11);
+
     this.status = this.add
       .text(GAME_WIDTH / 2, 160, 'Tryck på en rörelse', {
         fontFamily: FONT,
@@ -58,29 +85,72 @@ export class MoveLabScene extends BaseScene {
       })
       .setOrigin(0.5);
 
-    const ids = [
-      ...MOVES.map((m) => m.id),
-      ...PLANNED.filter((p) => !MOVES.some((m) => m.id === p)),
-    ];
+    this.buildStage();
+    this.buildGrid();
+  }
+
+  private buildStage(): void {
+    this.view?.destroy();
+    const isBars = this.mode === 'bars';
+    this.barRail?.setVisible(isBars);
+    this.shadow?.setVisible(!isBars);
+    const h = isBars ? BAR_H : FLOOR_H;
+    const view = new GymnastView(this, GAME_WIDTH / 2, 470, h, SaveService.activeGymnast());
+    if (isBars) {
+      view.setPosition(GAME_WIDTH / 2, BAR_Y + view.gripOffsetY());
+      void view.setGripMode(true);
+    } else {
+      void view.prepareRig();
+    }
+    this.view = view;
+  }
+
+  private buildGrid(): void {
+    this.grid?.destroy();
+    this.grid = this.add.container(0, 0);
+    const isBars = this.mode === 'bars';
+    const ids = isBars
+      ? BAR_MOVES
+      : [
+          ...MOVES.filter((m) => m.pivot !== 'grip').map((m) => m.id),
+          ...PLANNED.filter((p) => !MOVES.some((m) => m.id === p)),
+        ];
+
     ids.forEach((id, i) => {
       const x = GAME_WIDTH / 2 + ((i % COLS) - (COLS - 1) / 2) * (BTN_W + 16);
       const y = GRID_TOP + Math.floor(i / COLS) * (BTN_H + 12);
       const ready = MOVES.some((m) => m.id === id);
-      const b = createButton(
-        this,
-        x,
-        y,
-        ready ? (NAMES[id] ?? id) : `${NAMES[id] ?? id}\nsnart`,
-        () => this.play(id),
-        {
-          width: BTN_W,
-          height: BTN_H,
-          fontSize: ready ? 30 : 22,
-          color: ready ? COLORS.primary : 0x6b5a85,
-        },
-      );
+      const label = ready ? (NAMES[id] ?? id) : `${NAMES[id] ?? id}\nsnart`;
+      const b = createButton(this, x, y, label, () => this.play(id), {
+        width: BTN_W,
+        height: BTN_H,
+        fontSize: !ready ? 22 : label.length > 9 ? 20 : 26,
+        color: ready ? COLORS.primary : 0x6b5a85,
+      });
       if (!ready) b.disableInteractive().setAlpha(0.6);
+      this.grid!.add(b);
     });
+
+    // Toggle button between floor moves and bar-grip moves (slot 16 on floor, slot 8 on bars).
+    const toggleIdx = ids.length;
+    const tx = GAME_WIDTH / 2 + ((toggleIdx % COLS) - (COLS - 1) / 2) * (BTN_W + 16);
+    const ty = GRID_TOP + Math.floor(toggleIdx / COLS) * (BTN_H + 12);
+    const toggle = createButton(
+      this,
+      tx,
+      ty,
+      isBars ? 'Golv' : 'Barr',
+      () => {
+        this.mode = isBars ? 'floor' : 'bars';
+        this.status?.setText(
+          this.mode === 'bars' ? 'Barr: grepp på stången' : 'Tryck på en rörelse',
+        );
+        this.buildStage();
+        this.buildGrid();
+      },
+      { width: BTN_W, height: BTN_H, fontSize: 28, color: 0x6a4c93 },
+    );
+    this.grid.add(toggle);
   }
 
   private play(id: string): void {
@@ -89,7 +159,7 @@ export class MoveLabScene extends BaseScene {
     void this.view?.play(id).then(() => {
       const ms = Math.round(this.time.now - started);
       this.status?.setText(`${NAMES[id] ?? id}: ${ms} ms`);
-      if (this.scene.isActive()) void this.view?.play('idle');
+      if (this.scene.isActive() && this.mode === 'floor') void this.view?.play('idle');
     });
   }
 }

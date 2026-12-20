@@ -26,7 +26,12 @@ export interface MoveDef {
   id: string;
   steps: MoveStep[];
   loop?: boolean;
+  // Rotation pivot for `angle`: 'mid' = middle of the body (default), 'grip' = raised hands on bar.
+  pivot?: 'mid' | 'grip';
 }
+
+// Overhead grip on the high bar: arms straight up above the shoulders so palms sit at GRIP_Y.
+export const BAR_GRIP_POSE: RigPose = { upperArmL: 160, upperArmR: -160 };
 
 const REST: MoveStep = {
   y: 0,
@@ -236,6 +241,151 @@ export const MOVES: MoveDef[] = [
       },
       { duration: 500 },
       { ...REST, duration: 260 },
+    ],
+  },
+  // Bars apparatus poses (played while hands stay gripping the bar in BarsScene).
+  {
+    id: 'bar_tuck',
+    pivot: 'grip',
+    steps: [
+      {
+        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
+        stretch: { thighL: 0.42, thighR: 0.42 },
+        duration: 220,
+        ease: 'Quad.easeOut',
+      },
+      { duration: 480 },
+      { pose: BAR_GRIP_POSE, duration: 220, ease: 'Sine.easeOut' },
+    ],
+  },
+  {
+    id: 'bar_pike',
+    pivot: 'grip',
+    steps: [
+      {
+        pose: { ...BAR_GRIP_POSE },
+        stretch: { thighL: 0.36, shinL: 0.36, thighR: 0.36, shinR: 0.36 },
+        duration: 220,
+        ease: 'Quad.easeOut',
+      },
+      { duration: 480 },
+      { pose: BAR_GRIP_POSE, duration: 220, ease: 'Sine.easeOut' },
+    ],
+  },
+  // Full bars moves for Rörelselabbet (every turn pivots around GRIP_Y = the hands on the bar).
+  {
+    id: 'bar_swing',
+    pivot: 'grip',
+    steps: [
+      { pose: BAR_GRIP_POSE, angle: -36, duration: 360, ease: 'Sine.easeInOut' },
+      { pose: BAR_GRIP_POSE, angle: 36, duration: 520, ease: 'Sine.easeInOut' },
+      { pose: BAR_GRIP_POSE, angle: -24, duration: 460, ease: 'Sine.easeInOut' },
+      { pose: BAR_GRIP_POSE, angle: 0, duration: 340, ease: 'Sine.easeOut' },
+    ],
+  },
+  {
+    id: 'bar_hip_circle',
+    pivot: 'grip',
+    steps: [
+      {
+        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
+        stretch: { thighL: 0.42, thighR: 0.42 },
+        angle: -25,
+        duration: 220,
+        ease: 'Sine.easeOut',
+      },
+      {
+        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
+        stretch: { thighL: 0.42, thighR: 0.42 },
+        angle: 360,
+        duration: 850,
+        ease: 'Sine.easeInOut',
+      },
+      { pose: BAR_GRIP_POSE, angle: 360, duration: 200, ease: 'Sine.easeOut' },
+    ],
+  },
+  {
+    id: 'bar_kip',
+    pivot: 'grip',
+    steps: [
+      {
+        pose: { ...BAR_GRIP_POSE },
+        stretch: { thighL: 0.36, shinL: 0.36, thighR: 0.36, shinR: 0.36 },
+        angle: -30,
+        duration: 240,
+        ease: 'Sine.easeOut',
+      },
+      {
+        pose: { ...BAR_GRIP_POSE },
+        stretch: { thighL: 0.36, shinL: 0.36, thighR: 0.36, shinR: 0.36 },
+        angle: 360,
+        duration: 860,
+        ease: 'Sine.easeInOut',
+      },
+      { pose: BAR_GRIP_POSE, angle: 360, duration: 220, ease: 'Sine.easeOut' },
+    ],
+  },
+  {
+    id: 'bar_handstand',
+    pivot: 'grip',
+    steps: [
+      { pose: BAR_GRIP_POSE, angle: -30, duration: 240, ease: 'Sine.easeOut' },
+      { pose: BAR_GRIP_POSE, angle: 180, duration: 560, ease: 'Quad.easeOut' },
+      { pose: BAR_GRIP_POSE, angle: 180, duration: 420 },
+      { pose: BAR_GRIP_POSE, angle: 360, duration: 520, ease: 'Quad.easeIn' },
+      { pose: BAR_GRIP_POSE, angle: 360, duration: 120 },
+    ],
+  },
+  {
+    id: 'bar_knee_lift',
+    pivot: 'grip',
+    steps: [
+      {
+        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
+        stretch: { thighL: 0.38, thighR: 0.38 },
+        angle: 28,
+        duration: 300,
+        ease: 'Quad.easeOut',
+      },
+      {
+        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
+        stretch: { thighL: 0.38, thighR: 0.38 },
+        angle: -20,
+        duration: 360,
+        ease: 'Sine.easeInOut',
+      },
+      { pose: BAR_GRIP_POSE, angle: 0, duration: 300, ease: 'Sine.easeOut' },
+    ],
+  },
+  {
+    id: 'bar_release',
+    pivot: 'grip',
+    steps: [
+      { pose: BAR_GRIP_POSE, angle: -35, duration: 240, ease: 'Sine.easeOut' },
+      {
+        pose: { thighL: 58, thighR: -58, upperArmL: 105, upperArmR: -105 },
+        y: 0.42,
+        angle: 0,
+        duration: 360,
+        ease: 'Quad.easeOut',
+      },
+      {
+        pose: { thighL: 58, thighR: -58, upperArmL: 105, upperArmR: -105 },
+        y: 0.42,
+        angle: 0,
+        duration: 180,
+      },
+      { pose: BAR_GRIP_POSE, y: 0, angle: 18, duration: 340, ease: 'Quad.easeIn' },
+      { pose: BAR_GRIP_POSE, angle: 0, duration: 240, ease: 'Sine.easeOut' },
+    ],
+  },
+  {
+    id: 'bar_giant',
+    pivot: 'grip',
+    steps: [
+      { pose: BAR_GRIP_POSE, angle: -35, duration: 260, ease: 'Sine.easeOut' },
+      { pose: BAR_GRIP_POSE, angle: 720, duration: 1250, ease: 'Sine.easeInOut' },
+      { pose: BAR_GRIP_POSE, angle: 720, duration: 160 },
     ],
   },
 ];
