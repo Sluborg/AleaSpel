@@ -36,26 +36,6 @@ export class MainMenuScene extends BaseScene {
       const z = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true });
       z.on('pointerup', () => this.scene.start(key));
     };
-    for (const x of [65, 253, 460, 655]) art(x, 319, 'ext_fence', 208, 75);
-    for (const [x, y, w] of [
-      [12, 328, 182],
-      [680, 317, 178],
-      [69, 323, 121],
-      [706, 626, 212],
-      [5, 639, 184],
-      [35, 924, 170],
-      [675, 978, 209],
-    ])
-      art(x, y, 'garden_tree', w);
-    for (const [x, y] of [
-      [20, 487],
-      [654, 485],
-      [65, 679],
-      [680, 705],
-      [28, 1040],
-      [639, 1056],
-    ])
-      art(x, y, 'garden_bush', 126);
     art(188, 965, 'garden_pond', 260, 173);
     const logo = art(360, 108, 'logo_aleaspel', 364, 185).setInteractive();
     let hold: Phaser.Time.TimerEvent | undefined;
