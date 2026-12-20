@@ -6,7 +6,7 @@ import { moveById, moveUsesRig } from '../data/moves';
 import { RIG_PARTS } from '../data/rig';
 import { BASE_BODY_ID, drawOrder } from '../data/wardrobe';
 import type { Gymnast } from '../services/SaveService';
-import { buildRig, cutLayer, type Rig, type RigCut, type RigLayer } from './rig';
+import { buildRig, cleanBodyTexture, cutLayer, type Rig, type RigCut, type RigLayer } from './rig';
 
 // The master canvas is 1024x1536; every layer is drawn at the same position and scale.
 export const MASTER_W = 1024;
@@ -188,8 +188,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
       .filter(([, w]) => known.has(w.item) && this.scene.textures.exists(w.item))
       .sort(([a, wa], [b, wb]) => drawOrder(a, wa.item) - drawOrder(b, wb.item));
     if (this.scene.textures.exists(BASE_BODY_ID)) {
-      this.spinner.add(this.scene.add.image(0, offY, BASE_BODY_ID).setScale(scale));
-      this.layers.push({ key: BASE_BODY_ID, layer: 'body' });
+      const bodyKey = cleanBodyTexture(this.scene, BASE_BODY_ID);
+      this.spinner.add(this.scene.add.image(0, offY, bodyKey).setScale(scale));
+      this.layers.push({ key: bodyKey, layer: 'body' });
     }
     for (const [layer, w] of worn) {
       const img = this.scene.add.image(0, offY, w.item).setScale(scale);
