@@ -1,0 +1,29 @@
+// Events: things that are only in Butiken and Daglig present during a date window (Juldagar,
+// Påsk, ...). Adding an event or an item to one is a data row. Owned items are never taken away.
+// Dates are local YYYY-MM-DD, both days included.
+export interface GameEvent {
+  id: string;
+  name: string; // shown on the item in Butiken
+  from: string;
+  to: string;
+  items: string[]; // furniture ids, gym ids or wardrobe manifest ids
+}
+
+export const EVENTS: GameEvent[] = [
+  { id: 'jul2026', name: 'Jul', from: '2026-12-01', to: '2027-01-06', items: [] },
+];
+
+export function isEventActive(id: string, today: string): boolean {
+  const e = EVENTS.find((x) => x.id === id);
+  return !!e && e.from <= today && today <= e.to;
+}
+
+export function eventOf(itemId: string): GameEvent | undefined {
+  return EVENTS.find((e) => e.items.includes(itemId));
+}
+
+// False only for an item that belongs to an event outside its dates.
+export function isInSeason(itemId: string, today: string): boolean {
+  const e = eventOf(itemId);
+  return !e || (e.from <= today && today <= e.to);
+}

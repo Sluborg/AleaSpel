@@ -2,6 +2,7 @@
 // Gym rows are apparatus with a price in gymEquipment.ts (bought once, they appear in Mitt gym).
 // Clothes are manifest ids with a price here; the wardrobe hides them until owned.
 import type { AssetManifest } from './assets';
+import { eventOf, isInSeason } from './events';
 import { FURNITURE } from './furniture';
 import { GYM_EQUIPMENT, equipmentArtId } from './gymEquipment';
 import { localDate } from '../services/SaveService';
@@ -19,6 +20,7 @@ export interface ShopItem {
   hue?: number;
   release?: string; // YYYY-MM-DD: hidden before, marked NY! for NEW_DAYS after
   category?: string; // clothes: the wardrobe category (for the Kläder chips)
+  event?: string; // event name (data/events.ts), shown as a ribbon
 }
 
 // Veckans nyheter: a row with `release` stays out of Butiken (and the gifts) until that day and is
@@ -144,7 +146,8 @@ export function shopItems(manifest: AssetManifest | undefined, today = localDate
     }));
   // New things first, then clothes by chip (shoes first), then by price.
   return [...furniture, ...gym, ...clothes]
-    .filter((i) => isReleased(i.release, today))
+    .filter((i) => isReleased(i.release, today) && isInSeason(i.id, today))
+    .map((i) => ({ ...i, event: eventOf(i.id)?.name }))
     .sort(
       (a, b) =>
         Number(isNew(b.release, today)) - Number(isNew(a.release, today)) ||
