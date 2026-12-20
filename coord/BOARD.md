@@ -23,7 +23,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-073 | Astra  | Sminkbordet: zoom, paint with the finger, strength, undo    | Done        | -            | `astra/T-073-makeup-finger`  |
 | T-072 | Astra  | Garderob: shoes and bags first, feet view, undo keeps place | Done        | -            | `astra/T-072-wardrobe`       |
 | T-071 | Astra  | Mitt lag: keep gymnast, occasion and place on return        | Done        | -            | `astra/T-071-team-return`    |
-| T-080 | ?      | New wardrobe art: shoes, bags, accessories, plush toys      | Blocked     | -            | -                            |
+| T-080 | Astra  | New paid clothes: tops, bottoms, dresses, jackets, shoes    | Ready       | T-500        | `astra/T-080-paid-clothes`   |
 | T-090 | Stefan | Playtest with Alea: bag, shoes, softer blush unaided        | Backlog     | T-072, T-073 | -                            |
 | T-140 | Lead   | Klubbstugan: show why Fest is locked (lost its 🔒 in #44)   | Ready       | -            | `lead/T-140-fest-lock`       |
 | T-100 | Lead   | Test harness: unit tests and save fixtures in CI            | Ready       | -            | `lead/T-100-test-harness`    |
