@@ -3,6 +3,7 @@ import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { FURNITURE } from '../data/furniture';
 import type { ShopItem } from '../data/shop';
+import { ensureArt } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
 import { applyHue, artImage, backdrop, clothesPicture, hasArt, medalLabel } from '../ui/art';
 import { createButton } from '../ui/Button';
@@ -123,7 +124,26 @@ export class GiftScene extends BaseScene {
     this.box.disableInteractive();
     this.tweens.killTweensOf(this.box);
     this.box.setAngle(0).setY(BOX_Y);
-    this.time.delayedCall(300, () => this.reveal(reward));
+    // Only the gift's own art is loaded, now that it is known (usually prefetched already).
+    let waited = false;
+    let loaded = false;
+    const go = () => {
+      if (waited && loaded) this.reveal(reward);
+    };
+    this.time.delayedCall(300, () => {
+      waited = true;
+      go();
+    });
+    ensureArt(this, this.rewardArt(reward.item), () => {
+      loaded = true;
+      go();
+    });
+  }
+
+  private rewardArt(item: ShopItem | undefined): string[] {
+    if (!item) return [];
+    const def = FURNITURE.find((f) => f.id === item.id);
+    return [item.art ?? (def ? (def.art ?? `furn_${def.id}`) : item.id)];
   }
 
   private reveal(reward: GiftReward): void {

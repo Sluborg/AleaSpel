@@ -119,7 +119,8 @@ export default defineConfig({
             options: {
               cacheName: 'alea-art-v2',
               cacheableResponse: { statuses: [200] },
-              expiration: { maxEntries: 300, maxAgeSeconds: 604800 },
+              // Art is fetched once and kept a month (the whole manifest fits).
+              expiration: { maxEntries: 500, maxAgeSeconds: 30 * 24 * 60 * 60 },
             },
           },
         ],

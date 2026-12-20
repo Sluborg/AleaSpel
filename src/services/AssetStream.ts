@@ -1,8 +1,15 @@
 import Phaser from 'phaser';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
+import { FURNITURE, type FurnitureDef } from '../data/furniture';
+import { GYM_EQUIPMENT, equipmentArtId } from '../data/gymEquipment';
+import { MENU_ENTRIES } from '../data/menu';
+import { PET_SPECIES } from '../data/pets';
+import { shopItems } from '../data/shop';
 import { SaveService } from './SaveService';
 
-import { FURNITURE } from '../data/furniture';
+// Art loading. Preload waits for the core (the main menu and the gymnasts); every other scene
+// loads only what it draws (SCENE_ART) before it shows. Once the main menu is up, the rest of the
+// manifest is fetched in the background, a few files at a time, so later scenes load from memory.
 
 const AUDIO_EXT = /\.(mp3|ogg|wav|m4a)$/i;
 export const assetUrl = (a: AssetEntry) => `assets/${a.file}`;
@@ -11,67 +18,239 @@ function manifestOf(scene: Phaser.Scene): AssetEntry[] {
   return (scene.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined)?.assets ?? [];
 }
 
-function wornIds(): Set<string> {
-  const ids = new Set<string>();
+function wornIds(): string[] {
+  const ids = new Set<string>(['base_body', 'leotard_basic']); // master + a new gymnast's leotard
   for (const g of SaveService.get().gymnasts) {
     for (const w of Object.values(g.outfit)) ids.add(w.item);
     for (const look of Object.values(g.looks ?? {}))
       for (const w of Object.values(look)) ids.add(w.item);
   }
-  return ids;
+  return [...ids];
 }
 
-// Core art that Preload waits for.
+const furnitureArt = (f: FurnitureDef) => f.art ?? `furn_${f.id}`;
+const ROOM_TOOLS = [
+  'icon_storage',
+  'icon_layer_front',
+  'icon_layer_forward',
+  'icon_layer_backward',
+  'icon_layer_back',
+];
+const TROPHIES = ['trophy_gold', 'trophy_silver', 'trophy_bronze'];
+
+// Furniture of one room that the save owns (placed or stored).
+function ownedFurniture(room: NonNullable<FurnitureDef['room']>): string[] {
+  const owned = new Set(SaveService.get().furniture.map((p) => p.def));
+  return FURNITURE.filter((f) => (f.room ?? 'house') === room && owned.has(f.id)).map(furnitureArt);
+}
+
+// Fur and face of every pet species the team has (all species when it has none: adoption).
+export function petArt(species?: string[]): string[] {
+  const pets = species ?? SaveService.get().pets.map((p) => p.species);
+  const list = pets.length ? pets : PET_SPECIES.map((s) => s.id);
+  return list.flatMap((s) => [`pet_${s}_fur`, `pet_${s}_face`]);
+}
+
+type Pick = (all: AssetEntry[]) => string[];
+const ids =
+  (...list: string[]): Pick =>
+  () =>
+    list;
+const prefixed =
+  (...prefixes: string[]): Pick =>
+  (all) =>
+    all.filter((a) => prefixes.some((p) => a.id.startsWith(p))).map((a) => a.id);
+const inFolder =
+  (...folders: string[]): Pick =>
+  (all) =>
+    all.filter((a) => folders.some((f) => a.file.startsWith(f + '/'))).map((a) => a.id);
+const join =
+  (...picks: Pick[]): Pick =>
+  (all) =>
+    picks.flatMap((p) => p(all));
+
+// The main menu (Preload waits for it): the meadow, the logo and the places on the map.
+const MENU: Pick = ids(
+  'menu_meadow',
+  'logo_aleaspel',
+  'garden_pond',
+  'garden_pethouse',
+  'equip_beam',
+  'equip_trampoline',
+  'icon_medal',
+  'icon_menu_gift',
+  ...MENU_ENTRIES.map((e) => e.art),
+);
+const GAME_ICONS = prefixed('icon_game_');
+const GYM_HALL = ids('bg_gym_hall');
+const FIELD = ids('bg_trampoline_field');
+
+// What each scene draws. The gymnasts (master + worn items) are added for every scene. A scene
+// that is missing here loads everything but the wardrobe, so a new scene never lacks its art.
+const SCENE_ART: Record<string, Pick> = {
+  MainMenu: MENU,
+  AvatarEditor: ids(),
+  MoveLab: ids(),
+  Home: join(ids('bg_house_room', 'icon_garden', ...ROOM_TOOLS, ...TROPHIES), () =>
+    ownedFurniture('house'),
+  ),
+  Garden: join(
+    ids('bg_trampoline_field', 'icon_build', 'icon_door', ...ROOM_TOOLS),
+    inFolder('exterior'),
+    () => ownedFurniture('garden'),
+  ),
+  Clubhouse: join(
+    ids('bg_clubhouse_room', 'ext_door_1', 'icon_party', 'icon_lock', 'icon_medal'),
+    ids(...ROOM_TOOLS, ...TROPHIES),
+    () => ownedFurniture('clubhouse'),
+    () => (SaveService.get().pets.length ? petArt() : []),
+  ),
+  Gym: join(ids('bg_gym_hall', ...ROOM_TOOLS), () => GYM_EQUIPMENT.map(equipmentArtId)),
+  Pets: join(
+    ids('bg_pet_room', 'pet_bowl', 'pet_brush', 'icon_medal'),
+    inFolder('food', 'toys'),
+    prefixed('icon_pet_'),
+    () => petArt(),
+  ),
+  Shop: join(ids('icon_medal', 'icon_tab_furniture', 'icon_tab_gym', 'icon_tab_clothes'), (all) =>
+    shopItems({ version: 0, assets: all }).map((item) => {
+      const def = FURNITURE.find((f) => f.id === item.id);
+      return item.art ?? (def ? furnitureArt(def) : item.id);
+    }),
+  ),
+  Wardrobe: join(ids('ui_tile'), inFolder('wardrobe')),
+  Makeup: join(ids('ui_tile'), inFolder('wardrobe')),
+  Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open', 'icon_medal'),
+  MinigameHub: join(ids('icon_medal'), GAME_ICONS),
+  TeamCompetition: join(ids('icon_medal'), GAME_ICONS),
+  Sky: ids('bg_trampoline_field', 'equip_trampoline'),
+  Trampoline: FIELD,
+  Beam: GYM_HALL,
+  Bars: GYM_HALL,
+  Vault: GYM_HALL,
+  OrderGame: GYM_HALL,
+  TimingGame: GYM_HALL,
+  ColorMemory: GYM_HALL,
+};
+
+function sceneIds(key: string, all: AssetEntry[]): Set<string> {
+  const pick = SCENE_ART[key];
+  const list = pick
+    ? pick(all)
+    : all
+        .filter((a) => !a.file.startsWith('wardrobe/') && !AUDIO_EXT.test(a.file))
+        .map((a) => a.id);
+  return new Set([...list, ...wornIds()]);
+}
+
+// Core art that Preload waits for: the main menu and the gymnasts.
 export function coreAssets(scene: Phaser.Scene): AssetEntry[] {
-  const worn = wornIds();
-  return manifestOf(scene).filter(
-    (a) =>
-      a.category === 'base' ||
-      a.category === 'ui' ||
-      a.category === 'icons' ||
-      [
-        'garden_tree',
-        'garden_bush',
-        'garden_pond',
-        'garden_pethouse',
-        'equip_beam',
-        'equip_trampoline',
-        'ext_fence',
-        'garden_flowers',
-      ].includes(a.id) ||
-      worn.has(a.id),
-  );
+  const all = manifestOf(scene);
+  const want = sceneIds('MainMenu', all);
+  return all.filter((a) => want.has(a.id));
 }
 
-// Only fetch the chosen destination. Home includes stored pieces, so the drawer opens instantly.
-export function missingAssets(scene: Phaser.Scene): AssetEntry[] {
-  const key = scene.scene.key;
-  const home = new Set(['bg_house_room']);
-  if (key === 'Home') {
-    const owned = new Set(SaveService.get().furniture.map((p) => p.def));
-    for (const f of FURNITURE)
-      if ((f.room ?? 'house') === 'house' && owned.has(f.id)) home.add(f.art ?? 'furn_' + f.id);
-  }
-  return manifestOf(scene).filter((a) => {
-    if (AUDIO_EXT.test(a.file) || scene.textures.exists(a.id)) return false;
-    switch (key) {
-      case 'Home':
-        return home.has(a.id);
-      case 'Wardrobe':
-      case 'Makeup':
-        return a.file.startsWith('wardrobe/');
-      case 'Garden':
-        return a.id === 'bg_trampoline_field' || a.file.startsWith('exterior/');
-      case 'Sky':
-        return a.id === 'bg_trampoline_field';
-      default:
-        return true;
-    }
-  });
+// The art this scene draws that is not loaded yet.
+export function missingAssets(scene: Phaser.Scene, extra: Iterable<string> = []): AssetEntry[] {
+  const all = manifestOf(scene);
+  const want = sceneIds(scene.scene.key, all);
+  for (const id of extra) want.add(id);
+  return all.filter((a) => want.has(a.id) && !scene.textures.exists(a.id));
 }
+
+// Files fetched ahead (manifest id -> object URL); the scene loaders read them from memory.
+const prefetched = new Map<string, string>();
+const loaders = new Set<Phaser.Loader.LoaderPlugin>();
+
 export function queueAssets(scene: Phaser.Scene, assets: AssetEntry[]): void {
+  loaders.add(scene.load);
   for (const a of assets) {
-    if (AUDIO_EXT.test(a.file)) scene.load.audio(a.id, assetUrl(a));
-    else scene.load.image(a.id, assetUrl(a));
+    const blob = prefetched.get(a.id);
+    const url = blob ?? assetUrl(a);
+    const audio = AUDIO_EXT.test(a.file);
+    if (audio) scene.load.audio(a.id, url);
+    else scene.load.image(a.id, url);
+    if (blob)
+      scene.load.once(`filecomplete-${audio ? 'audio' : 'image'}-${a.id}`, () => {
+        prefetched.delete(a.id);
+        URL.revokeObjectURL(blob);
+      });
   }
+}
+
+// Loads art a scene needs for something it opens later (a modal, a gift), then calls `done`.
+// Calls `done` at once when everything is there; never after the scene has stopped.
+export function ensureArt(scene: Phaser.Scene, wanted: Iterable<string>, done: () => void): void {
+  const want = new Set(wanted);
+  const missing = manifestOf(scene).filter((a) => want.has(a.id) && !scene.textures.exists(a.id));
+  if (!missing.length) {
+    done();
+    return;
+  }
+  const finish = () => {
+    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, cancel);
+    done();
+  };
+  const cancel = () => scene.load.off(Phaser.Loader.Events.COMPLETE, finish);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, cancel);
+  scene.load.once(Phaser.Loader.Events.COMPLETE, finish);
+  queueAssets(scene, missing);
+  scene.load.start();
+}
+
+// Background prefetch: after the main menu is up, fetch the rest of the manifest into memory, three
+// files at a time and only while no scene is loading, so taps and scene loads come first. Small,
+// widely used art first; the wardrobe (only Garderob and Smink) last.
+const PREFETCH_PARALLEL = 3;
+const ORDER = [
+  'backdrops',
+  'icons',
+  'ui',
+  'equipment',
+  'furniture',
+  'petstuff',
+  'food',
+  'toys',
+  'trophies',
+  'exterior',
+  'pets',
+];
+let prefetchStarted = false;
+
+export function startPrefetch(scene: Phaser.Scene): void {
+  if (prefetchStarted) return;
+  prefetchStarted = true;
+  const textures = scene.textures;
+  const rank = (a: AssetEntry) => {
+    const i = ORDER.indexOf(a.file.split('/')[0]);
+    return i < 0 ? ORDER.length : i;
+  };
+  const queue = manifestOf(scene)
+    .filter((a) => !textures.exists(a.id))
+    .sort((a, b) => rank(a) - rank(b));
+  let running = 0;
+  const busy = () => [...loaders].some((l) => l.isLoading());
+  const pump = (): void => {
+    while (running < PREFETCH_PARALLEL && queue.length) {
+      if (busy()) {
+        setTimeout(pump, 300);
+        return;
+      }
+      const a = queue.shift()!;
+      if (textures.exists(a.id) || prefetched.has(a.id)) continue;
+      running++;
+      fetch(assetUrl(a), { priority: 'low' } as RequestInit)
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((blob) => {
+          if (blob && !textures.exists(a.id)) prefetched.set(a.id, URL.createObjectURL(blob));
+        })
+        .catch(() => undefined) // the scene loads it from the network instead
+        .finally(() => {
+          running--;
+          pump();
+        });
+    }
+  };
+  // Let the menu settle (first frames, tweens) before the first request.
+  setTimeout(pump, 1200);
 }
