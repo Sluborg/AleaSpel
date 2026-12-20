@@ -203,14 +203,18 @@ export class ShopScene extends BaseScene {
         })
         .setOrigin(0.5),
     );
-    // Veckans nyheter: a NY! ribbon on things released this week.
-    if (isNew(item.release, localDate())) {
+    // Events (data/events.ts) get their name on the ribbon; otherwise NY! for this week's news.
+    if (item.event || isNew(item.release, localDate())) {
       const ribbon = this.add.graphics();
-      ribbon.fillStyle(0xff4f7b, 1).fillRoundedRect(-TILE_W / 2 + 8, -TILE_H / 2 + 8, 74, 36, 18);
+      const label = item.event ?? 'NY!';
+      const w = Math.max(74, label.length * 14 + 30);
+      ribbon
+        .fillStyle(item.event ? 0x2f9e5b : 0xff4f7b, 1)
+        .fillRoundedRect(-TILE_W / 2 + 8, -TILE_H / 2 + 8, w, 36, 18);
       c.add(ribbon);
       c.add(
         this.add
-          .text(-TILE_W / 2 + 45, -TILE_H / 2 + 26, 'NY!', {
+          .text(-TILE_W / 2 + 8 + w / 2, -TILE_H / 2 + 26, label, {
             fontFamily: FONT,
             fontSize: '22px',
             color: '#ffffff',
