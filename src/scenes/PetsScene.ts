@@ -111,7 +111,6 @@ export class PetsScene extends BaseScene {
     this.pet.setInteractive({ useHandCursor: true });
     this.pet.on('pointerdown', () => this.onPetTap());
     this.layer.add(this.pet);
-    if (this.mode === 'idle') this.idleBounce();
 
     if (this.mode !== 'idle') return;
 
@@ -192,18 +191,6 @@ export class PetsScene extends BaseScene {
 
   // --- reactions ---------------------------------------------------------
 
-  private idleBounce(): void {
-    if (!this.pet) return;
-    this.tweens.add({
-      targets: this.pet,
-      scaleY: this.pet.scaleY * 1.03,
-      duration: 900,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.inOut',
-    });
-  }
-
   private sparkle(x: number, y: number, symbol = '❤', count = 4): void {
     for (let i = 0; i < count; i++) {
       const h = this.add
@@ -233,18 +220,6 @@ export class PetsScene extends BaseScene {
     });
   }
 
-  private hop(onDone?: () => void, height = 60): void {
-    if (!this.pet) return;
-    this.tweens.add({
-      targets: this.pet,
-      y: PET_Y - height,
-      duration: 200,
-      yoyo: true,
-      ease: 'Quad.out',
-      onComplete: () => onDone?.(),
-    });
-  }
-
   private showWish(): void {
     this.bubble?.destroy();
     this.bubble = undefined;
@@ -267,15 +242,7 @@ export class PetsScene extends BaseScene {
   private onPetTap(): void {
     const pet = this.current();
     if (!pet || this.mode !== 'idle') return;
-    this.sparkle(PET_X, PET_Y - 120, '❤', 3);
-    this.tweens.add({
-      targets: this.pet,
-      angle: { from: -6, to: 6 },
-      duration: 90,
-      yoyo: true,
-      repeat: 2,
-      onComplete: () => this.pet?.setAngle(0),
-    });
+    void this.pet?.reactToCare('pet');
     this.save(() => care(pet, 'fun', 4));
   }
 
@@ -300,25 +267,22 @@ export class PetsScene extends BaseScene {
     this.tweens.add({ targets: bowl, alpha: 1, duration: 200 });
     const liking = react(pet, food.id);
     const r = REACTIONS[liking];
-    this.time.delayedCall(300, () =>
-      this.hop(
-        () =>
-          this.hop(() => {
-            this.say(FOOD_TEXT[liking]);
-            this.sparkle(PET_X, PET_Y - 120, liking === 1 ? '😋' : r.symbol, liking === 1 ? 6 : 3);
-            this.tweens.add({
-              targets: bowl,
-              alpha: 0,
-              duration: 400,
-              delay: 500,
-              onComplete: () => bowl.destroy(),
-            });
-            this.busy = false;
-            this.save(() => care(pet, 'food', r.food));
-          }, 30),
-        30,
-      ),
-    );
+    this.time.delayedCall(300, () => {
+      void this.pet?.reactToCare('feed').then(() => {
+        if (!this.scene.isActive()) return;
+        this.say(FOOD_TEXT[liking]);
+        this.sparkle(PET_X, PET_Y - 120, liking === 1 ? '😋' : r.symbol, liking === 1 ? 6 : 3);
+        this.tweens.add({
+          targets: bowl,
+          alpha: 0,
+          duration: 400,
+          delay: 500,
+          onComplete: () => bowl.destroy(),
+        });
+        this.busy = false;
+        this.save(() => care(pet, 'food', r.food));
+      });
+    });
   }
 
   private startBrush(): void {
@@ -345,8 +309,10 @@ export class PetsScene extends BaseScene {
       if (dist > 60) {
         dist = 0;
         this.sparkle(p.x, p.worldY, '✨', 1);
+        void this.pet?.reactToCare('brush', { interrupt: false });
         SaveService.update(() => care(pet, 'clean', 4));
         if (pet.needs.clean >= 100) {
+          void this.pet?.reactToCare('pet');
           this.sparkle(PET_X, PET_Y - 120, '❤', 5);
           this.say('Så fin!');
           this.time.delayedCall(700, () => this.backToIdle());
@@ -377,6 +343,7 @@ export class PetsScene extends BaseScene {
       ended = true;
       const liking = react(pet, game.id);
       const r = REACTIONS[liking];
+      void this.pet?.reactToGame(game.id);
       this.say(r.text);
       this.sparkle(PET_X, PET_Y - 120, r.symbol, liking === 1 ? 6 : 3);
       SaveService.update(() => care(pet, 'fun', r.game));
