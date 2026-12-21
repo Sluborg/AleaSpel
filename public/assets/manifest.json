@@ -2124,6 +2124,78 @@
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-20, T-080 bag_bunny, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "hat_frost",
+      "category": "acc_head",
+      "layer": "acc_head",
+      "file": "wardrobe/acc_head/hat_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/acc_head/hat_frost-raw.png), extract-item.mjs"
+    },
+    {
+      "id": "mittens_frost",
+      "category": "acc_wrist",
+      "layer": "acc_wrist",
+      "file": "wardrobe/acc_wrist/mittens_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/acc_wrist/mittens_frost-raw.png), extract-item.mjs"
+    },
+    {
+      "id": "scarf_frost",
+      "category": "acc_neck",
+      "layer": "acc_neck",
+      "file": "wardrobe/acc_neck/scarf_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/acc_neck/scarf_frost-raw.png), extract-item.mjs"
+    },
+    {
+      "id": "skates_frost",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/skates_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/shoes/skates_frost-raw.png), extract-item.mjs + opaque foot fit"
+    },
+    {
+      "id": "jacket_frost",
+      "category": "outerwear",
+      "layer": "outerwear",
+      "file": "wardrobe/outerwear/jacket_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/outerwear/jacket_frost-raw.png), extract-item.mjs key c73274 + sleeve and torso fit"
+    },
+    {
+      "id": "furn_snowpal",
+      "category": "exterior",
+      "layer": "house",
+      "file": "exterior/furn_snowpal.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/exterior/furn_snowpal-raw.png), extract-object.mjs + art:webp"
+    },
+    {
+      "id": "furn_sled",
+      "category": "exterior",
+      "layer": "house",
+      "file": "exterior/furn_sled.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/exterior/furn_sled-raw.png), extract-object.mjs + art:webp"
+    },
+    {
+      "id": "furn_birdtable",
+      "category": "exterior",
+      "layer": "house",
+      "file": "exterior/furn_birdtable.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/exterior/furn_birdtable-raw.png), extract-object.mjs + art:webp"
     }
   ]
 }

@@ -30,6 +30,23 @@ export const EVENTS: GameEvent[] = [
       'julklappar',
     ],
   },
+  {
+    id: 'vinter2027',
+    name: 'Vinterlov',
+    from: '2027-01-07',
+    to: '2027-02-28',
+    snow: true,
+    items: [
+      'hat_frost',
+      'mittens_frost',
+      'scarf_frost',
+      'skates_frost',
+      'jacket_frost',
+      'snowpal',
+      'sled',
+      'birdtable',
+    ],
+  },
 ];
 
 export function isEventActive(id: string, today: string): boolean {
