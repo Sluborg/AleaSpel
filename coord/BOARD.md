@@ -17,19 +17,19 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-040 | Astra  | Design system: tokens and UI kit in code (#44)              | Done         | -            | `astra/T-040-design-system`  |
 | T-050 | Motion | Character technology audit and recommendation (#46)         | Done         | -            | `motion/T-050-char-tech`     |
 | T-051 | Motion | 2D skinned mesh prototype in the sandbox                    | Done         | T-050        | `motion/T-051-mesh-proto`    |
-| T-052 | Motion | Rörelselabbet: high jumps overlap the title                 | Ready        | -            | `motion/T-052-movelab-title` |
+| T-052 | Motion | Rörelselabbet: high jumps overlap the title                 | Done (#75)   | -            | `motion/T-052-movelab-title` |
 | T-060 | Astra  | A-02 Stjärnhopp: visual marker for the timing target (#43)  | Done         | -            | `astra/T-060-stjarnhopp`     |
 | T-070 | Astra  | Editor UX proposal (#45), split into T-071 to T-073         | Done         | T-040        | -                            |
 | T-073 | Astra  | Sminkbordet: zoom, paint with the finger, strength, undo    | Done         | -            | `astra/T-073-makeup-finger`  |
 | T-072 | Astra  | Garderob: shoes and bags first, feet view, undo keeps place | Done         | -            | `astra/T-072-wardrobe`       |
 | T-071 | Astra  | Mitt lag: keep gymnast, occasion and place on return        | Done         | -            | `astra/T-071-team-return`    |
-| T-080 | Astra  | New paid clothes: tops, bottoms, dresses, jackets, shoes    | Review (#69) | T-500        | `astra/T-080-paid-clothes`   |
+| T-080 | Astra  | New paid clothes: tops, bottoms, dresses, jackets, shoes    | Done (#76)   | T-500        | `astra/T-080-paid-clothes`   |
 | T-090 | Stefan | Playtest with Alea: bag, shoes, softer blush unaided        | Backlog      | T-072, T-073 | -                            |
 | T-140 | Lead   | Klubbstugan: show why Fest is locked (lost its 🔒 in #44)   | Ready        | -            | `lead/T-140-fest-lock`       |
 | T-100 | Lead   | Test harness: unit tests and save fixtures in CI            | Ready        | -            | `lead/T-100-test-harness`    |
 | T-110 | Lead   | Save architecture v2 (houses, outfits, collections)         | Backlog      | T-100        | `lead/T-110-save-v2`         |
 | T-120 | Lead   | Browser smoke tests on a phone screen in CI                 | Ready        | -            | `lead/T-120-smoke`           |
-| T-130 | Lead   | Performance: per-scene loading (playtest: slow Gift scene)  | Review       | -            | `lead/T-130-load-speed`      |
+| T-130 | Lead   | Performance: per-scene loading (playtest: slow Gift scene)  | Done (#77)   | -            | `lead/T-130-load-speed`      |
 | T-410 | Lead   | Fullscreen without bands, finger hint in rooms (#57)        | Done         | -            | `lead/T-410-fullscreen`      |
 | T-150 | Lead   | Version label back on the main menu (#52, #53)              | Done         | -            | `lead/T-150-version-label`   |
 | T-400 | Lead   | Playtest: placement resets on every start (phone only)      | Done         | -            | `lead/T-400-save-persist`    |
@@ -38,14 +38,14 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-404 | Motion | Playtest: white cut-out edges around the head               | Done (#65)   | -            | `motion/T-404-head-fringe`   |
 | T-405 | Motion | Playtest: bars move spins the gymnast around her head       | Done (#66)   | -            | `motion/T-405-bars-pivot`    |
 | T-412 | Motion | Bars polish: knee bend, fingers round the bar, card overlap | Done (#70)   | T-405        | `motion/T-412-bars-polish`   |
-| T-414 | Motion | Bars grip: fists stay on the bar while she rotates          | Ready        | T-412        | `motion/T-414-bars-grip`     |
-| T-413 | Motion | Pet reactions: hop, wag and wiggle on care and games        | Ready        | T-412        | `motion/T-413-pet-reactions` |
+| T-414 | Lead   | Bars grip: fists stay on the bar while she rotates          | Done (#78)   | T-412        | `motion/T-414-bars-grip`     |
+| T-413 | Motion | Pet reactions: hop, wag and wiggle on care and games        | Done (#79)   | T-412        | `motion/T-413-pet-reactions` |
 | T-406 | Lead   | Playtest: Hemmet window far too big next to the bed         | Done         | -            | `lead/T-406-room-scale`      |
 | T-407 | Astra  | Playtest: designer colour placement, pink default           | Done         | -            | `astra/T-407-colour`         |
 | T-408 | Astra  | Playtest: main menu, remove star hunt (D-111), shadows, art | Done         | -            | `astra/T-408-menu-polish`    |
 | T-409 | Astra  | Playtest: main menu background (paths) looks cheap, redo    | Done         | -            | `astra/T-409-menu-art`       |
-| T-500 | Astra  | Juldagar: Christmas event pack (art + data rows)            | Review (#68) | T-501        | `astra/T-500-juldagar`       |
-| T-502 | Astra  | Vinterlov: event pack after Jul (7 Jan to 28 Feb)           | Ready        | T-500        | `astra/T-502-vinterlov`      |
+| T-500 | Astra  | Juldagar: Christmas event pack (art + data rows)            | Done (#68)   | T-501        | `astra/T-500-juldagar`       |
+| T-502 | Astra  | Vinterlov: event pack after Jul (7 Jan to 28 Feb)           | Review (#73) | T-500        | `astra/T-502-vinterlov`      |
 | T-503 | Astra  | Pet looks: patterns and accessories in the pet editor       | Ready        | T-502        | `astra/T-503-pet-looks`      |
 | T-501 | Lead   | Events: date-limited items in Butiken and Daglig present    | Done (#67)   | -            | `lead/T-501-events`          |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
