@@ -2,7 +2,7 @@ import theme from '../ui/theme.json';
 import { FONT } from '../config';
 import { MENU_ENTRIES } from '../data/menu';
 import { waitingGifts } from '../services/Gifts';
-import { isEventActive } from '../data/events';
+import { EVENTS, isEventActive } from '../data/events';
 import { localDate, SaveService } from '../services/SaveService';
 import { GymnastView } from '../ui/GymnastView';
 import { artImage, medalLabel } from '../ui/art';
@@ -16,7 +16,8 @@ export class MainMenuScene extends BaseScene {
   }
   create() {
     meadow(this);
-    if (isEventActive('jul2026', localDate())) {
+    const today = localDate();
+    if (EVENTS.some((e) => e.snow && isEventActive(e.id, today))) {
       // Keep snow behind every hit target and off the menu labels.
       for (let i = 0; i < 28; i++) {
         const x = (i * 193) % 720;
@@ -26,7 +27,7 @@ export class MainMenuScene extends BaseScene {
             targets: flake,
             y: 1080,
             x: x + 44,
-            alpha: 0,
+            alpha: { from: 0.8, to: 0 },
             duration: 8500 + (i % 5) * 750,
             repeat: -1,
           })

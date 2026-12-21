@@ -168,6 +168,7 @@ export class WardrobeScene extends BaseScene {
     const worn = this.look()[this.focusLayer];
     const options = this.items.filter((i) => tab?.categories.includes(i.category));
     const tintable = options.find((i) => i.id === worn?.item)?.tintable;
+    const tall = itemRule(this.look().acc_head?.item ?? '')?.tall;
     const factor = this.zoom ? (this.mode === 'face' ? 4.15 : 2.45) : 1;
     const focus =
       cat === 'shoes' || cat === 'socks'
@@ -182,13 +183,9 @@ export class WardrobeScene extends BaseScene {
                 ? HEAD_CENTRE_Y
                 : 603;
     this.view
-      .setScale(!this.zoom && this.look().acc_head?.item === 'hat_tomte' ? 0.94 : factor)
+      .setScale(!this.zoom && tall ? 0.94 : factor)
       .setY(
-        this.zoom
-          ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor
-          : this.look().acc_head?.item === 'hat_tomte'
-            ? 407
-            : 394,
+        this.zoom ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : tall ? 407 : 394,
       );
     box(360, 61, 720, 122, paint(theme.blush), 0);
     button(98, 63, 160, 91, 'Klar', () => this.scene.start('AvatarEditor'), true);

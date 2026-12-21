@@ -1,5 +1,3 @@
-import { JUL_CLOTHES } from './wardrobe';
-
 // Events: things that are only in Butiken and Daglig present during a date window (Juldagar,
 // Påsk, ...). Adding an event or an item to one is a data row. Owned items are never taken away.
 // Dates are local YYYY-MM-DD, both days included.
@@ -8,6 +6,7 @@ export interface GameEvent {
   name: string; // shown on the item in Butiken
   from: string;
   to: string;
+  snow?: boolean;
   items: string[]; // furniture ids, gym ids or wardrobe manifest ids
 }
 
@@ -17,7 +16,19 @@ export const EVENTS: GameEvent[] = [
     name: 'Jul',
     from: '2026-12-01',
     to: '2027-01-06',
-    items: [...JUL_CLOTHES, 'julgran', 'advent', 'julstjarna', 'pepparkakshus', 'julklappar'],
+    snow: true,
+    items: [
+      'top_jul',
+      'dress_lucia',
+      'hat_tomte',
+      'shoes_snow',
+      'scarf_jul',
+      'julgran',
+      'advent',
+      'julstjarna',
+      'pepparkakshus',
+      'julklappar',
+    ],
   },
 ];
 

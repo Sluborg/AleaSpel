@@ -19,15 +19,6 @@ export interface WardrobeLayer {
 
 export const LAYERS: WardrobeLayer[] = [...wardrobe.layers].sort((a, b) => a.order - b.order);
 
-// Full-colour pieces registered to the master in the manifest.
-export const JUL_CLOTHES = [
-  'top_jul',
-  'dress_lucia',
-  'hat_tomte',
-  'shoes_snow',
-  'scarf_jul',
-] as const;
-
 // Tabs in the wardrobe, in this order. Only tabs with items are shown. A tab can hold several
 // categories (Smink: one layer per kind of make-up, so they combine).
 export interface WardrobeTab {
@@ -97,10 +88,12 @@ export const HEAD_CENTRE_Y = 265;
 export interface ItemRule {
   match: RegExp;
   order?: number;
+  tall?: boolean;
   excludes?: string[];
   excludesItem?: RegExp;
 }
 export const ITEM_RULES: ItemRule[] = [
+  { match: /^hat_tomte$/, tall: true },
   // A tutu draws above a leotard and would cut across the dress. Keep only this
   // skirt conflict, leaving shorts and leggings underneath the dress.
   { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
