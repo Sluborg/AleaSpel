@@ -49,9 +49,9 @@ const COLS = 4;
 const BTN_W = 160;
 const BTN_H = 110;
 const GRID_TOP = 830;
-const BAR_Y = 465;
+const BAR_Y = 480;
 const FLOOR_H = 580;
-const BAR_H = 320;
+const BAR_H = 300;
 
 export class MoveLabScene extends BaseScene {
   private view?: GymnastView;
@@ -73,9 +73,9 @@ export class MoveLabScene extends BaseScene {
     this.shadow = this.add.ellipse(GAME_WIDTH / 2, 760, 300, 50, 0x000000, 0.25);
     this.barRail = this.add.graphics().setVisible(false);
     this.barRail.fillStyle(0x7a7a85, 1);
-    this.barRail.fillRect(120, 340, 18, 430).fillRect(GAME_WIDTH - 138, 340, 18, 430);
+    this.barRail.fillRect(120, 360, 18, 400).fillRect(GAME_WIDTH - 138, 360, 18, 400);
     this.barRail.fillStyle(0xd9b48c, 1);
-    this.barRail.fillRoundedRect(108, BAR_Y - 11, GAME_WIDTH - 216, 22, 11);
+    this.barRail.fillRoundedRect(108, BAR_Y - 9, GAME_WIDTH - 216, 18, 9);
 
     this.status = this.add
       .text(GAME_WIDTH / 2, 160, 'Tryck på en rörelse', {

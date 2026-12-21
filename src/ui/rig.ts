@@ -529,12 +529,51 @@ export interface Rig {
   joints: Record<RigPart, Phaser.GameObjects.Container>;
   // hair_back turns with the head but is drawn behind the body.
   headBack: Phaser.GameObjects.Container;
+  // Crops the extended open fingers at the palm and renders wrapped fingers curling over the bar.
+  setGripHands: (gripping: boolean) => void;
 }
 
 // A layer with its cut pieces (cutLayer), ready for buildRig.
 export interface RigCut {
   l: RigLayer;
   pieces: Map<RigPart, RigPiece>;
+}
+
+// Master Y where the palm ends and open straight fingers begin on lowerArmL/R (wrist is 774).
+const HAND_PALM_Y = 812;
+// Palm grip centres in master pixels when arms are raised to BAR_GRIP_POSE (±160 deg).
+const GRIP_HAND_CENTRES: readonly [number, number][] = [
+  [434, 58],
+  [590, 58],
+];
+
+// Draws two soft-shaded wrapped-finger grips curling snugly around the wooden bar rail.
+function buildGripHands(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  for (const [cx, cy] of GRIP_HAND_CENTRES) {
+    // Soft knuckle shadow tucked behind the curled fingers (matches master.png peach skin tones).
+    g.fillStyle(0xdc8c6c, 1);
+    g.fillRoundedRect(cx - 32, cy - 42, 64, 86, 22);
+    // Four individual curled fingers wrapping over the front face of the bar.
+    for (let f = 0; f < 4; f++) {
+      const fx = cx - 26 + f * 13.5;
+      const fy = cy - 36 + (f === 0 || f === 3 ? 4 : 0);
+      const fh = f === 0 || f === 3 ? 70 : 76;
+      g.fillStyle(0xf8bfa0, 1);
+      g.fillRoundedRect(fx, fy, 12.5, fh, 6);
+      // Warm knuckle highlight near the top curve of the bar.
+      g.fillStyle(0xffd7be, 0.75);
+      g.fillRoundedRect(fx + 2, fy + 6, 8.5, 22, 4);
+      // Soft finger-crease outline separating each finger.
+      g.lineStyle(2.5, 0xb86c4e, 0.85);
+      g.strokeRoundedRect(fx, fy, 12.5, fh, 6);
+    }
+    // Outer contour around the gripping fist so it reads cleanly against both bar and backdrop.
+    g.lineStyle(3, 0xa85d42, 0.9);
+    g.strokeRoundedRect(cx - 28, cy - 38, 56, 78, 16);
+  }
+  g.setVisible(false);
+  return g;
 }
 
 export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
@@ -562,6 +601,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       if (child.parent === p.id && !child.front) joints[p.id].add(joints[child.id]);
     }
   }
+  const gripCrops: Array<{ img: Phaser.GameObjects.Image; w: number; cropH: number }> = [];
   for (const p of RIG_PARTS) {
     const c = joints[p.id];
     for (const { l, pieces } of cut) {
@@ -574,8 +614,31 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
       (l.layer === 'hair_back' ? headBack : c).add(img);
+      if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
+        const frame = scene.textures.get(piece.key).get();
+        const cropH = Math.max(
+          1,
+          Math.min(frame.height, Math.round((HAND_PALM_Y - piece.y) * res)),
+        );
+        gripCrops.push({ img, w: frame.width, cropH });
+      }
     }
   }
   for (const p of RIG_PARTS) if (p.front && p.parent) joints[p.parent].add(joints[p.id]);
-  return { root, joints, headBack };
+
+  const gripHands = buildGripHands(scene);
+  root.add(gripHands);
+
+  let grippingNow = false;
+  const setGripHands = (gripping: boolean) => {
+    if (gripping === grippingNow) return;
+    grippingNow = gripping;
+    gripHands.setVisible(gripping);
+    for (const g of gripCrops) {
+      if (gripping) g.img.setCrop(0, 0, g.w, g.cropH);
+      else g.img.setCrop();
+    }
+  };
+
+  return { root, joints, headBack, setGripHands };
 }
