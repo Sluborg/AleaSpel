@@ -37,7 +37,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-403 | Lead   | Playtest: Butiken sells too little (shoes etc.)             | Done         | -            | `lead/T-403-shop-stock`      |
 | T-404 | Motion | Playtest: white cut-out edges around the head               | Done (#65)   | -            | `motion/T-404-head-fringe`   |
 | T-405 | Motion | Playtest: bars move spins the gymnast around her head       | Done (#66)   | -            | `motion/T-405-bars-pivot`    |
-| T-412 | Motion | Bars polish: knee bend, fingers round the bar, card overlap | Ready        | T-405        | `motion/T-412-bars-polish`   |
+| T-412 | Motion | Bars polish: knee bend, fingers round the bar, card overlap | Done (#70)   | T-405        | `motion/T-412-bars-polish`   |
+| T-414 | Motion | Bars grip: fists stay on the bar while she rotates          | Ready        | T-412        | `motion/T-414-bars-grip`     |
 | T-413 | Motion | Pet reactions: hop, wag and wiggle on care and games        | Ready        | T-412        | `motion/T-413-pet-reactions` |
 | T-406 | Lead   | Playtest: Hemmet window far too big next to the bed         | Done         | -            | `lead/T-406-room-scale`      |
 | T-407 | Astra  | Playtest: designer colour placement, pink default           | Done         | -            | `astra/T-407-colour`         |
@@ -225,6 +226,17 @@ without Lead).
 - **Acceptance:** screenshots of every bars move in Rörelselabbet and BarsScene: legs bend at the
   knee with no length change, fingers over/around the bar, the gymnast is never covered by the
   card. CI green. Branch from `integrate/alea2`.
+
+### T-414 Bars grip (Motion)
+
+- **Scope:** follow-up from the #70 review. The fists are children of the rig root
+  (`src/ui/rig.ts:545-548`, added at `:630`) about 15 px either side of the pivot, so at 35-90
+  degrees of body rotation one fist rides above the 18 px rail and one below. Keep both fists on
+  the bar line in scene space (cancel the body rotation for their position, or pivot on the bar
+  between them). Also: in Släpp och fång (`BarsScene.ts:175-188`) bring the arms to the grip pose
+  before she reaches the bar, not after.
+- **Acceptance:** frame strips of Bukomsväng, Kipp, Jättesväng, the BarsScene swing and Släpp och
+  fång: both fists on the rail in every frame. Order: before T-052 and T-413.
 
 ### T-413 Pet reactions (Motion)
 
