@@ -244,13 +244,13 @@ export const MOVES: MoveDef[] = [
     ],
   },
   // Bars apparatus poses (played while hands stay gripping the bar in BarsScene).
+  // Legs stay together and bend at the knees with full natural length (no `stretch` shortening).
   {
     id: 'bar_tuck',
     pivot: 'grip',
     steps: [
       {
-        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
-        stretch: { thighL: 0.42, thighR: 0.42 },
+        pose: { ...BAR_GRIP_POSE, thighL: 82, shinL: -102, thighR: 70, shinR: -96 },
         duration: 220,
         ease: 'Quad.easeOut',
       },
@@ -263,8 +263,7 @@ export const MOVES: MoveDef[] = [
     pivot: 'grip',
     steps: [
       {
-        pose: { ...BAR_GRIP_POSE },
-        stretch: { thighL: 0.36, shinL: 0.36, thighR: 0.36, shinR: 0.36 },
+        pose: { ...BAR_GRIP_POSE, thighL: 64, shinL: -38, thighR: 54, shinR: -34 },
         duration: 220,
         ease: 'Quad.easeOut',
       },
@@ -288,20 +287,18 @@ export const MOVES: MoveDef[] = [
     pivot: 'grip',
     steps: [
       {
-        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
-        stretch: { thighL: 0.42, thighR: 0.42 },
+        pose: { ...BAR_GRIP_POSE, thighL: 82, shinL: -102, thighR: 70, shinR: -96 },
         angle: -25,
-        duration: 220,
+        duration: 240,
         ease: 'Sine.easeOut',
       },
       {
-        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
-        stretch: { thighL: 0.42, thighR: 0.42 },
+        pose: { ...BAR_GRIP_POSE, thighL: 82, shinL: -102, thighR: 70, shinR: -96 },
         angle: 360,
         duration: 850,
         ease: 'Sine.easeInOut',
       },
-      { pose: BAR_GRIP_POSE, angle: 360, duration: 200, ease: 'Sine.easeOut' },
+      { pose: BAR_GRIP_POSE, angle: 360, duration: 220, ease: 'Sine.easeOut' },
     ],
   },
   {
@@ -309,15 +306,13 @@ export const MOVES: MoveDef[] = [
     pivot: 'grip',
     steps: [
       {
-        pose: { ...BAR_GRIP_POSE },
-        stretch: { thighL: 0.36, shinL: 0.36, thighR: 0.36, shinR: 0.36 },
+        pose: { ...BAR_GRIP_POSE, thighL: 64, shinL: -38, thighR: 54, shinR: -34 },
         angle: -30,
         duration: 240,
         ease: 'Sine.easeOut',
       },
       {
-        pose: { ...BAR_GRIP_POSE },
-        stretch: { thighL: 0.36, shinL: 0.36, thighR: 0.36, shinR: 0.36 },
+        pose: { ...BAR_GRIP_POSE, thighL: 64, shinL: -38, thighR: 54, shinR: -34 },
         angle: 360,
         duration: 860,
         ease: 'Sine.easeInOut',
@@ -341,15 +336,13 @@ export const MOVES: MoveDef[] = [
     pivot: 'grip',
     steps: [
       {
-        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
-        stretch: { thighL: 0.38, thighR: 0.38 },
+        pose: { ...BAR_GRIP_POSE, thighL: 74, shinL: -78, thighR: 64, shinR: -74 },
         angle: 28,
         duration: 300,
         ease: 'Quad.easeOut',
       },
       {
-        pose: { ...BAR_GRIP_POSE, thighL: -6, thighR: 6 },
-        stretch: { thighL: 0.38, thighR: 0.38 },
+        pose: { ...BAR_GRIP_POSE, thighL: 74, shinL: -78, thighR: 64, shinR: -74 },
         angle: -20,
         duration: 360,
         ease: 'Sine.easeInOut',
@@ -364,16 +357,16 @@ export const MOVES: MoveDef[] = [
       { pose: BAR_GRIP_POSE, angle: -35, duration: 240, ease: 'Sine.easeOut' },
       {
         pose: { thighL: 58, thighR: -58, upperArmL: 105, upperArmR: -105 },
-        y: 0.42,
+        y: 0.34,
         angle: 0,
         duration: 360,
         ease: 'Quad.easeOut',
       },
       {
         pose: { thighL: 58, thighR: -58, upperArmL: 105, upperArmR: -105 },
-        y: 0.42,
+        y: 0.34,
         angle: 0,
-        duration: 180,
+        duration: 200,
       },
       { pose: BAR_GRIP_POSE, y: 0, angle: 18, duration: 340, ease: 'Quad.easeIn' },
       { pose: BAR_GRIP_POSE, angle: 0, duration: 240, ease: 'Sine.easeOut' },

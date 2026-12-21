@@ -56,6 +56,11 @@ export interface ClothesRow {
   gift?: boolean;
 }
 export const CLOTHES_PRICES: Record<string, ClothesRow> = {
+  top_jul: { name: 'Jultröja', price: 6, icon: '🎄' },
+  dress_lucia: { name: 'Luciaklänning', price: 9, icon: '🕯️' },
+  hat_tomte: { name: 'Tomteluva', price: 4, icon: '🎅' },
+  shoes_snow: { name: 'Snökängor', price: 6, icon: '👢' },
+  scarf_jul: { name: 'Julhalsduk', price: 4, icon: '🧣' },
   // Art batch B30/B31 (row 170). The first five come at once, then three a week (Veckans nyheter).
   shoes_sneakers: { name: 'Sneakers', price: 6, icon: '👟' },
   shoes_ballet: { name: 'Ballerinaskor', price: 6, icon: '🩰' },
