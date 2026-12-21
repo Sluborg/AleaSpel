@@ -372,6 +372,21 @@ export const MOVES: MoveDef[] = [
       { pose: BAR_GRIP_POSE, angle: 0, duration: 240, ease: 'Sine.easeOut' },
     ],
   },
+  // Släpp och fång in BarsScene (the scene lifts her 450 ms and drops her back in 450 ms): straddle
+  // over the bar, then arms up into the grip and legs together before the hands reach the bar.
+  {
+    id: 'bar_release_flight',
+    steps: [
+      {
+        pose: { thighL: 62, thighR: -62, upperArmL: 105, upperArmR: -105 },
+        duration: 240,
+        ease: 'Quad.easeOut',
+      },
+      { duration: 260 },
+      { pose: BAR_GRIP_POSE, duration: 300, ease: 'Sine.easeInOut' },
+      { pose: BAR_GRIP_POSE, duration: 200 },
+    ],
+  },
   {
     id: 'bar_giant',
     pivot: 'grip',

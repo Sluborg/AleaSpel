@@ -172,21 +172,26 @@ export class BarsScene extends PatternGameScene {
       case 'straddle':
         // Release and catch: fly up above the bar in straddle, then catch back on the grip.
         // Release peak (-85) keeps her head well clear below the move card (bottom at y = 360).
+        // Her arms are back up in the grip before her hands reach the bar (bar_release_flight).
         void this.view.setGripMode(false);
-        this.rigPose();
+        void this.view.play('bar_release_flight');
         this.tweens.add({
           targets: this.pivot,
           angle: 0,
           duration: 200,
           ease: 'Sine.out',
         });
+        // The flight runs at real speed (like the pose), so the arms are always up in time.
         this.tweens.add({
           targets: this.view,
           y: -85,
-          duration: 450,
+          duration: 450 * (this.tweens.timeScale || 1),
           yoyo: true,
           ease: 'Quad.out',
-          onComplete: done,
+          onComplete: () => {
+            this.view.stopMove();
+            done();
+          },
         });
         break;
       case 'pike':
