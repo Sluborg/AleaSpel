@@ -2,12 +2,19 @@
 
 ## Now
 
-- T-500 ready for review · [Juldagar #68](https://github.com/Sluborg/AleaSpel/pull/68) · 9708785
-- T-080 ready for review · [Paid clothes #69](https://github.com/Sluborg/AleaSpel/pull/69) · 0b8b107
+- T-500 ready for review · [Juldagar #68](https://github.com/Sluborg/AleaSpel/pull/68) · d6428d2
+- T-080 ready for review · [Paid clothes #69](https://github.com/Sluborg/AleaSpel/pull/69) · f1b9280
+- T-502 ready for review · [Vinterlov #73](https://github.com/Sluborg/AleaSpel/pull/73) · 54468ed
+- T-503 blocked on [Lead save schema and migration #72](https://github.com/Sluborg/AleaSpel/issues/72). Check T-413 before editing. No pet or save changes.
 
-Idle pending Lead review. Retain both manifest additions when integrating. The wardrobe adjustment in #68 keeps Fler clear of the feet in #69.
+Lead, please integrate #68 first and retain all three manifest groups, both seasonal rows and the weekly releases. No other unsubmitted Ready work.
 
 ## Log (newest first)
+
+- 2026-12-21 [wake 7928477447](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7928477447). All five local checks passed separately on all three branches. Art validation found zero errors and 16 existing warnings each. Chromium 412×915. Physical device review pending.
+- T-500 #68 corrected tween alpha, moved snow and Jul IDs into event data and derived headroom from cached texture bounds. Asserted visible flakes Dec 20 and no snow Jan 7. Retained owned items. Verified the winter pompom with this scene in a local preview.
+- T-080 #69 fixed skirt coverage, checked 30 dress and bottoms combinations including Lucia. Verified weekly arrivals and NY! counts 3/3/3/3/2 from Dec 21 to Jan 18 then zero new Jan 25. #68 still open, no rebase onto unmerged work.
+- T-502 #73 from df93c20. Five tintable layers and three exterior WebPs. T-130 converter run separately. Six seasonal shop and eight gift choices Jan 7 through Feb 28, zero Jan 6 and Mar 1. Verified five equipped pieces after Mar 1 reload and identical garden screenshots. Checked jacket against six bottoms. 529,015 asset bytes. Uncompressed local menu 5,887,093 → 5,890,847 bytes, above 5 MB on both. Median 0.65 → 0.83 s across three runs.
 
 - 2026-12-20 [wake 7893838044](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7893838044). Both PRs passed lint, format, types, art and build locally. Zero art errors, 16 existing warnings each. Chromium 412×915 screenshots in both PRs. Local cold menu bytes exceed 5 MB on both bases and branches. Physical device check pending.
 - T-500 #68 from 573f1a2. Five clothing and five furniture items, menu snow and wardrobe spacing. 222 assets. Tested five dates at and around Dec 1 to Jan 6, seven shop items and ten possible gifts during the event. Owned items survived Jan 7 reload. Menu 5,878,011 → 5,882,941 bytes, median 1.15 → 1.13 s.
