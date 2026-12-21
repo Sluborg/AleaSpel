@@ -168,7 +168,10 @@ export class WardrobeScene extends BaseScene {
     const worn = this.look()[this.focusLayer];
     const options = this.items.filter((i) => tab?.categories.includes(i.category));
     const tintable = options.find((i) => i.id === worn?.item)?.tintable;
-    const tall = itemRule(this.look().acc_head?.item ?? '')?.tall;
+    // Headwear above master row 120 would sit under the 122-unit header.
+    const head = this.look().acc_head?.item;
+    const tall =
+      head && this.textures.exists(head) && (itemBounds(this, head)?.y ?? MASTER_H) < 120;
     const factor = this.zoom ? (this.mode === 'face' ? 4.15 : 2.45) : 1;
     const focus =
       cat === 'shoes' || cat === 'socks'
