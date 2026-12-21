@@ -1,8 +1,10 @@
 import theme from '../ui/theme.json';
 import { FONT } from '../config';
 import { MENU_ENTRIES } from '../data/menu';
+import { startPrefetch } from '../services/AssetStream';
 import { waitingGifts } from '../services/Gifts';
-import { SaveService } from '../services/SaveService';
+import { EVENTS, isEventActive } from '../data/events';
+import { localDate, SaveService } from '../services/SaveService';
 import { GymnastView } from '../ui/GymnastView';
 import { artImage, medalLabel } from '../ui/art';
 import { meadow } from '../ui/meadow';
@@ -15,6 +17,24 @@ export class MainMenuScene extends BaseScene {
   }
   create() {
     meadow(this);
+    const today = localDate();
+    if (EVENTS.some((e) => e.snow && isEventActive(e.id, today))) {
+      // Keep snow behind every hit target and off the menu labels.
+      for (let i = 0; i < 28; i++) {
+        const x = (i * 193) % 720;
+        const flake = this.add.circle(x, -180, 3 + (i % 4), 0xffffff, 0.78);
+        this.tweens
+          .add({
+            targets: flake,
+            y: 1080,
+            x: x + 44,
+            alpha: { from: 0.8, to: 0 },
+            duration: 8500 + (i % 5) * 750,
+            repeat: -1,
+          })
+          .seek(i * 295, 100);
+      }
+    }
     const art = (x: number, y: number, id: string, w: number, h = w) =>
       artImage(this, x, y, id, w, h);
     const label = (x: number, y: number, s: string, size = 29) =>
@@ -148,5 +168,7 @@ export class MainMenuScene extends BaseScene {
       })
       .setOrigin(0.5)
       .setAlpha(0.75);
+    // The menu is up: fetch the other scenes' art in the background.
+    startPrefetch(this);
   }
 }

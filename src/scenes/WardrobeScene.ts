@@ -168,6 +168,10 @@ export class WardrobeScene extends BaseScene {
     const worn = this.look()[this.focusLayer];
     const options = this.items.filter((i) => tab?.categories.includes(i.category));
     const tintable = options.find((i) => i.id === worn?.item)?.tintable;
+    // Headwear above master row 120 would sit under the 122-unit header.
+    const head = this.look().acc_head?.item;
+    const tall =
+      head && this.textures.exists(head) && (itemBounds(this, head)?.y ?? MASTER_H) < 120;
     const factor = this.zoom ? (this.mode === 'face' ? 4.15 : 2.45) : 1;
     const focus =
       cat === 'shoes' || cat === 'socks'
@@ -182,8 +186,10 @@ export class WardrobeScene extends BaseScene {
                 ? HEAD_CENTRE_Y
                 : 603;
     this.view
-      .setScale(factor)
-      .setY(this.zoom ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : 394);
+      .setScale(!this.zoom && tall ? 0.94 : factor)
+      .setY(
+        this.zoom ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : tall ? 407 : 394,
+      );
     box(360, 61, 720, 122, paint(theme.blush), 0);
     button(98, 63, 160, 91, 'Klar', () => this.scene.start('AvatarEditor'), true);
     text(360, 44, this.mode === 'face' ? 'Ansikte' : 'Garderob', 40);
@@ -307,7 +313,7 @@ export class WardrobeScene extends BaseScene {
     // Keep the viewport independent of outfit snapshots in both history directions.
     this.page = Math.min(this.page, pages - 1);
     if (pages > 1) {
-      button(360, 635, 211, 74, 'Fler  ' + (this.page + 1) + ' / ' + pages, () => {
+      button(93, 425, 164, 110, 'Fler ' + (this.page + 1) + ' / ' + pages, () => {
         this.page = (this.page + 1) % pages;
         this.renderPanel();
       });

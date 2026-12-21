@@ -17,7 +17,7 @@ export const MASTER_H = 1536;
 const FEET_Y = 1436;
 const CENTRE_Y = MASTER_H / 2;
 const BODY_MID_Y = (124 + 1436) / 2;
-export const GRIP_Y = 64;
+export const GRIP_Y = 58;
 
 // Draws a gymnast (master + worn items in layer order) centred at (x, y), in the look of an
 // occasion (see data/occasions.ts). play(move) animates the whole gymnast (data/moves.ts):
@@ -71,6 +71,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     if (!enabled) {
       this.setPivot('mid');
       if (this.rig) {
+        this.rig.setGripHands(false);
         this.setPose({});
         this.showRig(false);
       }
@@ -80,6 +81,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const apply = () => {
       if (!this.gripMode || !this.rig) return;
       this.setPose(BAR_GRIP_POSE);
+      this.rig.setGripHands(true);
       this.showRig(true);
     };
     if (this.rig) {
@@ -129,6 +131,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const h = this.viewHeight;
     const feetY = this.feet.y;
     const restPose: RigPose = this.gripMode ? BAR_GRIP_POSE : {};
+    const gripL = BAR_GRIP_POSE.upperArmL ?? 160;
+    const gripR = BAR_GRIP_POSE.upperArmR ?? -160;
     return new Promise((resolve) => {
       // Every value is tweened on one plain object and copied to the containers each frame:
       // Phaser wraps `angle` to -180..180, so a flip from -180 to -360 would take the wrong way.
@@ -140,7 +144,15 @@ export class GymnastView extends Phaser.GameObjects.Container {
       const apply = () => {
         this.feet.setPosition(0, st.y).setScale(st.scaleX, st.scaleY);
         this.spinner.setAngle(st.angle);
-        if (this.rig) this.setPose(st);
+        if (this.rig) {
+          this.setPose(st);
+          const onBar =
+            useGripPivot &&
+            Math.abs(st.y - feetY) < 1 &&
+            Math.abs((st.upperArmL ?? 0) - gripL) < 15 &&
+            Math.abs((st.upperArmR ?? 0) - gripR) < 15;
+          this.rig.setGripHands(onBar);
+        }
       };
       apply();
       const tweens = move.steps.map((s) => {
@@ -173,10 +185,14 @@ export class GymnastView extends Phaser.GameObjects.Container {
             if (this.gripMode && this.rig) {
               this.setPivot('grip');
               this.setPose(BAR_GRIP_POSE);
+              this.rig.setGripHands(true);
               this.showRig(true);
             } else {
               this.setPivot('mid');
-              if (this.rig) this.showRig(false);
+              if (this.rig) {
+                this.rig.setGripHands(false);
+                this.showRig(false);
+              }
             }
           }
           resolve();
@@ -197,6 +213,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     this.setPivot(this.gripMode ? 'grip' : 'mid');
     if (this.rig) {
       this.setPose(this.gripMode ? BAR_GRIP_POSE : {});
+      this.rig.setGripHands(this.gripMode);
       this.showRig(this.gripMode);
     }
   }
@@ -244,6 +261,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     this.spinner.add(this.rig.root);
     if (this.gripMode) {
       this.setPose(BAR_GRIP_POSE);
+      this.rig.setGripHands(true);
       this.showRig(true);
     }
   }

@@ -5,8 +5,10 @@ import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
 
 const BAR_X = GAME_WIDTH / 2;
-const BAR_Y = 430;
-const GYMNAST_H = 300;
+// Lowered so 180 deg handstand, giant swing top, and release flight stay completely below the
+// move card (y = 140..360) while hanging feet remain above the blue landing mat (y = 960).
+const BAR_Y = 655;
+const GYMNAST_H = 290;
 const WINDOW_MS = 3600;
 const READ_MS = 400;
 
@@ -18,7 +20,7 @@ export class BarsScene extends PatternGameScene {
   private pivot!: Phaser.GameObjects.Container;
   private swing?: Phaser.Tweens.Tween;
   private windowTimer?: Phaser.Time.TimerEvent;
-  private hangY = 138;
+  private hangY = 134;
 
   constructor() {
     super('Bars');
@@ -34,9 +36,9 @@ export class BarsScene extends PatternGameScene {
     g.fillStyle(0x4f8fd0, 1).fillRoundedRect(20, 960, GAME_WIDTH - 40, 90, 20);
     // Uprights, the low bar behind and the high bar in front.
     g.fillStyle(0x7a7a85, 1);
-    g.fillRect(120, 300, 20, 700).fillRect(GAME_WIDTH - 140, 300, 20, 700);
-    g.fillStyle(0xc9a06c, 1).fillRoundedRect(130, 640, GAME_WIDTH - 260, 22, 10);
-    g.fillStyle(0xd9b48c, 1).fillRoundedRect(110, BAR_Y - 12, GAME_WIDTH - 220, 24, 12);
+    g.fillRect(120, 530, 20, 470).fillRect(GAME_WIDTH - 140, 530, 20, 470);
+    g.fillStyle(0xc9a06c, 1).fillRoundedRect(130, 820, GAME_WIDTH - 260, 18, 9);
+    g.fillStyle(0xd9b48c, 1).fillRoundedRect(110, BAR_Y - 9, GAME_WIDTH - 220, 18, 9);
   }
 
   protected gymnastStart() {
@@ -169,14 +171,27 @@ export class BarsScene extends PatternGameScene {
         break;
       case 'straddle':
         // Release and catch: fly up above the bar in straddle, then catch back on the grip.
-        this.rigPose();
+        // Release peak (-85) keeps her head well clear below the move card (bottom at y = 360).
+        // Her arms are back up in the grip before her hands reach the bar (bar_release_flight).
+        void this.view.setGripMode(false);
+        void this.view.play('bar_release_flight');
+        this.tweens.add({
+          targets: this.pivot,
+          angle: 0,
+          duration: 200,
+          ease: 'Sine.out',
+        });
+        // The flight runs at real speed (like the pose), so the arms are always up in time.
         this.tweens.add({
           targets: this.view,
-          y: -this.hangY,
-          duration: 450,
+          y: -85,
+          duration: 450 * (this.tweens.timeScale || 1),
           yoyo: true,
           ease: 'Quad.out',
-          onComplete: done,
+          onComplete: () => {
+            this.view.stopMove();
+            done();
+          },
         });
         break;
       case 'pike':

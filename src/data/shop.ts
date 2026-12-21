@@ -56,6 +56,11 @@ export interface ClothesRow {
   gift?: boolean;
 }
 export const CLOTHES_PRICES: Record<string, ClothesRow> = {
+  top_jul: { name: 'Jultröja', price: 6, icon: '🎄' },
+  dress_lucia: { name: 'Luciaklänning', price: 9, icon: '🕯️' },
+  hat_tomte: { name: 'Tomteluva', price: 4, icon: '🎅' },
+  shoes_snow: { name: 'Snökängor', price: 6, icon: '👢' },
+  scarf_jul: { name: 'Julhalsduk', price: 4, icon: '🧣' },
   // Art batch B30/B31 (row 170). The first five come at once, then three a week (Veckans nyheter).
   shoes_sneakers: { name: 'Sneakers', price: 6, icon: '👟' },
   shoes_ballet: { name: 'Ballerinaskor', price: 6, icon: '🩰' },
@@ -68,6 +73,20 @@ export const CLOTHES_PRICES: Record<string, ClothesRow> = {
   shoes_gym: { name: 'Gympaskor', price: 4, icon: '👟', release: '2026-10-18' },
   hat_beanie: { name: 'Mössa', price: 7, icon: '🧢', release: '2026-10-18' },
   necklace_heart: { name: 'Hjärthalsband', price: 6, icon: '📿', release: '2026-10-18' },
+  top_sailor: { name: 'Sjömanströja', price: 6, icon: '👚', release: '2026-12-21' },
+  top_bow: { name: 'Rosettblus', price: 7, icon: '🎀', release: '2027-01-04' },
+  top_sport: { name: 'Sportlinne', price: 5, icon: '⭐', release: '2027-01-18' },
+  pants_denim: { name: 'Jeans', price: 7, icon: '👖', release: '2026-12-21' },
+  pants_jogger: { name: 'Träningsbyxor', price: 6, icon: '👖', release: '2027-01-11' },
+  shorts_ruffle: { name: 'Volangshorts', price: 5, icon: '🩳', release: '2027-01-04' },
+  dress_party: { name: 'Festklänning', price: 9, icon: '👗', release: '2027-01-11' },
+  dress_pleated: { name: 'Tennisklänning', price: 8, icon: '🎾', release: '2026-12-28' },
+  dress_rose: { name: 'Rosklänning', price: 10, icon: '🌹', release: '2027-01-18' },
+  jacket_cloud: { name: 'Dunjacka', price: 9, icon: '🧥', release: '2026-12-28' },
+  jacket_varsity: { name: 'Lagjacka', price: 8, icon: '🧥', release: '2027-01-11' },
+  shoes_strap: { name: 'Finskor', price: 6, icon: '👠', release: '2027-01-04' },
+  shoes_high: { name: 'Höga sneakers', price: 8, icon: '👟', release: '2026-12-28' },
+  bag_bunny: { name: 'Kaninväskan', price: 8, icon: '🐰', release: '2026-12-21' },
   // Were gift-only; sold too since T-403 (playtest: "dåligt utbud, t.ex. skor"), a bit dearer.
   shoes_boots: { name: 'Glitterboots', price: 10, icon: '👢', gift: true },
   headband_bunny: { name: 'Kanindiadem', price: 9, icon: '🐰', gift: true },

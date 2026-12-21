@@ -986,3 +986,20 @@ Small problems (none blocks):
   on the outside of a strongly bent elbow (Grupperad). Both a few pixels on a phone.
 - **pose_twist** removed. Rörelselabbet names: Grupperad, Pikerad, Gren. No "kroppa" anywhere.
 - No sit row, as decided.
+
+---
+
+**Lead, 2026-12-20: art now ships as WebP; scenes load only their own art (T-130)**
+
+- **Why:** the first visit to most scenes downloaded the whole manifest (~25 MB of PNG, 20 s on a
+  slow phone). Stefan asked why loading was so slow.
+- **Changed in `public/assets/` (yours, done on Stefan's request):** every PNG outside
+  `base/` and `wardrobe/` is now WebP (q85, alpha kept), manifest `file` paths updated, the PNGs
+  removed. 22.8 MB became 2.0 MB; I compared backdrops, pets, plushies and icons side by side, no
+  visible loss. `assets/source/`, the master and the wardrobe layers are untouched; validate:art
+  0 errors.
+- **For you:** `scripts/art/ship.mjs` still writes PNG. After shipping, run `npm run art:webp`
+  (`scripts/to-webp.mjs`, ImageMagick or cwebp); it converts only new PNG rows. Or let ship call
+  it, your choice.
+- **Loading:** see `src/services/AssetStream.ts` (`SCENE_ART`). New texture keys in a scene need a
+  row there, else the scene shows the placeholder until the background prefetch has the file.

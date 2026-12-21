@@ -79,8 +79,13 @@ research/              interviews with Alea, reference-game research
 - **Other graphics are placeholders.** Rooms, furniture, UI, pets: shapes and colours drawn in code
   until their style is decided. Do not download art, sprites, fonts or asset libraries.
 - **Assets, when they arrive:** put files in `public/assets/` and add an entry to
-  `public/assets/manifest.json` with `id, category, layer, file, license, source`. Preload loads
-  every entry. No asset without license and source.
+  `public/assets/manifest.json` with `id, category, layer, file, license, source`. No asset
+  without license and source. Then run `npm run art:webp`: everything but the master and the
+  wardrobe layers ships as WebP (PNG was 10x larger).
+- **Loading (`src/services/AssetStream.ts`):** Preload waits only for the main menu and the
+  gymnasts; each scene loads what it draws (`SCENE_ART`, derived from data), and the rest is
+  prefetched in the background once the menu is up. A new scene or a new texture key in a scene
+  needs its row there; art a modal opens later goes through `ensureArt`.
 - **Save schema.** Changing `SaveData` means: bump `SAVE_VERSION`, add a migration in
   `MIGRATIONS[oldVersion]`. Never break existing saves.
 

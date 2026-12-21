@@ -529,12 +529,61 @@ export interface Rig {
   joints: Record<RigPart, Phaser.GameObjects.Container>;
   // hair_back turns with the head but is drawn behind the body.
   headBack: Phaser.GameObjects.Container;
+  // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
+  // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
+  setGripHands: (gripping: boolean) => void;
 }
 
 // A layer with its cut pieces (cutLayer), ready for buildRig.
 export interface RigCut {
   l: RigLayer;
   pieces: Map<RigPart, RigPiece>;
+}
+
+// Master Y where the palm ends and open straight fingers begin on lowerArmL/R (wrist is 774).
+const HAND_PALM_Y = 812;
+// Palm grip centres in master pixels when arms are raised to BAR_GRIP_POSE (±160 deg), and the
+// bar point between them that bars moves turn around (GRIP_Y in GymnastView).
+const GRIP_HANDS = [
+  { centre: [434, 58], upper: 'upperArmL', lower: 'lowerArmL', angle: 160 },
+  { centre: [590, 58], upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
+] as const;
+const GRIP_PIVOT = [512, 58] as const;
+
+// Draws one soft-shaded wrapped-finger grip around (0, 0), curling snugly around the bar rail.
+function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  // Soft knuckle shadow tucked behind the curled fingers (matches master.png peach skin tones).
+  g.fillStyle(0xdc8c6c, 1);
+  g.fillRoundedRect(-32, -42, 64, 86, 22);
+  // Four individual curled fingers wrapping over the front face of the bar.
+  for (let f = 0; f < 4; f++) {
+    const fx = -26 + f * 13.5;
+    const fy = -36 + (f === 0 || f === 3 ? 4 : 0);
+    const fh = f === 0 || f === 3 ? 70 : 76;
+    g.fillStyle(0xf8bfa0, 1);
+    g.fillRoundedRect(fx, fy, 12.5, fh, 6);
+    // Warm knuckle highlight near the top curve of the bar.
+    g.fillStyle(0xffd7be, 0.75);
+    g.fillRoundedRect(fx + 2, fy + 6, 8.5, 22, 4);
+    // Soft finger-crease outline separating each finger.
+    g.lineStyle(2.5, 0xb86c4e, 0.85);
+    g.strokeRoundedRect(fx, fy, 12.5, fh, 6);
+  }
+  // Outer contour around the gripping fist so it reads cleanly against both bar and backdrop.
+  g.lineStyle(3, 0xa85d42, 0.9);
+  g.strokeRoundedRect(-28, -38, 56, 78, 16);
+  g.setVisible(false);
+  return g;
+}
+
+const rad = Phaser.Math.DegToRad;
+
+// Rotates (x, y) by `deg` degrees (clockwise on screen, like a container angle).
+function turn(deg: number, x: number, y: number): [number, number] {
+  const c = Math.cos(rad(deg));
+  const s = Math.sin(rad(deg));
+  return [x * c - y * s, x * s + y * c];
 }
 
 export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
@@ -562,6 +611,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       if (child.parent === p.id && !child.front) joints[p.id].add(joints[child.id]);
     }
   }
+  const gripCrops: Array<{ img: Phaser.GameObjects.Image; w: number; cropH: number }> = [];
   for (const p of RIG_PARTS) {
     const c = joints[p.id];
     for (const { l, pieces } of cut) {
@@ -574,8 +624,116 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
       (l.layer === 'hair_back' ? headBack : c).add(img);
+      if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
+        const frame = scene.textures.get(piece.key).get();
+        const cropH = Math.max(
+          1,
+          Math.min(frame.height, Math.round((HAND_PALM_Y - piece.y) * res)),
+        );
+        gripCrops.push({ img, w: frame.width, cropH });
+      }
     }
   }
   for (const p of RIG_PARTS) if (p.front && p.parent) joints[p.parent].add(joints[p.id]);
-  return { root, joints, headBack };
+
+  // Grip: the fists stay on the bar line (horizontal in the scene through the grip pivot) however
+  // the body turns around it. Each fist slides along the bar to where its hand would be seen from
+  // the front, stays level, and its arm reaches it (the elbow bends for a shorter reach, the arm
+  // stretches a little for a longer one). Updated after every frame's tweens, before drawing.
+  const grips = GRIP_HANDS.map((h) => {
+    const upper = joints[h.upper];
+    const lower = joints[h.lower];
+    const shoulder = byId.get(h.upper)!.joint;
+    const elbow = byId.get(h.lower)!.joint;
+    // Fist centre in the unturned upper arm's frame, the elbow there, and the forearm vector.
+    const v0 = turn(-h.angle, h.centre[0] - shoulder[0], h.centre[1] - shoulder[1]);
+    const e: [number, number] = [elbow[0] - shoulder[0], elbow[1] - shoulder[1]];
+    const u: [number, number] = [v0[0] - e[0], v0[1] - e[1]];
+    const fist = buildGripHand(scene).setPosition(h.centre[0], h.centre[1]);
+    root.add(fist);
+    return { ...h, upper, lower, v0, e, u, fist };
+  });
+  const rootM = new Phaser.GameObjects.Components.TransformMatrix();
+  const torsoM = new Phaser.GameObjects.Components.TransformMatrix();
+  const tmp = new Phaser.GameObjects.Components.TransformMatrix();
+  const pt = new Phaser.Math.Vector2();
+
+  const reach = (g: (typeof grips)[number], tx: number, ty: number) => {
+    // Target relative to the shoulder, in the torso's frame.
+    const dx = tx - g.upper.x;
+    const dy = ty - g.upper.y;
+    const d = Math.hypot(dx, dy);
+    const full = Math.hypot(g.v0[0], g.v0[1]);
+    let bend = 0;
+    let k = 1;
+    let hand: [number, number];
+    if (d >= full) {
+      // Longer reach: stretch the straight arm along its length (scaleY, like a pose `_len`).
+      k = Math.sqrt(Math.max(d * d - g.v0[0] * g.v0[0], 1)) / Math.abs(g.v0[1]);
+      hand = [g.v0[0], g.v0[1] * k];
+    } else {
+      // Shorter reach: bend the elbow, outwards (away from the body's middle line).
+      const le = Math.hypot(g.e[0], g.e[1]);
+      const lu = Math.hypot(g.u[0], g.u[1]);
+      // The forearm's turn from the upper arm's line: now, and wanted for distance d.
+      const now = Math.atan2(g.e[0] * g.u[1] - g.e[1] * g.u[0], g.e[0] * g.u[0] + g.e[1] * g.u[1]);
+      const want = Math.acos(Phaser.Math.Clamp((d * d - le * le - lu * lu) / (2 * le * lu), -1, 1));
+      let best = -Infinity;
+      for (const sgn of [1, -1]) {
+        const b = ((sgn * want - now) * 180) / Math.PI;
+        const f = turn(b, g.u[0], g.u[1]);
+        const h: [number, number] = [g.e[0] + f[0], g.e[1] + f[1]];
+        const a = Math.atan2(dy, dx) - Math.atan2(h[1], h[0]);
+        const elbowAt = turn((a * 180) / Math.PI, g.e[0], g.e[1]);
+        const out = Math.abs(g.upper.x + elbowAt[0]);
+        if (out > best) {
+          best = out;
+          bend = b;
+        }
+      }
+      const f = turn(bend, g.u[0], g.u[1]);
+      hand = [g.e[0] + f[0], g.e[1] + f[1]];
+    }
+    const a = Math.atan2(dy, dx) - Math.atan2(hand[1], hand[0]);
+    g.upper.setAngle((a * 180) / Math.PI).setScale(1, k);
+    g.lower.setAngle(bend);
+  };
+
+  let grippingNow = false;
+  const updateGrip = () => {
+    if (!grippingNow || !root.visible) return;
+    root.getWorldTransformMatrix(rootM, tmp);
+    joints.torso.getWorldTransformMatrix(torsoM, tmp);
+    // The bar line runs level through the grip pivot.
+    rootM.transformPoint(GRIP_PIVOT[0], GRIP_PIVOT[1], pt);
+    const barY = pt.y;
+    // Keep each fist level: undo the root's turn (mirrored when the gymnast is flipped).
+    const turned = Math.atan2(-rootM.c, rootM.d);
+    const flipped = rootM.a * rootM.d - rootM.b * rootM.c < 0;
+    for (const g of grips) {
+      rootM.transformPoint(g.centre[0], g.centre[1], pt);
+      const wx = pt.x;
+      rootM.applyInverse(wx, barY, pt);
+      g.fist.setPosition(pt.x, pt.y).setRotation(flipped ? turned : -turned);
+      torsoM.applyInverse(wx, barY, pt);
+      reach(g, pt.x, pt.y);
+    }
+  };
+  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, updateGrip);
+  root.once(Phaser.GameObjects.Events.DESTROY, () =>
+    scene.events.off(Phaser.Scenes.Events.POST_UPDATE, updateGrip),
+  );
+
+  const setGripHands = (gripping: boolean) => {
+    if (gripping === grippingNow) return;
+    grippingNow = gripping;
+    for (const g of grips) g.fist.setVisible(gripping);
+    for (const g of gripCrops) {
+      if (gripping) g.img.setCrop(0, 0, g.w, g.cropH);
+      else g.img.setCrop();
+    }
+    if (gripping) updateGrip();
+  };
+
+  return { root, joints, headBack, setGripHands };
 }
