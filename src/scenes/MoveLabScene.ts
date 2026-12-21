@@ -50,7 +50,10 @@ const BTN_W = 160;
 const BTN_H = 110;
 const GRID_TOP = 830;
 const BAR_Y = 480;
-const FLOOR_H = 580;
+// Sized and anchored so even the highest jumps (Armar upp, Volt, Hoppa, Stjärna, Seger) stay
+// clear below the title and status line while resting feet sit on the shadow above the buttons.
+const FLOOR_H = 400;
+const FLOOR_Y = 572;
 const BAR_H = 300;
 
 export class MoveLabScene extends BaseScene {
@@ -70,7 +73,7 @@ export class MoveLabScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     this.addTitle('Rörelselabbet');
     this.addBackButton();
-    this.shadow = this.add.ellipse(GAME_WIDTH / 2, 760, 300, 50, 0x000000, 0.25);
+    this.shadow = this.add.ellipse(GAME_WIDTH / 2, 748, 220, 38, 0x000000, 0.25);
     this.barRail = this.add.graphics().setVisible(false);
     this.barRail.fillStyle(0x7a7a85, 1);
     this.barRail.fillRect(120, 360, 18, 400).fillRect(GAME_WIDTH - 138, 360, 18, 400);
@@ -78,7 +81,7 @@ export class MoveLabScene extends BaseScene {
     this.barRail.fillRoundedRect(108, BAR_Y - 9, GAME_WIDTH - 216, 18, 9);
 
     this.status = this.add
-      .text(GAME_WIDTH / 2, 160, 'Tryck på en rörelse', {
+      .text(GAME_WIDTH / 2, 148, 'Tryck på en rörelse', {
         fontFamily: FONT,
         fontSize: '30px',
         color: COLORS.textMuted,
@@ -95,7 +98,7 @@ export class MoveLabScene extends BaseScene {
     this.barRail?.setVisible(isBars);
     this.shadow?.setVisible(!isBars);
     const h = isBars ? BAR_H : FLOOR_H;
-    const view = new GymnastView(this, GAME_WIDTH / 2, 470, h, SaveService.activeGymnast());
+    const view = new GymnastView(this, GAME_WIDTH / 2, FLOOR_Y, h, SaveService.activeGymnast());
     if (isBars) {
       view.setPosition(GAME_WIDTH / 2, BAR_Y + view.gripOffsetY());
       void view.setGripMode(true);
