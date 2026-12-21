@@ -6,11 +6,30 @@ export interface GameEvent {
   name: string; // shown on the item in Butiken
   from: string;
   to: string;
+  snow?: boolean;
   items: string[]; // furniture ids, gym ids or wardrobe manifest ids
 }
 
 export const EVENTS: GameEvent[] = [
-  { id: 'jul2026', name: 'Jul', from: '2026-12-01', to: '2027-01-06', items: [] },
+  {
+    id: 'jul2026',
+    name: 'Jul',
+    from: '2026-12-01',
+    to: '2027-01-06',
+    snow: true,
+    items: [
+      'top_jul',
+      'dress_lucia',
+      'hat_tomte',
+      'shoes_snow',
+      'scarf_jul',
+      'julgran',
+      'advent',
+      'julstjarna',
+      'pepparkakshus',
+      'julklappar',
+    ],
+  },
 ];
 
 export function isEventActive(id: string, today: string): boolean {
