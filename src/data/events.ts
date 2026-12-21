@@ -11,6 +11,22 @@ export interface GameEvent {
 
 export const EVENTS: GameEvent[] = [
   { id: 'jul2026', name: 'Jul', from: '2026-12-01', to: '2027-01-06', items: [] },
+  {
+    id: 'vinter2027',
+    name: 'Vinterlov',
+    from: '2027-01-07',
+    to: '2027-02-28',
+    items: [
+      'hat_frost',
+      'mittens_frost',
+      'scarf_frost',
+      'skates_frost',
+      'jacket_frost',
+      'snowpal',
+      'sled',
+      'birdtable',
+    ],
+  },
 ];
 
 export function isEventActive(id: string, today: string): boolean {
