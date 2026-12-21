@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, BLEED } from '../config';
 import { PET_FOODS, PET_GAMES, type PetFood, type PetGame } from '../data/petActivities';
 import { PET_COLORS, PET_SPECIES, petSpecies } from '../data/pets';
+import { ensureArt, petArt } from '../services/AssetStream';
 import { applyDecay, care, react, rollTraits, wish } from '../services/PetCare';
 import { SaveService, type Pet, type PetNeeds } from '../services/SaveService';
 import { createButton } from '../ui/Button';
@@ -46,6 +47,7 @@ export class PetsScene extends BaseScene {
   private bubble?: Phaser.GameObjects.Container;
   private busy = false;
   private cleanup?: () => void;
+  private adopting = false;
 
   constructor() {
     super('Pets');
@@ -54,6 +56,7 @@ export class PetsScene extends BaseScene {
   create(data: { petId?: string } = {}): void {
     this.cameras.main.setBackgroundColor(COLORS.background);
     this.mode = 'idle';
+    this.adopting = false;
     this.addTitle('Lagets djur');
     this.addBackButton();
     const pets = SaveService.get().pets;
@@ -519,7 +522,17 @@ export class PetsScene extends BaseScene {
 
   // --- adoption ----------------------------------------------------------
 
+  // Every species shows in the adoption modal: load their art first (usually prefetched already).
   private openAdopt(): void {
+    if (this.adopting) return;
+    this.adopting = true;
+    ensureArt(this, petArt(PET_SPECIES.map((s) => s.id)), () => {
+      this.adopting = false;
+      this.showAdopt();
+    });
+  }
+
+  private showAdopt(): void {
     const modal = this.add.container(0, 0).setDepth(1500);
     const dim = this.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.65)

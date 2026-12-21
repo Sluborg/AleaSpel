@@ -1,6 +1,7 @@
 import theme from '../ui/theme.json';
 import { FONT } from '../config';
 import { MENU_ENTRIES } from '../data/menu';
+import { startPrefetch } from '../services/AssetStream';
 import { waitingGifts } from '../services/Gifts';
 import { EVENTS, isEventActive } from '../data/events';
 import { localDate, SaveService } from '../services/SaveService';
@@ -167,5 +168,7 @@ export class MainMenuScene extends BaseScene {
       })
       .setOrigin(0.5)
       .setAlpha(0.75);
+    // The menu is up: fetch the other scenes' art in the background.
+    startPrefetch(this);
   }
 }

@@ -4,10 +4,20 @@ const theme = JSON.parse(read('src/ui/theme.json'));
 const entries = JSON.parse(read('public/assets/manifest.json')).assets;
 const files = fs.readdirSync('src', { recursive: true }).filter((x) => x.endsWith('.ts'));
 const code = Object.fromEntries(files.map((f) => [f, read('src/' + f)]));
+// Width and height from a PNG or WebP header.
+function imageSize(b) {
+  if (b.toString('ascii', 0, 4) !== 'RIFF') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  const chunk = b.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  if (chunk === 'VP8L') {
+    const bits = b.readUInt32LE(21);
+    return [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1];
+  }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+}
 const assets = entries.map(({ id, file, category, layer, tintable }) => {
   const src = fs.readFileSync('public/assets/' + file);
-  const w = src.readUInt32BE(16),
-    h = src.readUInt32BE(20);
+  const [w, h] = imageSize(src);
   return {
     id,
     file,
