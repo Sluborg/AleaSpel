@@ -2,25 +2,27 @@ import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
-import { moveById, moveUsesRig } from '../data/moves';
-import { RIG_PARTS } from '../data/rig';
+import { BAR_GRIP_POSE, moveById, moveUsesRig } from '../data/moves';
+import { RIG_PARTS, type RigPose } from '../data/rig';
 import { BASE_BODY_ID, drawOrder } from '../data/wardrobe';
 import type { Gymnast } from '../services/SaveService';
-import { buildRig, cutLayer, type Rig, type RigCut, type RigLayer } from './rig';
+import { buildRig, cleanBodyTexture, cutLayer, type Rig, type RigCut, type RigLayer } from './rig';
 
 // The master canvas is 1024x1536; every layer is drawn at the same position and scale.
 export const MASTER_W = 1024;
 export const MASTER_H = 1536;
 
-// Feet of the master (image pixels, measured bbox bottom) and the canvas centre.
+// Feet of the master (image pixels, measured bbox bottom), canvas centre, body middle, and
+// overhead bar grip height (palms when arms are raised to BAR_GRIP_POSE: ±160 deg).
 const FEET_Y = 1436;
 const CENTRE_Y = MASTER_H / 2;
 const BODY_MID_Y = (124 + 1436) / 2;
+export const GRIP_Y = 58;
 
 // Draws a gymnast (master + worn items in layer order) centred at (x, y), in the look of an
 // occasion (see data/occasions.ts). play(move) animates the whole gymnast (data/moves.ts):
 //   feet    squash, stretch and lift, pivoting at the feet
-//   spinner rotation around the middle of the body
+//   spinner rotation around the middle of the body (or around GRIP_Y for bars moves)
 //   rig     body parts turning at their joints (data/rig.ts), built the first time a move with a
 //           pose plays; until then the layers are plain images (cheaper)
 export class GymnastView extends Phaser.GameObjects.Container {
@@ -31,6 +33,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
   private layers: RigLayer[] = [];
   private rig?: Rig;
   private rigReady?: Promise<void>;
+  private pivotMasterY = BODY_MID_Y;
+  private gripMode = false;
   // Bumped by refresh() and by every play(), so stale rig builds and moves stop.
   private outfitGen = 0;
   private playGen = 0;
@@ -55,34 +59,102 @@ export class GymnastView extends Phaser.GameObjects.Container {
     this.refresh(gymnast, occasion);
   }
 
+  // Distance in local pixels from the raised gripping hands (GRIP_Y) down to the view centre.
+  // Placing the gymnast at (0, view.gripOffsetY()) under a bar pivot puts her palms on the bar.
+  gripOffsetY(): number {
+    return (CENTRE_Y - GRIP_Y) * this.scale0;
+  }
+
+  // Keeps arms raised on the bar and rotates around GRIP_Y even between moves (BarsScene / Barr lab).
+  setGripMode(enabled: boolean): Promise<void> {
+    this.gripMode = enabled;
+    if (!enabled) {
+      this.setPivot('mid');
+      if (this.rig) {
+        this.rig.setGripHands(false);
+        this.setPose({});
+        this.showRig(false);
+      }
+      return Promise.resolve();
+    }
+    this.setPivot('grip');
+    const apply = () => {
+      if (!this.gripMode || !this.rig) return;
+      this.setPose(BAR_GRIP_POSE);
+      this.rig.setGripHands(true);
+      this.showRig(true);
+    };
+    if (this.rig) {
+      apply();
+      return Promise.resolve();
+    }
+    return this.prepareRig().then(apply);
+  }
+
+  // Moves the spinner pivot between BODY_MID_Y and GRIP_Y without shifting the gymnast on screen.
+  private setPivot(pivot: 'mid' | 'grip'): void {
+    const targetY = pivot === 'grip' ? GRIP_Y : BODY_MID_Y;
+    if (this.pivotMasterY === targetY) return;
+    this.pivotMasterY = targetY;
+    const feetY = (FEET_Y - CENTRE_Y) * this.scale0;
+    const pivotY = (targetY - CENTRE_Y) * this.scale0;
+    const offY = (CENTRE_Y - targetY) * this.scale0;
+    this.spinner.setPosition(0, pivotY - feetY);
+    for (const child of this.spinner.list) {
+      if (child === this.rig?.root) {
+        this.rig.root.setPosition(
+          (-MASTER_W / 2) * this.scale0,
+          offY - (MASTER_H / 2) * this.scale0,
+        );
+      } else {
+        (child as Phaser.GameObjects.Image).setPosition(0, offY);
+      }
+    }
+  }
+
   // Plays a move from data/moves.ts. Resolves when it ends (never for looping moves).
   play(moveId: string): Promise<void> {
     const move = moveById(moveId);
     this.stopMove();
     const gen = ++this.playGen;
     if (!move) return Promise.resolve();
-    if (moveUsesRig(move) && !this.rig) {
+    const needsRig = moveUsesRig(move) || this.gripMode;
+    if (needsRig && !this.rig) {
       // First pose: cut the layers (a few frames), then play unless another move came first.
       return this.prepareRig().then(() =>
         gen === this.playGen && this.rig ? this.play(moveId) : undefined,
       );
     }
-    if (this.rig) this.showRig(moveUsesRig(move));
+    const useGripPivot = move.pivot === 'grip' || this.gripMode;
+    this.setPivot(useGripPivot ? 'grip' : 'mid');
+    if (this.rig) this.showRig(needsRig);
     const h = this.viewHeight;
     const feetY = this.feet.y;
+    const restPose: RigPose = this.gripMode ? BAR_GRIP_POSE : {};
+    const gripL = BAR_GRIP_POSE.upperArmL ?? 160;
+    const gripR = BAR_GRIP_POSE.upperArmR ?? -160;
     return new Promise((resolve) => {
       // Every value is tweened on one plain object and copied to the containers each frame:
       // Phaser wraps `angle` to -180..180, so a flip from -180 to -360 would take the wrong way.
       const st: Record<string, number> = { hold: 0, y: feetY, scaleX: 1, scaleY: 1, angle: 0 };
       for (const p of RIG_PARTS) {
-        st[p.id] = 0;
+        st[p.id] = restPose[p.id] ?? 0;
         st[`${p.id}_len`] = 1;
       }
       const apply = () => {
         this.feet.setPosition(0, st.y).setScale(st.scaleX, st.scaleY);
         this.spinner.setAngle(st.angle);
-        if (this.rig) this.setPose(st);
+        if (this.rig) {
+          this.setPose(st);
+          const onBar =
+            useGripPivot &&
+            Math.abs(st.y - feetY) < 1 &&
+            Math.abs((st.upperArmL ?? 0) - gripL) < 15 &&
+            Math.abs((st.upperArmR ?? 0) - gripR) < 15;
+          this.rig.setGripHands(onBar);
+        }
       };
+      apply();
       const tweens = move.steps.map((s) => {
         // `hold` keeps steps that change nothing (a pause) a valid tween.
         const props: Record<string, number> = { hold: 0 };
@@ -90,9 +162,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
         if (s.scaleX !== undefined) props.scaleX = s.scaleX;
         if (s.scaleY !== undefined) props.scaleY = s.scaleY;
         if (s.angle !== undefined) props.angle = s.angle;
-        if (s.pose && this.rig) {
+        if ((s.pose || s.stretch) && this.rig) {
           for (const p of RIG_PARTS) {
-            props[p.id] = s.pose[p.id] ?? 0;
+            if (s.pose) props[p.id] = s.pose[p.id] ?? 0;
             props[`${p.id}_len`] = s.stretch?.[p.id] ?? 1;
           }
         }
@@ -108,7 +180,21 @@ export class GymnastView extends Phaser.GameObjects.Container {
         tweens,
         loop: move.loop ? -1 : 0,
         onComplete: () => {
-          if (this.rig && gen === this.playGen) this.showRig(false);
+          if (gen === this.playGen) {
+            this.spinner.setAngle(0);
+            if (this.gripMode && this.rig) {
+              this.setPivot('grip');
+              this.setPose(BAR_GRIP_POSE);
+              this.rig.setGripHands(true);
+              this.showRig(true);
+            } else {
+              this.setPivot('mid');
+              if (this.rig) {
+                this.rig.setGripHands(false);
+                this.showRig(false);
+              }
+            }
+          }
           resolve();
         },
       });
@@ -117,16 +203,18 @@ export class GymnastView extends Phaser.GameObjects.Container {
     });
   }
 
-  // Stops the current move and returns to the rest pose.
+  // Stops the current move and returns to the rest pose (or bar grip when gripMode is active).
   stopMove(): void {
     this.tweenChain?.stop();
     this.tweenChain = undefined;
     const feetY = (FEET_Y - CENTRE_Y) * this.scale0;
     this.feet.setPosition(0, feetY).setScale(1);
     this.spinner.setAngle(0);
+    this.setPivot(this.gripMode ? 'grip' : 'mid');
     if (this.rig) {
-      this.setPose({});
-      this.showRig(false);
+      this.setPose(this.gripMode ? BAR_GRIP_POSE : {});
+      this.rig.setGripHands(this.gripMode);
+      this.showRig(this.gripMode);
     }
   }
   private showRig(enabled: boolean) {
@@ -165,12 +253,17 @@ export class GymnastView extends Phaser.GameObjects.Container {
       cut.push({ l, pieces: cutLayer(this.scene, l.key, l.layer, res) });
     }
     this.rig = buildRig(this.scene, cut, res);
-    const offY = (CENTRE_Y - BODY_MID_Y) * scale;
+    const offY = (CENTRE_Y - this.pivotMasterY) * scale;
     this.rig.root
       .setPosition((-MASTER_W / 2) * scale, offY - (MASTER_H / 2) * scale)
       .setScale(scale);
     this.rig.root.setVisible(false);
     this.spinner.add(this.rig.root);
+    if (this.gripMode) {
+      this.setPose(BAR_GRIP_POSE);
+      this.rig.setGripHands(true);
+      this.showRig(true);
+    }
   }
 
   refresh(gymnast: Gymnast, occasion = DEFAULT_OCCASION): void {
@@ -180,16 +273,17 @@ export class GymnastView extends Phaser.GameObjects.Container {
     this.outfitGen++;
     this.layers = [];
     const scale = this.viewHeight / MASTER_H;
-    // Layers sit at the canvas centre; the spinner is at the body middle, so offset them.
-    const offY = (CENTRE_Y - BODY_MID_Y) * scale;
+    // Layers sit at the canvas centre; the spinner is at pivotMasterY, so offset them.
+    const offY = (CENTRE_Y - this.pivotMasterY) * scale;
     const manifest = this.scene.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
     const known = new Set((manifest?.assets ?? []).map((a) => a.id));
     const worn = Object.entries(outfitFor(gymnast, occasion))
       .filter(([, w]) => known.has(w.item) && this.scene.textures.exists(w.item))
       .sort(([a, wa], [b, wb]) => drawOrder(a, wa.item) - drawOrder(b, wb.item));
     if (this.scene.textures.exists(BASE_BODY_ID)) {
-      this.spinner.add(this.scene.add.image(0, offY, BASE_BODY_ID).setScale(scale));
-      this.layers.push({ key: BASE_BODY_ID, layer: 'body' });
+      const bodyKey = cleanBodyTexture(this.scene, BASE_BODY_ID);
+      this.spinner.add(this.scene.add.image(0, offY, bodyKey).setScale(scale));
+      this.layers.push({ key: bodyKey, layer: 'body' });
     }
     for (const [layer, w] of worn) {
       const img = this.scene.add.image(0, offY, w.item).setScale(scale);

@@ -141,7 +141,9 @@ for (let i = 0; i < W * H; i++) {
     out[i * 4 + 2] = src.data[i * 4 + 2];
   }
 }
-for (let pass = 0; pass < 6; pass++) {
+// Grow edge colours at most 3 px past solid pixels (matches validate.mjs edgePx = 3) so
+// anti-aliased edges never carry a wide pale/soft halo fringe.
+for (let pass = 0; pass < 3; pass++) {
   const grown = [];
   for (let y = 1; y < H - 1; y++) {
     for (let x = 1; x < W - 1; x++) {
@@ -157,13 +159,14 @@ for (let pass = 0; pass < 6; pass++) {
   }
   for (const [i, n] of grown) {
     out.copy(out, i * 4, n * 4, n * 4 + 3);
-    solid[i] = 1;
+    solid[i] = pass + 2;
   }
 }
 for (let i = 0; i < W * H; i++) {
   let a = Math.round(alpha[i] * 255);
   if (a >= 243) a = 255;
-  if (a < 10 || !solid[i]) a = 0;
+  const minA = solid[i] >= 4 ? 24 : 12;
+  if (a < minA || !solid[i]) a = 0;
   out[i * 4 + 3] = a;
   if (!a) out.fill(0, i * 4, i * 4 + 3);
 }
