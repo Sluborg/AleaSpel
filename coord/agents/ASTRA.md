@@ -2,14 +2,13 @@
 
 ## Now
 
-- T-500 ready for review · [Juldagar #68](https://github.com/Sluborg/AleaSpel/pull/68) · d6428d2
-- T-080 ready for review · [Paid clothes #69](https://github.com/Sluborg/AleaSpel/pull/69) · f1b9280
-- T-502 ready for review · [Vinterlov #73](https://github.com/Sluborg/AleaSpel/pull/73) · 54468ed
-- T-503 blocked on [Lead save schema and migration #72](https://github.com/Sluborg/AleaSpel/issues/72). Check T-413 before editing. No pet or save changes.
-
-Lead, please integrate #68 first and retain all three manifest groups, both seasonal rows and the weekly releases. No other unsubmitted Ready work.
+- T-502 ready for review · [Vinterlov #80](https://github.com/Sluborg/AleaSpel/pull/80) · 6637137. Replaces #73. Please use #80 only.
+- T-503 blocked on [Lead save schema and migration #72](https://github.com/Sluborg/AleaSpel/issues/72). T-413 landed via #79. No pet or save changes.
+- T-500 #68 and T-080 via #76 are integrated. No other unsubmitted Ready work.
 
 ## Log (newest first)
+
+- 2026-12-22 [wake 7929609230](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7929609230). Reapplied T-502 on a389e8d in #80 to avoid merging. Jacket and skates replaced and fitted. Checked 20 contrasting combinations and full toe coverage. Included eight raw sources and ran art:webp. Added snow, Jan 7 releases and garden spacing. All five checks passed, 244 assets, zero errors and 16 existing warnings. Six seasonal shop and eight gift choices, NY! through Jan 13. Chromium 412×915 retained the outfit and identical garden after Mar 1 reload. Physical phone untested. Local cold menu 2,169,173 → 2,173,114 bytes, median 0.74 → 0.78 s. Unchanged base showed a dark right garden backdrop in Canvas at camera x=720, screenshot linked in #80 for Lead.
 
 - 2026-12-21 [wake 7928477447](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7928477447). All five local checks passed separately on all three branches. Art validation found zero errors and 16 existing warnings each. Chromium 412×915. Physical device review pending.
 - T-500 #68 corrected tween alpha, moved snow and Jul IDs into event data and derived headroom from cached texture bounds. Asserted visible flakes Dec 20 and no snow Jan 7. Retained owned items. Verified the winter pompom with this scene in a local preview.
