@@ -17,7 +17,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-040 | Astra  | Design system: tokens and UI kit in code (#44)              | Done         | -            | `astra/T-040-design-system`  |
 | T-050 | Motion | Character technology audit and recommendation (#46)         | Done         | -            | `motion/T-050-char-tech`     |
 | T-051 | Motion | 2D skinned mesh prototype in the sandbox                    | Done         | T-050        | `motion/T-051-mesh-proto`    |
-| T-052 | Motion | Rörelselabbet: high jumps overlap the title                 | Backlog      | -            | `motion/T-052-movelab-title` |
+| T-052 | Motion | Rörelselabbet: high jumps overlap the title                 | Ready        | -            | `motion/T-052-movelab-title` |
 | T-060 | Astra  | A-02 Stjärnhopp: visual marker for the timing target (#43)  | Done         | -            | `astra/T-060-stjarnhopp`     |
 | T-070 | Astra  | Editor UX proposal (#45), split into T-071 to T-073         | Done         | T-040        | -                            |
 | T-073 | Astra  | Sminkbordet: zoom, paint with the finger, strength, undo    | Done         | -            | `astra/T-073-makeup-finger`  |
@@ -38,11 +38,14 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-404 | Motion | Playtest: white cut-out edges around the head               | Done (#65)   | -            | `motion/T-404-head-fringe`   |
 | T-405 | Motion | Playtest: bars move spins the gymnast around her head       | Done (#66)   | -            | `motion/T-405-bars-pivot`    |
 | T-412 | Motion | Bars polish: knee bend, fingers round the bar, card overlap | Ready        | T-405        | `motion/T-412-bars-polish`   |
+| T-413 | Motion | Pet reactions: hop, wag and wiggle on care and games        | Ready        | T-412        | `motion/T-413-pet-reactions` |
 | T-406 | Lead   | Playtest: Hemmet window far too big next to the bed         | Done         | -            | `lead/T-406-room-scale`      |
 | T-407 | Astra  | Playtest: designer colour placement, pink default           | Done         | -            | `astra/T-407-colour`         |
 | T-408 | Astra  | Playtest: main menu, remove star hunt (D-111), shadows, art | Done         | -            | `astra/T-408-menu-polish`    |
 | T-409 | Astra  | Playtest: main menu background (paths) looks cheap, redo    | Done         | -            | `astra/T-409-menu-art`       |
 | T-500 | Astra  | Juldagar: Christmas event pack (art + data rows)            | Review (#68) | T-501        | `astra/T-500-juldagar`       |
+| T-502 | Astra  | Vinterlov: event pack after Jul (7 Jan to 28 Feb)           | Ready        | T-500        | `astra/T-502-vinterlov`      |
+| T-503 | Astra  | Pet looks: patterns and accessories in the pet editor       | Ready        | T-502        | `astra/T-503-pet-looks`      |
 | T-501 | Lead   | Events: date-limited items in Butiken and Daglig present    | Done (#67)   | -            | `lead/T-501-events`          |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
@@ -222,6 +225,38 @@ without Lead).
 - **Acceptance:** screenshots of every bars move in Rörelselabbet and BarsScene: legs bend at the
   knee with no length change, fingers over/around the bar, the gymnast is never covered by the
   card. CI green. Branch from `integrate/alea2`.
+
+### T-413 Pet reactions (Motion)
+
+- **Scope:** pets are static today (`src/ui/PetView.ts` draws fur + face, no animation). Add small
+  happy reactions as data: hop, tail wag / body wiggle, ear twitch, a heart pop. Map care actions
+  (Mata, Borsta, Klappa, Leka) and pet-game wins to reactions in `src/data/petActivities.ts`, not
+  in scene code. Idle breathing so a pet never looks frozen. Cozy pillar: only happy reactions.
+- **Ownership:** Lead grants Motion edits to `src/ui/PetView.ts` and `src/data/petActivities.ts`
+  for this task only.
+- **Acceptance:** every care action and every pet game shows a reaction for all species; no
+  frame drop on the 4x CPU test; screenshots/GIF strip per species. Order: T-412, T-052, then this.
+
+### T-502 Vinterlov (Astra)
+
+- **Scope:** a second event row in `src/data/events.ts` (`vinter2027`, 2027-01-07 to 2027-02-28)
+  so Butiken and Daglig present are not empty of seasonal items when Jul ends. 8-10 items:
+  winter clothes (mössa, vantar, halsduk, täckjacka, skridskor) and 3-4 furniture (snögubbe,
+  pulka, kälke, fågelbord for the garden). Data rows plus art only; reuse the T-501 mechanism.
+  Wardrobe art as PNG per asset-spec; other art through `npm run art:webp` (T-130).
+- **Acceptance:** same checks as T-500 (event window test, owned items stay after the event,
+  every new dress/jacket x bottoms with contrasting colours: no clipping, D-112).
+
+### T-503 Pet looks (Astra)
+
+- **Scope:** game-design section 7 (pet editor): patterns (fläckar, ränder, tabby) and
+  accessories (rosett, halsband, täcke) as data rows, chosen in the adoption/edit modal, drawn
+  by `PetView`. Needs a save field for pattern + accessory per pet: **Lead does the schema bump
+  and migration first** (ask on #38 when you start; do not edit SaveService).
+- **Ownership:** Lead grants Astra edits to `src/data/pets*`, `src/ui/PetView.ts` and the pet
+  edit modal in `src/scenes/PetsScene.ts` for this task only. Rebase on T-413 if it merged first.
+- **Acceptance:** every species x pattern x accessory renders without gaps; existing pets load
+  unchanged with no pattern; screenshots of the matrix.
 
 ### T-406 Room scale (Lead)
 
