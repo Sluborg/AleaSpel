@@ -244,7 +244,7 @@ export class PetsScene extends BaseScene {
 
   private onPetTap(): void {
     const pet = this.current();
-    if (!pet || this.mode !== 'idle') return;
+    if (!pet || this.mode !== 'idle' || this.busy) return;
     void this.pet?.reactToCare('pet');
     this.save(() => care(pet, 'fun', 4));
   }

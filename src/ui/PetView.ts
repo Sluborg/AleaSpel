@@ -64,6 +64,7 @@ export class PetView extends Phaser.GameObjects.Container {
   private readonly fxLayer: Phaser.GameObjects.Container;
   private idleTween?: Phaser.Tweens.Tween;
   private reactionChain?: Phaser.Tweens.TweenChain;
+  private pendingResolve?: () => void;
   private heartTimer?: Phaser.Time.TimerEvent;
   private reactionGen = 0;
 
@@ -152,18 +153,15 @@ export class PetView extends Phaser.GameObjects.Container {
       angle: 0,
       earTilt: 0,
     };
-    const scaleRatio = this.canvasSize / ART_SIZE;
     const apply = () => {
       if (!this.active) return;
       this.paws
         .setPosition(0, this.footY - st.y * this.canvasSize)
         .setScale(st.scaleX, st.scaleY)
         .setAngle(st.angle);
+      // The face stays on the fur: the fur art has eye/nose shapes under the face layer, so any
+      // face offset shows doubled eyes. The ear perk reads through the glint and body angle.
       const tilt = st.earTilt;
-      this.face.setPosition(
-        tilt * 10 * scaleRatio,
-        this.faceBaseY - Math.abs(tilt) * 14 * scaleRatio,
-      );
       this.earGlint.setVisible(Math.abs(tilt) > 0.35);
       if (this.earGlint.visible) {
         this.earGlint.setScale(tilt < 0 ? -1 : 1, 1);
@@ -178,6 +176,7 @@ export class PetView extends Phaser.GameObjects.Container {
     }
 
     return new Promise((resolve) => {
+      this.pendingResolve = resolve;
       const tweens = def.steps.map((s) => {
         const props: Record<string, number> = {};
         if (s.y !== undefined) props.y = s.y;
@@ -201,6 +200,7 @@ export class PetView extends Phaser.GameObjects.Container {
             this.resetBody();
             this.startIdleBreath();
           }
+          if (this.pendingResolve === resolve) this.pendingResolve = undefined;
           resolve();
         },
       });
@@ -217,7 +217,12 @@ export class PetView extends Phaser.GameObjects.Container {
 
   stopReaction(resumeIdle = true): void {
     this.reactionGen++;
+    // Tween chain stop() fires onStop, not onComplete: settle the caller's promise here so code
+    // awaiting a reaction (feeding) never hangs when a tap interrupts it.
+    const pending = this.pendingResolve;
+    this.pendingResolve = undefined;
     this.reactionChain?.stop();
+    pending?.();
     this.reactionChain = undefined;
     this.heartTimer?.remove();
     this.heartTimer = undefined;
