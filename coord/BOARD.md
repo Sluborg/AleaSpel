@@ -46,7 +46,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-409 | Astra  | Playtest: main menu background (paths) looks cheap, redo    | Done         | -            | `astra/T-409-menu-art`       |
 | T-500 | Astra  | Juldagar: Christmas event pack (art + data rows)            | Done (#68)   | T-501        | `astra/T-500-juldagar`       |
 | T-502 | Astra  | Vinterlov: event pack after Jul (7 Jan to 28 Feb)           | Done (#80)   | T-500        | `astra/T-502-vinterlov-fit`  |
-| T-503 | Astra  | Pet looks: patterns and accessories in the pet editor       | In progress  | #84 live     | `astra/T-503-pet-looks`      |
+| T-503 | Astra  | Pet looks: patterns and accessories in the pet editor       | Review (#90) | #84 live     | `lead/T-503-integration`     |
 | T-501 | Lead   | Events: date-limited items in Butiken and Daglig present    | Done (#67)   | -            | `lead/T-501-events`          |
 | T-415 | Lead   | One world: evening meadow, whole rooms, painted equipment   | Done (#82)   | -            | `lead/T-415-one-world`       |
 | T-416 | Lead   | Music and sound effects, made in code                       | Done (#83)   | -            | `lead/T-416-sound`           |
@@ -54,6 +54,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-420 | Lead   | Controls: a scroll or drag never presses, back goes back    | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-421 | Lead   | One pop-up, message, start and result card everywhere       | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-422 | Lead   | Rooms and Butiken: tap shows what she can do, try on first  | Done (#88)   | -            | `lead/T-420-controls`        |
+| T-430 | Lead   | Hairstyles: 14 styles in 24 colours (#87)                   | Done (#89)   | -            | `lead/T-430-hair`            |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
