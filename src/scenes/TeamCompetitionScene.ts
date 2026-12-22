@@ -12,6 +12,7 @@ import { APPARATUS_GAMES } from '../data/minigames';
 import { localDate, SaveService } from '../services/SaveService';
 import { createButton } from '../ui/Button';
 import { BaseScene } from './BaseScene';
+import { Sound } from '../services/Sound';
 
 // One gymnast's routine in the team competition.
 export interface TeamResult {
@@ -191,6 +192,7 @@ export class TeamCompetitionScene extends BaseScene {
     rows.sort((a, b) => b.score - a.score || (a.team ? 1 : -1));
     const place = rows.findIndex((r) => !r.team);
     const reward = PLACEMENT_MEDALS[place] ?? 0;
+    Sound.play(place < 3 ? 'win' : 'done');
     if (!replay) {
       SaveService.update((d) => {
         d.medals += reward;
@@ -255,7 +257,7 @@ export class TeamCompetitionScene extends BaseScene {
         GAME_WIDTH / 2,
         870,
         place < 3
-          ? 'Ny pokal i Prisskåpet i Klubbstugan! 🏆'
+          ? 'Ny pokal i Prisskåpet i Klubbstugan!'
           : `Du har ${save.medals} medaljer · ${save.team.wins} vinster av ${save.team.days} tävlingar`,
         { fontFamily: FONT, fontSize: '28px', color: COLORS.textMuted },
       )
@@ -272,7 +274,7 @@ export class TeamCompetitionScene extends BaseScene {
     );
     createButton(this, GAME_WIDTH / 2 + 160, 1170, 'Klar', () => this.scene.start('MinigameHub'), {
       ...opts,
-      color: 0x6b5a85,
+      tone: 'light',
     });
   }
 }

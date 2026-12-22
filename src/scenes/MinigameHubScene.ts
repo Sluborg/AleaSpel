@@ -6,6 +6,7 @@ import { SaveService } from '../services/SaveService';
 import { iconOrEmoji, medalLabel } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { ScrollList } from '../ui/ScrollList';
+import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
 
 const LIST_TOP = 220;
@@ -54,7 +55,7 @@ export class MinigameHubScene extends BaseScene {
       for (const game of games) {
         const best = gymnast.bests[game.id];
         const info = `Nivå ${levelOf(gymnast, game.id)} · ${best ? `Rekord ${best} ⭐` : 'Nytt spel'}`;
-        list.content.add(this.card(game, y + CARD_H / 2, info, list));
+        list.content.add(this.card(game, y + CARD_H / 2, info));
         y += CARD_H + GAP;
       }
       y += 10;
@@ -71,20 +72,24 @@ export class MinigameHubScene extends BaseScene {
     ).setDepth(10);
   }
 
-  private card(game: MinigameDef, y: number, info: string, list: ScrollList) {
+  private card(game: MinigameDef, y: number, info: string) {
     const c = this.add.container(0, y);
     const g = this.add.graphics();
     g.fillStyle(0x3a2752, 1).fillRoundedRect(40, -CARD_H / 2, GAME_WIDTH - 80, CARD_H, 36);
-    const start = () => {
-      if (list.wasDragged()) return;
+    const start = () =>
       this.scene.start(game.scene, { gymnastId: SaveService.activeGymnast().id, gameId: game.id });
-    };
+    // The whole card starts the game, not only its button.
+    const hit = this.add
+      .zone(GAME_WIDTH / 2, 0, GAME_WIDTH - 80, CARD_H)
+      .setInteractive({ useHandCursor: true });
+    onTap(hit, start);
     const play = createButton(this, GAME_WIDTH - 130, 0, 'Spela', start, {
       width: 140,
       fontSize: 36,
     });
     c.add([
       g,
+      hit,
       iconOrEmoji(this, 110, 0, `icon_game_${game.id}`, game.icon, 80),
       this.add
         .text(160, -22, game.name, {

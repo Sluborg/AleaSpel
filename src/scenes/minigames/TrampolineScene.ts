@@ -1,7 +1,9 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { equipment } from '../../ui/apparatus';
 import { backdrop } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { Sound } from '../../services/Sound';
 
 const MAT_Y = 1010;
 const GYMNAST_H = 360;
@@ -16,6 +18,8 @@ export class TrampolineScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'trampoline')!;
   protected readonly introText = `{name} hoppar 5 gånger.\nRita mönstret på kortet\nmedan hon är i luften!`;
   private gotStars = 0;
+
+  private bed?: Phaser.GameObjects.Image;
 
   constructor() {
     super('Trampoline');
@@ -38,6 +42,9 @@ export class TrampolineScene extends PatternGameScene {
         g.fillCircle(x, y, r);
       g.fillStyle(0x8fd36b, 1).fillRect(0, MAT_Y + 40, GAME_WIDTH, GAME_HEIGHT - MAT_Y - 40);
     }
+    // The middle of the painted bed is where she stands.
+    this.bed = equipment(this, 'equip_trampoline', GAME_WIDTH / 2, MAT_Y + 31, 640);
+    if (this.bed) return;
     g.fillStyle(0x4a4a55, 1);
     g.fillRect(150, MAT_Y, 24, 120).fillRect(GAME_WIDTH - 174, MAT_Y, 24, 120);
     g.fillStyle(0x2b6cb0, 1).fillEllipse(GAME_WIDTH / 2, MAT_Y, 560, 70);
@@ -66,6 +73,7 @@ export class TrampolineScene extends PatternGameScene {
   }
 
   private jump(): void {
+    Sound.play('boing');
     const scale = this.view.scaleX;
     this.tweens.add({
       targets: this.view,
@@ -79,8 +87,25 @@ export class TrampolineScene extends PatternGameScene {
           .setScale(scale)
           .setAngle(0)
           .setPosition(GAME_WIDTH / 2, STAND_Y);
+        this.bounce();
         this.roundDone();
       },
+    });
+  }
+
+  // The bed gives a little when she lands.
+  private bounce(): void {
+    Sound.play('thud');
+    if (!this.bed) return;
+    const s = this.bed.scaleX;
+    this.bed.setScale(s);
+    this.tweens.add({
+      targets: this.bed,
+      scaleY: s * 0.93,
+      scaleX: s * 1.02,
+      duration: 90,
+      yoyo: true,
+      onComplete: () => this.bed?.setScale(s),
     });
   }
 

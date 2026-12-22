@@ -1,10 +1,218 @@
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { HEAD_LAYERS, LAYER_SKIPS, RIG_PARTS, rigLabelMap, type RigPart } from '../data/rig';
+import {
+  HEAD_LAYERS,
+  LAYER_SKIPS,
+  NECK_CUT_Y,
+  RIG_PARTS,
+  rigLabelMap,
+  type RigPart,
+} from '../data/rig';
 
 // Splits layer textures into rig parts (data/rig.ts) and builds the joint hierarchy.
 // Part textures are cut once per texture and resolution and cached in the texture manager as
 // `<key>@<part>@<res>`; every gymnast wearing the item reuses them.
+
+// Derives a defringed copy of the base body texture (`<key>@clean`), leaving master.png
+// byte-identical per asset-spec.md. Removes the pale rim around dark hair contours (head & bun)
+// and outer green-screen/magenta edge spill across the whole silhouette so the figure reads
+// cleanly on both dark and light backgrounds.
+export function cleanBodyTexture(scene: Phaser.Scene, key: string): string {
+  const cleanKey = `${key}@clean`;
+  if (scene.textures.exists(cleanKey)) return cleanKey;
+  if (!scene.textures.exists(key)) return key;
+
+  const source = scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+  const w = source.width;
+  const h = source.height;
+  const tex = scene.textures.createCanvas(cleanKey, w, h);
+  if (!tex) return key;
+
+  const ctx = tex.context;
+  ctx.drawImage(source, 0, 0, w, h);
+  const img = ctx.getImageData(0, 0, w, h);
+  const src = new Uint8ClampedArray(img.data);
+  const out = img.data;
+
+  // Tight visible bbox avoids scanning empty transparent margins.
+  let x0 = w;
+  let y0 = h;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (src[(y * w + x) * 4 + 3] >= 20) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) return key;
+  x0 = Math.max(0, x0 - 2);
+  y0 = Math.max(0, y0 - 2);
+  x1 = Math.min(w - 1, x1 + 2);
+  y1 = Math.min(h - 1, y1 + 2);
+  const bw = x1 - x0 + 1;
+  const bh = y1 - y0 + 1;
+
+  // Boundary-seeded BFS: compute inward distance (0..10 px) from transparent pixels.
+  const distIn = new Uint8Array(bw * bh);
+  const q = new Int32Array(bw * bh);
+  let qh = 0;
+  let qt = 0;
+  for (let by = 0; by < bh; by++) {
+    const sy = y0 + by;
+    for (let bx = 0; bx < bw; bx++) {
+      const bi = by * bw + bx;
+      if (src[(sy * w + x0 + bx) * 4 + 3] >= 20) distIn[bi] = 255;
+    }
+  }
+  // Seed only transparent pixels that border at least one visible pixel.
+  for (let by = 0; by < bh; by++) {
+    for (let bx = 0; bx < bw; bx++) {
+      const bi = by * bw + bx;
+      if (distIn[bi] !== 0) continue;
+      if (
+        (bx > 0 && distIn[bi - 1] > 0) ||
+        (bx + 1 < bw && distIn[bi + 1] > 0) ||
+        (by > 0 && distIn[bi - bw] > 0) ||
+        (by + 1 < bh && distIn[bi + bw] > 0)
+      ) {
+        q[qt++] = bi;
+      }
+    }
+  }
+  while (qh < qt) {
+    const p = q[qh++];
+    const d = distIn[p];
+    if (d >= 10) continue;
+    const bx = p % bw;
+    const by = (p - bx) / bw;
+    const nd = d + 1;
+    if (bx > 0 && distIn[p - 1] > nd) {
+      distIn[p - 1] = nd;
+      q[qt++] = p - 1;
+    }
+    if (bx + 1 < bw && distIn[p + 1] > nd) {
+      distIn[p + 1] = nd;
+      q[qt++] = p + 1;
+    }
+    if (by > 0 && distIn[p - bw] > nd) {
+      distIn[p - bw] = nd;
+      q[qt++] = p - bw;
+    }
+    if (by + 1 < bh && distIn[p + bw] > nd) {
+      distIn[p + bw] = nd;
+      q[qt++] = p + bw;
+    }
+  }
+
+  // Walk along steepest ascent of distIn to sample clean interior colour at depth >= targetD.
+  const sampleInterior = (bx0: number, by0: number, targetD: number): [number, number, number] => {
+    let cx = bx0;
+    let cy = by0;
+    for (let step = 0; step < 10; step++) {
+      const cd = distIn[cy * bw + cx];
+      if (cd >= targetD) break;
+      let bestX = cx;
+      let bestY = cy;
+      let bestD = cd;
+      for (let dy = -1; dy <= 1; dy++) {
+        const ny = cy + dy;
+        if (ny < 0 || ny >= bh) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = cx + dx;
+          if (nx < 0 || nx >= bw) continue;
+          const nd = distIn[ny * bw + nx];
+          if (nd > bestD) {
+            bestD = nd;
+            bestX = nx;
+            bestY = ny;
+          }
+        }
+      }
+      if (bestX === cx && bestY === cy) break;
+      cx = bestX;
+      cy = bestY;
+    }
+    let sr = 0;
+    let sg = 0;
+    let sb = 0;
+    let n = 0;
+    const minD = Math.max(3, targetD - 1);
+    for (let dy = -1; dy <= 1; dy++) {
+      const ny = cy + dy;
+      if (ny < 0 || ny >= bh) continue;
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx;
+        if (nx < 0 || nx >= bw) continue;
+        if (distIn[ny * bw + nx] >= minD) {
+          const o = ((y0 + ny) * w + (x0 + nx)) * 4;
+          if (src[o + 3] >= 245) {
+            sr += src[o];
+            sg += src[o + 1];
+            sb += src[o + 2];
+            n++;
+          }
+        }
+      }
+    }
+    if (!n) {
+      const o = ((y0 + cy) * w + (x0 + cx)) * 4;
+      return [src[o], src[o + 1], src[o + 2]];
+    }
+    return [sr / n, sg / n, sb / n];
+  };
+
+  for (let by = 1; by < bh - 1; by++) {
+    const sy = y0 + by;
+    const inHead = sy < NECK_CUT_Y;
+    for (let bx = 1; bx < bw - 1; bx++) {
+      const d = distIn[by * bw + bx];
+      if (d === 0 || d > 6) continue;
+      const o = (sy * w + (x0 + bx)) * 4;
+      const a = src[o + 3];
+      if (a === 0) continue;
+      const r = src[o];
+      const g = src[o + 1];
+      const b = src[o + 2];
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const magenta = r > g + 16 && b > g + 16;
+
+      // 1. Outermost 1-2 px: neutralise green-screen/magenta spill and pale edge pixels.
+      if (d <= 2 && (a < 245 || magenta || d === 1)) {
+        const [ir, ig, ib] = sampleInterior(bx, by, inHead ? 7 : 4);
+        const innerLuma = 0.299 * ir + 0.587 * ig + 0.114 * ib;
+        const blend = d === 1 ? 1.0 : innerLuma < 125 ? 0.92 : magenta ? 0.85 : 0.45;
+        out[o] = Math.round(r * (1 - blend) + ir * blend);
+        out[o + 1] = Math.round(g * (1 - blend) + ig * blend);
+        out[o + 2] = Math.round(b * (1 - blend) + ib * blend);
+        if (d === 1 && a < 90) out[o + 3] = Math.round(a * 0.55);
+        continue;
+      }
+
+      // 2. Head/hair contour (d = 2..6): remove the bright pale/white rim around dark hair & bun.
+      if (d >= 2 && d <= 6 && inHead) {
+        const [ir, ig, ib] = sampleInterior(bx, by, 7);
+        const innerLuma = 0.299 * ir + 0.587 * ig + 0.114 * ib;
+        if (innerLuma < 125 && luma > innerLuma + 8) {
+          const tDist = Math.max(0, Math.min(1, (7 - d) / 4.5));
+          const tLuma = Math.max(0, Math.min(1, (luma - innerLuma - 6) / 35));
+          const blend = Math.min(1, tDist * (0.55 + 0.45 * tLuma));
+          out[o] = Math.round(r * (1 - blend) + ir * blend);
+          out[o + 1] = Math.round(g * (1 - blend) + ig * blend);
+          out[o + 2] = Math.round(b * (1 - blend) + ib * blend);
+        }
+      }
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  tex.refresh();
+  return cleanKey;
+}
 
 interface PartMaps {
   w: number;
@@ -313,6 +521,8 @@ export interface RigLayer {
   layer: string;
   tint?: number;
   alpha?: number;
+  // Turns with the head but lies over the body and clothes (long hair over the shoulders).
+  front?: boolean;
 }
 
 // The built rig: a container in master pixels with one container per part at its joint.
@@ -321,12 +531,63 @@ export interface Rig {
   joints: Record<RigPart, Phaser.GameObjects.Container>;
   // hair_back turns with the head but is drawn behind the body.
   headBack: Phaser.GameObjects.Container;
+  // Head layers drawn over the body and clothes (RigLayer.front).
+  headFront: Phaser.GameObjects.Container;
+  // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
+  // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
+  setGripHands: (gripping: boolean) => void;
 }
 
 // A layer with its cut pieces (cutLayer), ready for buildRig.
 export interface RigCut {
   l: RigLayer;
   pieces: Map<RigPart, RigPiece>;
+}
+
+// Master Y where the palm ends and open straight fingers begin on lowerArmL/R (wrist is 774).
+const HAND_PALM_Y = 812;
+// Palm grip centres in master pixels when arms are raised to BAR_GRIP_POSE (±160 deg), and the
+// bar point between them that bars moves turn around (GRIP_Y in GymnastView).
+const GRIP_HANDS = [
+  { centre: [434, 58], upper: 'upperArmL', lower: 'lowerArmL', angle: 160 },
+  { centre: [590, 58], upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
+] as const;
+const GRIP_PIVOT = [512, 58] as const;
+
+// Draws one soft-shaded wrapped-finger grip around (0, 0), curling snugly around the bar rail.
+function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  // Soft knuckle shadow tucked behind the curled fingers (matches master.png peach skin tones).
+  g.fillStyle(0xdc8c6c, 1);
+  g.fillRoundedRect(-32, -42, 64, 86, 22);
+  // Four individual curled fingers wrapping over the front face of the bar.
+  for (let f = 0; f < 4; f++) {
+    const fx = -26 + f * 13.5;
+    const fy = -36 + (f === 0 || f === 3 ? 4 : 0);
+    const fh = f === 0 || f === 3 ? 70 : 76;
+    g.fillStyle(0xf8bfa0, 1);
+    g.fillRoundedRect(fx, fy, 12.5, fh, 6);
+    // Warm knuckle highlight near the top curve of the bar.
+    g.fillStyle(0xffd7be, 0.75);
+    g.fillRoundedRect(fx + 2, fy + 6, 8.5, 22, 4);
+    // Soft finger-crease outline separating each finger.
+    g.lineStyle(2.5, 0xb86c4e, 0.85);
+    g.strokeRoundedRect(fx, fy, 12.5, fh, 6);
+  }
+  // Outer contour around the gripping fist so it reads cleanly against both bar and backdrop.
+  g.lineStyle(3, 0xa85d42, 0.9);
+  g.strokeRoundedRect(-28, -38, 56, 78, 16);
+  g.setVisible(false);
+  return g;
+}
+
+const rad = Phaser.Math.DegToRad;
+
+// Rotates (x, y) by `deg` degrees (clockwise on screen, like a container angle).
+function turn(deg: number, x: number, y: number): [number, number] {
+  const c = Math.cos(rad(deg));
+  const s = Math.sin(rad(deg));
+  return [x * c - y * s, x * s + y * c];
 }
 
 export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
@@ -345,6 +606,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   const headJoint = byId.get('head')!.joint;
   const torsoJoint = byId.get('torso')!.joint;
   const headBack = scene.add.container(headJoint[0] - torsoJoint[0], headJoint[1] - torsoJoint[1]);
+  const headFront = scene.add.container(headBack.x, headBack.y);
   root.add(torso);
   torso.add(headBack);
   // Paper-doll order: a part's children go behind it (their joint caps hide under the parent),
@@ -354,6 +616,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       if (child.parent === p.id && !child.front) joints[p.id].add(joints[child.id]);
     }
   }
+  const gripCrops: Array<{ img: Phaser.GameObjects.Image; w: number; cropH: number }> = [];
   for (const p of RIG_PARTS) {
     const c = joints[p.id];
     for (const { l, pieces } of cut) {
@@ -365,9 +628,118 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         .setScale(1 / res);
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
-      (l.layer === 'hair_back' ? headBack : c).add(img);
+      (l.layer === 'hair_back' ? headBack : l.front ? headFront : c).add(img);
+      if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
+        const frame = scene.textures.get(piece.key).get();
+        const cropH = Math.max(
+          1,
+          Math.min(frame.height, Math.round((HAND_PALM_Y - piece.y) * res)),
+        );
+        gripCrops.push({ img, w: frame.width, cropH });
+      }
     }
   }
   for (const p of RIG_PARTS) if (p.front && p.parent) joints[p.parent].add(joints[p.id]);
-  return { root, joints, headBack };
+  torso.add(headFront);
+
+  // Grip: the fists stay on the bar line (horizontal in the scene through the grip pivot) however
+  // the body turns around it. Each fist slides along the bar to where its hand would be seen from
+  // the front, stays level, and its arm reaches it (the elbow bends for a shorter reach, the arm
+  // stretches a little for a longer one). Updated after every frame's tweens, before drawing.
+  const grips = GRIP_HANDS.map((h) => {
+    const upper = joints[h.upper];
+    const lower = joints[h.lower];
+    const shoulder = byId.get(h.upper)!.joint;
+    const elbow = byId.get(h.lower)!.joint;
+    // Fist centre in the unturned upper arm's frame, the elbow there, and the forearm vector.
+    const v0 = turn(-h.angle, h.centre[0] - shoulder[0], h.centre[1] - shoulder[1]);
+    const e: [number, number] = [elbow[0] - shoulder[0], elbow[1] - shoulder[1]];
+    const u: [number, number] = [v0[0] - e[0], v0[1] - e[1]];
+    const fist = buildGripHand(scene).setPosition(h.centre[0], h.centre[1]);
+    root.add(fist);
+    return { ...h, upper, lower, v0, e, u, fist };
+  });
+  const rootM = new Phaser.GameObjects.Components.TransformMatrix();
+  const torsoM = new Phaser.GameObjects.Components.TransformMatrix();
+  const tmp = new Phaser.GameObjects.Components.TransformMatrix();
+  const pt = new Phaser.Math.Vector2();
+
+  const reach = (g: (typeof grips)[number], tx: number, ty: number) => {
+    // Target relative to the shoulder, in the torso's frame.
+    const dx = tx - g.upper.x;
+    const dy = ty - g.upper.y;
+    const d = Math.hypot(dx, dy);
+    const full = Math.hypot(g.v0[0], g.v0[1]);
+    let bend = 0;
+    let k = 1;
+    let hand: [number, number];
+    if (d >= full) {
+      // Longer reach: stretch the straight arm along its length (scaleY, like a pose `_len`).
+      k = Math.sqrt(Math.max(d * d - g.v0[0] * g.v0[0], 1)) / Math.abs(g.v0[1]);
+      hand = [g.v0[0], g.v0[1] * k];
+    } else {
+      // Shorter reach: bend the elbow, outwards (away from the body's middle line).
+      const le = Math.hypot(g.e[0], g.e[1]);
+      const lu = Math.hypot(g.u[0], g.u[1]);
+      // The forearm's turn from the upper arm's line: now, and wanted for distance d.
+      const now = Math.atan2(g.e[0] * g.u[1] - g.e[1] * g.u[0], g.e[0] * g.u[0] + g.e[1] * g.u[1]);
+      const want = Math.acos(Phaser.Math.Clamp((d * d - le * le - lu * lu) / (2 * le * lu), -1, 1));
+      let best = -Infinity;
+      for (const sgn of [1, -1]) {
+        const b = ((sgn * want - now) * 180) / Math.PI;
+        const f = turn(b, g.u[0], g.u[1]);
+        const h: [number, number] = [g.e[0] + f[0], g.e[1] + f[1]];
+        const a = Math.atan2(dy, dx) - Math.atan2(h[1], h[0]);
+        const elbowAt = turn((a * 180) / Math.PI, g.e[0], g.e[1]);
+        const out = Math.abs(g.upper.x + elbowAt[0]);
+        if (out > best) {
+          best = out;
+          bend = b;
+        }
+      }
+      const f = turn(bend, g.u[0], g.u[1]);
+      hand = [g.e[0] + f[0], g.e[1] + f[1]];
+    }
+    const a = Math.atan2(dy, dx) - Math.atan2(hand[1], hand[0]);
+    g.upper.setAngle((a * 180) / Math.PI).setScale(1, k);
+    g.lower.setAngle(bend);
+  };
+
+  let grippingNow = false;
+  const updateGrip = () => {
+    if (!grippingNow || !root.visible) return;
+    root.getWorldTransformMatrix(rootM, tmp);
+    joints.torso.getWorldTransformMatrix(torsoM, tmp);
+    // The bar line runs level through the grip pivot.
+    rootM.transformPoint(GRIP_PIVOT[0], GRIP_PIVOT[1], pt);
+    const barY = pt.y;
+    // Keep each fist level: undo the root's turn (mirrored when the gymnast is flipped).
+    const turned = Math.atan2(-rootM.c, rootM.d);
+    const flipped = rootM.a * rootM.d - rootM.b * rootM.c < 0;
+    for (const g of grips) {
+      rootM.transformPoint(g.centre[0], g.centre[1], pt);
+      const wx = pt.x;
+      rootM.applyInverse(wx, barY, pt);
+      g.fist.setPosition(pt.x, pt.y).setRotation(flipped ? turned : -turned);
+      torsoM.applyInverse(wx, barY, pt);
+      reach(g, pt.x, pt.y);
+    }
+  };
+  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, updateGrip);
+  root.once(Phaser.GameObjects.Events.DESTROY, () =>
+    scene.events.off(Phaser.Scenes.Events.POST_UPDATE, updateGrip),
+  );
+
+  const setGripHands = (gripping: boolean) => {
+    if (gripping === grippingNow) return;
+    grippingNow = gripping;
+    for (const g of grips) g.fist.setVisible(gripping);
+    for (const g of gripCrops) {
+      if (gripping) g.img.setCrop(0, 0, g.w, g.cropH);
+      else g.img.setCrop();
+    }
+    if (gripping) updateGrip();
+  };
+
+  return { root, joints, headBack, headFront, setGripHands };
 }

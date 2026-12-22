@@ -86,7 +86,8 @@ async function main(): Promise<void> {
   const items = manifest.assets
     .filter((a) => a.layer && layerOrder.has(a.layer))
     .sort((a, b) => (layerOrder.get(a.layer!) ?? 0) - (layerOrder.get(b.layer!) ?? 0));
-  const base = items.find((a) => a.category === 'base');
+  const base = items.find((a) => a.id === 'base_body');
+  const bald = items.find((a) => a.id === 'base_bald');
   const wearables = items.filter((a) => a.category !== 'base');
 
   document.body.innerHTML = `
@@ -170,9 +171,14 @@ async function main(): Promise<void> {
   let drawId = 0;
   async function draw(): Promise<void> {
     const id = ++drawId;
-    const stack = [base, ...wearables.filter((w) => state.selected.has(w.id))].filter(
-      (a): a is AssetEntry => !!a,
-    );
+    const worn = wearables.filter((w) => state.selected.has(w.id));
+    // A hairstyle goes on the bald base, with its back part behind the body.
+    const hair = worn.some((w) => w.category === 'hair_front');
+    const stack = [
+      ...worn.filter((w) => w.category === 'hair_back'),
+      hair ? bald : base,
+      ...worn.filter((w) => w.category !== 'hair_back'),
+    ].filter((a): a is AssetEntry => !!a);
     const layers = await Promise.all(
       stack.map(async (a) => ({
         entry: a,

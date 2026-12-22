@@ -1,7 +1,9 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { equipment } from '../../ui/apparatus';
 import { backdrop } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { Sound } from '../../services/Sound';
 
 const FLOOR_Y = 1010;
 const GYMNAST_H = 300;
@@ -34,6 +36,14 @@ export class VaultScene extends PatternGameScene {
       g.fillStyle(0xbfe3ff, 1);
       for (const x of [90, 300, 510]) g.fillRoundedRect(x, 120, 130, 170, 16);
       g.fillStyle(0x6fa8dc, 1).fillRect(0, FLOOR_Y, GAME_WIDTH, GAME_HEIGHT - FLOOR_Y);
+    }
+    if (this.textures.exists('equip_vault')) {
+      g.fillStyle(0xffffff, 0.45).fillRoundedRect(-40, FLOOR_Y - 16, BOARD_X + 20, 56, 20);
+      g.fillStyle(0xb48ae6, 0.9).fillRoundedRect(-40, FLOOR_Y - 10, BOARD_X + 14, 44, 16);
+      equipment(this, 'equip_mat', LAND_X, FLOOR_Y + 22, 290);
+      // The painted board stands under BOARD_X, the table right behind it.
+      equipment(this, 'equip_vault', BOARD_X + 72, FLOOR_Y - 137, 486);
+      return;
     }
     // Runway, springboard, vault table, landing mat.
     g.fillStyle(0xd94f8c, 1).fillRect(0, FLOOR_Y, BOARD_X - 40, 14);
@@ -78,6 +88,7 @@ export class VaultScene extends PatternGameScene {
   }
 
   private fly(): void {
+    Sound.play('boing');
     const s = this.view.scaleX;
     this.tweens.add({ targets: this.view, x: LAND_X, duration: FLIGHT_MS, ease: 'Linear' });
     this.tweens.add({
@@ -127,6 +138,7 @@ export class VaultScene extends PatternGameScene {
 
   // Stuck landing on a good pattern, a stumble on a poor one.
   private land(): void {
+    Sound.play('thud');
     if (this.gotStars >= 2) {
       this.tweens.add({
         targets: this.view,

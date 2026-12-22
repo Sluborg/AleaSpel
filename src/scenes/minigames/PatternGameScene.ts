@@ -11,11 +11,14 @@ import {
 } from '../../data/minigames';
 import { accuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
-import { createButton } from '../../ui/Button';
+import { introCard, resultCard } from '../../ui/gameCards';
+import { cardShape, PANEL_DEPTH } from '../../ui/Panel';
+import theme from '../../ui/theme.json';
 import { GymnastView } from '../../ui/GymnastView';
 import { LEVEL_TIME_SCALE, adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
 import { CHALLENGE_HINT, runChallenge, type ChallengeKind } from './challenges';
+import { Sound } from '../../services/Sound';
 
 // Shared engine for the pattern minigames: move card with the pattern, drawing, accuracy,
 // stars, medals, records and the result panel. A subclass draws its world, positions the
@@ -128,7 +131,8 @@ export abstract class PatternGameScene extends BaseScene {
         color: COLORS.text,
         fontStyle: 'bold',
       })
-      .setOrigin(1, 0.5);
+      .setOrigin(1, 0.5)
+      .setStroke('#3a2a4a', 8);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
@@ -179,53 +183,14 @@ export abstract class PatternGameScene extends BaseScene {
   }
 
   private showIntro(): void {
-    const panel = this.add.container(0, 0).setDepth(300);
-    const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 0.92).fillRoundedRect(40, 300, GAME_WIDTH - 80, 640, 40);
-    const title = this.add
-      .text(GAME_WIDTH / 2, 380, this.def.name, {
-        fontFamily: FONT,
-        fontSize: '64px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    const text = this.add
-      .text(GAME_WIDTH / 2, 560, this.introText.replace('{name}', this.gymnast.name), {
-        fontFamily: FONT,
-        fontSize: '38px',
-        color: COLORS.textMuted,
-        align: 'center',
-        lineSpacing: 12,
-      })
-      .setOrigin(0.5);
-    const extra = this.add
-      .text(GAME_WIDTH / 2, 662, 'Ibland kommer en extra uppgift!', {
-        fontFamily: FONT,
-        fontSize: '28px',
-        color: '#ffd84d',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5)
-      .setVisible(!!this.def.mix?.some((k) => k !== 'pattern'));
     const best = this.gymnast.bests[this.def.id];
-    const bestText = this.add
-      .text(
-        GAME_WIDTH / 2,
-        720,
-        `Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
-        {
-          fontFamily: FONT,
-          fontSize: '34px',
-          color: COLORS.text,
-        },
-      )
-      .setOrigin(0.5);
-    const go = createButton(this, GAME_WIDTH / 2, 850, 'Kör!', () => {
-      panel.destroy();
-      this.time.delayedCall(300, () => this.nextRound());
+    introCard(this, {
+      title: this.def.name,
+      how: this.introText.replace('{name}', this.gymnast.name),
+      note: this.def.mix?.some((k) => k !== 'pattern') ? 'Ibland kommer en extra uppgift!' : '',
+      status: `Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
+      go: () => this.time.delayedCall(300, () => this.nextRound()),
     });
-    panel.add([bg, title, text, extra, bestText, go]);
   }
 
   // The cut-out rig's apparatus pose (row pose_<pose> in data/moves.ts) on top of the scene's own
@@ -351,15 +316,13 @@ export abstract class PatternGameScene extends BaseScene {
     this.pending = false;
     this.live = false;
     const layer = this.add.container(0, 0).setDepth(150);
-    const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 0.9).fillRoundedRect(24, 130, GAME_WIDTH - 48, 870, 40);
-    layer.add(bg);
+    layer.add(cardShape(this, 130, 1000));
     layer.add(
       this.add
         .text(GAME_WIDTH / 2, 180, '✨ Extra uppgift!', {
           fontFamily: FONT,
           fontSize: '40px',
-          color: COLORS.text,
+          color: theme.plum,
           fontStyle: 'bold',
         })
         .setOrigin(0.5),
@@ -370,7 +333,7 @@ export abstract class PatternGameScene extends BaseScene {
           .text(GAME_WIDTH / 2, 235, CHALLENGE_HINT[kind], {
             fontFamily: FONT,
             fontSize: '36px',
-            color: '#ffd84d',
+            color: theme.berry,
             fontStyle: 'bold',
           })
           .setOrigin(0.5),
@@ -389,6 +352,7 @@ export abstract class PatternGameScene extends BaseScene {
         const s = Phaser.Math.Clamp(got, 0, 3);
         this.total += s;
         this.lastGot = s;
+        Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[Math.round(s)]);
         this.popup(s ? `${'⭐'.repeat(s)} ${s === 3 ? 'Perfekt!' : 'Bra!'}` : 'Nästan!');
         // The move's reaction uses the move's own scale (1 to its difficulty).
         const d = this.move?.difficulty ?? 1;
@@ -500,6 +464,7 @@ export abstract class PatternGameScene extends BaseScene {
     const pct = Math.round(acc * 100);
     this.total += got;
     this.lastGot = got >= this.move.difficulty ? 3 : got > 0 ? 2 : 0;
+    Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[this.lastGot]);
     // The word follows how close the drawing was, not the stars (an easy move caps at one star,
     // which said "Perfekt!" at 39 %).
     const label =
@@ -552,118 +517,42 @@ export abstract class PatternGameScene extends BaseScene {
       });
     }
 
+    Sound.play(record ? 'win' : 'done');
     void this.view.play(record ? 'victory' : 'bow');
-    const panel = this.add.container(0, 0).setDepth(300);
-    const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 0.94).fillRoundedRect(40, 240, GAME_WIDTH - 80, 780, 40);
-    const title = this.add
-      .text(
-        GAME_WIDTH / 2,
-        330,
-        record
-          ? '🎉 Nytt rekord!'
-          : !this.total
-            ? 'Försök igen!'
-            : this.practice
-              ? 'Bra tränat!'
-              : 'Bra jobbat!',
-        {
-          fontFamily: FONT,
-          fontSize: '60px',
-          color: COLORS.text,
-          fontStyle: 'bold',
-        },
-      )
-      .setOrigin(0.5);
-    const score = this.add
-      .text(GAME_WIDTH / 2, 470, `${this.total} av ${this.maxTotal} ⭐`, {
-        fontFamily: FONT,
-        fontSize: '72px',
-        color: '#ffd84d',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    const medals = this.add
-      .text(
-        GAME_WIDTH / 2,
-        590,
-        this.practice
-          ? 'Träning ger inga medaljer'
-          : this.team
-            ? `${this.total} ⭐ till laget`
-            : `${this.total} ⭐ → +${earned} 🏅`,
-        {
-          fontFamily: FONT,
-          fontSize: this.practice ? '38px' : '56px',
-          color: COLORS.text,
-        },
-      )
-      .setOrigin(0.5);
-    const bank = this.add
-      .text(
-        GAME_WIDTH / 2,
-        670,
-        this.team
+    const result = {
+      gymnastId: this.gymnast.id,
+      gameId: this.def.id,
+      stars: this.total,
+      max: this.maxTotal,
+    };
+    resultCard(this, {
+      title: record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Bra kämpat!',
+      stars: this.total,
+      max: this.maxTotal,
+      reward: this.practice
+        ? 'Bra tränat!'
+        : this.team
+          ? `${this.total} ⭐ till laget`
+          : earned
+            ? `+${earned} 🏅`
+            : 'Snart går det!',
+      status: this.practice
+        ? 'Medaljer vinner du i Tävlingar'
+        : this.team
           ? `${levelLine}   ·   Laget väntar på dig`
           : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
-        {
-          fontFamily: FONT,
-          fontSize: '32px',
-          color: COLORS.textMuted,
-        },
-      )
-      .setOrigin(0.5);
-    // She thought medals were always the same: say plainly that stars decide them.
-    const more = this.add
-      .text(GAME_WIDTH / 2, 730, this.practice || this.team ? '' : 'Fler ⭐ ger fler 🏅!', {
-        fontFamily: FONT,
-        fontSize: '30px',
-        color: '#ffd84d',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    const again = createButton(
-      this,
-      GAME_WIDTH / 2 - 150,
-      860,
-      'Igen',
-      () =>
-        this.scene.restart({
-          gymnastId: this.gymnast.id,
-          practice: this.practice,
-          returnTo: this.returnTo,
-        }),
-      {
-        width: 260,
-      },
-    );
-    const back = createButton(
-      this,
-      this.team ? GAME_WIDTH / 2 : GAME_WIDTH / 2 + 150,
-      860,
-      this.team ? 'Vidare' : 'Klar',
-      () =>
-        this.scene.start(
-          this.returnTo,
-          this.team
-            ? {
-                result: {
-                  gymnastId: this.gymnast.id,
-                  gameId: this.def.id,
-                  stars: this.total,
-                  max: this.maxTotal,
-                },
-              }
-            : undefined,
-        ),
-      {
-        width: this.team ? 320 : 260,
-        color: this.team ? COLORS.primary : 0x6b5a85,
-      },
-    );
-    panel.add([bg, title, score, medals, bank, more, back]);
-    if (this.team) again.destroy();
-    else panel.add(again);
+      note: this.practice || this.team ? '' : 'Fler ⭐ ger fler 🏅!',
+      // On Tävlingsdag every gymnast performs once, and Klar takes her result to the team.
+      again: this.team
+        ? undefined
+        : () =>
+            this.scene.restart({
+              gymnastId: this.gymnast.id,
+              practice: this.practice,
+              returnTo: this.returnTo,
+            }),
+      done: () => this.scene.start(this.returnTo, this.team ? { result } : undefined),
+    });
     for (let i = 0; i < 12; i++) {
       const c = this.add
         .rectangle(
@@ -673,7 +562,7 @@ export abstract class PatternGameScene extends BaseScene {
           28,
           Phaser.Math.Between(0x60ff60, 0xff60ff),
         )
-        .setDepth(310);
+        .setDepth(PANEL_DEPTH + 5);
       this.tweens.add({
         targets: c,
         y: GAME_HEIGHT + 40,

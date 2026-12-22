@@ -2,21 +2,18 @@ import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { FURNITURE } from '../data/furniture';
-import type { ShopItem } from '../data/shop';
+import { whereIs, type ShopItem } from '../data/shop';
+import { ensureArt } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
+import { Sound } from '../services/Sound';
 import { applyHue, artImage, backdrop, clothesPicture, hasArt, medalLabel } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { furnitureArtKey } from '../ui/furnitureView';
+import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
 
 const BOX_Y = 640;
 const TAPS_TO_OPEN = 3;
-
-const WHERE: Record<ShopItem['kind'], string> = {
-  furniture: 'Den ligger i förrådet.',
-  gym: 'Den står i gymmet.',
-  clothes: 'Den finns i garderoben.',
-};
 
 // Daglig present: tap the box a few times, it opens with confetti and shows what was inside.
 export class GiftScene extends BaseScene {
@@ -33,7 +30,7 @@ export class GiftScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     if (backdrop(this, 'bg_welcome')) {
       this.add
-        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, COLORS.background, 0.6)
+        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x3d2a86, 0.5)
         .setOrigin(0)
         .setDepth(-50000);
     }
@@ -87,7 +84,7 @@ export class GiftScene extends BaseScene {
       repeat: -1,
       ease: 'Sine.inOut',
     });
-    this.box!.on('pointerup', () => this.tapBox());
+    onTap(this.box!, () => this.tapBox());
   }
 
   private drawnBox(active: boolean): void {
@@ -108,6 +105,7 @@ export class GiftScene extends BaseScene {
   private tapBox(): void {
     if (!this.box || this.taps >= TAPS_TO_OPEN) return;
     this.taps++;
+    Sound.play('shake');
     this.tweens.add({
       targets: this.box,
       angle: { from: -8 * this.taps, to: 8 * this.taps },
@@ -123,7 +121,26 @@ export class GiftScene extends BaseScene {
     this.box.disableInteractive();
     this.tweens.killTweensOf(this.box);
     this.box.setAngle(0).setY(BOX_Y);
-    this.time.delayedCall(300, () => this.reveal(reward));
+    // Only the gift's own art is loaded, now that it is known (usually prefetched already).
+    let waited = false;
+    let loaded = false;
+    const go = () => {
+      if (waited && loaded) this.reveal(reward);
+    };
+    this.time.delayedCall(300, () => {
+      waited = true;
+      go();
+    });
+    ensureArt(this, this.rewardArt(reward.item), () => {
+      loaded = true;
+      go();
+    });
+  }
+
+  private rewardArt(item: ShopItem | undefined): string[] {
+    if (!item) return [];
+    const def = FURNITURE.find((f) => f.id === item.id);
+    return [item.art ?? (def ? (def.art ?? `furn_${def.id}`) : item.id)];
   }
 
   private reveal(reward: GiftReward): void {
@@ -145,6 +162,7 @@ export class GiftScene extends BaseScene {
         duration: 500,
         ease: 'Back.in',
       });
+    Sound.play('gift');
     this.confetti();
     const c = this.add.container(GAME_WIDTH / 2, BOX_Y - 230).setDepth(10);
     const glow = this.add.circle(0, 0, 170, 0xffffff, 0.35);
@@ -158,12 +176,7 @@ export class GiftScene extends BaseScene {
     const name = reward.item
       ? `${special ? '✨ ' : ''}Du fick: ${reward.item.name}!`
       : 'Du fick medaljer!';
-    const garden = FURNITURE.find((f) => f.id === reward.item?.id)?.room === 'garden';
-    const where = garden
-      ? 'Den ligger i trädgårdens förråd.'
-      : reward.item
-        ? WHERE[reward.item.kind]
-        : '';
+    const where = reward.item ? whereIs(reward.item).text : '';
     this.add
       .text(GAME_WIDTH / 2, 940, `${name}\n${where}`, {
         fontFamily: FONT,

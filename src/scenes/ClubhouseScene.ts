@@ -8,7 +8,13 @@ import { PetView } from '../ui/PetView';
 import { petSpecies } from '../data/pets';
 import type { FurnitureDef } from '../data/furniture';
 import { trophyView } from '../ui/trophy';
-import { ROOM_WORLD_W, RoomScene, pin, type Placeable } from './RoomScene';
+import { openPanel, panelText } from '../ui/Panel';
+import { pin } from '../ui/pin';
+import { onTap } from '../ui/tap';
+import { toast } from '../ui/toast';
+import { SOUNDS, type SoundId } from '../data/sounds';
+import { Sound } from '../services/Sound';
+import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, type Placeable } from './RoomScene';
 
 const GYM_DOOR = 'ext_door_1';
 const DOOR_X_IN = 140; // door centre, from the room's right edge
@@ -25,7 +31,7 @@ const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecie
 const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
 
 // Klubbstugan: the team's club house, joined to the gym. The team's pets live here (drag them
-// around, tap one to care for it), the active gymnast hangs out, and a door leads to the gym.
+// around, tap one to say hi and visit it), the active gymnast hangs out, and a door leads to the gym.
 export class ClubhouseScene extends RoomScene {
   protected readonly title = 'Klubbstugan';
   protected readonly furnitureRoom = 'clubhouse' as const;
@@ -41,7 +47,7 @@ export class ClubhouseScene extends RoomScene {
   protected drawRoom(): void {
     const g = this.add.graphics();
     const w = ROOM.right - ROOM.left;
-    if (!backdrop(this, 'bg_clubhouse_room', ROOM)) {
+    if (!backdrop(this, 'bg_clubhouse_room', WHOLE_ROOM)) {
       g.fillStyle(0xf7d9c4, 1).fillRect(ROOM.left, ROOM.top, w, FLOOR_Y - ROOM.top);
       // Bunting along the wall.
       for (let i = 0; i < 9; i++) {
@@ -68,6 +74,7 @@ export class ClubhouseScene extends RoomScene {
 
   private gymnastView?: GymnastView;
   private party?: Phaser.GameObjects.Container;
+  private festLabel?: Phaser.GameObjects.Text;
 
   protected afterBuild(): void {
     this.party = undefined;
@@ -77,18 +84,14 @@ export class ClubhouseScene extends RoomScene {
       this,
       GAME_WIDTH - 115,
       GAME_HEIGHT - 80,
-      'Fest',
-      () => (unlocked ? this.toggleParty() : this.partyLocked()),
-      {
-        width: 200,
-        height: 110,
-        fontSize: 34,
-        color: unlocked ? 0xb06bff : 0x6b5a85,
-        layout: 'row',
-        icon: unlocked ? 'icon_party' : 'icon_lock',
-        emoji: unlocked ? '🎉' : '🔒',
-      },
+      unlocked ? 'Fest' : '🔒 Fest',
+      () =>
+        unlocked
+          ? this.toggleParty()
+          : toast(this, 'Vinn en pokal på Tävlingsdag, så får laget ha fest! 🏆'),
+      { width: 200, fontSize: 34, tone: unlocked ? 'main' : 'light' },
     );
+    this.festLabel = fest.getAt<Phaser.GameObjects.Text>(1);
     pin(fest).setDepth(40000);
 
     // A sign over the door, so it reads as the way to the gym.
@@ -109,7 +112,8 @@ export class ClubhouseScene extends RoomScene {
     const door = this.add
       .zone(ROOM.right - DOOR_X_IN, FLOOR_Y - DOOR_H / 2, 200, DOOR_H)
       .setInteractive({ useHandCursor: true });
-    door.on('pointerdown', () => this.scene.start('Gym'));
+    door.setData('door', true);
+    onTap(door, () => this.visit('Gym'));
 
     // No pet yet: a fixed button in the bottom bar (left of Fest), off the floor so furniture
     // never covers it.
@@ -119,48 +123,22 @@ export class ClubhouseScene extends RoomScene {
         195,
         GAME_HEIGHT - 80,
         'Hämta ett djur',
-        () => this.scene.start('Pets'),
-        { width: 340, height: 110, fontSize: 27 },
+        () => this.visit('Pets'),
+        { width: 340, fontSize: 34 },
       );
       pin(get).setDepth(40000);
     }
   }
 
-  private partyLocked(): void {
-    const t = this.add
-      .text(
-        GAME_WIDTH / 2,
-        GAME_HEIGHT - 190,
-        'Vinn en pokal i Tävlingsdag\nså får laget ha fest! 🏆',
-        {
-          fontFamily: FONT,
-          fontSize: '30px',
-          color: COLORS.text,
-          align: 'center',
-          stroke: '#3a2a4a',
-          strokeThickness: 6,
-        },
-      )
-      .setOrigin(0.5)
-      .setScrollFactor(0, 1)
-      .setDepth(40001);
-    this.tweens.add({
-      targets: t,
-      alpha: 0,
-      delay: 1800,
-      duration: 400,
-      onComplete: () => t.destroy(),
-    });
-  }
-
   // Lagfest: lights down, disco spots, confetti, the gymnast in her Fest look dances and the pets
-  // hop. Tap Fest again to stop.
+  // hop. The same button (Stoppa) ends it.
   private toggleParty(): void {
     if (this.party) return this.endParty();
     const gymnast = SaveService.activeGymnast();
     this.gymnastView?.refresh(gymnast, 'fest');
     const party = this.add.container(0, 0).setDepth(30000);
     this.party = party;
+    this.festLabel?.setText('Stoppa');
     const dark = this.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x1a0f2e, 0.45)
       .setOrigin(0);
@@ -232,6 +210,7 @@ export class ClubhouseScene extends RoomScene {
   private endParty(): void {
     const party = this.party;
     this.party = undefined;
+    this.festLabel?.setText('Fest');
     (party?.getData('confetti') as Phaser.Time.TimerEvent | undefined)?.remove();
     // Looping disco and confetti tweens outlive their targets unless killed first.
     if (party) this.tweens.killTweensOf(party.list);
@@ -268,7 +247,7 @@ export class ClubhouseScene extends RoomScene {
 
   protected furnitureAction(def: FurnitureDef) {
     if (def.action !== 'trophies') return undefined;
-    return { label: '🏆 Visa pokaler', run: () => this.openTrophies() };
+    return { label: 'Visa pokaler', run: () => this.openTrophies() };
   }
 
   private openTrophies(): void {
@@ -277,73 +256,39 @@ export class ClubhouseScene extends RoomScene {
     const trophies = [...SaveService.get().team.trophies]
       .reverse()
       .sort((a, b) => a.place - b.place);
-    const modal = this.add.container(0, 0).setDepth(60000);
-    const shade = this.add
-      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.5)
-      .setOrigin(0);
-    shade.setInteractive();
-    const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1000, 36);
-    const title = this.add
-      .text(GAME_WIDTH / 2, 215, 'Prisskåpet', {
-        fontFamily: FONT,
-        fontSize: '52px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    modal.add([shade, bg, title]);
+    const panel = openPanel(this, 'Prisskåpet', {
+      bottom:
+        trophies.length > 16 ? 1210 : 700 + Math.max(0, Math.ceil(trophies.length / 4) - 2) * 190,
+    });
     if (!trophies.length) {
-      modal.add(
-        this.add
-          .text(GAME_WIDTH / 2, 560, 'Inga pokaler än.\nVinn en plats på pallen\ni Tävlingsdag!', {
-            fontFamily: FONT,
-            fontSize: '36px',
-            color: COLORS.textMuted,
-            align: 'center',
-          })
-          .setOrigin(0.5),
+      panel.add(
+        panelText(
+          this,
+          GAME_WIDTH / 2,
+          460,
+          'Inga pokaler än.\n\nVinn en plats på pallen\npå Tävlingsdag!',
+          36,
+        ),
       );
     }
     const perRow = 4;
     const cell = (GAME_WIDTH - 120) / perRow;
     trophies.slice(0, 16).forEach((t, i) => {
       const x = 60 + cell * ((i % perRow) + 0.5);
-      const y = 360 + Math.floor(i / perRow) * 175;
-      modal.add(trophyView(this, x, y, 135, t.place));
-      modal.add(
-        this.add
-          .text(x, y + 82, t.date.slice(5), {
-            fontFamily: FONT,
-            fontSize: '22px',
-            color: COLORS.textMuted,
-          })
-          .setOrigin(0.5),
+      const y = 380 + Math.floor(i / perRow) * 190;
+      const [, month, day] = t.date.split('-').map(Number);
+      panel.add(
+        trophyView(this, x, y, 135, t.place),
+        panelText(this, x, y + 88, `${day}/${month}`, 26),
       );
     });
-    if (trophies.length > 16) {
-      modal.add(
-        this.add
-          .text(GAME_WIDTH / 2, 1000, `+ ${trophies.length - 16} till`, {
-            fontFamily: FONT,
-            fontSize: '28px',
-            color: COLORS.textMuted,
-          })
-          .setOrigin(0.5),
-      );
-    }
-    modal.add(
-      createButton(this, GAME_WIDTH / 2, 1080, 'Stäng', () => modal.destroy(), {
-        width: 260,
-        color: 0x6b5a85,
-      }),
-    );
-    pin(modal);
+    if (trophies.length > 16)
+      panel.add(panelText(this, GAME_WIDTH / 2, 1150, `+ ${trophies.length - 16} till`, 30));
   }
 
   protected placeables(): Placeable[] {
     const { clubhouse, pets } = SaveService.get();
-    // The active gymnast hangs out here too: drag her, tap her for Mitt lag.
+    // The active gymnast hangs out here too: drag her, tap her to change her clothes.
     const gymnast = SaveService.activeGymnast();
     const gPos = clubhouse.pets[GYMNAST_KEY] ?? { x: 130, y: FLOOR_Y + 60 };
     const gymnastItem: Placeable = {
@@ -360,7 +305,12 @@ export class ClubhouseScene extends RoomScene {
         this.children.remove(view); // the room container owns it
         return [view];
       },
-      onTap: () => this.scene.start('AvatarEditor'),
+      onSelect: () => {
+        if (this.party) return;
+        Sound.play('sparkle');
+        void this.gymnastView?.play('happy').then(() => this.gymnastView?.play('idle'));
+      },
+      action: { label: `Klä om ${gymnast.name}`, run: () => this.visit('AvatarEditor') },
     };
     const petItems = pets.map((pet, i): Placeable => {
       const size = Math.round(GYMNAST_H * petSpecies(pet.species).roomSize);
@@ -368,6 +318,7 @@ export class ClubhouseScene extends RoomScene {
         x: 300 + (i % 3) * 140,
         y: 900 + Math.floor(i / 3) * 120,
       };
+      let view: PetView | undefined;
       return {
         id: `pet:${pet.id}`,
         width: size * 0.7,
@@ -375,7 +326,7 @@ export class ClubhouseScene extends RoomScene {
         x: pos.x,
         y: pos.y,
         build: () => {
-          const view = new PetView(this, 0, 0, size, pet.species, pet.color);
+          view = new PetView(this, 0, 0, size, pet.species, pet.color);
           this.children.remove(view); // the room container owns it
           const name = this.add
             .text(0, size * 0.45 + 14, pet.name, {
@@ -388,7 +339,14 @@ export class ClubhouseScene extends RoomScene {
           return [view, name];
         },
         foot: size * 0.47,
-        onTap: () => this.scene.start('Pets', { petId: pet.id }),
+        onSelect: () => {
+          Sound.play(pet.species in SOUNDS ? (pet.species as SoundId) : 'sparkle');
+          void view?.reactToCare('pet');
+        },
+        action: {
+          label: `Lek med ${pet.name}`,
+          run: () => this.visit('Pets', { petId: pet.id }),
+        },
       };
     });
     return [gymnastItem, ...petItems];

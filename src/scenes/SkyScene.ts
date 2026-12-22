@@ -2,8 +2,9 @@ import { BLEED, FONT } from '../config';
 import { SaveService } from '../services/SaveService';
 import { artImage, backdrop } from '../ui/art';
 import { GymnastView } from '../ui/GymnastView';
-import { createButton } from '../ui/Button';
+import { introCard, resultCard } from '../ui/gameCards';
 import { BaseScene } from './BaseScene';
+import { Sound } from '../services/Sound';
 
 // Tap once per jump as the gymnast passes the gold ring. The target moves with each jump.
 export class SkyScene extends BaseScene {
@@ -26,10 +27,9 @@ export class SkyScene extends BaseScene {
           strokeThickness: 8,
         })
         .setOrigin(0.5);
-    text(360, 75, 'Stjärnhopp', 46);
+    this.addPillTitle('Stjärnhopp', 360, 79, 400);
     const best = SaveService.get().skyBest ?? 0;
     const info = text(360, 163, 'Rekord  ' + best + ' / 5');
-    const hint = text(360, 1140, 'Tryck när stjärnan är i ringen!', 34);
     artImage(this, 360, 956, 'equip_trampoline', 520, 303);
     const ring = this.add.circle(360, 380, 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
     const radius = ring.radius;
@@ -52,6 +52,7 @@ export class SkyScene extends BaseScene {
       if (!open) return;
       open = false;
       const hit = inTarget();
+      Sound.play(hit ? 'star2' : 'almost');
       if (hit) {
         score++;
         void hero.play('pose_tuck');
@@ -66,17 +67,23 @@ export class SkyScene extends BaseScene {
       halo.destroy();
       star.destroy();
       feedback.destroy();
-      hint.destroy();
       SaveService.update((s) => {
         s.medals += score;
         s.skyBest = Math.max(score, best);
       });
       info.setText('Rekord  ' + Math.max(score, best) + ' / 5');
-      this.add.graphics().fillStyle(0xfffafc, 0.97).fillRoundedRect(60, 266, 600, 295, 54);
-      text(360, 348, score > best ? 'Nytt rekord!' : 'Bra jobbat!', 54);
-      text(360, 463, score + ' av 5   •   +' + score + (score === 1 ? ' medalj' : ' medaljer'), 37);
       void hero.play('victory');
-      createButton(this, 360, 1130, 'Hoppa igen', () => this.scene.restart());
+      Sound.play(score > best ? 'win' : 'done');
+      resultCard(this, {
+        title: score > best ? '🎉 Nytt rekord!' : score ? 'Bra jobbat!' : 'Bra kämpat!',
+        stars: score,
+        max: 5,
+        reward: score ? `+${score} 🏅` : 'Snart går det!',
+        status: `Rekord ${Math.max(score, best)}   ·   Du har ${SaveService.get().medals} 🏅`,
+        note: 'Fler träffar ger fler 🏅!',
+        again: () => this.scene.restart(),
+        done: () => this.goBack(),
+      });
     };
     const jump = () => {
       const y = [355, 422, 480, 382, 518][round++];
@@ -86,6 +93,7 @@ export class SkyScene extends BaseScene {
 
       this.time.delayedCall(500, () => {
         open = true;
+        Sound.play('boing');
         this.tweens.add({
           targets: hero,
           onUpdate: syncMarker,
@@ -111,9 +119,11 @@ export class SkyScene extends BaseScene {
         });
       });
     };
-    const start = createButton(this, 360, 1021, 'Börja', () => {
-      start.destroy();
-      jump();
+    introCard(this, {
+      title: 'Stjärnhopp',
+      how: 'Tryck på skärmen\nnär stjärnan är i ringen!',
+      status: best ? `Rekord: ${best} av 5` : 'Första gången!',
+      go: jump,
     });
   }
 }

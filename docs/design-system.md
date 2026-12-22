@@ -23,7 +23,7 @@ Use a 38 radius for sheets, 24 for inputs and half the short side for pills.
 Reserve at least 110 × 110 per touch target including compact actions. At 360 CSS px
 wide this gives 55 px with width-limited scaling. Reflow or page dense choices.
 Keep targets separate. A scroll past 12 units cancels selection in a scrolling list.
-Use ScrollList.wasDragged() before applying a tap. Verify drag-off releases do nothing.
+ScrollList and the shared tap rule handle this. Verify drag-off releases do nothing.
 
 ## Words and pictures
 
@@ -32,3 +32,23 @@ The shared back arrow is navigation. Keep it in the upper left. Use one familiar
 Swedish word when possible, such as “Klar”, “Ångra” or “Fler”. Keep “Garderob”
 for clothing and “Ansikte” for face editing. Give one short, concrete prompt such
 as “Gnid på kinderna!” and offer another try without blame or loss.
+
+## One behaviour everywhere
+
+- **Tap:** press and release on the same thing. Use `createButton`, or `onTap` (`ui/tap.ts`) for
+  other objects, never a bare `pointerup`. A press that became a scroll, pan or drag is no tap:
+  lists and rooms call `cancelTap`. Only games and drawing react on `pointerdown`.
+- **Colours:** berry is the main thing to do or the selected tab, light is everything else.
+- **Pop-ups:** `openPanel` (`ui/Panel.ts`). Title on top, round ✕ in the upper right; a tap outside
+  and the phone's back button close it too. Closing never changes or creates anything. The card
+  is only as tall as its content.
+- **Short messages:** `toast` (`ui/toast.ts`), a light pill, never loose text over a picture.
+- **Games:** `introCard` and `resultCard` (`ui/gameCards.ts`): Kör! to start, Igen to the left and
+  Klar to the right at the end.
+- **Back:** the arrow and the phone's back button do the same (`BaseScene.goBack`). Enter a place
+  from inside another with `visit`, then back returns there; from the menu it returns to the menu.
+  Leaving an editor keeps the work.
+- **Words:** Klar (finished here), Igen (once more), Kör! (start), Gå ut / Gå in / Gå dit (go
+  somewhere), Lägg undan and Lådan (the box), Köp. Never Stäng, Avbryt, Sluta or Förråd.
+- **Lists:** `ScrollList` rolls on after a flick, shows a slim bar when there is more, and limits
+  taps to its visible part. Call `setContentHeight` after filling it.

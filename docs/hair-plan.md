@@ -1,5 +1,9 @@
 # Hair plan (Frisyrer)
 
+> **Done 2026-12-22, without ChatGPT.** The bald base is derived from the master and the styles are
+> painted in code (`scripts/art/hair/`): 14 styles, 24 colours. How it works: `docs/asset-spec.md`
+> section 11. The plan below is kept for history.
+
 Goal: hairstyles are wardrobe items like clothes. Alea can switch between many styles and colour
 them. The fixed master (`assets/source/base/master.png`) keeps its painted hair; nothing about it
 changes.

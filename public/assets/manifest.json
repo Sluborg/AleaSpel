@@ -86,7 +86,7 @@
       "id": "furn_bed",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_bed.png",
+      "file": "furniture/furn_bed.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_bed-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -95,7 +95,7 @@
       "id": "furn_table",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_table.png",
+      "file": "furniture/furn_table.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_table-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -104,7 +104,7 @@
       "id": "furn_lamp",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_lamp.png",
+      "file": "furniture/furn_lamp.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_lamp-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -113,7 +113,7 @@
       "id": "furn_rug",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_rug.png",
+      "file": "furniture/furn_rug.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_rug-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -122,7 +122,7 @@
       "id": "furn_plant",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plant.png",
+      "file": "furniture/furn_plant.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_plant-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -131,7 +131,7 @@
       "id": "furn_bookshelf",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_bookshelf.png",
+      "file": "furniture/furn_bookshelf.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_bookshelf-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -140,7 +140,7 @@
       "id": "furn_sofa",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_sofa.png",
+      "file": "furniture/furn_sofa.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_sofa-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -149,7 +149,7 @@
       "id": "furn_mirror",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_mirror.png",
+      "file": "furniture/furn_mirror.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_mirror-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -158,7 +158,7 @@
       "id": "furn_trophy_shelf",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_trophy_shelf.png",
+      "file": "furniture/furn_trophy_shelf.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_trophy_shelf-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -167,7 +167,7 @@
       "id": "furn_bunny_lamp",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_bunny_lamp.png",
+      "file": "furniture/furn_bunny_lamp.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B7 (assets/source/furniture/furn_bunny_lamp-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -176,7 +176,7 @@
       "id": "equip_trampoline",
       "category": "equipment",
       "layer": "room",
-      "file": "equipment/equip_trampoline.png",
+      "file": "equipment/equip_trampoline.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B8 (assets/source/equipment/equip_trampoline-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -185,7 +185,7 @@
       "id": "equip_beam",
       "category": "equipment",
       "layer": "room",
-      "file": "equipment/equip_beam.png",
+      "file": "equipment/equip_beam.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B8 (assets/source/equipment/equip_beam-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -194,7 +194,7 @@
       "id": "equip_bars",
       "category": "equipment",
       "layer": "room",
-      "file": "equipment/equip_bars.png",
+      "file": "equipment/equip_bars.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B8 (assets/source/equipment/equip_bars-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -203,7 +203,7 @@
       "id": "equip_vault",
       "category": "equipment",
       "layer": "room",
-      "file": "equipment/equip_vault.png",
+      "file": "equipment/equip_vault.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B8 (assets/source/equipment/equip_vault-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -212,7 +212,7 @@
       "id": "equip_mat",
       "category": "equipment",
       "layer": "room",
-      "file": "equipment/equip_mat.png",
+      "file": "equipment/equip_mat.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B8 (assets/source/equipment/equip_mat-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -221,7 +221,7 @@
       "id": "food_fish",
       "category": "food",
       "layer": "icon",
-      "file": "food/food_fish.png",
+      "file": "food/food_fish.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B4 (assets/source/food/food_fish-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -230,7 +230,7 @@
       "id": "food_bone",
       "category": "food",
       "layer": "icon",
-      "file": "food/food_bone.png",
+      "file": "food/food_bone.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B4 (assets/source/food/food_bone-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -239,7 +239,7 @@
       "id": "food_carrot",
       "category": "food",
       "layer": "icon",
-      "file": "food/food_carrot.png",
+      "file": "food/food_carrot.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B4 (assets/source/food/food_carrot-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -248,7 +248,7 @@
       "id": "food_apple",
       "category": "food",
       "layer": "icon",
-      "file": "food/food_apple.png",
+      "file": "food/food_apple.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B4 (assets/source/food/food_apple-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -257,7 +257,7 @@
       "id": "food_seeds",
       "category": "food",
       "layer": "icon",
-      "file": "food/food_seeds.png",
+      "file": "food/food_seeds.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B4 (assets/source/food/food_seeds-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -266,7 +266,7 @@
       "id": "food_cheese",
       "category": "food",
       "layer": "icon",
-      "file": "food/food_cheese.png",
+      "file": "food/food_cheese.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B4 (assets/source/food/food_cheese-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -275,7 +275,7 @@
       "id": "food_berries",
       "category": "food",
       "layer": "icon",
-      "file": "food/food_berries.png",
+      "file": "food/food_berries.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B4 (assets/source/food/food_berries-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -284,7 +284,7 @@
       "id": "food_cookie",
       "category": "food",
       "layer": "icon",
-      "file": "food/food_cookie.png",
+      "file": "food/food_cookie.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B4 (assets/source/food/food_cookie-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -293,7 +293,7 @@
       "id": "pet_cat_fur",
       "category": "pets",
       "layer": "fur",
-      "file": "pets/pet_cat_fur.png",
+      "file": "pets/pet_cat_fur.webp",
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_cat-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -302,7 +302,7 @@
       "id": "pet_cat_face",
       "category": "pets",
       "layer": "face",
-      "file": "pets/pet_cat_face.png",
+      "file": "pets/pet_cat_face.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_cat-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -311,7 +311,7 @@
       "id": "pet_dog_fur",
       "category": "pets",
       "layer": "fur",
-      "file": "pets/pet_dog_fur.png",
+      "file": "pets/pet_dog_fur.webp",
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_dog-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -320,7 +320,7 @@
       "id": "pet_dog_face",
       "category": "pets",
       "layer": "face",
-      "file": "pets/pet_dog_face.png",
+      "file": "pets/pet_dog_face.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_dog-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -329,7 +329,7 @@
       "id": "pet_rabbit_fur",
       "category": "pets",
       "layer": "fur",
-      "file": "pets/pet_rabbit_fur.png",
+      "file": "pets/pet_rabbit_fur.webp",
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_rabbit-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -338,7 +338,7 @@
       "id": "pet_rabbit_face",
       "category": "pets",
       "layer": "face",
-      "file": "pets/pet_rabbit_face.png",
+      "file": "pets/pet_rabbit_face.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_rabbit-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -347,7 +347,7 @@
       "id": "pet_guinea_fur",
       "category": "pets",
       "layer": "fur",
-      "file": "pets/pet_guinea_fur.png",
+      "file": "pets/pet_guinea_fur.webp",
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_guinea-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -356,7 +356,7 @@
       "id": "pet_guinea_face",
       "category": "pets",
       "layer": "face",
-      "file": "pets/pet_guinea_face.png",
+      "file": "pets/pet_guinea_face.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_guinea-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -365,7 +365,7 @@
       "id": "pet_hamster_fur",
       "category": "pets",
       "layer": "fur",
-      "file": "pets/pet_hamster_fur.png",
+      "file": "pets/pet_hamster_fur.webp",
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_hamster-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -374,7 +374,7 @@
       "id": "pet_hamster_face",
       "category": "pets",
       "layer": "face",
-      "file": "pets/pet_hamster_face.png",
+      "file": "pets/pet_hamster_face.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_hamster-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -383,7 +383,7 @@
       "id": "pet_pony_fur",
       "category": "pets",
       "layer": "fur",
-      "file": "pets/pet_pony_fur.png",
+      "file": "pets/pet_pony_fur.webp",
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_pony-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -392,7 +392,7 @@
       "id": "pet_pony_face",
       "category": "pets",
       "layer": "face",
-      "file": "pets/pet_pony_face.png",
+      "file": "pets/pet_pony_face.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B3 (assets/source/pets/pet_pony-raw.png), extracted by scripts/art/extract-object.mjs and split by scripts/art/split-pet.mjs"
@@ -518,7 +518,7 @@
       "id": "toy_ball",
       "category": "toys",
       "layer": "icon",
-      "file": "toys/toy_ball.png",
+      "file": "toys/toy_ball.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B5 (assets/source/toys/toy_ball-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -527,7 +527,7 @@
       "id": "toy_plank",
       "category": "toys",
       "layer": "icon",
-      "file": "toys/toy_plank.png",
+      "file": "toys/toy_plank.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B5 (assets/source/toys/toy_plank-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -536,7 +536,7 @@
       "id": "toy_box",
       "category": "toys",
       "layer": "icon",
-      "file": "toys/toy_box.png",
+      "file": "toys/toy_box.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B5 (assets/source/toys/toy_box-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -545,7 +545,7 @@
       "id": "ext_wall_1",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_wall_1.png",
+      "file": "exterior/ext_wall_1.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_wall_1-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -554,7 +554,7 @@
       "id": "ext_wall_3",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_wall_3.png",
+      "file": "exterior/ext_wall_3.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_wall_3-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -563,7 +563,7 @@
       "id": "ext_roof_1",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_roof_1.png",
+      "file": "exterior/ext_roof_1.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_roof_1-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -572,7 +572,7 @@
       "id": "ext_roof_2",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_roof_2.png",
+      "file": "exterior/ext_roof_2.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_roof_2-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -581,7 +581,7 @@
       "id": "ext_roof_3",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_roof_3.png",
+      "file": "exterior/ext_roof_3.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_roof_3-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -590,7 +590,7 @@
       "id": "ext_door_1",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_door_1.png",
+      "file": "exterior/ext_door_1.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_door_1-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -599,7 +599,7 @@
       "id": "ext_door_2",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_door_2.png",
+      "file": "exterior/ext_door_2.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_door_2-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -608,7 +608,7 @@
       "id": "ext_window_1",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_window_1.png",
+      "file": "exterior/ext_window_1.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_window_1-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -617,7 +617,7 @@
       "id": "ext_fence",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_fence.png",
+      "file": "exterior/ext_fence.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/ext_fence-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -626,7 +626,7 @@
       "id": "garden_tree",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/garden_tree.png",
+      "file": "exterior/garden_tree.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/garden_tree-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -635,7 +635,7 @@
       "id": "garden_bush",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/garden_bush.png",
+      "file": "exterior/garden_bush.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/garden_bush-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -644,7 +644,7 @@
       "id": "garden_flowers",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/garden_flowers.png",
+      "file": "exterior/garden_flowers.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 (assets/source/exterior/garden_flowers-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -653,7 +653,7 @@
       "id": "ext_wall_2",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_wall_2.png",
+      "file": "exterior/ext_wall_2.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 redo on magenta (assets/source/exterior/ext_wall_2-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -662,7 +662,7 @@
       "id": "ext_window_2",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/ext_window_2.png",
+      "file": "exterior/ext_window_2.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B11 redo on magenta (assets/source/exterior/ext_window_2-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -680,7 +680,7 @@
       "id": "bg_clubhouse_room",
       "category": "backdrops",
       "layer": "backdrop",
-      "file": "backdrops/bg_clubhouse_room.png",
+      "file": "backdrops/bg_clubhouse_room.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B9 (assets/source/backdrops/bg_clubhouse_room-raw.png), extracted by scripts/art/extract-backdrop.mjs"
@@ -689,7 +689,7 @@
       "id": "bg_gym_hall",
       "category": "backdrops",
       "layer": "backdrop",
-      "file": "backdrops/bg_gym_hall.png",
+      "file": "backdrops/bg_gym_hall.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B9 (assets/source/backdrops/bg_gym_hall-raw.png), extracted by scripts/art/extract-backdrop.mjs"
@@ -698,7 +698,7 @@
       "id": "bg_house_room",
       "category": "backdrops",
       "layer": "backdrop",
-      "file": "backdrops/bg_house_room.png",
+      "file": "backdrops/bg_house_room.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B9 (assets/source/backdrops/bg_house_room-raw.png), extracted by scripts/art/extract-backdrop.mjs"
@@ -707,7 +707,7 @@
       "id": "bg_shop",
       "category": "backdrops",
       "layer": "backdrop",
-      "file": "backdrops/bg_shop.png",
+      "file": "backdrops/bg_shop.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B9 (assets/source/backdrops/bg_shop-raw.png), extracted by scripts/art/extract-backdrop.mjs"
@@ -716,7 +716,7 @@
       "id": "bg_trampoline_field",
       "category": "backdrops",
       "layer": "backdrop",
-      "file": "backdrops/bg_trampoline_field.png",
+      "file": "backdrops/bg_trampoline_field.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B9 (assets/source/backdrops/bg_trampoline_field-raw.png), extracted by scripts/art/extract-backdrop.mjs"
@@ -725,7 +725,7 @@
       "id": "pet_bed",
       "category": "petstuff",
       "layer": "icon",
-      "file": "petstuff/pet_bed.png",
+      "file": "petstuff/pet_bed.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B15 (assets/source/petstuff/pet_bed-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -734,7 +734,7 @@
       "id": "pet_bowl",
       "category": "petstuff",
       "layer": "icon",
-      "file": "petstuff/pet_bowl.png",
+      "file": "petstuff/pet_bowl.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B15 (assets/source/petstuff/pet_bowl-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -743,7 +743,7 @@
       "id": "pet_brush",
       "category": "petstuff",
       "layer": "icon",
-      "file": "petstuff/pet_brush.png",
+      "file": "petstuff/pet_brush.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B15 (assets/source/petstuff/pet_brush-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -752,7 +752,7 @@
       "id": "pet_house",
       "category": "petstuff",
       "layer": "icon",
-      "file": "petstuff/pet_house.png",
+      "file": "petstuff/pet_house.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B15 (assets/source/petstuff/pet_house-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -761,7 +761,7 @@
       "id": "toy_frisbee",
       "category": "toys",
       "layer": "icon",
-      "file": "toys/toy_frisbee.png",
+      "file": "toys/toy_frisbee.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B15 (assets/source/toys/toy_frisbee-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -770,7 +770,7 @@
       "id": "toy_mouse",
       "category": "toys",
       "layer": "icon",
-      "file": "toys/toy_mouse.png",
+      "file": "toys/toy_mouse.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B15 (assets/source/toys/toy_mouse-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -833,7 +833,7 @@
       "id": "icon_back",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_back.png",
+      "file": "icons/icon_back.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_back-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -842,7 +842,7 @@
       "id": "icon_bin",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_bin.png",
+      "file": "icons/icon_bin.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_bin-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -851,7 +851,7 @@
       "id": "icon_check",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_check.png",
+      "file": "icons/icon_check.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_check-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -860,7 +860,7 @@
       "id": "icon_heart",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_heart.png",
+      "file": "icons/icon_heart.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_heart-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -869,7 +869,7 @@
       "id": "icon_lock",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_lock.png",
+      "file": "icons/icon_lock.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_lock-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -878,7 +878,7 @@
       "id": "icon_medal",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_medal.png",
+      "file": "icons/icon_medal.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_medal-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -887,7 +887,7 @@
       "id": "icon_pencil",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pencil.png",
+      "file": "icons/icon_pencil.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_pencil-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -896,7 +896,7 @@
       "id": "icon_plus",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_plus.png",
+      "file": "icons/icon_plus.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_plus-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -905,7 +905,7 @@
       "id": "icon_star",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_star.png",
+      "file": "icons/icon_star.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B10 (assets/source/icons/icon_star-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1031,7 +1031,7 @@
       "id": "furn_chair",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_chair.png",
+      "file": "furniture/furn_chair.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B18 (assets/source/furniture/furn_chair-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1040,7 +1040,7 @@
       "id": "furn_desk",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_desk.png",
+      "file": "furniture/furn_desk.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B18 (assets/source/furniture/furn_desk-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1049,7 +1049,7 @@
       "id": "furn_shelf_wall",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_shelf_wall.png",
+      "file": "furniture/furn_shelf_wall.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B18 (assets/source/furniture/furn_shelf_wall-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1058,7 +1058,7 @@
       "id": "logo_aleaspel",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/logo_aleaspel.png",
+      "file": "ui/logo_aleaspel.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B16 (assets/source/ui/logo_aleaspel-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1067,7 +1067,7 @@
       "id": "ui_badge_new",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/ui_badge_new.png",
+      "file": "ui/ui_badge_new.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B16 (assets/source/ui/ui_badge_new-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1076,7 +1076,7 @@
       "id": "ui_panel",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/ui_panel.png",
+      "file": "ui/ui_panel.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B16 (assets/source/ui/ui_panel-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1085,7 +1085,7 @@
       "id": "ui_ribbon",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/ui_ribbon.png",
+      "file": "ui/ui_ribbon.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B16 (assets/source/ui/ui_ribbon-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1094,7 +1094,7 @@
       "id": "ui_tile",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/ui_tile.png",
+      "file": "ui/ui_tile.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B16 (assets/source/ui/ui_tile-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1103,7 +1103,7 @@
       "id": "bg_welcome",
       "category": "backdrops",
       "layer": "backdrop",
-      "file": "backdrops/bg_welcome.png",
+      "file": "backdrops/bg_welcome.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B17 (assets/source/backdrops/bg_welcome-raw.png), extracted by scripts/art/extract-backdrop.mjs"
@@ -1112,7 +1112,7 @@
       "id": "trophy_bronze",
       "category": "trophies",
       "layer": "icon",
-      "file": "trophies/trophy_bronze.png",
+      "file": "trophies/trophy_bronze.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B19 (assets/source/trophies/trophy_bronze-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1121,7 +1121,7 @@
       "id": "trophy_gold",
       "category": "trophies",
       "layer": "icon",
-      "file": "trophies/trophy_gold.png",
+      "file": "trophies/trophy_gold.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B19 (assets/source/trophies/trophy_gold-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1130,7 +1130,7 @@
       "id": "trophy_silver",
       "category": "trophies",
       "layer": "icon",
-      "file": "trophies/trophy_silver.png",
+      "file": "trophies/trophy_silver.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B19 (assets/source/trophies/trophy_silver-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1139,7 +1139,7 @@
       "id": "garden_pethouse",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/garden_pethouse.png",
+      "file": "exterior/garden_pethouse.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B20 (assets/source/exterior/garden_pethouse-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1148,7 +1148,7 @@
       "id": "garden_pond",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/garden_pond.png",
+      "file": "exterior/garden_pond.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B20 (assets/source/exterior/garden_pond-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1157,7 +1157,7 @@
       "id": "garden_swing",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/garden_swing.png",
+      "file": "exterior/garden_swing.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B20 (assets/source/exterior/garden_swing-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1166,7 +1166,7 @@
       "id": "garden_trampoline",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/garden_trampoline.png",
+      "file": "exterior/garden_trampoline.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B20 (assets/source/exterior/garden_trampoline-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1175,7 +1175,7 @@
       "id": "furn_club_board",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_club_board.png",
+      "file": "furniture/furn_club_board.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B21 (assets/source/furniture/furn_club_board-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1184,7 +1184,7 @@
       "id": "furn_club_disco",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_club_disco.png",
+      "file": "furniture/furn_club_disco.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B21 (assets/source/furniture/furn_club_disco-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1193,7 +1193,7 @@
       "id": "furn_club_sofa",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_club_sofa.png",
+      "file": "furniture/furn_club_sofa.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B21 (assets/source/furniture/furn_club_sofa-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1202,7 +1202,7 @@
       "id": "furn_club_table",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_club_table.png",
+      "file": "furniture/furn_club_table.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B21 (assets/source/furniture/furn_club_table-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1211,7 +1211,7 @@
       "id": "ui_gift",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/ui_gift.png",
+      "file": "ui/ui_gift.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B22 (assets/source/ui/ui_gift-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1220,7 +1220,7 @@
       "id": "ui_gift_open",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/ui_gift_open.png",
+      "file": "ui/ui_gift_open.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B22 (assets/source/ui/ui_gift_open-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1229,7 +1229,7 @@
       "id": "furn_club_beanbag",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_club_beanbag.png",
+      "file": "furniture/furn_club_beanbag.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B21 (assets/source/furniture/furn_club_beanbag-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1238,7 +1238,7 @@
       "id": "ui_button",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/ui_button.png",
+      "file": "ui/ui_button.webp",
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B23 (assets/source/ui/ui_button-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1247,7 +1247,7 @@
       "id": "ui_button_round",
       "category": "ui",
       "layer": "ui",
-      "file": "ui/ui_button_round.png",
+      "file": "ui/ui_button_round.webp",
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B23 (assets/source/ui/ui_button_round-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1256,7 +1256,7 @@
       "id": "icon_menu_club",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_menu_club.png",
+      "file": "icons/icon_menu_club.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_club-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1265,7 +1265,7 @@
       "id": "icon_menu_compete",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_menu_compete.png",
+      "file": "icons/icon_menu_compete.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_compete-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1274,7 +1274,7 @@
       "id": "icon_menu_gift",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_menu_gift.png",
+      "file": "icons/icon_menu_gift.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_gift-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1283,7 +1283,7 @@
       "id": "icon_menu_gym",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_menu_gym.png",
+      "file": "icons/icon_menu_gym.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_gym-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1292,7 +1292,7 @@
       "id": "icon_menu_house",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_menu_house.png",
+      "file": "icons/icon_menu_house.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_house-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1301,7 +1301,7 @@
       "id": "icon_menu_pets",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_menu_pets.png",
+      "file": "icons/icon_menu_pets.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_pets-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1310,7 +1310,7 @@
       "id": "icon_menu_shop",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_menu_shop.png",
+      "file": "icons/icon_menu_shop.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_shop-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1319,7 +1319,7 @@
       "id": "icon_menu_team",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_menu_team.png",
+      "file": "icons/icon_menu_team.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_team-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1328,7 +1328,7 @@
       "id": "icon_build",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_build.png",
+      "file": "icons/icon_build.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_build-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1337,7 +1337,7 @@
       "id": "icon_door",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_door.png",
+      "file": "icons/icon_door.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_door-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1346,7 +1346,7 @@
       "id": "icon_garden",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_garden.png",
+      "file": "icons/icon_garden.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_garden-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1355,7 +1355,7 @@
       "id": "icon_layer_back",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_layer_back.png",
+      "file": "icons/icon_layer_back.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_layer_back-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1364,7 +1364,7 @@
       "id": "icon_layer_backward",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_layer_backward.png",
+      "file": "icons/icon_layer_backward.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_layer_backward-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1373,7 +1373,7 @@
       "id": "icon_layer_forward",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_layer_forward.png",
+      "file": "icons/icon_layer_forward.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_layer_forward-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1382,7 +1382,7 @@
       "id": "icon_layer_front",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_layer_front.png",
+      "file": "icons/icon_layer_front.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_layer_front-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1391,7 +1391,7 @@
       "id": "icon_party",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_party.png",
+      "file": "icons/icon_party.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_party-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1400,7 +1400,7 @@
       "id": "icon_storage",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_storage.png",
+      "file": "icons/icon_storage.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B25 (assets/source/icons/icon_storage-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1409,7 +1409,7 @@
       "id": "icon_game_bars",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_bars.png",
+      "file": "icons/icon_game_bars.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_bars-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1418,7 +1418,7 @@
       "id": "icon_game_beam",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_beam.png",
+      "file": "icons/icon_game_beam.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_beam-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1427,7 +1427,7 @@
       "id": "icon_game_colors",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_colors.png",
+      "file": "icons/icon_game_colors.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_colors-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1436,7 +1436,7 @@
       "id": "icon_game_letters",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_letters.png",
+      "file": "icons/icon_game_letters.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_letters-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1445,7 +1445,7 @@
       "id": "icon_game_numbers",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_numbers.png",
+      "file": "icons/icon_game_numbers.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_numbers-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1454,7 +1454,7 @@
       "id": "icon_game_pairs",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_pairs.png",
+      "file": "icons/icon_game_pairs.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_pairs-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1463,7 +1463,7 @@
       "id": "icon_game_timing",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_timing.png",
+      "file": "icons/icon_game_timing.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_timing-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1472,7 +1472,7 @@
       "id": "icon_game_trampoline",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_trampoline.png",
+      "file": "icons/icon_game_trampoline.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_trampoline-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1481,7 +1481,7 @@
       "id": "icon_game_vault",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_game_vault.png",
+      "file": "icons/icon_game_vault.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B26 (assets/source/icons/icon_game_vault-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1490,7 +1490,7 @@
       "id": "icon_pet_balance",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_balance.png",
+      "file": "icons/icon_pet_balance.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_balance-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1499,7 +1499,7 @@
       "id": "icon_pet_ball",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_ball.png",
+      "file": "icons/icon_pet_ball.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_ball-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1508,7 +1508,7 @@
       "id": "icon_pet_bellyrub",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_bellyrub.png",
+      "file": "icons/icon_pet_bellyrub.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_bellyrub-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1517,7 +1517,7 @@
       "id": "icon_pet_bubbles",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_bubbles.png",
+      "file": "icons/icon_pet_bubbles.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_bubbles-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1526,7 +1526,7 @@
       "id": "icon_pet_frisbee",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_frisbee.png",
+      "file": "icons/icon_pet_frisbee.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_frisbee-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1535,7 +1535,7 @@
       "id": "icon_pet_hide",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_hide.png",
+      "file": "icons/icon_pet_hide.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_hide-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1544,7 +1544,7 @@
       "id": "icon_pet_jump",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_jump.png",
+      "file": "icons/icon_pet_jump.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_jump-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1553,7 +1553,7 @@
       "id": "icon_pet_mouse",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_mouse.png",
+      "file": "icons/icon_pet_mouse.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_mouse-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1562,7 +1562,7 @@
       "id": "icon_pet_trick",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_pet_trick.png",
+      "file": "icons/icon_pet_trick.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B27 (assets/source/icons/icon_pet_trick-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1571,7 +1571,7 @@
       "id": "icon_hanger",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_hanger.png",
+      "file": "icons/icon_hanger.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B28 (assets/source/icons/icon_hanger-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1580,7 +1580,7 @@
       "id": "icon_tab_clothes",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_tab_clothes.png",
+      "file": "icons/icon_tab_clothes.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B28 (assets/source/icons/icon_tab_clothes-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1589,7 +1589,7 @@
       "id": "icon_tab_furniture",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_tab_furniture.png",
+      "file": "icons/icon_tab_furniture.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B28 (assets/source/icons/icon_tab_furniture-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1598,7 +1598,7 @@
       "id": "icon_tab_gym",
       "category": "icons",
       "layer": "ui",
-      "file": "icons/icon_tab_gym.png",
+      "file": "icons/icon_tab_gym.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B28 (assets/source/icons/icon_tab_gym-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1607,7 +1607,7 @@
       "id": "furn_plush_bunny",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plush_bunny.png",
+      "file": "furniture/furn_plush_bunny.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B32 (assets/source/furniture/furn_plush_bunny-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1616,7 +1616,7 @@
       "id": "furn_plush_cat",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plush_cat.png",
+      "file": "furniture/furn_plush_cat.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B32 (assets/source/furniture/furn_plush_cat-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1625,7 +1625,7 @@
       "id": "furn_plush_cushion",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plush_cushion.png",
+      "file": "furniture/furn_plush_cushion.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B32 (assets/source/furniture/furn_plush_cushion-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1634,7 +1634,7 @@
       "id": "furn_plush_dog",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plush_dog.png",
+      "file": "furniture/furn_plush_dog.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B32 (assets/source/furniture/furn_plush_dog-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1643,7 +1643,7 @@
       "id": "furn_plush_teddy",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plush_teddy.png",
+      "file": "furniture/furn_plush_teddy.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B32 (assets/source/furniture/furn_plush_teddy-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1652,7 +1652,7 @@
       "id": "furn_plush_toybox",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plush_toybox.png",
+      "file": "furniture/furn_plush_toybox.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B32 (assets/source/furniture/furn_plush_toybox-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1661,7 +1661,7 @@
       "id": "furn_plush_unicorn",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plush_unicorn.png",
+      "file": "furniture/furn_plush_unicorn.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B32 (assets/source/furniture/furn_plush_unicorn-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1670,7 +1670,7 @@
       "id": "furn_plush_whale",
       "category": "furniture",
       "layer": "room",
-      "file": "furniture/furn_plush_whale.png",
+      "file": "furniture/furn_plush_whale.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B32 (assets/source/furniture/furn_plush_whale-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1679,7 +1679,7 @@
       "id": "garden_path",
       "category": "exterior",
       "layer": "house",
-      "file": "exterior/garden_path.png",
+      "file": "exterior/garden_path.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B33 (assets/source/exterior/garden_path-raw.png), extracted by scripts/art/extract-object.mjs"
@@ -1688,7 +1688,7 @@
       "id": "bg_pet_room",
       "category": "backdrops",
       "layer": "backdrop",
-      "file": "backdrops/bg_pet_room.png",
+      "file": "backdrops/bg_pet_room.webp",
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-04, batch B34 (assets/source/backdrops/bg_pet_room-raw.png), extracted by scripts/art/extract-backdrop.mjs"
@@ -1908,6 +1908,564 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-20, T-409, painted menu background based on AleaSpel bg_trampoline_field. WebP at original 841x1870."
+    },
+    {
+      "id": "top_jul",
+      "category": "tops",
+      "layer": "tops",
+      "file": "wardrobe/tops/top_jul.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, top_jul, master-registered full-colour layer"
+    },
+    {
+      "id": "dress_lucia",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/dress_lucia.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, dress_lucia, master-registered full-colour layer"
+    },
+    {
+      "id": "hat_tomte",
+      "category": "acc_head",
+      "layer": "acc_head",
+      "file": "wardrobe/acc_head/hat_tomte.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, hat_tomte, master-registered full-colour layer"
+    },
+    {
+      "id": "shoes_snow",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/shoes_snow.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, shoes_snow, master-registered full-colour layer"
+    },
+    {
+      "id": "scarf_jul",
+      "category": "acc_neck",
+      "layer": "acc_neck",
+      "file": "wardrobe/acc_neck/scarf_jul.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, scarf_jul, master-registered full-colour layer"
+    },
+    {
+      "id": "furn_julgran",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_julgran.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_julgran, extract-object.mjs"
+    },
+    {
+      "id": "furn_advent",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_advent.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_advent, extract-object.mjs"
+    },
+    {
+      "id": "furn_julstjarna",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_julstjarna.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_julstjarna, extract-object.mjs"
+    },
+    {
+      "id": "furn_pepparkakshus",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_pepparkakshus.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_pepparkakshus, extract-object.mjs"
+    },
+    {
+      "id": "furn_julklappar",
+      "category": "furniture",
+      "layer": "room",
+      "file": "furniture/furn_julklappar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, furn_julklappar, extract-object.mjs"
+    },
+    {
+      "id": "top_sailor",
+      "category": "tops",
+      "layer": "tops",
+      "file": "wardrobe/tops/top_sailor_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 top_sailor, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "top_bow",
+      "category": "tops",
+      "layer": "tops",
+      "file": "wardrobe/tops/top_bow_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 top_bow, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "top_sport",
+      "category": "tops",
+      "layer": "tops",
+      "file": "wardrobe/tops/top_sport_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 top_sport, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "pants_denim",
+      "category": "bottoms",
+      "layer": "bottoms",
+      "file": "wardrobe/bottoms/pants_denim_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 pants_denim, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "pants_jogger",
+      "category": "bottoms",
+      "layer": "bottoms",
+      "file": "wardrobe/bottoms/pants_jogger_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 pants_jogger, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "shorts_ruffle",
+      "category": "bottoms",
+      "layer": "bottoms",
+      "file": "wardrobe/bottoms/shorts_ruffle_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 shorts_ruffle, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "dress_party",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/dress_party_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 dress_party, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "dress_pleated",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/dress_pleated_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 dress_pleated, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "dress_rose",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/dress_rose_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 dress_rose, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "jacket_cloud",
+      "category": "outerwear",
+      "layer": "outerwear",
+      "file": "wardrobe/outerwear/jacket_cloud_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 jacket_cloud, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "jacket_varsity",
+      "category": "outerwear",
+      "layer": "outerwear",
+      "file": "wardrobe/outerwear/jacket_varsity_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 jacket_varsity, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "shoes_strap",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/shoes_strap_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 shoes_strap, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "shoes_high",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/shoes_high_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 shoes_high, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "bag_bunny",
+      "category": "acc_bag",
+      "layer": "acc_bag",
+      "file": "wardrobe/acc_bag/bag_bunny_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-080 bag_bunny, master-registered via scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "hat_frost",
+      "category": "acc_head",
+      "layer": "acc_head",
+      "file": "wardrobe/acc_head/hat_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/acc_head/hat_frost-raw.png), extract-item.mjs"
+    },
+    {
+      "id": "mittens_frost",
+      "category": "acc_wrist",
+      "layer": "acc_wrist",
+      "file": "wardrobe/acc_wrist/mittens_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/acc_wrist/mittens_frost-raw.png), extract-item.mjs"
+    },
+    {
+      "id": "scarf_frost",
+      "category": "acc_neck",
+      "layer": "acc_neck",
+      "file": "wardrobe/acc_neck/scarf_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/acc_neck/scarf_frost-raw.png), extract-item.mjs"
+    },
+    {
+      "id": "skates_frost",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/skates_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/shoes/skates_frost-raw.png), extract-item.mjs + opaque foot fit"
+    },
+    {
+      "id": "jacket_frost",
+      "category": "outerwear",
+      "layer": "outerwear",
+      "file": "wardrobe/outerwear/jacket_frost_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/wardrobe/outerwear/jacket_frost-raw.png), extract-item.mjs key c73274 + sleeve and torso fit"
+    },
+    {
+      "id": "furn_snowpal",
+      "category": "exterior",
+      "layer": "house",
+      "file": "exterior/furn_snowpal.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/exterior/furn_snowpal-raw.png), extract-object.mjs + art:webp"
+    },
+    {
+      "id": "furn_sled",
+      "category": "exterior",
+      "layer": "house",
+      "file": "exterior/furn_sled.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/exterior/furn_sled-raw.png), extract-object.mjs + art:webp"
+    },
+    {
+      "id": "furn_birdtable",
+      "category": "exterior",
+      "layer": "house",
+      "file": "exterior/furn_birdtable.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation, T-502 (assets/source/exterior/furn_birdtable-raw.png), extract-object.mjs + art:webp"
+    },
+    {
+      "id": "base_bald",
+      "category": "base",
+      "layer": "body",
+      "file": "base/bald.png",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hat_sun_front",
+      "category": "acc_head",
+      "layer": "acc_head",
+      "file": "wardrobe/acc_head/hat_sun_front_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_bun_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_bun_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun_top",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_bun_top_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun_top_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_bun_top_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_ponytail",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_ponytail_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_ponytail_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_ponytail_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_ponytail_low",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_ponytail_low_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_ponytail_low_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_ponytail_low_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_buns_space",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_buns_space_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_buns_space_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_buns_space_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_buns_low",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_buns_low_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_buns_low_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_buns_low_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_pigtails",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_pigtails_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_pigtails_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_pigtails_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_braids",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_braids_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_braids_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_braids_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_braid_side",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_braid_side_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_braid_side_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_braid_side_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_long",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_long_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_long_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_long_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_long_fringe",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_long_fringe_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_long_fringe_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_long_fringe_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bob",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_bob_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bob_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_bob_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_wavy",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_wavy_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_wavy_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_wavy_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_curly",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_curly_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_curly_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_curly_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
     }
   ]
 }

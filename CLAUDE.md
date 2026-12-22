@@ -44,10 +44,12 @@ src/
                      BaseScene (title, back button), PlaceholderScene (empty scenes)
   data/              game content as data (menu, furniture, wardrobe, pets, pet games/foods,
                      minigames: shapes, moves, games; competition rivals; gym equipment; shop;
-                     clothing occasions)
+                     clothing occasions; music (tunes as notes), sounds (effects))
   services/          SaveService, PetCare, Gesture (finger-pattern recognizer), Difficulty (levels),
-                     House (exterior choices), Gifts (Fredagspaket)
-  ui/                reusable UI (Button, GymnastView, NameInput, itemBounds, PetView, petSvg,
+                     House (exterior choices), Gifts (Fredagspaket), Sound (music and effects,
+                     made in code from data; use Sound.play(id), never audio files),
+                     Back (the phone's back button), Dress (clothing rules for a look)
+  ui/                reusable UI (Button, Panel (pop-ups), tap (onTap), toast, gameCards, GymnastView, NameInput, itemBounds, PetView, petSvg,
                      ScrollList, art helpers, furnitureView)
 public/
   assets/manifest.json   asset list, read by Preload and /preview
@@ -79,8 +81,15 @@ research/              interviews with Alea, reference-game research
 - **Other graphics are placeholders.** Rooms, furniture, UI, pets: shapes and colours drawn in code
   until their style is decided. Do not download art, sprites, fonts or asset libraries.
 - **Assets, when they arrive:** put files in `public/assets/` and add an entry to
-  `public/assets/manifest.json` with `id, category, layer, file, license, source`. Preload loads
-  every entry. No asset without license and source.
+  `public/assets/manifest.json` with `id, category, layer, file, license, source`. No asset
+  without license and source. Then run `npm run art:webp`: everything but the master and the
+  wardrobe layers ships as WebP (PNG was 10x larger).
+- **Loading (`src/services/AssetStream.ts`):** Preload waits only for the main menu and the
+  gymnasts; each scene loads what it draws (`SCENE_ART`, derived from data), and the rest is
+  prefetched in the background once the menu is up. A new scene or a new texture key in a scene
+  needs its row there; art a modal opens later goes through `ensureArt`.
+- **Controls.** One behaviour everywhere: `docs/design-system.md`, "One behaviour everywhere"
+  (taps, pop-ups, back, words). Use the shared helpers, never a bare `pointerup` or a new pop-up.
 - **Save schema.** Changing `SaveData` means: bump `SAVE_VERSION`, add a migration in
   `MIGRATIONS[oldVersion]`. Never break existing saves.
 

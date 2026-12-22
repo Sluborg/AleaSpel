@@ -241,7 +241,7 @@
     },
     {
       "id": "hair_front",
-      "order": 100,
+      "order": 89,
       "region": {
         "top": 0,
         "bottom": "crotch.y+150",

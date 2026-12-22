@@ -67,10 +67,12 @@ Decided with Alea (2026-09-30):
   is two screens wide; drag the floor to look around, dragging an item to the screen edge
   scrolls along (‹ › arrows show there is more). Depth follows where things stand (lower on
   screen = in front); flat things (rug, mat, pet bed, wall items: `flat: true`) are always
-  behind. Tap a piece of furniture for layer buttons (Närmast, Närmare, Längre bort, Längst
-  bort) and Förråd; a manual layer holds until the piece is dragged again. Furniture is a list
+  behind. Tap a thing to pick it: it reacts and a bar says what
+  she can do (furniture: Framåt, Bakåt, Lägg undan; a pet: Lek med ...; the gymnast: Klä om ...),
+  Klar lets go. Framåt/Bakåt step past the next piece it touches, and the chosen layer follows the
+  piece when it is dragged. Dropping a piece on Lådan puts it away. Furniture is a list
   of pieces (`SaveData.furniture`, v12): several of a kind, each placed or stored. The 📦
-  Förråd button lists stored pieces of that room; tap one to put it in the middle of the view.
+  Lådan button lists stored pieces of that room; tap one to put it in the middle of the view.
   Furniture is sized to the painted room (T-406, Stefan: the window was huge next to the bed):
   in Mina hus a bed is nearly as wide as the window, in Klubbstugan pieces match the gymnast and
   the gym door is clearly taller than her. Taps and the selection outline use the visible part of
@@ -84,7 +86,7 @@ Decided with Alea (2026-09-30):
   Fönster (`src/data/exterior.ts`: art rows times `HOUSE_HUES` colour shifts). 🎨 Bygg opens the
   part picker. The choice is saved as one piece per slot in `SaveData.furniture` (no schema
   change). Garden things (tree, path, flowers free; bush and fence in Butiken) are furniture
-  rows with `room: 'garden'`, so drag, layers and the Förråd work as in the rooms.
+  rows with `room: 'garden'`, so drag, layers and Lådan work as in the rooms.
 
 - Every house has:
   - **Exterior**: wall colour, roof shape and colour, door, windows, fence. Parts are data rows.
@@ -220,7 +222,8 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
 - **Medaljer** (currency): won in Tävlingar (more for more stars) and in pet shows.
 - **Butiken**: nicer furniture, clothes, pet accessories. Every item row gets an optional `price`;
   no price = free from the start. Bought items are kept forever. Furniture can be bought again
-  and again (goes to the Förråd, tiles show ×N); clothes once.
+  and again (goes to Lådan, tiles show ×N); clothes once. A tap on a tile opens the thing big
+  (clothes on the active gymnast) with Köp; afterwards Gå dit leads to where it is.
 - Built: **Gym tab** in Butiken: extra apparatus and mats (`price` rows in `data/gymEquipment.ts`),
   bought once, they appear in Mitt gym. Colour variants reuse the apparatus art with a hue shift
   (`hue` in the row): Rosa and Lila matta, Mintbom, Minitramp, Guldbock.
@@ -310,6 +313,7 @@ PlacedItem { uid, defId, x, y, flip, colour? }
 ## 12. Open questions
 
 - Art style and asset source (decided in a separate discussion).
-- Sound and music: wanted from the start or later?
+- Sound and music: first version in the game (made in code, `src/data/music.ts` and
+  `src/data/sounds.ts`, on/off on the main menu). Does Alea like the tunes?
 - Names: does Alea want to name the game something else than AleaSpel?
 - How many gymnasts in the team UI by default (3 suggested)?
