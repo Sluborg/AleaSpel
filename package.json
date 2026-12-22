@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "validate:art": "node scripts/art/validate.mjs",
-    "art:webp": "node scripts/to-webp.mjs"
+    "art:webp": "node scripts/to-webp.mjs",
+    "test:saves": "node scripts/test-saves.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

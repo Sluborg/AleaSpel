@@ -6,6 +6,9 @@ import { rollTraits } from './PetCare';
 
 export const SAVE_VERSION = 15;
 const STORAGE_KEY = 'aleaspel.save';
+// The last save this version could not use as it was: before a migration, from a newer version
+// (after a rollback) or unreadable. One copy per version, never deleted by the game.
+const BACKUP_KEY = 'aleaspel.save.backup';
 
 export interface Position {
   x: number;
@@ -272,16 +275,43 @@ class SaveServiceImpl {
     try {
       const json = localStorage.getItem(STORAGE_KEY);
       if (!json) return createDefault();
-      const parsed = JSON.parse(json) as Record<string, unknown>;
-      if (typeof parsed.version === 'number' && parsed.version > SAVE_VERSION) {
-        console.warn('SaveService: save is from a newer version, using defaults');
-        return createDefault();
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(json) as Record<string, unknown>;
+      } catch (err) {
+        this.backup('unreadable', json);
+        throw err;
       }
+      const version = typeof parsed.version === 'number' ? parsed.version : 0;
+      if (version === SAVE_VERSION) return parsed as unknown as SaveData;
+      this.backup(`v${version}`, json);
+      if (version > SAVE_VERSION) return this.fromNewer(version);
       return migrate(parsed);
     } catch (err) {
       console.warn('SaveService: could not read save', err);
       return createDefault();
     }
+  }
+
+  private backup(name: string, json: string): void {
+    try {
+      localStorage.setItem(`${BACKUP_KEY}.${name}`, json);
+    } catch (err) {
+      console.warn('SaveService: could not back up save', err);
+    }
+  }
+
+  // The game was rolled back to an older version: go back to the newest copy it can read, taken
+  // when that save was upgraded, instead of starting over.
+  private fromNewer(version: number): SaveData {
+    for (let v = SAVE_VERSION; v > 0; v--) {
+      const json = localStorage.getItem(`${BACKUP_KEY}.v${v}`);
+      if (!json) continue;
+      console.warn(`SaveService: save is v${version}, using the v${v} backup`);
+      return migrate(JSON.parse(json) as Record<string, unknown>);
+    }
+    console.warn(`SaveService: save is v${version} and there is no older backup, using defaults`);
+    return createDefault();
   }
 
   private persist(): void {
