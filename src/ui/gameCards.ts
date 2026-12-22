@@ -1,0 +1,88 @@
+import Phaser from 'phaser';
+import { GAME_WIDTH } from '../config';
+import { createButton, paint } from './Button';
+import { openPanel, panelText } from './Panel';
+import theme from './theme.json';
+
+const MID = GAME_WIDTH / 2;
+const SOFT = theme.secondaryKey; // quieter plum for the small lines
+
+// Every game starts with the same card: name, how to play, her record, Kör!
+export function introCard(
+  scene: Phaser.Scene,
+  card: { title: string; how: string; note?: string; status: string; go: () => void },
+): void {
+  const panel = openPanel(scene, '', { top: 300, bottom: 940, closable: false });
+  const fit = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, (GAME_WIDTH - 120) / t.width));
+  panel.add(
+    fit(panelText(scene, MID, 385, card.title, 58)),
+    fit(panelText(scene, MID, 540, card.how, 32).setLineSpacing(10).setWordWrapWidth(620)),
+    fit(panelText(scene, MID, 668, card.note ?? '', 28, theme.berry)),
+    fit(panelText(scene, MID, 726, card.status, 32, SOFT)),
+    createButton(scene, MID, 845, 'Kör!', () => {
+      panel.close();
+      card.go();
+    }),
+  );
+}
+
+export interface Result {
+  title: string;
+  stars: number;
+  max: number;
+  reward: string; // what the stars gave: medals, points to the team, or nothing (practice)
+  status?: string;
+  note?: string;
+  again?: () => void; // no button when she cannot play the same round again (Tävlingsdag)
+  done: () => void;
+  doneLabel?: string;
+}
+
+// ... and ends with the same card: up to three big stars, the score, Igen to the left and Klar to
+// the right.
+export function resultCard(scene: Phaser.Scene, r: Result): void {
+  const panel = openPanel(scene, '', { top: 240, bottom: 1020, closable: false });
+  const share = r.stars / Math.max(1, r.max);
+  const lit = share >= 0.8 ? 3 : share >= 0.45 ? 2 : share > 0 ? 1 : 0;
+  [-1, 0, 1].forEach((i) => {
+    const on = i + 1 < lit;
+    const size = i === 0 ? 74 : 60;
+    const star = scene.add
+      .star(
+        MID + i * 150,
+        i === 0 ? 452 : 470,
+        5,
+        size * 0.52,
+        size,
+        paint(on ? '#FFC93C' : theme.line),
+      )
+      .setStrokeStyle(6, paint(on ? '#E79A12' : theme.paper))
+      .setAngle(i * 10);
+    panel.add(star);
+    if (on)
+      scene.tweens.add({
+        targets: star,
+        scale: { from: 0, to: 1 },
+        duration: 350,
+        delay: 200 + (i + 1) * 180,
+        ease: 'Back.out',
+      });
+  });
+  panel.add(
+    panelText(scene, MID, 330, r.title, 56),
+    panelText(scene, MID, 592, `${r.stars} av ${r.max}`, 60, theme.berry),
+    panelText(scene, MID, 676, r.reward, 42),
+    panelText(scene, MID, 742, r.status ?? '', 30, SOFT),
+    panelText(scene, MID, 790, r.note ?? '', 28, SOFT),
+  );
+  const { again } = r;
+  if (again)
+    panel.add(
+      createButton(scene, MID - 155, 905, 'Igen', again, { width: 280 }),
+      createButton(scene, MID + 155, 905, r.doneLabel ?? 'Klar', r.done, {
+        width: 280,
+        tone: 'light',
+      }),
+    );
+  else panel.add(createButton(scene, MID, 905, r.doneLabel ?? 'Klar', r.done, { width: 360 }));
+}

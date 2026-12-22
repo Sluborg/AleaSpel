@@ -1,12 +1,16 @@
 import Phaser from 'phaser';
-import { BLEED, COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
+import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
 import { applyHue, artImage, type VisibleBox } from '../ui/art';
 import theme from '../ui/theme.json';
 import { paint, createButton } from '../ui/Button';
+import { openPanel, PANEL_DEPTH, panelText } from '../ui/Panel';
+import { pin } from '../ui/pin';
 import { ScrollList } from '../ui/ScrollList';
+import { cancelTap, onTap } from '../ui/tap';
+import { toast } from '../ui/toast';
 import { fitCamera } from '../ui/fit';
 import { BaseScene } from './BaseScene';
 import {
@@ -32,13 +36,20 @@ export interface Placeable {
   x: number;
   y: number;
   build: () => Phaser.GameObjects.GameObject[];
-  onTap?: () => void;
+  onTap?: () => void; // its label says what a tap does (Träna): no selection
+  onSelect?: () => void; // its own little reaction when it is picked (a pet, the gymnast)
+  action?: PlaceAction; // what can be done with it, as a button in the bar
   flat?: boolean; // rugs, mats, wall items: always behind standing things
   z?: number; // manual layer (set with the layer buttons)
   foot?: number; // distance from the centre down to where it stands; default height / 2
   lift?: number; // extra depth for small pieces (drawn in front of big ones nearby)
   def?: string; // furniture id, for pieces of furniture
   box?: VisibleBox; // visible part (shares of width/height) for taps and the outline; default all
+}
+
+export interface PlaceAction {
+  label: string;
+  run: () => void;
 }
 
 export type FurnitureRoom = 'house' | 'clubhouse' | 'garden';
@@ -59,17 +70,10 @@ const SMALL_WIDTH = 180;
 const SMALL_LIFT = 140;
 const BAR_Y = GAME_HEIGHT - theme.footer / 2;
 
-const LAYER_BUTTONS = [
-  { icon: '⏫', art: 'icon_layer_front', label: 'Överst', dir: 'front' },
-  { icon: '🔼', art: 'icon_layer_forward', label: 'Fram', dir: 'forward' },
-  { icon: '🔽', art: 'icon_layer_backward', label: 'Bakåt', dir: 'backward' },
-  { icon: '⏬', art: 'icon_layer_back', label: 'Underst', dir: 'back' },
-] as const;
-type LayerDir = (typeof LAYER_BUTTONS)[number]['dir'];
-
 // Base for rooms with drag-and-drop (Mina hus, Mitt gym, Klubbstugan): places items, keeps them
 // inside the room, sorts depth by where things stand, saves positions on drop, turns short drags
-// into taps, scrolls sideways, and (for furniture rooms) offers layer buttons and the Förråd.
+// into taps and scrolls sideways. A tap picks a thing: it reacts, gets a frame, and a bar at the
+// bottom says what she can do with it. Klar, or a tap on the floor, lets go of it.
 export abstract class RoomScene extends BaseScene {
   protected abstract readonly title: string;
   // Set in furniture rooms: pieces of that room come from the save and can be stored.
@@ -79,6 +83,7 @@ export abstract class RoomScene extends BaseScene {
   private selected?: Phaser.GameObjects.Container;
   private bar?: Phaser.GameObjects.Container;
   private outline?: Phaser.GameObjects.Graphics;
+  private storeButton?: Phaser.GameObjects.Container;
   private pan?: { x: number; scroll: number; moved: boolean };
   private arrows: Phaser.GameObjects.Container[] = [];
   private grip?: {
@@ -100,7 +105,7 @@ export abstract class RoomScene extends BaseScene {
     return [];
   }
   // An extra action shown above the layer buttons when a piece is tapped.
-  protected furnitureAction(def: FurnitureDef): { label: string; run: () => void } | undefined {
+  protected furnitureAction(def: FurnitureDef): PlaceAction | undefined {
     void def;
     return undefined;
   }
@@ -116,6 +121,7 @@ export abstract class RoomScene extends BaseScene {
     this.selected = undefined;
     this.bar = undefined;
     this.pan = undefined;
+    this.storeButton = undefined;
     this.drawRoom();
     for (const obj of this.children.list) (obj as Phaser.GameObjects.Image).setDepth?.(-100000);
     if (this.furnitureRoom) this.addPillTitle(this.title, 329, 79, 370).setDepth(39000);
@@ -187,14 +193,18 @@ export abstract class RoomScene extends BaseScene {
     this.input.on(
       'pointerdown',
       (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-        if (over.length || this.dragging) return;
+        // A finger that starts on a door may still be looking around.
+        if (this.dragging || over.some((o) => !o.getData('door'))) return;
         this.tweens.killTweensOf(cam);
         this.pan = { x: p.x, scroll: cam.scrollX, moved: false };
       },
     );
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (!this.pan || !p.isDown) return;
-      if (Math.abs(p.x - this.pan.x) > TAP_DISTANCE) this.pan.moved = true;
+      if (!this.pan.moved && Math.abs(p.x - this.pan.x) > TAP_DISTANCE) {
+        this.pan.moved = true;
+        cancelTap(p);
+      }
       if (this.pan.moved) cam.setScroll(this.pan.scroll - (p.x - this.pan.x), cam.scrollY);
     });
     this.input.on('pointerup', () => {
@@ -237,11 +247,18 @@ export abstract class RoomScene extends BaseScene {
         }
         return;
       }
+      if (this.overStore(obj, p)) return this.store(obj);
       Sound.play('place');
-      // Manual depth survives moves until Auto is chosen.
+      // A layer she chose moves with the piece, so it still sorts naturally where it lands.
+      const z = obj.getData('z') as number | undefined;
+      if (z !== undefined) obj.setData('z', z + obj.y - this.dragFrom.get(id)!.y);
       this.sortByDepth();
       const pos = { x: Math.round(obj.x), y: Math.round(obj.y) };
-      if (id.startsWith('furn:')) this.saveFurniture(id.slice(5), (f) => Object.assign(f, pos));
+      if (id.startsWith('furn:'))
+        this.saveFurniture(id.slice(5), (f) => {
+          Object.assign(f, pos);
+          if (z !== undefined) f.z = obj.getData('z') as number;
+        });
       else this.savePosition(id, pos);
       if (this.selected === obj) this.drawOutline(obj);
     });
@@ -260,6 +277,13 @@ export abstract class RoomScene extends BaseScene {
       obj.setDepth(STANDING * 2);
     }
     this.clampInto(obj, x, y);
+    // The box opens up when a piece is held over it.
+    this.storeButton?.setScale(this.overStore(obj, p) ? 1.18 : 1);
+  }
+
+  private overStore(obj: Phaser.GameObjects.Container, p: Phaser.Input.Pointer): boolean {
+    if (!this.storeButton || !(obj.getData('id') as string).startsWith('furn:')) return false;
+    return p.x > GAME_WIDTH - 200 && p.worldY < 140;
   }
 
   // In furniture rooms a piece may stand right down to the bottom bar: its visible foot, not the
@@ -339,7 +363,9 @@ export abstract class RoomScene extends BaseScene {
       z: item.z,
       foot: item.foot ?? item.height / 2,
       lift: item.lift ?? 0,
-      selectable: item.id.startsWith('furn:'),
+      selectable: item.id.startsWith('furn:') || !!item.action,
+      onSelect: item.onSelect,
+      action: item.action,
       def: item.def,
     });
     if (this.furnitureRoom) this.clampInto(container, item.x, item.y);
@@ -369,7 +395,7 @@ export abstract class RoomScene extends BaseScene {
   }
 
   // Standing things lower on screen are drawn in front; flat things (rugs, wall items) are
-  // always behind them. A manual layer (`z`) wins until the player selects Auto.
+  // always behind them. A layer she chose (`z`) wins.
   private autoDepth(obj: Phaser.GameObjects.Container): number {
     return (
       (obj.getData('flat') ? 0 : STANDING) +
@@ -422,80 +448,49 @@ export abstract class RoomScene extends BaseScene {
     // Taps on the bar never fall through to buttons hidden under it.
     const shield = this.add.zone(GAME_WIDTH / 2, BAR_Y, GAME_WIDTH, theme.footer).setInteractive();
     bar.add([shield, bg]);
-    const buttons = [
-      ...LAYER_BUTTONS.map((b) => ({
-        ...b,
-        run: () => this.layer(obj, b.dir),
-      })),
-      {
-        icon: '↕',
-        art: '',
-        label: 'Auto',
-        run: () => {
-          obj.setData('z', undefined);
-          this.saveFurniture((obj.getData('id') as string).slice(5), (f) => {
-            f.z = undefined;
-          });
-          this.sortByDepth();
-          this.select(obj);
-        },
-      },
-      ...(this.furnitureRoom
-        ? [
-            {
-              icon: '📦',
-              art: 'icon_storage',
-              label: 'Lådan',
-              run: () => this.store(obj),
-            },
-          ]
-        : []),
-    ];
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
-    const action = def && this.furnitureAction(def);
-    if (action) {
+    const furniture = (obj.getData('id') as string).startsWith('furn:');
+    const action = def
+      ? this.furnitureAction(def)
+      : (obj.getData('action') as PlaceAction | undefined);
+    const done = {
+      label: 'Klar',
+      w: 150,
+      tone: 'main' as const,
+      run: () => this.select(undefined),
+    };
+    const light = 'light' as const;
+    const buttons = furniture
+      ? [
+          { label: 'Framåt', w: 160, tone: light, run: () => this.layer(obj, 1) },
+          { label: 'Bakåt', w: 160, tone: light, run: () => this.layer(obj, -1) },
+          { label: 'Lägg undan', w: 202, tone: light, run: () => this.store(obj) },
+          done,
+        ]
+      : [...(action ? [{ ...action, w: 520, tone: light }] : []), done];
+    if (furniture && action) {
       bar.add(
-        createButton(this, GAME_WIDTH / 2, BAR_Y - 160, action.label, action.run, {
-          width: 420,
-          fontSize: 36,
-        }),
+        createButton(this, GAME_WIDTH / 2, BAR_Y - 160, action.label, action.run, { width: 420 }),
       );
     }
-    const step = (GAME_WIDTH - 12) / buttons.length;
-    buttons.forEach((b, i) =>
+    let x = 12;
+    for (const b of buttons) {
       bar.add(
-        this.iconButton(
-          6 + step * (i + 0.5),
-          BAR_Y,
-          step - 8,
-          b,
-          b.label === 'Auto' && obj.getData('z') === undefined,
-        ),
-      ),
-    );
+        createButton(this, x + b.w / 2, BAR_Y, b.label, b.run, {
+          width: b.w,
+          height: 120,
+          tone: b.tone,
+          fontSize: furniture ? 32 : 36,
+        }),
+      );
+      x += b.w + 8;
+    }
     this.bar = pin(bar);
-  }
-
-  private iconButton(
-    x: number,
-    y: number,
-    w: number,
-    b: { icon: string; art?: string; label: string; run: () => void },
-    active = false,
-  ) {
-    return createButton(this, x, y, b.label, b.run, {
-      width: w,
-      height: 124,
-      layout: 'stack',
-      icon: b.art,
-      emoji: b.icon,
-      fontSize: b.art ? 22 : 26,
-      tone: active ? 'main' : 'light',
-    });
   }
 
   // A tapped piece with a `reaction` wobbles and lets a few emojis float up.
   private react(obj: Phaser.GameObjects.Container): void {
+    (obj.getData('onSelect') as (() => void) | undefined)?.();
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
     if (!def?.reaction) return;
     Sound.play('sparkle');
@@ -544,33 +539,28 @@ export abstract class RoomScene extends BaseScene {
     );
   }
 
-  private layer(obj: Phaser.GameObjects.Container, dir: LayerDir): void {
-    const others = this.items()
-      .filter((o) => o !== obj)
-      .map((o) => this.depthOf(o))
-      .sort((a, b) => a - b);
-    const mine = this.depthOf(obj);
-    let z = mine;
-    if (!others.length) return;
-    if (dir === 'front') z = others[others.length - 1] + 1;
-    if (dir === 'back') z = others[0] - 1;
-    if (dir === 'forward') {
-      const next = others.find((d) => d > mine);
-      if (next === undefined) return;
-      const after = others.find((d) => d > next);
-      z = after === undefined ? next + 1 : (next + after) / 2;
+  // One step in front of (1) or behind (-1) the next piece it touches, so every tap can be seen.
+  private layer(obj: Phaser.GameObjects.Container, dir: 1 | -1): void {
+    const visible = (o: Phaser.GameObjects.Container) => {
+      const r = o.getData('rect') as Phaser.Geom.Rectangle;
+      const [x, y] = [o.x - o.width / 2 + r.x, o.y - o.height / 2 + r.y];
+      return new Phaser.Geom.Rectangle(x, y, r.width, r.height);
+    };
+    const mine = visible(obj);
+    const beyond = this.items()
+      .filter((o) => o !== obj && (this.depthOf(o) - this.depthOf(obj)) * dir > 0)
+      .sort((a, b) => (this.depthOf(a) - this.depthOf(b)) * dir);
+    const next = beyond.findIndex((o) => Phaser.Geom.Rectangle.Overlaps(mine, visible(o)));
+    if (next < 0) {
+      toast(this, dir > 0 ? 'Den står redan längst fram' : 'Den står redan längst bak');
+      return;
     }
-    if (dir === 'backward') {
-      const prev = [...others].reverse().find((d) => d < mine);
-      if (prev === undefined) return;
-      const before = [...others].reverse().find((d) => d < prev);
-      z = before === undefined ? prev - 1 : (prev + before) / 2;
-    }
+    const passed = this.depthOf(beyond[next]);
+    const after = beyond[next + 1];
+    const z = after ? (passed + this.depthOf(after)) / 2 : passed + dir;
     obj.setData('z', z);
     this.sortByDepth();
-    this.select(obj);
-    const id = obj.getData('id') as string;
-    if (id.startsWith('furn:')) this.saveFurniture(id.slice(5), (f) => (f.z = z));
+    this.saveFurniture((obj.getData('id') as string).slice(5), (f) => (f.z = z));
     this.tweens.add({ targets: obj, scale: 1.08, duration: 90, yoyo: true });
   }
 
@@ -620,7 +610,8 @@ export abstract class RoomScene extends BaseScene {
       f.z = undefined;
     });
     this.select(undefined);
-    obj.disableInteractive();
+    obj.disableInteractive().setDepth(STANDING * 3);
+    this.storeButton?.setScale(1);
     this.tweens.add({
       targets: obj,
       scale: 0.2,
@@ -633,114 +624,67 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private addStoreButton(): void {
-    const c = createButton(this, GAME_WIDTH - 104, 79, 'Lådan', () => this.openStore(), {
+    this.storeButton = createButton(this, GAME_WIDTH - 104, 79, 'Lådan', () => this.openStore(), {
       width: 184,
-      height: 106,
-      icon: 'icon_storage',
-      layout: 'row',
       tone: 'light',
       fontSize: 30,
     });
-    pin(c).setDepth(STANDING * 4);
+    pin(this.storeButton).setDepth(STANDING * 4);
   }
 
   private openStore(): void {
     this.select(undefined);
-    const modal = this.add
-      .container(0, 0)
-      .setScrollFactor(0, 1)
-      .setDepth(STANDING * 5);
-    const shade = this.add
-      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.5)
-      .setOrigin(0);
-    shade.setInteractive(); // swallow taps behind the panel
-    const bg = this.add.graphics();
-    bg.fillStyle(paint(theme.lavender), 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1060, 36);
-    const title = this.fixedText(GAME_WIDTH / 2, 230, 'Lådan', 48).setColor(theme.plum);
-    modal.add([shade, bg, title]);
-
     const defs = new Map(this.roomDefs().map((d) => [d.id, d]));
     const stored = SaveService.get().furniture.filter((f) => f.stored && defs.has(f.def));
     const groups = [...new Set(stored.map((f) => f.def))].map((def) => ({
       def: defs.get(def)!,
       uids: stored.filter((f) => f.def === def).map((f) => f.uid),
     }));
-    const close = () => {
-      list?.destroy();
-      modal.destroy();
-    };
-    let list: ScrollList | undefined;
+    const tileW = 296;
+    const tileH = 250;
+    const rows = Math.ceil(groups.length / 2);
+    // Just as tall as what is in the box, up to the whole screen.
+    const listH = Math.min(900, rows * (tileH + 24) + 10);
+    const panel = openPanel(this, 'Lådan', { bottom: groups.length ? 310 + listH : 900 });
     if (!groups.length) {
-      modal.add(
-        this.fixedText(
+      panel.add(
+        panelText(
+          this,
           GAME_WIDTH / 2,
           560,
-          'Lådan är tom.\nVälj en sak i rummet och\ntryck på Lådan för att lägga\nundan den här.',
-          32,
-        )
-          .setColor(theme.plum)
-          .setAlign('center'),
+          'Lådan är tom.\n\nDra en sak hit upp till Lådan\nnär du vill lägga undan den.\n\nNya saker finns i Butiken!',
+          34,
+        ),
       );
-    } else {
-      list = new ScrollList(this, 280, 1060);
-      list.setScrollFactor(0).setDepth(STANDING * 5 + 1);
-      const tileW = 300;
-      const tileH = 250;
-      groups.forEach((g, i) => {
-        const x = GAME_WIDTH / 2 + ((i % 2) - 0.5) * (tileW + 24);
-        const y = 20 + Math.floor(i / 2) * (tileH + 24) + tileH / 2;
-        const c = this.add.container(x, y);
-        const tg = this.add.graphics();
-        tg.fillStyle(paint(theme.paper), 1).fillRoundedRect(
-          -tileW / 2,
-          -tileH / 2,
-          tileW,
-          tileH,
-          26,
-        );
-        c.add(tg);
-        const key = furnitureArtKey(this, g.def);
-        c.add(
-          key
-            ? applyHue(artImage(this, 0, -30, key, 180, 140), g.def.hue)
-            : this.add.rectangle(0, -30, 140, 90, g.def.color).setStrokeStyle(4, 0x6b4a55),
-        );
-        c.add(
-          this.add
-            .text(
-              0,
-              tileH / 2 - 40,
-              `${g.def.name}${g.uids.length > 1 ? `  ×${g.uids.length}` : ''}`,
-              {
-                fontFamily: FONT,
-                fontSize: '28px',
-                color: theme.plum,
-                fontStyle: 'bold',
-              },
-            )
-            .setOrigin(0.5),
-        );
-        c.setSize(tileW, tileH).setInteractive({ useHandCursor: true });
-        c.on('pointerup', () => {
-          if (list?.wasDragged()) return;
-          close();
-          this.unstore(g.uids[0], g.def);
-        });
-        list!.content.add(c);
-      });
-      list.setContentHeight(20 + Math.ceil(groups.length / 2) * (tileH + 24) + 20);
+      return;
     }
-    const shut = this.makeCloseButton(close);
-    modal.add(shut);
-    pin(modal);
-    if (list) pin(list.content);
-  }
-
-  private makeCloseButton(onClose: () => void): Phaser.GameObjects.Container {
-    return createButton(this, GAME_WIDTH - 127, 230, 'Stäng', onClose, {
-      width: 155,
-      fontSize: 30,
+    const list = new ScrollList(this, 290, 290 + listH, GAME_WIDTH - 42).setScrollFactor(0);
+    list.setDepth(PANEL_DEPTH + 1);
+    panel.onDestroy(() => list.destroy());
+    groups.forEach((g, i) => {
+      const x = GAME_WIDTH / 2 + ((i % 2) - 0.5) * (tileW + 24);
+      const y = 10 + Math.floor(i / 2) * (tileH + 24) + tileH / 2;
+      const c = this.add.container(x, y);
+      const tg = this.add.graphics();
+      tg.fillStyle(paint(theme.paper), 1);
+      tg.fillRoundedRect(-tileW / 2, -tileH / 2, tileW, tileH, 26);
+      const key = furnitureArtKey(this, g.def);
+      const count = g.uids.length > 1 ? `  ×${g.uids.length}` : '';
+      c.add([
+        tg,
+        key
+          ? applyHue(artImage(this, 0, -30, key, 180, 140), g.def.hue)
+          : this.add.rectangle(0, -30, 140, 90, g.def.color).setStrokeStyle(4, 0x6b4a55),
+        panelText(this, 0, tileH / 2 - 40, `${g.def.name}${count}`, 28),
+      ]);
+      c.setSize(tileW, tileH).setInteractive({ useHandCursor: true });
+      onTap(c, () => {
+        panel.close();
+        this.unstore(g.uids[0], g.def);
+      });
+      list.content.add(pin(c));
     });
+    list.setContentHeight(rows * (tileH + 24) + 10);
   }
 
   // Take a piece out of the Förråd and put it on the floor in the middle of the view.
@@ -778,30 +722,9 @@ export abstract class RoomScene extends BaseScene {
     });
     this.select(obj);
   }
-
-  private fixedText(x: number, y: number, s: string, size: number): Phaser.GameObjects.Text {
-    return this.add
-      .text(x, y, s, {
-        fontFamily: FONT,
-        fontSize: `${size}px`,
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0, 1)
-      .setDepth(STANDING * 4);
-  }
 }
 
 type SaveFurniture = ReturnType<typeof SaveService.get>['furniture'][number];
-
-// Fix a UI object and everything inside it to the screen. Input hit tests use each object's own
-// scroll factor, so children of a pinned container must be pinned too.
-export function pin<T extends Phaser.GameObjects.GameObject>(obj: T): T {
-  (obj as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor?.(0, 1);
-  if (obj instanceof Phaser.GameObjects.Container) obj.list.forEach((c) => pin(c));
-  return obj;
-}
 
 function smallLift(scene: Phaser.Scene, def: FurnitureDef): number {
   const box = furnitureBox(scene, def);

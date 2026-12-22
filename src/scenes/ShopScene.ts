@@ -6,6 +6,7 @@ import {
   isNew,
   SHOP_TABS,
   shopItems,
+  whereIs,
   type ShopItem,
   type ShopKind,
 } from '../data/shop';
@@ -13,7 +14,14 @@ import { FURNITURE } from '../data/furniture';
 import { localDate, newUid, SaveService } from '../services/SaveService';
 import { furnitureArtKey } from '../ui/furnitureView';
 import { applyHue, artImage, clothesPicture, hasArt, medalLabel } from '../ui/art';
-import { createButton } from '../ui/Button';
+import { createButton, paint } from '../ui/Button';
+import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
+import { DEFAULT_TINT } from '../data/wardrobe';
+import { putOn } from '../services/Dress';
+import { GymnastView } from '../ui/GymnastView';
+import { openPanel, PANEL_DEPTH, panelText } from '../ui/Panel';
+import { onTap } from '../ui/tap';
+import theme from '../ui/theme.json';
 import { ScrollList } from '../ui/ScrollList';
 import { BaseScene } from './BaseScene';
 import { Sound } from '../services/Sound';
@@ -22,17 +30,6 @@ const COLS = 3;
 const TILE_W = 212;
 const TILE_H = 322;
 
-// The room a bought item goes to (furniture: its `room`; gym things: the gym; clothes: Garderob).
-function placeOf(item: ShopItem): { icon: string; place: string } {
-  if (item.kind === 'gym') return { icon: '🤸', place: 'Mitt gym' };
-  if (item.kind === 'clothes') return { icon: '👗', place: 'Garderob' };
-  const room = FURNITURE.find((f) => f.id === item.id)?.room ?? 'house';
-  return room === 'garden'
-    ? { icon: '🌳', place: 'Trädgården' }
-    : room === 'clubhouse'
-      ? { icon: '🏡', place: 'Klubbstugan' }
-      : { icon: '🏠', place: 'Mina hus' };
-}
 const TILE_GAP = 14;
 const LIST_TOP = 350;
 // Kläder filter chips (Skor, Väskor, ...): rows below the tabs, at most CHIPS_PER_ROW a row.
@@ -40,7 +37,8 @@ const CHIP_Y = 395;
 const CHIP_ROW = 120;
 const CHIPS_PER_ROW = 5;
 
-// Butiken: spend medals on furniture (and clothes, when Visuals adds priced items).
+// Butiken: spend medals on furniture, apparatus and clothes. Tap a thing to see it big (clothes on
+// her own gymnast) before buying, so a tap never spends medals by surprise.
 export class ShopScene extends BaseScene {
   private tab: ShopKind = 'furniture';
   private group = 0; // index in CLOTHES_GROUPS (Kläder tab)
@@ -59,7 +57,8 @@ export class ShopScene extends BaseScene {
     this.build();
   }
 
-  private build(): void {
+  // `keep`: stay at the same place in the list (after buying something).
+  private build(keep = 0): void {
     this.layer?.destroy();
     this.list?.destroy();
     this.list = undefined;
@@ -89,7 +88,7 @@ export class ShopScene extends BaseScene {
           {
             width: 200,
             fontSize: 34,
-            color: t.kind === this.tab ? COLORS.primary : 0x6b5a85,
+            tone: t.kind === this.tab ? 'main' : 'light',
             icon: t.art,
           },
         ),
@@ -125,6 +124,7 @@ export class ShopScene extends BaseScene {
       this.list!.content.add(this.tile(x, y, item, this.count(item), save.medals));
     });
     this.list.setContentHeight(20 + Math.ceil(items.length / COLS) * (TILE_H + TILE_GAP) + 20);
+    this.list.offset = keep;
   }
 
   // Kläder chips: 'Alla' plus every group with something for sale. Returns the number of rows.
@@ -227,7 +227,7 @@ export class ShopScene extends BaseScene {
       );
     }
     // Where it ends up, so she knows which room to look in.
-    const where = placeOf(item);
+    const where = whereIs(item);
     c.add(
       this.add
         .text(0, -5, `${where.icon} ${where.place}`, {
@@ -238,15 +238,22 @@ export class ShopScene extends BaseScene {
         .setOrigin(0.5),
     );
     const afford = medals >= item.price;
-    const label = owned ? 'Köpt ✓' : `🏅 ${item.price}`;
-    const btn = createButton(this, 0, TILE_H / 2 - 62, label, () => this.buy(item), {
-      width: 180,
-      height: 84,
-      fontSize: 30,
-      color: owned ? 0x4f8a5f : afford ? COLORS.primary : 0x6b5a85,
-    });
-    if (owned || !afford) btn.disableInteractive();
-    c.add(btn);
+    // The whole tile is the button; the pill says the price.
+    const pillY = TILE_H / 2 - 58;
+    g.fillStyle(paint(owned ? theme.mint : afford ? theme.berry : theme.secondaryKey));
+    g.fillRoundedRect(-85, pillY - 36, 170, 72, 36);
+    c.add(
+      this.add
+        .text(0, pillY, owned ? 'Köpt ✓' : `🏅 ${item.price}`, {
+          fontFamily: FONT,
+          fontSize: '32px',
+          color: COLORS.text,
+          fontStyle: 'bold',
+        })
+        .setOrigin(0.5),
+    );
+    c.setSize(TILE_W, TILE_H).setInteractive({ useHandCursor: true });
+    onTap(c, () => this.show(item, owned));
     // How many the team already has (furniture can be bought again, extra ones go to the Förråd).
     if (item.kind === 'furniture' && have > 0) {
       const badge = this.add.graphics();
@@ -277,6 +284,69 @@ export class ShopScene extends BaseScene {
     return c;
   }
 
+  // The big picture: clothes on the active gymnast, everything else as it looks in the room.
+  private picture(item: ShopItem, y: number, h: number): Phaser.GameObjects.GameObject[] {
+    const def = FURNITURE.find((f) => f.id === item.id);
+    const key = item.art ?? (def ? (furnitureArtKey(this, def) ?? '') : item.id);
+    if (!hasArt(this, key))
+      return [this.add.text(GAME_WIDTH / 2, y, item.icon, { fontSize: '160px' }).setOrigin(0.5)];
+    if (item.kind !== 'clothes')
+      return [applyHue(artImage(this, GAME_WIDTH / 2, y, key, 440, h * 0.8), item.hue)];
+    const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest;
+    const entry = manifest.assets.find((a) => a.id === key);
+    const gymnast = SaveService.activeGymnast();
+    const outfit = outfitFor(gymnast, DEFAULT_OCCASION);
+    if (entry) putOn(outfit, entry, DEFAULT_TINT);
+    const view = new GymnastView(
+      this,
+      270,
+      y,
+      h,
+      { ...gymnast, outfit, looks: { [DEFAULT_OCCASION]: outfit } },
+      DEFAULT_OCCASION,
+    );
+    // The thing itself up close beside her: shoes and bracelets are small on a whole gymnast.
+    const tile = this.add.graphics();
+    tile.fillStyle(paint(theme.paper)).fillRoundedRect(455, y - 100, 200, 200, 30);
+    const close: Phaser.GameObjects.GameObject[] = [
+      tile,
+      clothesPicture(this, key, 160, 150, 555, y),
+    ];
+    if (entry?.tintable) close.push(panelText(this, 555, y + 145, 'Fler färger\ni Garderoben', 24));
+    return [view, ...close];
+  }
+
+  private show(item: ShopItem, owned: boolean): void {
+    const save = SaveService.get();
+    const missing = item.price - save.medals;
+    const where = whereIs(item);
+    const panel = openPanel(this, item.name);
+    panel.add(...this.picture(item, 600, 640));
+    const line = (text: string) => panel.add(panelText(this, GAME_WIDTH / 2, 985, text, 32));
+    const button = (label: string, run: () => void) =>
+      panel.add(createButton(this, GAME_WIDTH / 2, 1095, label, run, { width: 440 }));
+    if (owned) {
+      line(`Du har den redan! ${where.text}`);
+      button('Gå dit', () => this.goTo(item));
+    } else if (missing > 0) {
+      line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);
+      button('Vinn medaljer', () => this.visit('MinigameHub'));
+    } else {
+      line(`Du har ${save.medals} medaljer.`);
+      button(`Köp för 🏅 ${item.price}`, () => {
+        panel.close();
+        this.buy(item);
+      });
+    }
+  }
+
+  private goTo(item: ShopItem): void {
+    const { scene } = whereIs(item);
+    if (scene === 'Wardrobe')
+      this.scene.start(scene, { gymnastId: SaveService.activeGymnast().id });
+    else this.visit(scene);
+  }
+
   private buy(item: ShopItem): void {
     const save = SaveService.get();
     if (save.medals < item.price) return;
@@ -288,45 +358,27 @@ export class ShopScene extends BaseScene {
       else d.owned.push(item.id);
     });
     Sound.play('buy');
-    this.build();
-    const t = this.add
-      .text(
-        GAME_WIDTH / 2,
-        600,
-        def
-          ? `📦 ${item.name} ligger i Lådan\ni ${placeOf(item).place}!`
-          : item.kind === 'gym'
-            ? `🎉 ${item.name} står i ${placeOf(item).place}!`
-            : `🎉 ${item.name} finns i ${placeOf(item).place}!`,
-        {
-          fontFamily: FONT,
-          fontSize: '44px',
-          align: 'center',
-          wordWrap: { width: GAME_WIDTH - 80 },
-          color: '#ffffff',
-          fontStyle: 'bold',
-          stroke: '#3a2a4a',
-          strokeThickness: 8,
-        },
-      )
-      .setOrigin(0.5)
-      .setDepth(500);
-    this.tweens.add({
-      targets: t,
-      y: 520,
-      alpha: 0,
-      duration: 1600,
-      delay: 600,
-      onComplete: () => t.destroy(),
-    });
+    this.build(this.list?.offset);
+    const panel = openPanel(this, 'Den är din!');
+    panel.add(
+      ...this.picture(item, 590, 620),
+      panelText(this, GAME_WIDTH / 2, 965, `${item.name}\n${whereIs(item).text}`, 34),
+      createButton(this, GAME_WIDTH / 2 - 155, 1105, 'Gå dit', () => this.goTo(item), {
+        width: 290,
+      }),
+      createButton(this, GAME_WIDTH / 2 + 155, 1105, 'Handla mer', () => panel.close(), {
+        width: 290,
+        tone: 'light',
+      }),
+    );
     for (let i = 0; i < 10; i++) {
       const s = this.add
-        .text(GAME_WIDTH / 2 + Phaser.Math.Between(-200, 200), 640, '⭐', { fontSize: '40px' })
+        .text(GAME_WIDTH / 2 + Phaser.Math.Between(-250, 250), 700, '⭐', { fontSize: '40px' })
         .setOrigin(0.5)
-        .setDepth(500);
+        .setDepth(PANEL_DEPTH + 5);
       this.tweens.add({
         targets: s,
-        y: 640 - Phaser.Math.Between(150, 320),
+        y: 700 - Phaser.Math.Between(200, 480),
         alpha: 0,
         duration: 1200,
         delay: i * 60,

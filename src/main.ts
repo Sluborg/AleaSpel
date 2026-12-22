@@ -27,6 +27,7 @@ import { VaultScene } from './scenes/minigames/VaultScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { TUNES } from './data/music';
 import { renderTune, Sound } from './services/Sound';
+import { listenForBack } from './services/Back';
 import { fitCamera } from './ui/fit';
 
 // Auto-update: a new deploy is picked up and the page reloads with it.
@@ -86,6 +87,8 @@ const game = new Phaser.Game({
     MakeupScene,
   ],
 });
+
+listenForBack(game);
 
 // Test hook: with ?debug in the URL the game object is reachable from the browser console and
 // from the headless test runner. Never used by game code.

@@ -128,7 +128,7 @@ export class MoveLabScene extends BaseScene {
         width: BTN_W,
         height: BTN_H,
         fontSize: !ready ? 22 : label.length > 9 ? 20 : 26,
-        color: ready ? COLORS.primary : 0x6b5a85,
+        tone: ready ? 'main' : 'light',
       });
       if (!ready) b.disableInteractive().setAlpha(0.6);
       this.grid!.add(b);

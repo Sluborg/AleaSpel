@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_WIDTH } from '../../config';
+import theme from '../../ui/theme.json';
 import { createButton } from '../../ui/Button';
 
 // Small brain challenges shared by the Uppvärmning games and the apparatus games (where a round
@@ -32,14 +33,7 @@ export function runChallenge(kind: ChallengeKind, ctx: ChallengeCtx, colorRow?: 
   else colorChallenge(ctx, colorRow);
 }
 
-function text(
-  scene: Phaser.Scene,
-  x: number,
-  y: number,
-  s: string,
-  size = 40,
-  color = COLORS.text,
-) {
+function text(scene: Phaser.Scene, x: number, y: number, s: string, size = 40, color = theme.plum) {
   return scene.add
     .text(x, y, s, {
       fontFamily: FONT,
@@ -168,23 +162,21 @@ function timingChallenge(ctx: ChallengeCtx): void {
     ease: 'Linear',
   });
   let stopped = false;
-  const stop = createButton(
-    scene,
-    GAME_WIDTH / 2,
-    barY + 240,
-    'STOPP!',
-    () => {
-      if (stopped) return;
-      stopped = true;
-      sweep.stop();
-      stop.disableInteractive();
-      const d = Math.abs(needle.x - target);
-      ctx.done(d <= zone / 3 ? 3 : d <= zone ? 2 : d <= zone * 2 ? 1 : 0);
-    },
-    { width: 420, height: 170, fontSize: 64 },
-  );
+  const halt = () => {
+    if (stopped) return;
+    stopped = true;
+    sweep.stop();
+    stop.disableInteractive();
+    const d = Math.abs(needle.x - target);
+    ctx.done(d <= zone / 3 ? 3 : d <= zone ? 2 : d <= zone * 2 ? 1 : 0);
+  };
+  const stop = createButton(scene, GAME_WIDTH / 2, barY + 240, 'STOPP!', halt, {
+    width: 420,
+    height: 170,
+    fontSize: 64,
+  });
   // Stop on the press itself, not on release: the release came a moment later and felt laggy.
-  stop.on('pointerdown', () => stop.emit('pointerup'));
+  stop.on('pointerdown', halt);
   layer.add(stop);
 }
 
@@ -283,7 +275,8 @@ function pairsChallenge(ctx: ChallengeCtx): void {
   const rows = Math.ceil(deck.length / cols);
   const info = text(scene, GAME_WIDTH / 2, ctx.top + 20, 'Hitta paren!', 36);
   layer.add(info);
-  const gapX = (GAME_WIDTH - 60 - cols * CARD_W) / (cols - 1 || 1);
+  const gapX = 18;
+  const startX = GAME_WIDTH / 2 - ((cols - 1) * (CARD_W + gapX)) / 2;
   const areaH = ctx.bottom - ctx.top - 80;
   const gapY = Math.min(24, (areaH - rows * CARD_H) / Math.max(1, rows - 1));
   const startY = ctx.top + 80 + (areaH - (rows * CARD_H + (rows - 1) * gapY)) / 2 + CARD_H / 2;
@@ -292,7 +285,7 @@ function pairsChallenge(ctx: ChallengeCtx): void {
   let wrong = 0;
   let busy = true;
   const cards = deck.map((icon, i) => {
-    const x = 30 + CARD_W / 2 + (i % cols) * (CARD_W + gapX);
+    const x = startX + (i % cols) * (CARD_W + gapX);
     const y = startY + Math.floor(i / cols) * (CARD_H + gapY);
     const c = scene.add.container(x, y);
     const back = scene.add.graphics();

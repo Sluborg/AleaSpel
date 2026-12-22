@@ -12,7 +12,6 @@ import {
   FACE_REGION,
   HEAD_CENTRE_Y,
   PALETTE,
-  itemRule,
   layerOfCategory,
   layerRegion,
   wardrobeItems,
@@ -22,6 +21,8 @@ import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occa
 import { isLockedClothing } from '../data/shop';
 import { SaveService, type Gymnast } from '../services/SaveService';
 
+import { putOn } from '../services/Dress';
+import { onTap } from '../ui/tap';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
 import { itemBounds } from '../ui/itemBounds';
 import { BaseScene } from './BaseScene';
@@ -91,6 +92,7 @@ export class WardrobeScene extends BaseScene {
     this.view.setMask(clip.createGeometryMask());
     this.events.once('shutdown', () => clip.destroy());
     this.renderPanel();
+    this.addBackButton('AvatarEditor');
   }
   private tabs() {
     const all = CATEGORY_TABS.flatMap((t) =>
@@ -191,7 +193,6 @@ export class WardrobeScene extends BaseScene {
         this.zoom ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : tall ? 407 : 394,
       );
     box(360, 61, 720, 122, paint(theme.blush), 0);
-    button(98, 63, 160, 91, 'Klar', () => this.scene.start('AvatarEditor'), true);
     text(360, 44, this.mode === 'face' ? 'Ansikte' : 'Garderob', 40);
     const subtitle = text(
       360,
@@ -439,7 +440,7 @@ export class WardrobeScene extends BaseScene {
       );
     }
     c.setSize(TILE, TILE).setInteractive({ useHandCursor: true });
-    c.on('pointerup', () => this.wear(item));
+    onTap(c, () => this.wear(item));
     return c;
   }
 
@@ -463,24 +464,7 @@ export class WardrobeScene extends BaseScene {
         return;
       }
       if (target[layer]?.item === item.id) return;
-      target[layer] =
-        item.tintable && this.lastTint !== undefined
-          ? { item: item.id, tint: this.lastTint }
-          : { item: item.id };
-      // Clipping rules: this item takes off what it excludes, and anything that excludes this
-      // layer comes off (a dress replaces tops, a top takes off the dress).
-      const rule = itemRule(item.id);
-      for (const l of rule?.excludes ?? []) delete lookTarget(g, this.occasion, l)[l];
-      for (const [l, w] of Object.entries(target)) {
-        if (l === layer) continue;
-        const other = itemRule(w.item);
-        if (
-          other?.excludes?.includes(layer) ||
-          rule?.excludesItem?.test(w.item) ||
-          other?.excludesItem?.test(item.id)
-        )
-          delete target[l];
-      }
+      putOn(target, item, this.lastTint);
     });
   }
 

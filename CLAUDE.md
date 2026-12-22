@@ -47,8 +47,9 @@ src/
                      clothing occasions; music (tunes as notes), sounds (effects))
   services/          SaveService, PetCare, Gesture (finger-pattern recognizer), Difficulty (levels),
                      House (exterior choices), Gifts (Fredagspaket), Sound (music and effects,
-                     made in code from data; use Sound.play(id), never audio files)
-  ui/                reusable UI (Button, GymnastView, NameInput, itemBounds, PetView, petSvg,
+                     made in code from data; use Sound.play(id), never audio files),
+                     Back (the phone's back button), Dress (clothing rules for a look)
+  ui/                reusable UI (Button, Panel (pop-ups), tap (onTap), toast, gameCards, GymnastView, NameInput, itemBounds, PetView, petSvg,
                      ScrollList, art helpers, furnitureView)
 public/
   assets/manifest.json   asset list, read by Preload and /preview
@@ -87,6 +88,8 @@ research/              interviews with Alea, reference-game research
   gymnasts; each scene loads what it draws (`SCENE_ART`, derived from data), and the rest is
   prefetched in the background once the menu is up. A new scene or a new texture key in a scene
   needs its row there; art a modal opens later goes through `ensureArt`.
+- **Controls.** One behaviour everywhere: `docs/design-system.md`, "One behaviour everywhere"
+  (taps, pop-ups, back, words). Use the shared helpers, never a bare `pointerup` or a new pop-up.
 - **Save schema.** Changing `SaveData` means: bump `SAVE_VERSION`, add a migration in
   `MIGRATIONS[oldVersion]`. Never break existing saves.
 
