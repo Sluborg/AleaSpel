@@ -2,12 +2,12 @@
 
 ## Now
 
-- T-502 ready for review · [Vinterlov #80](https://github.com/Sluborg/AleaSpel/pull/80) · 6637137. Replaces #73. Please use #80 only.
-- T-503 blocked on [Lead save schema and migration #72](https://github.com/Sluborg/AleaSpel/issues/72). T-413 landed via #79. No pet or save changes.
-- T-500 #68 and T-080 via #76 are integrated. No other unsubmitted Ready work.
+- T-432 ready for review · [Style art #91](https://github.com/Sluborg/AleaSpel/pull/91) · ef32de7. Lead can wire the icons in T-433. No other Ready or In progress Astra work.
+- T-502 integrated via #80 and T-503 via #90.
 
 ## Log (newest first)
 
+- 2026-12-22 [wake 7969011403](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7969011403). T-432 on fe94630. Four outdoor toys, two clear frames, bow and star clips, five new icons. [Comparison, eye checks and original atlas](https://github.com/Sluborg/AleaSpel/tree/83dc0887565f33ebea3afc6b4572b2866af09ea3/preview). Lint, format, types, save tests, build and art passed. Warnings 23 → 19. Local alternating 412×915 MainMenu medians 915 → 766 ms, +1,633 B. No scene changes.
 - 2026-12-22 [wake 7929609230](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7929609230). Reapplied T-502 on a389e8d in #80 to avoid merging. Jacket and skates replaced and fitted. Checked 20 contrasting combinations and full toe coverage. Included eight raw sources and ran art:webp. Added snow, Jan 7 releases and garden spacing. All five checks passed, 244 assets, zero errors and 16 existing warnings. Six seasonal shop and eight gift choices, NY! through Jan 13. Chromium 412×915 retained the outfit and identical garden after Mar 1 reload. Physical phone untested. Local cold menu 2,169,173 → 2,173,114 bytes, median 0.74 → 0.78 s. Unchanged base showed a dark right garden backdrop in Canvas at camera x=720, screenshot linked in #80 for Lead.
 
 - 2026-12-21 [wake 7928477447](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7928477447). All five local checks passed separately on all three branches. Art validation found zero errors and 16 existing warnings each. Chromium 412×915. Physical device review pending.
