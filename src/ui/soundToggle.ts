@@ -3,6 +3,7 @@ import { MIN_TOUCH } from '../config';
 import { Sound } from '../services/Sound';
 import { paint } from './Button';
 import theme from './theme.json';
+import { onTap } from './tap';
 
 // A small round loudspeaker button: tap to switch all sound on or off.
 export function soundToggle(scene: Phaser.Scene, x: number, y: number) {
@@ -24,7 +25,7 @@ export function soundToggle(scene: Phaser.Scene, x: number, y: number) {
     .container(x, y, [g])
     .setSize(MIN_TOUCH, MIN_TOUCH)
     .setInteractive({ useHandCursor: true });
-  button.on('pointerup', () => {
+  onTap(button, () => {
     Sound.setEnabled(!Sound.enabled);
     draw();
   });

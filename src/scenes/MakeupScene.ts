@@ -3,9 +3,10 @@ import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, lookTarget, outfitFor } from '../data/occasions';
-import { BASE_BODY_ID, DEFAULT_TINT, drawOrder, FACE_REGION } from '../data/wardrobe';
+import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, visibleBox } from '../ui/art';
+import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
 import { createButton, paint } from '../ui/Button';
 import { BaseScene } from './BaseScene';
@@ -150,18 +151,14 @@ export class MakeupScene extends BaseScene {
       this.faceImages.push(image);
       return image;
     };
-    if (this.textures.exists(BASE_BODY_ID)) at(BASE_BODY_ID);
-    const worn = Object.entries(outfit).filter(
-      ([l, w]) => !this.layers.has(l) && this.textures.exists(w.item),
-    );
-    const all: [string, WornItem | Layer][] = [...worn, ...this.layers.entries()];
-    all.sort(([a, wa], [b, wb]) => drawOrder(a, wa.item) - drawOrder(b, wb.item));
-    for (const [layer, w] of all) {
-      const img = at(this.layers.has(layer) ? this.softArt(w.item) : w.item);
-      if (w.tint !== undefined) wornTint(img, w.tint);
-      if (this.layers.has(layer)) {
-        img.setAlpha((w as Layer).amount);
-        this.images.set(layer, img);
+    const all = { ...outfit, ...Object.fromEntries(this.layers) };
+    for (const d of drawnLayers(all, (id) => this.textures.exists(id))) {
+      const layer = this.layers.get(d.layer);
+      const img = at(layer ? this.softArt(d.key) : d.key);
+      if (d.tint !== undefined) wornTint(img, d.tint);
+      if (layer) {
+        img.setAlpha(layer.amount);
+        this.images.set(d.layer, img);
       }
     }
   }
@@ -284,7 +281,7 @@ export class MakeupScene extends BaseScene {
         const hit = this.add
           .zone(x, y, VARIANT_W, theme.touch)
           .setInteractive({ useHandCursor: true });
-        hit.on('pointerup', () => this.setVariant(id));
+        onTap(hit, () => this.setVariant(id));
         ui.add([tile, pic, hit]);
       });
     }
@@ -324,14 +321,12 @@ export class MakeupScene extends BaseScene {
             color: chosen ? theme.white : theme.plum,
           })
           .setOrigin(0.5);
-        const hit = this.add
-          .zone(x, 752, theme.touch, theme.touch)
-          .setInteractive()
-          .on('pointerup', () => {
-            if (chosen) return;
-            this.undo.push({ layer, before: { ...cur } });
-            this.apply(layer, { ...cur, amount });
-          });
+        const hit = this.add.zone(x, 752, theme.touch, theme.touch).setInteractive();
+        onTap(hit, () => {
+          if (chosen) return;
+          this.undo.push({ layer, before: { ...cur } });
+          this.apply(layer, { ...cur, amount });
+        });
         ui.add([disc, label, hit]);
       }
     }
@@ -340,11 +335,9 @@ export class MakeupScene extends BaseScene {
     COLOURS.slice(this.colourPage * swatches, (this.colourPage + 1) * swatches).forEach((c, i) => {
       const x = 70 + i * 114;
       const dot = this.add.circle(x, rowY, 34, c);
-      if (cur?.tint === c) dot.setStrokeStyle(6, paint(theme.white));
-      const hit = this.add
-        .zone(x, rowY, theme.touch, theme.touch)
-        .setInteractive()
-        .on('pointerup', () => this.setColour(c));
+      if (cur?.tint === c) dot.setStrokeStyle(6, paint(theme.plum));
+      const hit = this.add.zone(x, rowY, theme.touch, theme.touch).setInteractive();
+      onTap(hit, () => this.setColour(c));
       ui.add([dot, hit]);
     });
     if (COLOURS.length > swatches)
