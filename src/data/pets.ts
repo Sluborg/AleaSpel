@@ -104,3 +104,36 @@ export const PET_COLORS: number[] = [
 export function petSpecies(id: string): PetSpecies {
   return PET_SPECIES.find((s) => s.id === id) ?? PET_SPECIES[0];
 }
+
+// An absent choice is the original v15 appearance.
+export const PET_PATTERNS = [
+  { id: 'spots', name: 'Fläckar' },
+  { id: 'stripes', name: 'Ränder' },
+  { id: 'tabby', name: 'Tabby' },
+] as const;
+export const PET_ACCESSORIES = [
+  { id: 'bow', name: 'Rosett' },
+  { id: 'collar', name: 'Halsband' },
+  { id: 'blanket', name: 'Täcke' },
+] as const;
+
+export interface PetLook {
+  pattern?: string;
+  accessory?: string;
+}
+
+// Coordinates in a 256-square view of the registered art. Face and chest
+// centres differ on the turned pony. Place the bow beside the ear.
+export interface PetFit {
+  forehead: [number, number];
+  neck: [number, number, number];
+  bow: [number, number];
+}
+export const PET_FITS: Record<string, PetFit> = {
+  cat: { forehead: [133, 35], neck: [133, 137, 45], bow: [83, 46] },
+  dog: { forehead: [137, 21], neck: [135, 119, 46], bow: [83, 37] },
+  rabbit: { forehead: [128, 59], neck: [128, 149, 39], bow: [98, 53] },
+  guinea: { forehead: [128, 26], neck: [128, 151, 73], bow: [75, 56] },
+  hamster: { forehead: [131, 38], neck: [131, 149, 67], bow: [80, 51] },
+  pony: { forehead: [111, 24], neck: [113, 107, 30], bow: [76, 34] },
+};
