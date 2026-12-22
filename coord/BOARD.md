@@ -56,8 +56,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-422 | Lead   | Rooms and Butiken: tap shows what she can do, try on first  | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-430 | Lead   | Hairstyles: 14 styles in 24 colours (#87)                   | Done (#89)   | -            | `lead/T-430-hair`            |
 | T-431 | Motion | Clothes in moves: no loose bits, skirts stay skirts         | Ready        | -            | `motion/T-431-clothes-moves` |
-| T-432 | Astra  | Repaint the few items that break the style, new small icons | Ready        | -            | `astra/T-432-style-art`      |
-| T-433 | Lead   | One look on every screen: light cards, own icons, whole rooms | In progress  | -            | `lead/T-433-one-look`        |
+| T-432 | Astra  | Repaint the few items that break the style, new small icons | Done (#91)   | -            | `astra/T-432-style-art`      |
+| T-433 | Lead   | One look on every screen: light cards, own icons, whole rooms | Done (#92)   | -            | `lead/T-433-one-look`        |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
