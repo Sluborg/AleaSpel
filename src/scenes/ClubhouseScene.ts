@@ -138,7 +138,7 @@ export class ClubhouseScene extends RoomScene {
     party.add(dark);
     CONFETTI.forEach((c, i) => {
       const spot = this.add.image(120 + i * 120, 500, this.spotlight()).setTint(c);
-      spot.setDisplaySize(400, 260).setAlpha(0.75).setBlendMode('ADD');
+      spot.setDisplaySize(400, 260).setAlpha(0.4).setBlendMode('ADD');
       party.add(spot);
       this.tweens.add({
         targets: spot,

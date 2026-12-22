@@ -213,6 +213,7 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
     const y = centerY + (i < 2 ? -1 : 1) * (PAD / 2 + 12);
     const pad = scene.add
       .rectangle(x, y, PAD, PAD, p.color)
+      .setRounded(36)
       .setStrokeStyle(8, 0xffffff)
       .setAlpha(DIM);
     pad.setInteractive({ useHandCursor: true });
