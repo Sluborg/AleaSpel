@@ -1,7 +1,14 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { PET_FOODS, PET_GAMES, type PetFood, type PetGame } from '../data/petActivities';
-import { PET_COLORS, PET_SPECIES, petSpecies } from '../data/pets';
+import {
+  PET_PATTERNS,
+  PET_ACCESSORIES,
+  type PetLook,
+  PET_COLORS,
+  PET_SPECIES,
+  petSpecies,
+} from '../data/pets';
 import { ensureArt, petArt } from '../services/AssetStream';
 import { applyDecay, care, react, rollTraits, wish } from '../services/PetCare';
 import { SaveService, type Pet, type PetNeeds } from '../services/SaveService';
@@ -123,7 +130,7 @@ export class PetsScene extends BaseScene {
       return;
     }
 
-    this.pet = new PetView(this, PET_X, PET_Y, PET_SIZE, pet.species, pet.color);
+    this.pet = new PetView(this, PET_X, PET_Y, PET_SIZE, pet.species, pet.color, pet);
     this.pet.setInteractive({ useHandCursor: true });
     onTap(this.pet, () => this.onPetTap());
     this.layer.add(this.pet);
@@ -142,13 +149,21 @@ export class PetsScene extends BaseScene {
       );
     }
 
-    const name = this.text(GAME_WIDTH / 2, 865, `${pet.name} ✎`, 48, COLORS.text);
+    const name = this.text(255, 858, `${pet.name} ✎`, 48, COLORS.text);
+    name.setScale(Math.min(1, 418 / name.width));
     onTap(name.setInteractive({ useHandCursor: true }), () =>
       openNameInput(this, pet.name, (n) => this.save(() => (pet.name = n), true), {
         title: 'Vad heter djuret?',
       }),
     );
     this.layer.add(name);
+    this.layer.add(
+      createButton(this, 578, 855, 'Stil', () => this.editLook(pet.species, pet), {
+        width: 186,
+        fontSize: 34,
+        tone: 'light',
+      }),
+    );
 
     NEEDS.forEach((need, i) => {
       const x = 130 + i * 230;
@@ -518,35 +533,99 @@ export class PetsScene extends BaseScene {
       const hit = this.add.zone(x, y + 5, 184, 250).setInteractive({ useHandCursor: true });
       onTap(hit, () => {
         modal.close();
-        this.pickColor(sp.id);
+        this.editLook(sp.id);
       });
       modal.add(tile, view, label, hit);
     });
   }
 
-  private pickColor(species: string): void {
-    const modal = openPanel(this, 'Välj färg', { bottom: 1150 });
-    let color = PET_COLORS[1];
-    const view = new PetView(this, GAME_WIDTH / 2, 480, 400, species, color);
-    modal.add(view);
-    PET_COLORS.forEach((c, i) => {
-      const x = GAME_WIDTH / 2 + ((i % 4) - 1.5) * 130;
-      const y = 780 + Math.floor(i / 4) * 120;
-      const dot = this.add
-        .circle(x, y, 46, c)
-        .setStrokeStyle(4, 0xffffff)
-        .setInteractive({ useHandCursor: true });
-      onTap(dot, () => {
-        color = c;
-        view.setColor(c);
+  // Colour, pattern and accessory on one card, for a new pet and for one she has. Nothing is changed
+  // until Klar.
+  private editLook(species: string, pet?: Pet): void {
+    const modal = openPanel(this, 'Välj stil');
+    const glow = this.add.graphics();
+    glow.fillStyle(0xffffff, 0.55).fillCircle(360, 442, 178);
+    glow.fillStyle(paint(theme.line)).fillEllipse(360, 604, 250, 30);
+    let color = pet?.color ?? PET_COLORS[1];
+    const draft: PetLook = {};
+    if (pet?.pattern) draft.pattern = pet.pattern;
+    if (pet?.accessory) draft.accessory = pet.accessory;
+    let tab: 'color' | 'pattern' | 'accessory' = 'color';
+    const choices = this.add.container(0, 0);
+    modal.add(glow, choices);
+    const draw = () => {
+      choices.removeAll(true);
+      choices.add(new PetView(this, 360, 430, 370, species, color, draft));
+      const tabs = [
+        ['color', 'Färg'],
+        ['pattern', 'Mönster'],
+        ['accessory', 'Pynt'],
+      ] as const;
+      tabs.forEach(([id, label], i) => {
+        const pick = () => {
+          tab = id;
+          draw();
+        };
+        choices.add(
+          createButton(this, 158 + i * 202, 690, label, pick, {
+            width: 192,
+            fontSize: 32,
+            tone: tab === id ? 'main' : 'light',
+          }),
+        );
       });
-      modal.add(dot);
-    });
+      const tile = (x: number, y: number, h: number, selected: boolean, choose: () => void) => {
+        const bg = this.add.graphics();
+        bg.fillStyle(paint(theme.paper)).fillRoundedRect(x - 70, y - h / 2, 140, h, 24);
+        if (selected)
+          bg.lineStyle(6, paint(theme.berry)).strokeRoundedRect(x - 70, y - h / 2, 140, h, 24);
+        const hit = this.add.zone(x, y, 148, h + 8).setInteractive({ useHandCursor: true });
+        choices.add([bg, onTap(hit, choose)]);
+      };
+      if (tab === 'color') {
+        PET_COLORS.forEach((c, i) => {
+          const x = 132 + (i % 4) * 152;
+          const y = 820 + Math.floor(i / 4) * 124;
+          tile(x, y, 112, c === color, () => {
+            color = c;
+            draw();
+          });
+          choices.add(this.add.circle(x, y, 40, c).setStrokeStyle(3, paint(theme.line)));
+        });
+      } else {
+        const key = tab;
+        const rows = key === 'pattern' ? PET_PATTERNS : PET_ACCESSORIES;
+        const clear = { id: undefined, name: key === 'pattern' ? 'Enfärgad' : 'Inget' };
+        [clear, ...rows].forEach(({ id, name }, i) => {
+          const x = 132 + i * 152;
+          tile(x, 882, 236, draft[key] === id, () => {
+            if (id) draft[key] = id;
+            else delete draft[key];
+            draw();
+          });
+          choices.add([
+            new PetView(this, x, 850, 142, species, color, { ...draft, [key]: id }),
+            this.text(x, 964, name, 26, theme.plum),
+          ]);
+        });
+      }
+    };
+    draw();
     modal.add(
-      createButton(this, GAME_WIDTH / 2, 1050, 'Klar', () => {
-        modal.close();
-        const sp = petSpecies(species);
+      createButton(this, GAME_WIDTH / 2, 1112, 'Klar', () => {
+        if (pet) {
+          modal.close();
+          this.save(() => {
+            pet.color = color;
+            delete pet.pattern;
+            delete pet.accessory;
+            Object.assign(pet, draft);
+          }, true);
+          return;
+        }
+        // The card stays under the name pop-up: closing that one brings her back to the look.
         const adopt = (name: string) => {
+          modal.close();
           const now = Date.now();
           this.save(() => {
             const pets = SaveService.get().pets;
@@ -555,6 +634,7 @@ export class PetsScene extends BaseScene {
               name,
               species,
               color,
+              ...draft,
               needs: { food: 70, clean: 70, fun: 70 },
               updatedAt: now,
               traits: rollTraits(species),
@@ -563,10 +643,10 @@ export class PetsScene extends BaseScene {
             this.index = pets.length - 1;
           }, true);
           this.sparkle(PET_X, PET_Y - 120, '❤', 6);
-          const pet = this.current();
-          if (pet) this.voice(pet);
+          const added = this.current();
+          if (added) this.voice(added);
         };
-        openNameInput(this, sp.defaultName, adopt, {
+        openNameInput(this, petSpecies(species).defaultName, adopt, {
           title: 'Vad heter djuret?',
         });
       }),
