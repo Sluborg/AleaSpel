@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { missingAssets, queueAssets } from '../services/AssetStream';
+import { Sound } from '../services/Sound';
 import { createButton } from '../ui/Button';
 import { paint } from '../ui/Button';
 import { dusk } from '../ui/dusk';
 import { fitCamera } from '../ui/fit';
+import { soundToggle } from '../ui/soundToggle';
 import theme from '../ui/theme.json';
 
 const NO_ART_WAIT = new Set(['MainMenu', 'AvatarEditor']);
@@ -22,7 +24,12 @@ export abstract class BaseScene extends Phaser.Scene {
   // Runs on every start, before preload and create: centre the design area on tall screens.
   init(): void {
     fitCamera(this);
-    if (this.scene.key === 'MainMenu') return;
+    Sound.enter(this);
+    this.input.on('gameobjectup', () => Sound.tap());
+    if (this.scene.key === 'MainMenu') {
+      this.events.once(Phaser.Scenes.Events.CREATE, () => soundToggle(this, 654, 186));
+      return;
+    }
     const evening = dusk(this);
     if (!EVENING.has(this.scene.key))
       this.events.once(Phaser.Scenes.Events.CREATE, () => evening?.destroy());

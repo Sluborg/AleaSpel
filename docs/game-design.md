@@ -310,6 +310,7 @@ PlacedItem { uid, defId, x, y, flip, colour? }
 ## 12. Open questions
 
 - Art style and asset source (decided in a separate discussion).
-- Sound and music: wanted from the start or later?
+- Sound and music: first version in the game (made in code, `src/data/music.ts` and
+  `src/data/sounds.ts`, on/off on the main menu). Does Alea like the tunes?
 - Names: does Alea want to name the game something else than AleaSpel?
 - How many gymnasts in the team UI by default (3 suggested)?

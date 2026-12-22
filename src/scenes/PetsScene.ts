@@ -11,6 +11,8 @@ import { artImage, hasArt, iconOrEmoji } from '../ui/art';
 import { PetView } from '../ui/PetView';
 import { BaseScene } from './BaseScene';
 import { PET_GAME_RUNNERS } from './pets/petGames';
+import { SOUNDS, type SoundId } from '../data/sounds';
+import { Sound } from '../services/Sound';
 
 const PET_X = GAME_WIDTH / 2;
 const PET_Y = 540;
@@ -245,8 +247,14 @@ export class PetsScene extends BaseScene {
   private onPetTap(): void {
     const pet = this.current();
     if (!pet || this.mode !== 'idle' || this.busy) return;
+    this.voice(pet);
     void this.pet?.reactToCare('pet');
     this.save(() => care(pet, 'fun', 4));
+  }
+
+  // Its own sound (a row in data/sounds.ts with the species' id), else a sparkle.
+  private voice(pet: Pet): void {
+    Sound.play(pet.species in SOUNDS ? (pet.species as SoundId) : 'sparkle');
   }
 
   private feed(food: PetFood): void {
@@ -271,6 +279,7 @@ export class PetsScene extends BaseScene {
     const liking = react(pet, food.id);
     const r = REACTIONS[liking];
     this.time.delayedCall(300, () => {
+      Sound.play('munch');
       void this.pet?.reactToCare('feed').then(() => {
         if (!this.scene.isActive()) return;
         this.say(FOOD_TEXT[liking]);
@@ -311,6 +320,7 @@ export class PetsScene extends BaseScene {
       last = new Phaser.Math.Vector2(p.x, p.worldY);
       if (dist > 60) {
         dist = 0;
+        Sound.play('brush');
         this.sparkle(p.x, p.worldY, '✨', 1);
         void this.pet?.reactToCare('brush', { interrupt: false });
         SaveService.update(() => care(pet, 'clean', 4));
@@ -318,6 +328,7 @@ export class PetsScene extends BaseScene {
           void this.pet?.reactToCare('pet');
           this.sparkle(PET_X, PET_Y - 120, '❤', 5);
           this.say('Så fin!');
+          Sound.play('sparkle');
           this.time.delayedCall(700, () => this.backToIdle());
         }
       }
@@ -346,6 +357,7 @@ export class PetsScene extends BaseScene {
       ended = true;
       const liking = react(pet, game.id);
       const r = REACTIONS[liking];
+      Sound.play(liking === 1 ? 'star3' : 'star1');
       void this.pet?.reactToGame(game.id);
       this.say(r.text);
       this.sparkle(PET_X, PET_Y - 120, r.symbol, liking === 1 ? 6 : 3);
@@ -583,6 +595,8 @@ export class PetsScene extends BaseScene {
             this.index = pets.length - 1;
           }, true);
           this.sparkle(PET_X, PET_Y - 120, '❤', 6);
+          const pet = this.current();
+          if (pet) this.voice(pet);
         };
         openNameInput(this, sp.defaultName, adopt, {
           title: 'Vad heter djuret?',

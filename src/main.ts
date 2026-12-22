@@ -25,6 +25,8 @@ import { BeamScene } from './scenes/minigames/BeamScene';
 import { TrampolineScene } from './scenes/minigames/TrampolineScene';
 import { VaultScene } from './scenes/minigames/VaultScene';
 import { PreloadScene } from './scenes/PreloadScene';
+import { TUNES } from './data/music';
+import { renderTune, Sound } from './services/Sound';
 import { fitCamera } from './ui/fit';
 
 // Auto-update: a new deploy is picked up and the page reloads with it.
@@ -88,7 +90,7 @@ const game = new Phaser.Game({
 // Test hook: with ?debug in the URL the game object is reachable from the browser console and
 // from the headless test runner. Never used by game code.
 if (new URLSearchParams(location.search).has('debug')) {
-  (window as unknown as { __game: Phaser.Game }).__game = game;
+  Object.assign(window, { __game: game, __sound: { Sound, renderTune, TUNES } });
 }
 
 // Follow the screen: rotation, a split screen or the browser bar changing the height.

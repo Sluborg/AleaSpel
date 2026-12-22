@@ -16,6 +16,7 @@ import { applyHue, artImage, clothesPicture, hasArt, medalLabel } from '../ui/ar
 import { createButton } from '../ui/Button';
 import { ScrollList } from '../ui/ScrollList';
 import { BaseScene } from './BaseScene';
+import { Sound } from '../services/Sound';
 
 const COLS = 3;
 const TILE_W = 212;
@@ -286,6 +287,7 @@ export class ShopScene extends BaseScene {
       if (def) d.furniture.push({ uid: newUid(), def: def.id, x: 0, y: 0, stored: true });
       else d.owned.push(item.id);
     });
+    Sound.play('buy');
     this.build();
     const t = this.add
       .text(
