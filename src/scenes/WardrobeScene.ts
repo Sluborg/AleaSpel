@@ -96,7 +96,8 @@ export class WardrobeScene extends BaseScene {
     this.pagesByTab.clear();
     const first = this.tabs()[0];
     this.tab = first?.label ?? '';
-    this.zoom = this.mode === 'face' || first?.categories[0] === 'shoes';
+    // Starts on the whole of her; Zooma shows the feet.
+    this.zoom = this.mode === 'face';
     this.add.ellipse(360, 489, 620, 724, 0xfffbfd);
     this.add.ellipse(360, 676, 229, 24, 0xd3a4ca, 0.36);
     this.view = new GymnastView(this, 360, 394, 640, this.gymnast, this.occasion);
