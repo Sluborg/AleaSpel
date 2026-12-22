@@ -3,6 +3,7 @@ import { equipment } from '../../ui/apparatus';
 import { backdrop } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { Sound } from '../../services/Sound';
 
 const MAT_Y = 1010;
 const GYMNAST_H = 360;
@@ -72,6 +73,7 @@ export class TrampolineScene extends PatternGameScene {
   }
 
   private jump(): void {
+    Sound.play('boing');
     const scale = this.view.scaleX;
     this.tweens.add({
       targets: this.view,
@@ -93,6 +95,7 @@ export class TrampolineScene extends PatternGameScene {
 
   // The bed gives a little when she lands.
   private bounce(): void {
+    Sound.play('thud');
     if (!this.bed) return;
     const s = this.bed.scaleX;
     this.bed.setScale(s);

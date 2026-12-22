@@ -5,6 +5,7 @@ import { FURNITURE } from '../data/furniture';
 import type { ShopItem } from '../data/shop';
 import { ensureArt } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
+import { Sound } from '../services/Sound';
 import { applyHue, artImage, backdrop, clothesPicture, hasArt, medalLabel } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { furnitureArtKey } from '../ui/furnitureView';
@@ -109,6 +110,7 @@ export class GiftScene extends BaseScene {
   private tapBox(): void {
     if (!this.box || this.taps >= TAPS_TO_OPEN) return;
     this.taps++;
+    Sound.play('shake');
     this.tweens.add({
       targets: this.box,
       angle: { from: -8 * this.taps, to: 8 * this.taps },
@@ -165,6 +167,7 @@ export class GiftScene extends BaseScene {
         duration: 500,
         ease: 'Back.in',
       });
+    Sound.play('gift');
     this.confetti();
     const c = this.add.container(GAME_WIDTH / 2, BOX_Y - 230).setDepth(10);
     const glow = this.add.circle(0, 0, 170, 0xffffff, 0.35);

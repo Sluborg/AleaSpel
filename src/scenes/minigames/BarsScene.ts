@@ -4,6 +4,7 @@ import { bars, equipment } from '../../ui/apparatus';
 import { backdrop } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { Sound } from '../../services/Sound';
 
 const BAR_X = GAME_WIDTH / 2;
 // Lowered so 180 deg handstand, giant swing top, and release flight stay completely below the
@@ -117,6 +118,7 @@ export class BarsScene extends PatternGameScene {
       });
       return;
     }
+    Sound.play('whoosh');
     const last = this.round === this.def.rounds;
     if (last) {
       // Dismount: one giant swing around the grip, let go and land on the mat.

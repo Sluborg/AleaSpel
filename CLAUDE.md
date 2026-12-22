@@ -44,9 +44,10 @@ src/
                      BaseScene (title, back button), PlaceholderScene (empty scenes)
   data/              game content as data (menu, furniture, wardrobe, pets, pet games/foods,
                      minigames: shapes, moves, games; competition rivals; gym equipment; shop;
-                     clothing occasions)
+                     clothing occasions; music (tunes as notes), sounds (effects))
   services/          SaveService, PetCare, Gesture (finger-pattern recognizer), Difficulty (levels),
-                     House (exterior choices), Gifts (Fredagspaket)
+                     House (exterior choices), Gifts (Fredagspaket), Sound (music and effects,
+                     made in code from data; use Sound.play(id), never audio files)
   ui/                reusable UI (Button, GymnastView, NameInput, itemBounds, PetView, petSvg,
                      ScrollList, art helpers, furnitureView)
 public/

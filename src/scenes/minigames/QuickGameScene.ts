@@ -7,6 +7,7 @@ import { createButton } from '../../ui/Button';
 import { GymnastView } from '../../ui/GymnastView';
 import { adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
+import { Sound } from '../../services/Sound';
 
 export const PLAY_TOP = 250; // the round's play area, between the header and the gymnast
 export const PLAY_BOTTOM = 1030;
@@ -121,6 +122,7 @@ export abstract class QuickGameScene extends BaseScene {
     const got = Phaser.Math.Clamp(Math.round(stars), 0, 3);
     this.total += got;
     this.score.setText(`⭐ ${this.total}`);
+    Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[got]);
     const pop = this.text(
       GAME_WIDTH / 2,
       640,
@@ -162,6 +164,7 @@ export abstract class QuickGameScene extends BaseScene {
         );
       });
     }
+    Sound.play(record ? 'win' : 'done');
     void this.view.play(record ? 'victory' : 'bow');
     const panel = this.add.container(0, 0).setDepth(300);
     const bg = this.add.graphics();

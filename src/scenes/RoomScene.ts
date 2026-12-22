@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BLEED, COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Position } from '../services/SaveService';
+import { Sound } from '../services/Sound';
 import { applyHue, artImage, type VisibleBox } from '../ui/art';
 import theme from '../ui/theme.json';
 import { paint, createButton } from '../ui/Button';
@@ -236,6 +237,7 @@ export abstract class RoomScene extends BaseScene {
         }
         return;
       }
+      Sound.play('place');
       // Manual depth survives moves until Auto is chosen.
       this.sortByDepth();
       const pos = { x: Math.round(obj.x), y: Math.round(obj.y) };
@@ -496,6 +498,7 @@ export abstract class RoomScene extends BaseScene {
   private react(obj: Phaser.GameObjects.Container): void {
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
     if (!def?.reaction) return;
+    Sound.play('sparkle');
     this.tweens.add({
       targets: obj,
       scaleX: 1.08,
@@ -610,6 +613,7 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private store(obj: Phaser.GameObjects.Container): void {
+    Sound.play('store');
     const id = obj.getData('id') as string;
     this.saveFurniture(id.slice(5), (f) => {
       f.stored = true;
@@ -741,6 +745,7 @@ export abstract class RoomScene extends BaseScene {
 
   // Take a piece out of the Förråd and put it on the floor in the middle of the view.
   private unstore(uid: string, def: FurnitureDef): void {
+    Sound.play('lift');
     const b = this.bounds();
     const { width, height } = furnitureSize(this, def);
     const x = Phaser.Math.Clamp(

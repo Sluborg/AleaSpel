@@ -3,6 +3,7 @@ import { equipment } from '../../ui/apparatus';
 import { backdrop } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { Sound } from '../../services/Sound';
 
 const FLOOR_Y = 1010;
 const GYMNAST_H = 300;
@@ -87,6 +88,7 @@ export class VaultScene extends PatternGameScene {
   }
 
   private fly(): void {
+    Sound.play('boing');
     const s = this.view.scaleX;
     this.tweens.add({ targets: this.view, x: LAND_X, duration: FLIGHT_MS, ease: 'Linear' });
     this.tweens.add({
@@ -136,6 +138,7 @@ export class VaultScene extends PatternGameScene {
 
   // Stuck landing on a good pattern, a stumble on a poor one.
   private land(): void {
+    Sound.play('thud');
     if (this.gotStars >= 2) {
       this.tweens.add({
         targets: this.view,
