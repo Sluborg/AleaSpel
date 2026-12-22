@@ -1,6 +1,7 @@
-import { BLEED, FONT } from '../config';
+import { BLEED } from '../config';
 import { SaveService } from '../services/SaveService';
 import { artImage, backdrop } from '../ui/art';
+import { iconText } from '../ui/IconText';
 import { GymnastView } from '../ui/GymnastView';
 import { introCard, resultCard } from '../ui/gameCards';
 import { BaseScene } from './BaseScene';
@@ -13,21 +14,10 @@ export class SkyScene extends BaseScene {
   }
   create() {
     backdrop(this, 'bg_trampoline_field');
-    this.add.rectangle(360, 640, 720, 1280 + 2 * BLEED, 0x372752, 0.17);
     this.addBackButton();
-    const text = (x: number, y: number, msg: string, size = 36) =>
-      this.add
-        .text(x, y, msg, {
-          fontFamily: FONT,
-          fontSize: size + 'px',
-          fontStyle: 'bold',
-          align: 'center',
-          color: '#462964',
-          stroke: '#ffffff',
-          strokeThickness: 8,
-        })
-        .setOrigin(0.5);
-    this.addPillTitle('Stjärnhopp', 360, 79, 400);
+    const text = (x: number, y: number, msg: string, size = 32) =>
+      iconText(this, x, y, msg, { size, pill: true });
+    this.addTitle('Stjärnhopp');
     const best = SaveService.get().skyBest ?? 0;
     const info = text(360, 163, 'Rekord  ' + best + ' / 5');
     artImage(this, 360, 956, 'equip_trampoline', 520, 303);

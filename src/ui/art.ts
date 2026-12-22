@@ -25,6 +25,10 @@ export function backdrop(
   area?: { left: number; top: number; right: number; bottom: number },
 ): boolean {
   if (!hasArt(scene, key)) return false;
+  if (COVER.has(key)) {
+    cover(scene, key);
+    return true;
+  }
   const width = area ? area.right + area.left : GAME_WIDTH;
   for (let i = 0; i * GAME_WIDTH < width; i++) {
     const img = scene.add
@@ -42,10 +46,22 @@ export function backdrop(
   return true;
 }
 
+// Paintings with things all the way down to their lower edge (a mirror would double them): they
+// grow to fill a tall screen instead, and lose a little at the sides.
+const COVER = new Set(['bg_welcome']);
+function cover(scene: Phaser.Scene, key: string): void {
+  const img = scene.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, key).setDepth(-100000);
+  const fill = () =>
+    img.setScale(Math.max(GAME_WIDTH / img.width, scene.scale.height / img.height));
+  fill();
+  scene.scale.on('resize', fill);
+  img.once('destroy', () => scene.scale.off('resize', fill));
+}
+
 // Past the painting's edge: mirrored, so the seam always matches (sky, clouds, floor). Under a
 // ceiling (CEILINGS) a mirror would hang lamps and windows upside down, so there the first rows
 // are drawn out upwards instead: wallpaper stripes and beams simply go on.
-const CEILINGS = new Set(['bg_house_room', 'bg_gym_hall', 'bg_clubhouse_room', 'bg_welcome']);
+const CEILINGS = new Set(['bg_house_room', 'bg_gym_hall', 'bg_clubhouse_room', 'bg_shop']);
 const CEILING_ROWS = 3;
 function edge(scene: Phaser.Scene, key: string, i: number, side: 'top' | 'bottom'): void {
   const img = scene.add.image(i * GAME_WIDTH, side === 'top' ? 0 : GAME_HEIGHT, key);

@@ -2,27 +2,16 @@ import Phaser from 'phaser';
 import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { missingAssets, queueAssets } from '../services/AssetStream';
 import { armBack, type CanGoBack } from '../services/Back';
+import { SaveService } from '../services/SaveService';
 import { Sound } from '../services/Sound';
 import { createButton } from '../ui/Button';
-import { paint } from '../ui/Button';
 import { dusk } from '../ui/dusk';
 import { fitCamera } from '../ui/fit';
+import { iconText, type IconText } from '../ui/IconText';
 import { dismissTopPanel } from '../ui/Panel';
 import { soundToggle } from '../ui/soundToggle';
 import { isTap } from '../ui/tap';
-import theme from '../ui/theme.json';
 
-const NO_ART_WAIT = new Set(['MainMenu', 'AvatarEditor']);
-// Scenes without a painting of their own play in front of the evening meadow. Every other scene
-// shows it only while its art loads.
-const EVENING = new Set([
-  'AvatarEditor',
-  'MinigameHub',
-  'TeamCompetition',
-  'Shop',
-  'Pets',
-  'MoveLab',
-]);
 // Registry key: the place she came from when she entered a scene from somewhere else than the menu.
 const cameFrom = (key: string) => `from.${key}`;
 
@@ -46,13 +35,13 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     this.events.once(Phaser.Scenes.Events.CREATE, () =>
       this.cameras.main.fadeIn(180, 0x47, 0x32, 0x61),
     );
+    // The evening meadow shows only while the scene's own art loads.
     const evening = dusk(this);
-    if (!EVENING.has(this.scene.key))
-      this.events.once(Phaser.Scenes.Events.CREATE, () => evening?.destroy());
+    this.events.once(Phaser.Scenes.Events.CREATE, () => evening?.destroy());
   }
 
   preload(): void {
-    if (NO_ART_WAIT.has(this.scene.key)) return;
+    if (this.scene.key === 'MainMenu') return;
     const missing = missingAssets(this);
     if (!missing.length) return;
     const label = this.add
@@ -70,36 +59,24 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     });
     queueAssets(this, missing);
   }
-  protected addTitle(title: string, y = 90): Phaser.GameObjects.Text {
-    const text = this.add
-      .text(GAME_WIDTH / 2, y, title, {
-        fontFamily: FONT,
-        fontSize: '56px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0, 1);
-    // Long titles shrink so they never touch the back button or the right-hand corner button.
-    return text.setScale(Math.min(1, (GAME_WIDTH - 2 * 160) / text.width));
+  // The scene's name on a light pill, at the same place everywhere. `x` and `maxWidth` make room
+  // for a wide button in the right corner.
+  protected addTitle(title: string, x = GAME_WIDTH / 2, maxWidth = 420): IconText {
+    return this.addPill(title, x, 79, maxWidth).setDepth(39000);
   }
 
-  // The title on a light pill, for scenes with a bright painting behind it.
-  protected addPillTitle(title: string, x: number, y: number, maxWidth: number) {
-    const text = this.add
-      .text(0, 0, title, {
-        fontFamily: FONT,
-        fontSize: '42px',
-        color: theme.plum,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    text.setScale(Math.min(1, (maxWidth - 64) / text.width));
-    const w = text.displayWidth + 64;
-    const g = this.add.graphics();
-    g.fillStyle(paint(theme.shadow), 0.17).fillRoundedRect(-w / 2, -36, w, 84, 42);
-    g.fillStyle(paint(theme.paper), 0.94).fillRoundedRect(-w / 2, -42, w, 84, 42);
-    return this.add.container(x, y, [g, text]).setScrollFactor(0, 1);
+  protected addPill(text: string, x: number, y: number, maxWidth: number, size = 42): IconText {
+    return iconText(this, x, y, text, { size, pill: true, maxWidth }).setScrollFactor(0, 1);
+  }
+
+  // How many medals the team has, in the right corner where the main menu shows them too.
+  protected addMedals(): IconText {
+    return iconText(this, GAME_WIDTH - 20, 79, `🏅 ${SaveService.get().medals}`, {
+      size: 36,
+      pill: true,
+      originX: 1,
+      maxWidth: 170,
+    });
   }
 
   // Go somewhere from inside a place (a door, a pet, Gå dit): its back arrow returns here.

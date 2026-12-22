@@ -112,3 +112,27 @@ export function createButton(
   });
   return c;
 }
+
+// The one "more this way" button: round, light, with a drawn arrowhead in the middle.
+export function arrowButton(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  dir: -1 | 1,
+  onClick: () => void,
+) {
+  const b = createButton(scene, x, y, '', onClick, { width: MIN_TOUCH, tone: 'light' });
+  const g = scene.add.graphics();
+  g.lineStyle(10, paint(theme.plum));
+  g.beginPath();
+  g.moveTo(-8 * dir, -20)
+    .lineTo(10 * dir, 0)
+    .lineTo(-8 * dir, 20)
+    .strokePath();
+  g.fillStyle(paint(theme.plum));
+  g.fillCircle(-8 * dir, -20, 5)
+    .fillCircle(10 * dir, 0, 5)
+    .fillCircle(-8 * dir, 20, 5);
+  b.add(g);
+  return b;
+}

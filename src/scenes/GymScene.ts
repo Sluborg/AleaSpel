@@ -3,6 +3,7 @@ import { GYM_EQUIPMENT, equipmentArtId, type EquipmentDef } from '../data/gymEqu
 import { MINIGAMES } from '../data/minigames';
 import { SaveService, type Position } from '../services/SaveService';
 import { applyHue, artHeight, backdrop, hasArt, visibleBottom } from '../ui/art';
+import { iconText } from '../ui/IconText';
 import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, type Placeable } from './RoomScene';
 
 const HALL = { left: 20, top: 250, right: ROOM_WORLD_W - 20, bottom: GAME_HEIGHT - 20 };
@@ -85,7 +86,7 @@ export class GymScene extends RoomScene {
       applyHue(img, def.hue);
       const children: Phaser.GameObjects.GameObject[] = [img];
       if (def.minigame) {
-        // A small pink "Träna" pill just under the apparatus' visible bottom.
+        // A small "Träna" pill just under the apparatus' visible bottom.
         const bottom = img.y + (visibleBottom(this, key) - 0.5) * img.displayHeight;
         children.push(...this.practicePill(bottom + 6));
       }
@@ -94,10 +95,10 @@ export class GymScene extends RoomScene {
     const shape = this.add
       .rectangle(0, 0, def.width, def.height, def.color)
       .setStrokeStyle(4, 0x000000, 0.25);
-    // Low equipment has room for one line only: the play mark goes into the name.
+    // Low equipment has room for one line only.
     const low = def.height < 100;
     const label = this.add
-      .text(0, low ? 0 : -6, low && def.minigame ? `▶ ${def.name}` : def.name, {
+      .text(0, low ? 0 : -6, def.name, {
         fontFamily: FONT,
         fontSize: '30px',
         color: '#ffffff',
@@ -108,7 +109,7 @@ export class GymScene extends RoomScene {
     if (def.minigame && !low) {
       children.push(
         this.add
-          .text(0, def.height / 2 - 4, '▶ Träna', {
+          .text(0, def.height / 2 - 4, 'Träna', {
             fontFamily: FONT,
             fontSize: '22px',
             color: '#ffffff',
@@ -120,21 +121,6 @@ export class GymScene extends RoomScene {
   }
 
   private practicePill(top: number): Phaser.GameObjects.GameObject[] {
-    const label = this.add
-      .text(10, top + 20, 'Träna', {
-        fontFamily: FONT,
-        fontSize: '24px',
-        color: '#ffffff',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    const w = label.width + 56;
-    const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.15).fillRoundedRect(-w / 2, top + 3, w, 40, 20);
-    g.fillStyle(0xff6fae, 1).fillRoundedRect(-w / 2, top, w, 40, 20);
-    g.lineStyle(3, 0xffffff, 0.9).strokeRoundedRect(-w / 2, top, w, 40, 20);
-    const x = -w / 2 + 20;
-    g.fillStyle(0xffffff, 1).fillTriangle(x, top + 11, x, top + 29, x + 14, top + 20);
-    return [g, label];
+    return [iconText(this, 0, top + 24, 'Träna', { size: 24, pill: true })];
   }
 }

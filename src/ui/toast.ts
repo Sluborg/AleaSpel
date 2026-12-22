@@ -1,24 +1,24 @@
 import type Phaser from 'phaser';
 import { GAME_WIDTH } from '../config';
-import { paint } from './Button';
-import { PANEL_DEPTH, panelText } from './Panel';
+import { iconText } from './IconText';
+import { PANEL_DEPTH } from './Panel';
 import { pin } from './pin';
-import theme from './theme.json';
 
 const NAME = 'toast';
+const LINE = 34; // letters
+
+// Long messages go on two or three lines.
+const wrap = (s: string) => s.replace(new RegExp(`(.{1,${LINE}})(\\s+|$)`, 'g'), '$1\n').trimEnd();
 
 // A short message on a light pill, readable on any background. Never blocks a touch; a new
 // message replaces the old one.
 export function toast(scene: Phaser.Scene, message: string, y = 1010, hold = 2200): void {
   scene.children.getByName(NAME)?.destroy();
-  const t = panelText(scene, 0, 0, message, 32).setWordWrapWidth(GAME_WIDTH - 150);
-  const w = t.width + 72;
-  const h = t.height + 44;
-  const g = scene.add.graphics();
-  const r = Math.min(46, h / 2);
-  g.fillStyle(paint(theme.shadow), 0.22).fillRoundedRect(-w / 2, 6 - h / 2, w, h, r);
-  g.fillStyle(paint(theme.paper)).fillRoundedRect(-w / 2, -h / 2, w, h, r);
-  const c = scene.add.container(GAME_WIDTH / 2, y + 20, [g, t]);
+  const c = iconText(scene, GAME_WIDTH / 2, y + 20, wrap(message), {
+    size: 32,
+    pill: true,
+    maxWidth: GAME_WIDTH - 40,
+  });
   pin(c)
     .setName(NAME)
     .setDepth(PANEL_DEPTH + 10)

@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../../config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { medalsFor, MINIGAMES, type MinigameDef } from '../../data/minigames';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { backdrop } from '../../ui/art';
+import { scorePop } from '../../ui/effects';
+import { iconText, type IconText } from '../../ui/IconText';
 import { introCard, resultCard } from '../../ui/gameCards';
 import { cardShape } from '../../ui/Panel';
 import { GymnastView } from '../../ui/GymnastView';
@@ -29,8 +31,8 @@ export abstract class QuickGameScene extends BaseScene {
   private total = 0;
   private practice = false;
   private returnTo = 'MinigameHub';
-  private progress!: Phaser.GameObjects.Text;
-  private score!: Phaser.GameObjects.Text;
+  private progress!: IconText;
+  private score!: IconText;
   private view!: GymnastView;
   private finished = false;
 
@@ -54,17 +56,11 @@ export abstract class QuickGameScene extends BaseScene {
     this.total = 0;
     this.finished = false;
 
-    this.cameras.main.setBackgroundColor(COLORS.background);
-    if (backdrop(this, 'bg_gym_hall')) {
-      this.add
-        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x3d2a86, 0.5)
-        .setOrigin(0)
-        .setDepth(-50000);
-    }
+    if (!backdrop(this, 'bg_gym_hall')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle(this.def.name);
     this.addBackButton(this.returnTo);
-    this.progress = this.text(GAME_WIDTH - 40, 190, '', 34).setOrigin(1, 0.5);
-    this.score = this.text(40, 190, '⭐ 0', 34).setOrigin(0, 0.5);
+    this.progress = iconText(this, GAME_WIDTH - 30, 178, '', { size: 32, pill: true, originX: 1 });
+    this.score = iconText(this, 30, 178, '⭐ 0', { size: 32, pill: true, originX: 0 });
     this.view = new GymnastView(this, 110, GAME_HEIGHT - 122, 226, this.gymnast, 'traning');
     void this.view.prepareRig();
     void this.view.play('idle');
@@ -75,18 +71,6 @@ export abstract class QuickGameScene extends BaseScene {
   // The scene's game when it is started without a game id (one scene can serve several rows).
   protected defaultGameId(): string {
     return MINIGAMES.find((g) => g.scene === this.scene.key)?.id ?? '';
-  }
-
-  protected text(x: number, y: number, s: string, size = 40, color: string = COLORS.text) {
-    return this.add
-      .text(x, y, s, {
-        fontFamily: FONT,
-        fontSize: `${size}px`,
-        color,
-        fontStyle: 'bold',
-        align: 'center',
-      })
-      .setOrigin(0.5);
   }
 
   private showIntro(): void {
@@ -114,21 +98,7 @@ export abstract class QuickGameScene extends BaseScene {
     this.total += got;
     this.score.setText(`⭐ ${this.total}`);
     Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[got]);
-    const pop = this.text(
-      GAME_WIDTH / 2,
-      640,
-      `${'⭐'.repeat(got) || '💫'}\n${STAR_TEXT[got]}`,
-      56,
-    ).setDepth(200);
-    pop.setStroke('#3a2a4a', 8).setScale(0.4);
-    this.tweens.add({ targets: pop, scale: 1, duration: 250, ease: 'Back.out' });
-    this.tweens.add({
-      targets: pop,
-      alpha: 0,
-      delay: 900,
-      duration: 300,
-      onComplete: () => pop.destroy(),
-    });
+    scorePop(this, `${'⭐'.repeat(got)} ${STAR_TEXT[got]}`.trim());
     // The gymnast reacts with a whole-body move (bigger for more stars), then breathes again.
     void this.view.play(REACTION[got]).then(() => {
       if (!this.finished) void this.view.play('idle');

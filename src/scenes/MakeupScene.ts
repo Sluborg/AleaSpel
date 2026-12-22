@@ -1,6 +1,6 @@
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
+import { GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, lookTarget, outfitFor } from '../data/occasions';
 import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
@@ -9,6 +9,9 @@ import { artCropped, visibleBox } from '../ui/art';
 import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
 import { createButton, paint } from '../ui/Button';
+import { burst } from '../ui/effects';
+import type { IconText } from '../ui/IconText';
+import { bottomSheet, cross, panelText, tileShape } from '../ui/Panel';
 import { BaseScene } from './BaseScene';
 
 // Sminkbordet: make-up by rubbing. The face fills the screen; she picks a kind of make-up and a
@@ -32,10 +35,12 @@ const MASTER_W = 1024;
 const MASTER_H = 1536;
 const SCALE = 1.99; // master px -> design px
 const FACE_X = GAME_WIDTH / 2;
-const FACE_Y = 489;
+const FACE_Y = 474;
 const RUB_STEP = 32; // px of rubbing for one step
 const STEP = 0.2; // strength added per step
 const PANEL_TOP = 814;
+const SHEET_TOP = 646;
+const STRENGTH_Y = 754;
 const VARIANT_W = 120;
 
 interface Layer {
@@ -58,9 +63,8 @@ export class MakeupScene extends BaseScene {
   private softened = new Set<string>();
 
   private stroke?: { pointer: number; layer: string; before: Layer | undefined; changed: boolean };
-  private hint?: Phaser.GameObjects.Text;
+  private hint?: IconText;
   private zoneMark?: Phaser.GameObjects.Graphics;
-  private hintBg?: Phaser.GameObjects.Graphics;
   private ui?: Phaser.GameObjects.Container;
 
   constructor() {
@@ -105,16 +109,8 @@ export class MakeupScene extends BaseScene {
     // Klar and the arrow both keep what she painted; Ångra and Sudda are there to take it off.
     this.setBack(() => this.save());
     this.addBackButton();
-    this.hint = this.add
-      .text(GAME_WIDTH / 2, 175, '', {
-        fontFamily: FONT,
-        fontSize: '38px',
-        color: '#6b3a55',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5)
-      .setDepth(21);
-    this.hintBg = this.add.graphics().setDepth(20);
+    this.addTitle('Smink', 330, 300);
+    this.hint = this.addPill('', GAME_WIDTH / 2, 178, 600, 34).setDepth(21);
     this.zoneMark = this.add.graphics().setDepth(15);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.startStroke(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.rub(p));
@@ -123,7 +119,7 @@ export class MakeupScene extends BaseScene {
     const toggle = () => {
       const button = createButton(
         this,
-        605,
+        621,
         75,
         this.zoomed ? 'Hela' : 'Zooma',
         () => {
@@ -132,7 +128,7 @@ export class MakeupScene extends BaseScene {
           button.destroy();
           toggle();
         },
-        { width: 190, fontSize: theme.type.action },
+        { width: 170, fontSize: theme.type.action, tone: 'light' },
       ).setDepth(30);
     };
     toggle();
@@ -216,11 +212,6 @@ export class MakeupScene extends BaseScene {
     this.endStroke();
     this.tool = tool;
     this.hint?.setText(tool ? tool.hint : 'Inget smink än');
-    const hw = (this.hint?.width ?? 0) + 50;
-    this.hintBg
-      ?.clear()
-      .fillStyle(0xffffff, 0.9)
-      .fillRoundedRect(GAME_WIDTH / 2 - hw / 2, 175 - 34, hw, 68, 34);
     this.drawUi();
     if (!tool) return;
     // Show where to rub: a soft blinking outline over the spot.
@@ -239,19 +230,7 @@ export class MakeupScene extends BaseScene {
     this.ui?.destroy();
     const ui = this.add.container(0, 0).setDepth(30);
     this.ui = ui;
-    const bg = this.add.graphics();
-    bg.fillStyle(paint(theme.lavender)).fillRoundedRect(
-      0,
-      PANEL_TOP,
-      GAME_WIDTH,
-      GAME_HEIGHT - PANEL_TOP + BLEED,
-      theme.panelRadius,
-    );
-    // Taps on the panel are not rubbing.
-    const shield = this.add
-      .zone(GAME_WIDTH / 2, (PANEL_TOP + GAME_HEIGHT) / 2, GAME_WIDTH, GAME_HEIGHT - PANEL_TOP)
-      .setInteractive();
-    ui.add([shield, bg]);
+    ui.add(bottomSheet(this, SHEET_TOP)); // taps on it are not rubbing
     const w = (GAME_WIDTH - 40) / Math.max(1, this.tools.length);
     this.tools.forEach((t, i) =>
       ui.add(
@@ -270,12 +249,10 @@ export class MakeupScene extends BaseScene {
       variants.forEach((id, i) => {
         const x = GAME_WIDTH / 2 + (i - (variants.length - 1) / 2) * (VARIANT_W + 12);
         const y = PANEL_TOP + 174;
-        const tile = this.add.graphics();
-        tile
-          .fillStyle(0xf6e1ea, 1)
-          .fillRoundedRect(x - VARIANT_W / 2, y - 45, VARIANT_W, 90, 20)
-          .lineStyle(5, id === cur.item ? COLORS.primary : 0xf6e1ea, 1)
-          .strokeRoundedRect(x - VARIANT_W / 2, y - 45, VARIANT_W, 90, 20);
+        const tile = tileShape(this, x, y, VARIANT_W, 90, {
+          selected: id === cur.item,
+          radius: 20,
+        });
         const pic = artCropped(this, x, y, id, VARIANT_W - 24, 66);
         wornTint(pic, cur.tint ?? DEFAULT_TINT);
         const hit = this.add
@@ -287,47 +264,23 @@ export class MakeupScene extends BaseScene {
     }
     if (cur && this.tool) {
       const layer = this.tool.layer;
-      ui.add(
-        this.add
-          .graphics()
-          .fillStyle(0xfffbfd, 0.97)
-          .fillRoundedRect(22, 655, 676, 155, theme.panelRadius),
-      );
-      ui.add(
-        this.add
-          .text(360, 676, 'Styrka', {
-            fontFamily: FONT,
-            fontSize: '28px',
-            fontStyle: 'bold',
-            color: theme.plum,
-          })
-          .setOrigin(0.5),
-      );
+      ui.add(panelText(this, GAME_WIDTH / 2, SHEET_TOP + 36, 'Styrka', 28));
       for (let i = 0; i <= 5; i++) {
         const x = 75 + i * 114,
           amount = i / 5,
           chosen = Math.abs(cur.amount - amount) < 0.01;
-        const disc = this.add.circle(
-          x,
-          752,
-          38,
-          chosen ? paint(theme.berry) : paint(theme.lavender),
-        );
-        const label = this.add
-          .text(x, 752, i * 20 + '%', {
-            fontFamily: FONT,
-            fontSize: '23px',
-            fontStyle: 'bold',
-            color: chosen ? theme.white : theme.plum,
-          })
-          .setOrigin(0.5);
-        const hit = this.add.zone(x, 752, theme.touch, theme.touch).setInteractive();
+        // Her colour, stronger for every step; the first one takes it off.
+        const tile = tileShape(this, x, STRENGTH_Y, 88, 88, { selected: chosen, radius: 44 });
+        const label = i
+          ? this.add.circle(x, STRENGTH_Y, 30, cur.tint ?? DEFAULT_TINT, 0.12 + amount * 0.88)
+          : cross(this, 13, theme.secondaryKey).setPosition(x, STRENGTH_Y);
+        const hit = this.add.zone(x, STRENGTH_Y, theme.touch, theme.touch).setInteractive();
         onTap(hit, () => {
           if (chosen) return;
           this.undo.push({ layer, before: { ...cur } });
           this.apply(layer, { ...cur, amount });
         });
-        ui.add([disc, label, hit]);
+        ui.add([tile, label, hit]);
       }
     }
     const swatches = 5;
@@ -417,7 +370,7 @@ export class MakeupScene extends BaseScene {
     if (
       !this.tool ||
       this.stroke ||
-      p.worldY >= 655 ||
+      p.worldY >= SHEET_TOP ||
       p.worldY < 210 ||
       !this.zone(this.tool.layer).contains(p.x, p.worldY)
     )
@@ -429,7 +382,14 @@ export class MakeupScene extends BaseScene {
 
   private rub(p: Phaser.Input.Pointer): void {
     const s = this.stroke;
-    if (!s || s.pointer !== p.id || !p.isDown || s.changed || p.worldY >= 655 || p.worldY < 210)
+    if (
+      !s ||
+      s.pointer !== p.id ||
+      !p.isDown ||
+      s.changed ||
+      p.worldY >= SHEET_TOP ||
+      p.worldY < 210
+    )
       return; // one step per stroke
     if (!this.zone(s.layer).contains(p.x, p.worldY)) return;
     this.rubbed += Phaser.Math.Distance.Between(p.prevPosition.x, p.prevPosition.y, p.x, p.y);
@@ -468,14 +428,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private sparkle(x: number, y: number): void {
-    const t = this.add.text(x, y, '✨', { fontSize: '40px' }).setOrigin(0.5).setDepth(25);
-    this.tweens.add({
-      targets: t,
-      y: y - 70,
-      alpha: 0,
-      duration: 600,
-      onComplete: () => t.destroy(),
-    });
+    burst(this, x, y, 'star', 1, { rise: 80, depth: 25, size: 40 });
   }
 
   private save(): void {

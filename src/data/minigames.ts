@@ -245,3 +245,19 @@ export function medalsFor(def: MinigameDef, stars: number): number {
 }
 
 export const moveById = (id: string) => MOVES.find((m) => m.id === id) ?? MOVES[0];
+
+// The pictures on the memory cards (Para ihop): art the game already has, easy to tell apart.
+export const PAIR_ART = [
+  'icon_medal',
+  'trophy_gold',
+  'icon_heart',
+  'icon_menu_gift',
+  'icon_menu_pets',
+  'icon_menu_house',
+  'icon_garden',
+  'icon_pet_mouse',
+  'icon_pet_ball',
+  'icon_tab_clothes',
+  'icon_tab_furniture',
+  'food_apple',
+];

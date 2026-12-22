@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_WIDTH } from '../../config';
 import theme from '../../ui/theme.json';
+import { PAIR_ART } from '../../data/minigames';
+import { artImage } from '../../ui/art';
 import { createButton } from '../../ui/Button';
+import { tileShape } from '../../ui/Panel';
 
 // Small brain challenges shared by the Uppvärmning games and the apparatus games (where a round
 // can be a challenge instead of a pattern). Each builds into `layer`, lasts one round and calls
@@ -83,7 +86,7 @@ function orderChallenge(ctx: ChallengeCtx, kind: 'numbers' | 'letters'): void {
       30,
     );
     g.lineStyle(5, 0xffffff, 1).strokeRoundedRect(-size / 2, -size / 2, size, size, 30);
-    c.add([g, text(scene, 0, 0, label, Math.round(size * 0.5), '#3a2a4a')]);
+    c.add([g, text(scene, 0, 0, label, Math.round(size * 0.5), theme.plum)]);
     c.setSize(size, size).setInteractive({ useHandCursor: true });
     c.setScale(0).setAngle(Phaser.Math.Between(-8, 8));
     scene.tweens.add({ targets: c, scale: 1, duration: 220, delay: i * 50, ease: 'Back.out' });
@@ -259,7 +262,6 @@ function flash(scene: Phaser.Scene, pad: Phaser.GameObjects.Rectangle, times = 1
 
 // --- find the pairs --------------------------------------------------------------------------
 
-const PAIR_ICONS = ['🤸', '🏅', '🏆', '⭐', '🎀', '🦄', '🐰', '🌸', '💖', '🌈', '🐱', '🍓'];
 const CARD_W = 140;
 const CARD_H = 160;
 const FLIP_MS = 90; // half a card flip
@@ -269,7 +271,7 @@ const FLIP_MS = 90; // half a card flip
 function pairsChallenge(ctx: ChallengeCtx): void {
   const { scene, layer } = ctx;
   const pairs = Math.min(8, 2 + ctx.level + Math.floor(ctx.step / 2));
-  const icons = Phaser.Utils.Array.Shuffle([...PAIR_ICONS]).slice(0, pairs);
+  const icons = Phaser.Utils.Array.Shuffle([...PAIR_ART]).slice(0, pairs);
   const deck = Phaser.Utils.Array.Shuffle([...icons, ...icons]);
   const cols = deck.length > 12 ? 4 : deck.length > 6 ? 4 : 3;
   const rows = Math.ceil(deck.length / cols);
@@ -288,15 +290,14 @@ function pairsChallenge(ctx: ChallengeCtx): void {
     const x = startX + (i % cols) * (CARD_W + gapX);
     const y = startY + Math.floor(i / cols) * (CARD_H + gapY);
     const c = scene.add.container(x, y);
-    const back = scene.add.graphics();
-    back.fillStyle(0xb06bff, 1).fillRoundedRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 22);
-    back.lineStyle(5, 0xffffff, 1).strokeRoundedRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 22);
-    back.fillStyle(0xffffff, 0.35).fillCircle(0, 0, 26);
-    const face = scene.add.container(0, 0);
-    const fg = scene.add.graphics();
-    fg.fillStyle(0xfff6e6, 1).fillRoundedRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 22);
-    fg.lineStyle(5, 0xffc2dc, 1).strokeRoundedRect(-CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 22);
-    face.add([fg, scene.add.text(0, 0, icon, { fontSize: '76px' }).setOrigin(0.5)]);
+    const back = scene.add.container(0, 0, [
+      tileShape(scene, 0, 0, CARD_W, CARD_H, { radius: 24, fill: '#C9A2FF', shadow: true }),
+      artImage(scene, 0, 0, 'icon_star', 70, 70).setAlpha(0.6),
+    ]);
+    const face = scene.add.container(0, 0, [
+      tileShape(scene, 0, 0, CARD_W, CARD_H, { radius: 24, shadow: true }),
+      artImage(scene, 0, 0, icon, 104, 104),
+    ]);
     c.add([back, face]);
     c.setData('face', face).setData('back', back);
     c.setSize(CARD_W, CARD_H).setInteractive({ useHandCursor: true });
@@ -350,7 +351,7 @@ function pairsChallenge(ctx: ChallengeCtx): void {
 
   function turn(card: Phaser.GameObjects.Container, up: boolean, instant = false): void {
     const face = card.getData('face') as Phaser.GameObjects.Container;
-    const back = card.getData('back') as Phaser.GameObjects.Graphics;
+    const back = card.getData('back') as Phaser.GameObjects.Container;
     if (instant) {
       face.setVisible(up);
       back.setVisible(!up);

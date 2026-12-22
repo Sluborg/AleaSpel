@@ -31,7 +31,7 @@ export const LEVEL_TIME_SCALE = [0.7, 0.8, 0.9, 1, 1.1];
 
 // Result line for the end panel.
 export function levelMessage(before: number, after: number): string {
-  if (after > before) return `Ny nivå: ${after} ⬆`;
+  if (after > before) return `Ny nivå: ${after}!`;
   if (after < before) return `Nivå ${after}, lite lättare nästa gång`;
   return `Nivå ${after}`;
 }
