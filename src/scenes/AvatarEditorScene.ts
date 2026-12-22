@@ -71,14 +71,7 @@ export class AvatarEditorScene extends BaseScene {
     }
 
     // The gymnast, big, wearing the chosen look. Tap = Ändra; swipe = next/previous look.
-    const glow = this.add.ellipse(
-      GAME_WIDTH / 2,
-      VIEW_Y + VIEW_H / 2 - 20,
-      360,
-      70,
-      0x000000,
-      0.18,
-    );
+    const glow = this.add.ellipse(GAME_WIDTH / 2, VIEW_Y + VIEW_H / 2 - 24, 250, 40, 0x371b52, 0.2);
     layer.add(glow);
     const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, this.shownOccasion);
     view.setSize(420, VIEW_H).setInteractive({ useHandCursor: true });

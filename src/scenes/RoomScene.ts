@@ -317,7 +317,7 @@ export abstract class RoomScene extends BaseScene {
     const home = { x: target.x, y: target.y };
     const dx = home.x - cam.scrollX > GAME_WIDTH / 2 ? -150 : 150;
     const hand = iconOrEmoji(this, home.x, home.y, 'icon_hand', '👆', 120)
-      .setOrigin(0.35, 0.05)
+      .setOrigin(0.6, 0.05)
       .setDepth(STANDING * 6)
       .setAlpha(0);
     const both = [hand, target];

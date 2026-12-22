@@ -9,7 +9,7 @@ the shared sizes, font and colours for existing scenes.
 Use berry (#BC3475) for primary or selected actions, paper (#FFFBFD) and plum (#473261)
 for alternatives, mint (#287867) for success. Pressed berry becomes #902356. Light controls
 press to lavender (#EEE4FA). Use a line (#D7C6EB) on pale surfaces, white letters on
-dark fills, night (#2B1A3D) for dark panels and blush (#FFEDF5) behind wardrobe previews.
+dark fills, night (#2B1A3D) for the shade behind a pop-up and blush (#FFEDF5) behind wardrobe previews.
 Accent pink marks the chosen item. Pair colour with an outline or a change of label.
 The secondaryKey and successKey colours only translate legacy calls into tones.
 
@@ -42,6 +42,16 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
 - **Pop-ups:** `openPanel` (`ui/Panel.ts`). Title on top, round ✕ in the upper right; a tap outside
   and the phone's back button close it too. Closing never changes or creates anything. The card
   is only as tall as its content.
+- **Scenes:** each one stands in front of a painting (`backdrop`), never on a dark or empty ground.
+  Its name is on a light pill at the top (`addTitle`), her medals in the right corner
+  (`addMedals`), and the buttons of a big scene lie on a `bottomSheet`.
+- **Tiles:** `tileShape` (`ui/Panel.ts`), light, with the pink frame on the chosen one. Pictures of
+  clothes lie on `PICTURE_BG`, so white things show too.
+- **Icons:** our own painted ones, never the phone's emoji. `iconText` (`ui/IconText.ts`) draws signs
+  such as 🏅 and ⭐ in a text as our art; a new sign is a row in `SIGNS`. The same thing has the same
+  picture everywhere. No icons on buttons.
+- **More this way:** `arrowButton`. **Change a name:** `nameTag` (tap the name with the pencil).
+- **Joy:** `burst`, `confetti` and `scorePop` (`ui/effects.ts`), in one set of pastel colours.
 - **Short messages:** `toast` (`ui/toast.ts`), a light pill, never loose text over a picture.
 - **Games:** `introCard` and `resultCard` (`ui/gameCards.ts`): Kör! to start, Igen to the left and
   Klar to the right at the end.
