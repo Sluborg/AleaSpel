@@ -8,6 +8,8 @@
 // `height` is only used for the placeholder shape when the art is missing.
 export type PlaceholderShape = 'rect' | 'ellipse';
 
+export type Reaction = 'star' | 'heart' | 'paw' | 'cookie' | 'apple' | 'cup';
+
 export interface FurnitureDef {
   id: string;
   name: string;
@@ -24,7 +26,7 @@ export interface FurnitureDef {
   room?: 'house' | 'clubhouse' | 'garden'; // where it can stand; default house
   flat?: boolean; // lies on the floor or hangs on the wall: always behind standing furniture
   action?: 'trophies'; // extra button when tapped (Prisskåp shows the team's cups)
-  reaction?: string; // emoji that floats up when the piece is tapped (Toca-style surprise)
+  reaction?: Reaction; // floats up when the piece is tapped (Toca-style surprise)
   hue?: number; // colour shift of the art in degrees (colour variants share one picture)
   giftOnly?: boolean; // only from Daglig present: never in Butiken, not given at start
   release?: string; // YYYY-MM-DD: not in Butiken or gifts before (Veckans nyheter, shop.ts)
@@ -42,7 +44,7 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 650,
     price: 12,
     icon: '🎄',
-    reaction: '🎄',
+    reaction: 'star',
   },
   {
     id: 'advent',
@@ -55,7 +57,7 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 780,
     price: 5,
     icon: '🕯️',
-    reaction: '🕯️',
+    reaction: 'star',
   },
   {
     id: 'julstjarna',
@@ -68,7 +70,7 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 345,
     giftOnly: true,
     icon: '⭐',
-    reaction: '⭐',
+    reaction: 'star',
     flat: true,
   },
   {
@@ -82,7 +84,7 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 947,
     giftOnly: true,
     icon: '🍪',
-    reaction: '🍪',
+    reaction: 'cookie',
   },
   {
     id: 'julklappar',
@@ -95,11 +97,11 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 920,
     giftOnly: true,
     icon: '🎁',
-    reaction: '🎁',
+    reaction: 'heart',
   },
   {
     id: 'bed',
-    reaction: '💤',
+    reaction: 'heart',
     name: 'Säng',
     shape: 'rect',
     width: 450,
@@ -110,7 +112,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'table',
-    reaction: '🍪',
+    reaction: 'cookie',
     name: 'Bord',
     shape: 'ellipse',
     width: 250,
@@ -121,7 +123,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'lamp',
-    reaction: '💡',
+    reaction: 'star',
     name: 'Lampa',
     shape: 'rect',
     width: 320,
@@ -145,7 +147,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plant',
-    reaction: '🌱',
+    reaction: 'heart',
     name: 'Växt',
     shape: 'ellipse',
     width: 210,
@@ -158,7 +160,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'bookshelf',
-    reaction: '📚',
+    reaction: 'star',
     name: 'Bokhylla',
     shape: 'rect',
     width: 330,
@@ -171,7 +173,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'sofa',
-    reaction: '💕',
+    reaction: 'heart',
     name: 'Soffa',
     shape: 'rect',
     width: 470,
@@ -184,7 +186,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'mirror',
-    reaction: '✨',
+    reaction: 'star',
     name: 'Spegel',
     shape: 'ellipse',
     width: 340,
@@ -198,7 +200,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'trophy_shelf',
-    reaction: '🏆',
+    reaction: 'cup',
     name: 'Pokalhylla',
     shape: 'rect',
     width: 300,
@@ -211,7 +213,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'bunny_lamp',
-    reaction: '🐰',
+    reaction: 'heart',
     name: 'Kaninlampa',
     shape: 'ellipse',
     width: 150,
@@ -225,7 +227,7 @@ export const FURNITURE: FurnitureDef[] = [
   // Gosedjur (art request 200, batch B32): shop now, more each week, three only as gifts.
   {
     id: 'plush_teddy',
-    reaction: '🧸',
+    reaction: 'heart',
     name: 'Nalle',
     shape: 'ellipse',
     width: 150,
@@ -238,7 +240,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plush_bunny',
-    reaction: '🐰',
+    reaction: 'heart',
     name: 'Gosekanin',
     shape: 'ellipse',
     width: 150,
@@ -251,7 +253,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plush_cushion',
-    reaction: '😊',
+    reaction: 'heart',
     name: 'Ansiktskudde',
     shape: 'ellipse',
     width: 150,
@@ -264,7 +266,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plush_cat',
-    reaction: '🐱',
+    reaction: 'heart',
     name: 'Gosekatt',
     shape: 'ellipse',
     width: 150,
@@ -278,7 +280,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plush_toybox',
-    reaction: '🧸',
+    reaction: 'heart',
     name: 'Leksakslåda',
     shape: 'ellipse',
     width: 150,
@@ -292,7 +294,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plush_unicorn',
-    reaction: '🦄',
+    reaction: 'heart',
     name: 'Gosenhörning',
     shape: 'ellipse',
     width: 150,
@@ -304,7 +306,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plush_whale',
-    reaction: '🐳',
+    reaction: 'heart',
     name: 'Gosval',
     shape: 'ellipse',
     width: 150,
@@ -316,7 +318,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plush_dog',
-    reaction: '🐶',
+    reaction: 'heart',
     name: 'Gosehund',
     shape: 'ellipse',
     width: 150,
@@ -329,7 +331,7 @@ export const FURNITURE: FurnitureDef[] = [
   // Klubbstugan (the team's club house, joined to the gym)
   {
     id: 'club_sofa',
-    reaction: '💕',
+    reaction: 'heart',
     name: 'Lagsoffa',
     shape: 'rect',
     width: 380,
@@ -341,7 +343,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_table',
-    reaction: '🍪',
+    reaction: 'cookie',
     name: 'Fikabord',
     shape: 'ellipse',
     width: 210,
@@ -366,7 +368,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_petbed',
-    reaction: '💤',
+    reaction: 'heart',
     name: 'Djurkorg',
     shape: 'ellipse',
     width: 200,
@@ -380,7 +382,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_pethouse',
-    reaction: '🐾',
+    reaction: 'paw',
     name: 'Djurhus',
     shape: 'rect',
     width: 220,
@@ -395,7 +397,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_board',
-    reaction: '📌',
+    reaction: 'heart',
     name: 'Anslagstavla',
     shape: 'rect',
     width: 260,
@@ -408,7 +410,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_beanbag',
-    reaction: '😊',
+    reaction: 'heart',
     name: 'Saccosäck',
     shape: 'ellipse',
     width: 210,
@@ -422,7 +424,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_disco',
-    reaction: '🎶',
+    reaction: 'star',
     name: 'Discokula',
     shape: 'ellipse',
     width: 120,
@@ -437,7 +439,7 @@ export const FURNITURE: FurnitureDef[] = [
   // Trädgården (outside the house).
   {
     id: 'garden_tree',
-    reaction: '🍎',
+    reaction: 'apple',
     art: 'garden_tree',
     name: 'Träd',
     shape: 'ellipse',
@@ -450,7 +452,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'garden_path',
-    reaction: '🐌',
+    reaction: 'heart',
     art: 'garden_path',
     name: 'Gång',
     shape: 'ellipse',
@@ -464,7 +466,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'garden_flowers',
-    reaction: '🦋',
+    reaction: 'heart',
     art: 'garden_flowers',
     name: 'Blommor',
     shape: 'ellipse',
@@ -477,7 +479,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'garden_bush',
-    reaction: '🐦',
+    reaction: 'heart',
     art: 'garden_bush',
     name: 'Buske',
     shape: 'ellipse',
@@ -502,7 +504,7 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 880,
     price: 8,
     icon: '⛄',
-    reaction: '⛄',
+    reaction: 'heart',
   },
   {
     id: 'sled',
@@ -516,7 +518,7 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 977,
     giftOnly: true,
     icon: '🛷',
-    reaction: '🛷',
+    reaction: 'star',
   },
   {
     id: 'birdtable',
@@ -530,7 +532,7 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 882,
     giftOnly: true,
     icon: '🐦',
-    reaction: '🐦',
+    reaction: 'heart',
   },
   {
     id: 'garden_fence',
@@ -549,7 +551,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'garden_pethouse',
     art: 'garden_pethouse',
-    reaction: '🐶',
+    reaction: 'heart',
     name: 'Hundkoja',
     shape: 'rect',
     width: 220,
@@ -564,7 +566,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'garden_trampoline',
     art: 'garden_trampoline',
-    reaction: '🤸',
+    reaction: 'star',
     name: 'Studsmatta',
     shape: 'ellipse',
     width: 300,
@@ -579,7 +581,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'garden_pond',
     art: 'garden_pond',
-    reaction: '🐸',
+    reaction: 'heart',
     name: 'Damm',
     shape: 'ellipse',
     width: 280,
@@ -595,7 +597,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'garden_swing',
     art: 'garden_swing',
-    reaction: '🎶',
+    reaction: 'star',
     name: 'Gunga',
     shape: 'rect',
     width: 240,

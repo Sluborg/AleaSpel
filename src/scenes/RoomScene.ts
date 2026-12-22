@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
-import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
-import { applyHue, artImage, type VisibleBox } from '../ui/art';
+import { applyHue, artImage, iconOrEmoji, type VisibleBox } from '../ui/art';
+import { burst } from '../ui/effects';
 import theme from '../ui/theme.json';
-import { paint, createButton } from '../ui/Button';
-import { openPanel, PANEL_DEPTH, panelText } from '../ui/Panel';
+import { arrowButton, createButton } from '../ui/Button';
+import { bottomSheet, openPanel, PANEL_DEPTH, panelText, tileShape } from '../ui/Panel';
 import { pin } from '../ui/pin';
 import { ScrollList } from '../ui/ScrollList';
 import { cancelTap, onTap } from '../ui/tap';
@@ -124,8 +125,8 @@ export abstract class RoomScene extends BaseScene {
     this.storeButton = undefined;
     this.drawRoom();
     for (const obj of this.children.list) (obj as Phaser.GameObjects.Image).setDepth?.(-100000);
-    if (this.furnitureRoom) this.addPillTitle(this.title, 329, 79, 370).setDepth(39000);
-    else this.addPillTitle(this.title, GAME_WIDTH / 2, 79, 400).setDepth(39000);
+    if (this.furnitureRoom) this.addTitle(this.title, 329, 370);
+    else this.addTitle(this.title);
     this.addBackButton();
     for (const item of [...this.furniturePlaceables(), ...this.placeables()]) this.place(item);
     this.sortByDepth();
@@ -134,16 +135,9 @@ export abstract class RoomScene extends BaseScene {
     if (this.furnitureRoom) this.addStoreButton();
     this.showFinger();
     // Arrows at the edges: tap to slide most of a screen that way (dragging the floor works too).
-    this.arrows = [-1, 1].map((dir) => {
-      const t = createButton(
-        this,
-        dir < 0 ? 48 : GAME_WIDTH - 48,
-        520,
-        dir < 0 ? '‹' : '›',
-        () => this.slide(dir),
-        { width: 80, height: 96, compact: true, tone: 'light', fontSize: 58 },
-      );
-      return pin(t).setDepth(39000).setAlpha(0.91);
+    this.arrows = ([-1, 1] as const).map((dir) => {
+      const t = arrowButton(this, dir < 0 ? 65 : GAME_WIDTH - 65, 520, dir, () => this.slide(dir));
+      return pin(t).setDepth(39000);
     });
     this.setupInput();
   }
@@ -322,9 +316,8 @@ export abstract class RoomScene extends BaseScene {
     RoomScene.fingerShown.add(this.scene.key);
     const home = { x: target.x, y: target.y };
     const dx = home.x - cam.scrollX > GAME_WIDTH / 2 ? -150 : 150;
-    const hand = this.add
-      .text(home.x, home.y, '👆', { fontSize: '96px' })
-      .setOrigin(0.35, 0.05)
+    const hand = iconOrEmoji(this, home.x, home.y, 'icon_hand', '👆', 120)
+      .setOrigin(0.6, 0.05)
       .setDepth(STANDING * 6)
       .setAlpha(0);
     const both = [hand, target];
@@ -438,16 +431,8 @@ export abstract class RoomScene extends BaseScene {
       .container(0, 0)
       .setScrollFactor(0, 1)
       .setDepth(STANDING * 4 + 10); // above the room's own bottom buttons (Ute, Fest, Bygg)
-    const bg = this.add.graphics();
-    bg.fillStyle(paint(theme.lavender)).fillRect(
-      0,
-      GAME_HEIGHT - theme.footer,
-      GAME_WIDTH,
-      theme.footer + BLEED,
-    );
-    // Taps on the bar never fall through to buttons hidden under it.
-    const shield = this.add.zone(GAME_WIDTH / 2, BAR_Y, GAME_WIDTH, theme.footer).setInteractive();
-    bar.add([shield, bg]);
+    // Taps on the sheet never fall through to buttons hidden under it.
+    bar.add(bottomSheet(this, GAME_HEIGHT - theme.footer));
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
     const furniture = (obj.getData('id') as string).startsWith('furn:');
     const action = def
@@ -488,7 +473,7 @@ export abstract class RoomScene extends BaseScene {
     this.bar = pin(bar);
   }
 
-  // A tapped piece with a `reaction` wobbles and lets a few emojis float up.
+  // A tapped piece with a `reaction` wobbles and lets a few small pictures float up.
   private react(obj: Phaser.GameObjects.Container): void {
     (obj.getData('onSelect') as (() => void) | undefined)?.();
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
@@ -501,28 +486,10 @@ export abstract class RoomScene extends BaseScene {
       duration: 90,
       yoyo: true,
     });
-    for (let i = 0; i < 4; i++) {
-      const t = this.add
-        .text(
-          obj.x + Phaser.Math.Between(-obj.width / 3, obj.width / 3),
-          obj.y - obj.height / 2,
-          def.reaction,
-          { fontSize: `${Phaser.Math.Between(40, 60)}px` },
-        )
-        .setOrigin(0.5)
-        .setDepth(STANDING * 3 + 1)
-        .setAlpha(0);
-      this.tweens.add({
-        targets: t,
-        y: t.y - Phaser.Math.Between(120, 200),
-        x: t.x + Phaser.Math.Between(-40, 40),
-        alpha: { from: 1, to: 0 },
-        delay: i * 110,
-        duration: 1100,
-        ease: 'Sine.out',
-        onComplete: () => t.destroy(),
-      });
-    }
+    burst(this, obj.x, obj.y - obj.height / 2, def.reaction, 4, {
+      spread: obj.width / 3,
+      depth: STANDING * 3 + 1,
+    });
   }
 
   private drawOutline(obj: Phaser.GameObjects.Container): void {
@@ -665,9 +632,7 @@ export abstract class RoomScene extends BaseScene {
       const x = GAME_WIDTH / 2 + ((i % 2) - 0.5) * (tileW + 24);
       const y = 10 + Math.floor(i / 2) * (tileH + 24) + tileH / 2;
       const c = this.add.container(x, y);
-      const tg = this.add.graphics();
-      tg.fillStyle(paint(theme.paper), 1);
-      tg.fillRoundedRect(-tileW / 2, -tileH / 2, tileW, tileH, 26);
+      const tg = tileShape(this, 0, 0, tileW, tileH);
       const key = furnitureArtKey(this, g.def);
       const count = g.uids.length > 1 ? `  ×${g.uids.length}` : '';
       c.add([

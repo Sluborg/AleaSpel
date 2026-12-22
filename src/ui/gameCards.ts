@@ -1,11 +1,17 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH } from '../config';
+import { artImage } from './art';
 import { createButton, paint } from './Button';
-import { openPanel, panelText } from './Panel';
+import { confetti } from './effects';
+import { iconText } from './IconText';
+import { openPanel, PANEL_DEPTH, panelText } from './Panel';
 import theme from './theme.json';
 
 const MID = GAME_WIDTH / 2;
 const SOFT = theme.secondaryKey; // quieter plum for the small lines
+
+const line = (scene: Phaser.Scene, y: number, s: string, size: number, color?: string) =>
+  iconText(scene, MID, y, s, { size, color, maxWidth: GAME_WIDTH - 110 });
 
 // Every game starts with the same card: name, how to play, her record, Kör!
 export function introCard(
@@ -18,7 +24,7 @@ export function introCard(
     fit(panelText(scene, MID, 385, card.title, 58)),
     fit(panelText(scene, MID, 540, card.how, 32).setLineSpacing(10).setWordWrapWidth(620)),
     fit(panelText(scene, MID, 668, card.note ?? '', 28, theme.berry)),
-    fit(panelText(scene, MID, 726, card.status, 32, SOFT)),
+    line(scene, 726, card.status, 32, SOFT),
     createButton(scene, MID, 845, 'Kör!', () => {
       panel.close();
       card.go();
@@ -47,34 +53,30 @@ export function resultCard(scene: Phaser.Scene, r: Result): void {
   [-1, 0, 1].forEach((i) => {
     const on = i + 1 < lit;
     const size = i === 0 ? 74 : 60;
-    const star = scene.add
-      .star(
-        MID + i * 150,
-        i === 0 ? 452 : 470,
-        5,
-        size * 0.52,
-        size,
-        paint(on ? '#FFC93C' : theme.line),
-      )
-      .setStrokeStyle(6, paint(on ? '#E79A12' : theme.paper))
-      .setAngle(i * 10);
+    const at = [MID + i * 150, i === 0 ? 452 : 470] as const;
+    const star = on
+      ? artImage(scene, ...at, 'icon_star', size * 2.1, size * 2.1)
+      : scene.add.star(...at, 5, size * 0.52, size, paint(theme.line));
+    star.setAngle(i * 10);
+    const full = star.scale;
     panel.add(star);
     if (on)
       scene.tweens.add({
         targets: star,
-        scale: { from: 0, to: 1 },
+        scale: { from: 0, to: full },
         duration: 350,
         delay: 200 + (i + 1) * 180,
         ease: 'Back.out',
       });
   });
   panel.add(
-    panelText(scene, MID, 330, r.title, 56),
-    panelText(scene, MID, 592, `${r.stars} av ${r.max}`, 60, theme.berry),
-    panelText(scene, MID, 676, r.reward, 42),
-    panelText(scene, MID, 742, r.status ?? '', 30, SOFT),
-    panelText(scene, MID, 790, r.note ?? '', 28, SOFT),
+    line(scene, 330, r.title, 56),
+    line(scene, 592, `${r.stars} av ${r.max}`, 60, theme.berry),
+    line(scene, 676, r.reward, 42),
+    line(scene, 742, r.status ?? '', 30, SOFT),
+    line(scene, 794, r.note ?? '', 28, SOFT),
   );
+  if (lit >= 2) confetti(scene, PANEL_DEPTH + 5);
   const { again } = r;
   if (again)
     panel.add(

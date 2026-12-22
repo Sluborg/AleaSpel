@@ -102,20 +102,61 @@ export function cardShape(scene: Phaser.Scene, top: number, bottom: number) {
   return g;
 }
 
+// A light tile on a card or in front of a painting. The chosen one has the pink frame.
+export function tileShape(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  o: { selected?: boolean; radius?: number; fill?: string; shadow?: boolean } = {},
+): Phaser.GameObjects.Graphics {
+  const { selected = false, radius = 28, fill = theme.paper, shadow = false } = o;
+  const g = scene.add.graphics();
+  const rect = [x - w / 2, y - h / 2, w, h] as const;
+  if (shadow)
+    g.fillStyle(paint(theme.shadow), 0.17).fillRoundedRect(rect[0], rect[1] + 6, w, h, radius);
+  g.fillStyle(paint(fill)).fillRoundedRect(...rect, radius);
+  if (selected) g.lineStyle(7, paint(theme.accent)).strokeRoundedRect(...rect, radius);
+  return g;
+}
+
+// Behind pictures of things: a little darker than paper, so white clothes show too.
+export const PICTURE_BG = '#DDCEF2';
+
+// A drawn cross with round ends, centred in what it is added to.
+export function cross(scene: Phaser.Scene, r: number, color: string) {
+  const g = scene.add.graphics();
+  g.lineStyle(r * 0.6, paint(color))
+    .lineBetween(-r, -r, r, r)
+    .lineBetween(r, -r, -r, r);
+  g.fillStyle(paint(color));
+  for (const [dx, dy] of [
+    [-r, -r],
+    [r, r],
+    [r, -r],
+    [-r, r],
+  ])
+    g.fillCircle(dx, dy, r * 0.3);
+  return g;
+}
+
+// The light sheet at the bottom of a scene, on which its buttons lie. Taps on it go no further.
+export function bottomSheet(scene: Phaser.Scene, top: number): Phaser.GameObjects.Container {
+  const h = GAME_HEIGHT - top;
+  const g = scene.add.graphics();
+  g.fillStyle(paint(theme.shadow), 0.17);
+  g.fillRoundedRect(0, top - 6, GAME_WIDTH, h + BLEED, theme.panelRadius);
+  g.fillStyle(paint(theme.lavender));
+  g.fillRoundedRect(0, top, GAME_WIDTH, h + BLEED, theme.panelRadius);
+  const shield = scene.add.zone(GAME_WIDTH / 2, top + h / 2, GAME_WIDTH, h).setInteractive();
+  return scene.add.container(0, 0, [shield, g]);
+}
+
 // The round ✕, drawn so it sits exactly in the middle.
 function closeButton(scene: Phaser.Scene, x: number, y: number, run: () => void) {
   const b = createButton(scene, x, y, '', run, { width: MIN_TOUCH, tone: 'light' });
-  const g = scene.add.graphics();
-  g.lineStyle(9, paint(theme.plum)).lineBetween(-15, -15, 15, 15).lineBetween(15, -15, -15, 15);
-  g.fillStyle(paint(theme.plum));
-  for (const [dx, dy] of [
-    [-15, -15],
-    [15, 15],
-    [15, -15],
-    [-15, 15],
-  ])
-    g.fillCircle(dx, dy, 4.5);
-  b.add(g);
+  b.add(cross(scene, 15, theme.plum));
   return b;
 }
 

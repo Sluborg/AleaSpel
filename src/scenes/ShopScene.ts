@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, view } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import {
   CLOTHES_GROUPS,
@@ -13,13 +13,15 @@ import {
 import { FURNITURE } from '../data/furniture';
 import { localDate, newUid, SaveService } from '../services/SaveService';
 import { furnitureArtKey } from '../ui/furnitureView';
-import { applyHue, artImage, clothesPicture, hasArt, medalLabel } from '../ui/art';
+import { applyHue, artImage, backdrop, clothesPicture, hasArt } from '../ui/art';
 import { createButton, paint } from '../ui/Button';
+import { burst } from '../ui/effects';
+import { iconText } from '../ui/IconText';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
 import { DEFAULT_TINT } from '../data/wardrobe';
 import { putOn } from '../services/Dress';
 import { GymnastView } from '../ui/GymnastView';
-import { openPanel, PANEL_DEPTH, panelText } from '../ui/Panel';
+import { openPanel, PANEL_DEPTH, panelText, PICTURE_BG, tileShape } from '../ui/Panel';
 import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
 import { ScrollList } from '../ui/ScrollList';
@@ -28,14 +30,18 @@ import { Sound } from '../services/Sound';
 
 const COLS = 3;
 const TILE_W = 212;
-const TILE_H = 322;
+const TILE_H = 318;
+const PIC_H = 136;
 
 const TILE_GAP = 14;
-const LIST_TOP = 350;
+const TABS_Y = 205;
+const LIST_TOP = 275;
 // Kläder filter chips (Skor, Väskor, ...): rows below the tabs, at most CHIPS_PER_ROW a row.
-const CHIP_Y = 395;
+const CHIP_Y = 325;
 const CHIP_ROW = 120;
 const CHIPS_PER_ROW = 5;
+
+type Tone = 'berry' | 'mint' | 'secondaryKey';
 
 // Butiken: spend medals on furniture, apparatus and clothes. Tap a thing to see it big (clothes on
 // her own gymnast) before buying, so a tap never spends medals by surprise.
@@ -51,8 +57,8 @@ export class ShopScene extends BaseScene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(COLORS.background);
-    this.addTitle('Butiken');
+    if (!backdrop(this, 'bg_shop')) this.cameras.main.setBackgroundColor(COLORS.wall);
+    this.addTitle('Butiken', 330, 340);
     this.addBackButton();
     this.build();
   }
@@ -65,12 +71,7 @@ export class ShopScene extends BaseScene {
     this.layer = this.add.container(0, 0);
     const save = SaveService.get();
     this.medalText?.destroy();
-    this.medalText = medalLabel(this, GAME_WIDTH / 2, 175, `${save.medals} medaljer`, {
-      fontFamily: FONT,
-      fontSize: '40px',
-      color: '#ffd84d',
-      fontStyle: 'bold',
-    });
+    this.medalText = this.addMedals();
 
     SHOP_TABS.forEach((t, i) => {
       const x = GAME_WIDTH / 2 + (i - (SHOP_TABS.length - 1) / 2) * 215;
@@ -78,7 +79,7 @@ export class ShopScene extends BaseScene {
         createButton(
           this,
           x,
-          270,
+          TABS_Y,
           t.label,
           () => {
             this.tab = t.kind;
@@ -89,7 +90,6 @@ export class ShopScene extends BaseScene {
             width: 200,
             fontSize: 34,
             tone: t.kind === this.tab ? 'main' : 'light',
-            icon: t.art,
           },
         ),
       );
@@ -107,17 +107,11 @@ export class ShopScene extends BaseScene {
     }
     if (!items.length) {
       this.layer.add(
-        this.add
-          .text(GAME_WIDTH / 2, 600, 'Kommer snart!', {
-            fontFamily: FONT,
-            fontSize: '44px',
-            color: COLORS.textMuted,
-          })
-          .setOrigin(0.5),
+        iconText(this, GAME_WIDTH / 2, 600, 'Kommer snart!', { size: 44, pill: true }),
       );
       return;
     }
-    this.list = new ScrollList(this, listTop, GAME_HEIGHT - 20);
+    this.list = new ScrollList(this, listTop, GAME_HEIGHT + view.bleed);
     items.forEach((item, i) => {
       const x = GAME_WIDTH / 2 + ((i % COLS) - (COLS - 1) / 2) * (TILE_W + TILE_GAP);
       const y = 20 + Math.floor(i / COLS) * (TILE_H + TILE_GAP) + TILE_H / 2;
@@ -172,116 +166,53 @@ export class ShopScene extends BaseScene {
   private tile(x: number, y: number, item: ShopItem, have: number, medals: number) {
     const owned = item.kind !== 'furniture' && have > 0;
     const c = this.add.container(x, y);
-    const g = this.add.graphics();
-    g.fillStyle(owned ? 0x2f4a3a : 0x3a2752, 1).fillRoundedRect(
-      -TILE_W / 2,
-      -TILE_H / 2,
-      TILE_W,
-      TILE_H,
-      30,
-    );
+    const top = -TILE_H / 2;
+    const picY = top + 14 + PIC_H / 2;
+    // The picture lies on lilac, so white clothes show too.
+    c.add([
+      tileShape(this, 0, 0, TILE_W, TILE_H, { shadow: true }),
+      tileShape(this, 0, picY, TILE_W - 28, PIC_H, { radius: 20, fill: PICTURE_BG }),
+    ]);
     const def = FURNITURE.find((f) => f.id === item.id);
     const artKey = item.art ?? (def ? (furnitureArtKey(this, def) ?? '') : item.id);
-    const art = hasArt(this, artKey);
-    if (item.color !== undefined && !art) {
-      g.fillStyle(item.color, 1).fillRoundedRect(-55, -TILE_H / 2 + 22, 110, 66, 16);
-    }
-    c.add(g);
-    c.add(
-      art && item.kind === 'clothes'
-        ? clothesPicture(this, artKey, 150, 76, 0, -TILE_H / 2 + 54)
-        : art
-          ? applyHue(artImage(this, 0, -TILE_H / 2 + 60, artKey, 150, 96), item.hue)
-          : this.add.text(0, -TILE_H / 2 + 55, item.icon, { fontSize: '44px' }).setOrigin(0.5),
-    );
-    c.add(
-      this.add
-        .text(0, -36, item.name, {
-          fontFamily: FONT,
-          fontSize: '26px',
-          color: COLORS.text,
-          fontStyle: 'bold',
-        })
-        .setOrigin(0.5),
-    );
-    const name = c.list[c.list.length - 1] as Phaser.GameObjects.Text;
-    name.setScale(Math.min(1, (TILE_W - 20) / name.width));
+    if (!hasArt(this, artKey)) {
+      c.add(this.add.text(0, picY, item.icon, { fontSize: '60px' }).setOrigin(0.5));
+    } else if (item.kind === 'clothes') {
+      c.add(clothesPicture(this, artKey, 156, PIC_H - 18, 0, picY));
+    } else c.add(applyHue(artImage(this, 0, picY, artKey, 164, PIC_H - 12), item.hue));
+
     // Events (data/events.ts) get their name on the ribbon; otherwise NY! for this week's news.
-    if (item.event || isNew(item.release, localDate())) {
-      const ribbon = this.add.graphics();
-      const label = item.event ?? 'NY!';
-      const w = Math.max(74, label.length * 14 + 30);
-      ribbon
-        .fillStyle(item.event ? 0x2f9e5b : 0xff4f7b, 1)
-        .fillRoundedRect(-TILE_W / 2 + 8, -TILE_H / 2 + 8, w, 36, 18);
-      c.add(ribbon);
+    if (item.event || isNew(item.release, localDate()))
       c.add(
-        this.add
-          .text(-TILE_W / 2 + 8 + w / 2, -TILE_H / 2 + 26, label, {
-            fontFamily: FONT,
-            fontSize: '22px',
-            color: '#ffffff',
-            fontStyle: 'bold',
-          })
-          .setOrigin(0.5),
+        this.tag(-TILE_W / 2 + 8, top + 24, item.event ?? 'NY!', 0, item.event ? 'mint' : 'berry'),
       );
-    }
-    // Where it ends up, so she knows which room to look in.
-    const where = whereIs(item);
-    c.add(
-      this.add
-        .text(0, -5, `${where.icon} ${where.place}`, {
-          fontFamily: FONT,
-          fontSize: '21px',
-          color: COLORS.textMuted,
-        })
-        .setOrigin(0.5),
-    );
-    const afford = medals >= item.price;
-    // The whole tile is the button; the pill says the price.
-    const pillY = TILE_H / 2 - 58;
-    g.fillStyle(paint(owned ? theme.mint : afford ? theme.berry : theme.secondaryKey));
-    g.fillRoundedRect(-85, pillY - 36, 170, 72, 36);
-    c.add(
-      this.add
-        .text(0, pillY, owned ? 'Köpt ✓' : `🏅 ${item.price}`, {
-          fontFamily: FONT,
-          fontSize: '32px',
-          color: COLORS.text,
-          fontStyle: 'bold',
-        })
-        .setOrigin(0.5),
-    );
+    // How many the team already has (furniture can be bought again, extra ones go to Lådan).
+    if (item.kind === 'furniture' && have > 0)
+      c.add(this.tag(TILE_W / 2 - 8, top + 24, `×${have}`, 1, 'secondaryKey'));
+
+    c.add([
+      iconText(this, 0, 16, item.name, { size: 26, maxWidth: TILE_W - 20 }),
+      // Where it ends up, so she knows which room to look in.
+      iconText(this, 0, 49, whereIs(item).place, { size: 21, color: theme.secondaryKey }),
+    ]);
+    // The whole tile is the button; the tag at the bottom only says the price.
+    const priceY = TILE_H / 2 - 48;
+    const price = iconText(this, 0, priceY, owned ? '✓ Köpt' : `🏅 ${item.price}`, { size: 34 });
+    if (!owned) c.add(tileShape(this, 0, priceY, 148, 62, { radius: 31, fill: theme.lavender }));
+    c.add(price);
+    if (!owned && medals < item.price) price.setAlpha(0.45);
     c.setSize(TILE_W, TILE_H).setInteractive({ useHandCursor: true });
     onTap(c, () => this.show(item, owned));
-    // How many the team already has (furniture can be bought again, extra ones go to the Förråd).
-    if (item.kind === 'furniture' && have > 0) {
-      const badge = this.add.graphics();
-      badge.fillStyle(0x4f8a5f, 1).fillRoundedRect(TILE_W / 2 - 78, -TILE_H / 2 + 10, 68, 40, 20);
-      c.add(badge);
-      c.add(
-        this.add
-          .text(TILE_W / 2 - 44, -TILE_H / 2 + 30, `×${have}`, {
-            fontFamily: FONT,
-            fontSize: '24px',
-            color: COLORS.text,
-            fontStyle: 'bold',
-          })
-          .setOrigin(0.5),
-      );
-    }
-    if (!owned && !afford) {
-      c.add(
-        this.add
-          .text(0, 23, `${item.price - medals} till`, {
-            fontFamily: FONT,
-            fontSize: '20px',
-            color: COLORS.textMuted,
-          })
-          .setOrigin(0.5),
-      );
-    }
     return c;
+  }
+
+  // A small coloured tag on a tile's picture.
+  private tag(x: number, y: number, label: string, originX: number, tone: Tone) {
+    const text = panelText(this, 0, 0, label, 21, theme.white);
+    const w = text.width + 26;
+    const g = this.add.graphics();
+    g.fillStyle(paint(theme[tone])).fillRoundedRect(-w / 2, -18, w, 36, 18);
+    return this.add.container(x + w * (0.5 - originX), y, [g, text]);
   }
 
   // The big picture: clothes on the active gymnast, everything else as it looks in the room.
@@ -306,8 +237,7 @@ export class ShopScene extends BaseScene {
       DEFAULT_OCCASION,
     );
     // The thing itself up close beside her: shoes and bracelets are small on a whole gymnast.
-    const tile = this.add.graphics();
-    tile.fillStyle(paint(theme.paper)).fillRoundedRect(455, y - 100, 200, 200, 30);
+    const tile = tileShape(this, 555, y, 200, 200, { fill: PICTURE_BG });
     const close: Phaser.GameObjects.GameObject[] = [
       tile,
       clothesPicture(this, key, 160, 150, 555, y),
@@ -333,7 +263,7 @@ export class ShopScene extends BaseScene {
       button('Vinn medaljer', () => this.visit('MinigameHub'));
     } else {
       line(`Du har ${save.medals} medaljer.`);
-      button(`Köp för 🏅 ${item.price}`, () => {
+      button(`Köp för ${item.price} ${item.price === 1 ? 'medalj' : 'medaljer'}`, () => {
         panel.close();
         this.buy(item);
       });
@@ -371,19 +301,10 @@ export class ShopScene extends BaseScene {
         tone: 'light',
       }),
     );
-    for (let i = 0; i < 10; i++) {
-      const s = this.add
-        .text(GAME_WIDTH / 2 + Phaser.Math.Between(-250, 250), 700, '⭐', { fontSize: '40px' })
-        .setOrigin(0.5)
-        .setDepth(PANEL_DEPTH + 5);
-      this.tweens.add({
-        targets: s,
-        y: 700 - Phaser.Math.Between(200, 480),
-        alpha: 0,
-        duration: 1200,
-        delay: i * 60,
-        onComplete: () => s.destroy(),
-      });
-    }
+    burst(this, GAME_WIDTH / 2, 700, 'star', 10, {
+      spread: 250,
+      rise: 400,
+      depth: PANEL_DEPTH + 5,
+    });
   }
 }

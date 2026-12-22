@@ -1,13 +1,15 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
+import { COLORS, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { FURNITURE } from '../data/furniture';
 import { whereIs, type ShopItem } from '../data/shop';
 import { ensureArt } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
 import { Sound } from '../services/Sound';
-import { applyHue, artImage, backdrop, clothesPicture, hasArt, medalLabel } from '../ui/art';
+import { applyHue, artImage, backdrop, clothesPicture, hasArt } from '../ui/art';
 import { createButton } from '../ui/Button';
+import { confetti } from '../ui/effects';
+import { iconText } from '../ui/IconText';
 import { furnitureArtKey } from '../ui/furnitureView';
 import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
@@ -27,20 +29,14 @@ export class GiftScene extends BaseScene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(COLORS.background);
-    if (backdrop(this, 'bg_welcome')) {
-      this.add
-        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x3d2a86, 0.5)
-        .setOrigin(0)
-        .setDepth(-50000);
-    }
+    if (!backdrop(this, 'bg_welcome')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Daglig present');
     this.addBackButton();
     this.taps = 0;
     const waiting = waitingGifts();
     this.drawBox(waiting > 0);
     if (!waiting) {
-      this.say('Nästa present kommer\ni morgon! 🎁');
+      this.say('Nästa present kommer\ni morgon!');
       return;
     }
     this.say(
@@ -50,24 +46,15 @@ export class GiftScene extends BaseScene {
     );
   }
 
-  private say(text: string): Phaser.GameObjects.Text {
-    return this.add
-      .text(GAME_WIDTH / 2, 1000, text, {
-        fontFamily: FONT,
-        fontSize: '44px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-        align: 'center',
-      })
-      .setOrigin(0.5)
-      .setName('say');
+  private say(text: string): void {
+    iconText(this, GAME_WIDTH / 2, 990, text, { size: 40, pill: true }).setName('say');
   }
 
   private drawBox(active: boolean): void {
     // Delivered art (ui_gift, swapped for ui_gift_open when it opens), else a drawn box.
     if (hasArt(this, 'ui_gift')) {
       this.boxArt = artImage(this, 0, 0, 'ui_gift', 380, 380);
-      if (!active) this.boxArt.setTint(0x9a8fb0).setAlpha(0.8);
+      if (!active) this.boxArt.setAlpha(0.55);
       this.lid = undefined;
       this.box = this.add.container(GAME_WIDTH / 2, BOX_Y, [this.boxArt]);
     } else {
@@ -144,7 +131,7 @@ export class GiftScene extends BaseScene {
   }
 
   private reveal(reward: GiftReward): void {
-    (this.children.getByName('say') as Phaser.GameObjects.Text | null)?.destroy();
+    this.children.getByName('say')?.destroy();
     if (this.boxArt && hasArt(this, 'ui_gift_open')) {
       // Same centre; the open box is a little wider (the lid sits to the right).
       const open = artImage(this, 0, 0, 'ui_gift_open', 420, 420);
@@ -163,7 +150,7 @@ export class GiftScene extends BaseScene {
         ease: 'Back.in',
       });
     Sound.play('gift');
-    this.confetti();
+    confetti(this, 20, 40, { x: GAME_WIDTH / 2, y: BOX_Y - 60 });
     const c = this.add.container(GAME_WIDTH / 2, BOX_Y - 230).setDepth(10);
     const glow = this.add.circle(0, 0, 170, 0xffffff, 0.35);
     c.add(glow);
@@ -174,24 +161,13 @@ export class GiftScene extends BaseScene {
 
     const special = FURNITURE.find((f) => f.id === reward.item?.id)?.giftOnly;
     const name = reward.item
-      ? `${special ? '✨ ' : ''}Du fick: ${reward.item.name}!`
+      ? `${special ? '⭐ ' : ''}Du fick: ${reward.item.name}!`
       : 'Du fick medaljer!';
-    const where = reward.item ? whereIs(reward.item).text : '';
-    this.add
-      .text(GAME_WIDTH / 2, 940, `${name}\n${where}`, {
-        fontFamily: FONT,
-        fontSize: '38px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-        align: 'center',
-        wordWrap: { width: GAME_WIDTH - 80 },
-      })
-      .setOrigin(0.5);
-    medalLabel(this, GAME_WIDTH / 2, 1040, `+${reward.medals}`, {
-      fontFamily: FONT,
-      fontSize: '44px',
-      color: '#ffd84d',
-      fontStyle: 'bold',
+    const lines = [name, reward.item && whereIs(reward.item).text, `+${reward.medals} 🏅`];
+    iconText(this, GAME_WIDTH / 2, 985, lines.filter(Boolean).join('\n'), {
+      size: 36,
+      pill: true,
+      maxWidth: GAME_WIDTH - 40,
     });
     const more = waitingGifts() > 0;
     createButton(
@@ -205,37 +181,11 @@ export class GiftScene extends BaseScene {
   }
 
   private rewardPicture(item: ShopItem | undefined): Phaser.GameObjects.GameObject {
-    if (!item) return this.add.text(0, 0, '🏅', { fontSize: '160px' }).setOrigin(0.5);
+    if (!item) return artImage(this, 0, 0, 'icon_medal', 240, 240);
     const def = FURNITURE.find((f) => f.id === item.id);
     const key = item.art ?? (def ? (furnitureArtKey(this, def) ?? '') : item.id);
     if (item.kind === 'clothes' && hasArt(this, key)) return clothesPicture(this, key, 280, 280);
     if (hasArt(this, key)) return applyHue(artImage(this, 0, 0, key, 280, 280), item.hue);
     return this.add.text(0, 0, item.icon, { fontSize: '160px' }).setOrigin(0.5);
-  }
-
-  private confetti(): void {
-    const colours = [0xff6fae, 0xffd84d, 0x7ec8ff, 0x9ad97a, 0xc9a2ff];
-    for (let i = 0; i < 40; i++) {
-      const p = this.add
-        .rectangle(GAME_WIDTH / 2, BOX_Y - 60, 18, 10, colours[i % colours.length])
-        .setDepth(20)
-        .setAngle(Phaser.Math.Between(0, 360));
-      this.tweens.add({
-        targets: p,
-        x: GAME_WIDTH / 2 + Phaser.Math.Between(-340, 340),
-        y: BOX_Y - Phaser.Math.Between(150, 560),
-        angle: p.angle + Phaser.Math.Between(-360, 360),
-        duration: 700,
-        ease: 'Cubic.out',
-        onComplete: () =>
-          this.tweens.add({
-            targets: p,
-            y: GAME_HEIGHT + 40,
-            duration: Phaser.Math.Between(1200, 2000),
-            ease: 'Sine.in',
-            onComplete: () => p.destroy(),
-          }),
-      });
-    }
   }
 }

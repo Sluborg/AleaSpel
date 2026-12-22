@@ -39,10 +39,10 @@ export function isNew(release: string | undefined, today: string): boolean {
   return days < NEW_DAYS;
 }
 
-export const SHOP_TABS: { kind: ShopKind; label: string; art: string }[] = [
-  { kind: 'furniture', label: 'Möbler', art: 'icon_tab_furniture' },
-  { kind: 'gym', label: 'Gym', art: 'icon_tab_gym' },
-  { kind: 'clothes', label: 'Kläder', art: 'icon_tab_clothes' },
+export const SHOP_TABS: { kind: ShopKind; label: string }[] = [
+  { kind: 'furniture', label: 'Möbler' },
+  { kind: 'gym', label: 'Gym' },
+  { kind: 'clothes', label: 'Kläder' },
 ];
 
 // Clothes rows: manifest id -> price and Swedish name. A wardrobe item without a row is a free
@@ -191,26 +191,23 @@ export function isForSale(id: string): boolean {
 // Where a bought or given thing is, so she always knows where to look. Butiken and Daglig present
 // say it the same way.
 export interface Whereabouts {
-  icon: string;
   place: string;
   text: string; // "Den ..." as a full sentence
   scene: string;
 }
 export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
-  if (item.kind === 'gym')
-    return { icon: '🤸', place: 'Mitt gym', text: 'Den står i Mitt gym.', scene: 'Gym' };
+  if (item.kind === 'gym') return { place: 'Mitt gym', text: 'Den står i Mitt gym.', scene: 'Gym' };
   if (item.kind === 'clothes')
     return {
-      icon: '👗',
       place: 'Garderob',
       text: 'Den hänger i Garderoben.',
       scene: 'Wardrobe',
     };
   const room = FURNITURE.find((f) => f.id === item.id)?.room ?? 'house';
-  const [icon, place, scene] = {
-    garden: ['🌳', 'Trädgården', 'Garden'],
-    clubhouse: ['🏡', 'Klubbstugan', 'Clubhouse'],
-    house: ['🏠', 'Mina hus', 'Home'],
+  const [place, scene] = {
+    garden: ['Trädgården', 'Garden'],
+    clubhouse: ['Klubbstugan', 'Clubhouse'],
+    house: ['Mina hus', 'Home'],
   }[room];
-  return { icon, place, scene, text: `Den ligger i Lådan i ${place}.` };
+  return { place, scene, text: `Den ligger i Lådan i ${place}.` };
 }

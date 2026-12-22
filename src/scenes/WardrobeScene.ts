@@ -2,7 +2,7 @@ import { createButton, paint } from '../ui/Button';
 import theme from '../ui/theme.json';
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_WIDTH, BLEED } from '../config';
+import { FONT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
 import {
   ANCHORS_KEY,
@@ -32,12 +32,12 @@ import { SaveService, type Gymnast } from '../services/SaveService';
 
 import { putOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
+import { cross, PICTURE_BG, tileShape } from '../ui/Panel';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
 import { itemBounds } from '../ui/itemBounds';
 import { BaseScene } from './BaseScene';
 
 const TILE = 121;
-const TILE_ART = 'ui_tile';
 const INK = theme.plum;
 export type WardrobeMode = 'clothes' | 'face' | 'all';
 const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Hår']);
@@ -101,10 +101,13 @@ export class WardrobeScene extends BaseScene {
     this.add.ellipse(360, 676, 229, 24, 0xd3a4ca, 0.36);
     this.view = new GymnastView(this, 360, 394, 640, this.gymnast, this.occasion);
     const clip = this.make.graphics({}, false);
-    clip.fillStyle(0xffffff).fillRect(0, 123, GAME_WIDTH, 580);
+    clip.fillStyle(0xffffff).fillRect(0, -BLEED, GAME_WIDTH, 703 + BLEED);
     this.view.setMask(clip.createGeometryMask());
     this.events.once('shutdown', () => clip.destroy());
     this.renderPanel();
+    this.addTitle(this.mode === 'face' ? 'Ansikte' : 'Garderob', 330, 300);
+    const look = OCCASIONS.find((o) => o.id === this.occasion)?.name ?? '';
+    this.addPill(`${this.gymnast.name}  ·  ${look}`, 330, 150, 310, 24);
     this.addBackButton('AvatarEditor');
   }
   private tabs() {
@@ -210,16 +213,7 @@ export class WardrobeScene extends BaseScene {
       .setY(
         this.zoom ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : tall ? 407 : 394,
       );
-    box(360, 61, 720, 122, paint(theme.blush), 0);
-    text(360, 44, this.mode === 'face' ? 'Ansikte' : 'Garderob', 40);
-    const subtitle = text(
-      360,
-      91,
-      this.gymnast.name + ' · ' + (OCCASIONS.find((o) => o.id === this.occasion)?.name ?? ''),
-      24,
-    );
-    subtitle.setScale(Math.min(1, 317 / subtitle.width));
-    button(623, 63, 158, 91, this.zoom ? 'Hel figur' : 'Zooma', () => {
+    button(621, 75, 170, 110, this.zoom ? 'Hel figur' : 'Zooma', () => {
       this.zoom = !this.zoom;
       this.renderPanel();
     });
@@ -400,19 +394,10 @@ export class WardrobeScene extends BaseScene {
   }
   private tile(x: number, y: number, item: AssetEntry | null, selected: boolean, tint?: number) {
     const c = this.add.container(x, y);
-    // Tile art (ui_tile: white inside a soft lilac frame) with the drawn tile as fallback.
-    const art = this.textures.exists(TILE_ART);
-    if (art) c.add(this.add.image(0, 0, TILE_ART).setDisplaySize(TILE, TILE));
-    const g = this.add.graphics();
-    if (!art) {
-      g.fillStyle(0xf6eefc, 1);
-      g.fillRoundedRect(-TILE / 2, -TILE / 2, TILE, TILE, 24);
-    }
-    if (selected) {
-      g.lineStyle(8, COLORS.primary, 1);
-      g.strokeRoundedRect(-TILE / 2, -TILE / 2, TILE, TILE, 24);
-    }
-    c.add(g);
+    c.add([
+      tileShape(this, 0, 0, TILE, TILE, { selected }),
+      tileShape(this, 0, 0, TILE - 16, TILE - 16, { radius: 20, fill: PICTURE_BG }),
+    ]);
     if (item) {
       const face = FACE_CATEGORIES.has(item.category);
       const hair = item.category === HAIR_LAYER;
@@ -426,7 +411,7 @@ export class WardrobeScene extends BaseScene {
               layerOfCategory(item.category) ?? '',
               this.cache.json.get(ANCHORS_KEY) as Anchors,
             ));
-      const inner = face || hair ? TILE - 18 : art ? TILE - 34 : TILE - 16;
+      const inner = face || hair ? TILE - 18 : TILE - 30;
       const s = Math.min(inner / r.w, inner / r.h);
       const layerImage = (key: string) =>
         this.add
@@ -456,31 +441,7 @@ export class WardrobeScene extends BaseScene {
         c.add(img);
       }
     } else {
-      c.add(
-        this.add
-          .text(0, 0, '✕', {
-            fontFamily: FONT,
-            fontSize: '64px',
-            color: '#9a86b8',
-          })
-          .setOrigin(0.5),
-      );
-    }
-    if (selected) {
-      const b = this.add.graphics();
-      b.fillStyle(COLORS.primary, 1);
-      b.fillCircle(TILE / 2 - 14, -TILE / 2 + 14, 22);
-      c.add(b);
-      c.add(
-        this.add
-          .text(TILE / 2 - 14, -TILE / 2 + 14, '✓', {
-            fontFamily: FONT,
-            fontSize: '30px',
-            color: '#ffffff',
-            fontStyle: 'bold',
-          })
-          .setOrigin(0.5),
-      );
+      c.add(cross(this, 18, theme.secondaryKey));
     }
     c.setSize(TILE, TILE).setInteractive({ useHandCursor: true });
     onTap(c, () => this.wear(item));

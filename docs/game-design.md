@@ -79,7 +79,7 @@ Decided with Alea (2026-09-30):
   the art, and a piece can stand right down to the bottom bar.
 
 - **Tap reactions (built):** tapping a piece of furniture selects it and, when its row has a
-  `reaction` emoji, the piece wobbles and a few emojis float up (bed 💤, lamp 💡, tree 🍎...).
+  `reaction`, the piece wobbles and a few small pictures float up (hearts, stars, apples...).
 
 - **Trädgården (built, first version):** the house from outside, reached with 🌳 Ute in Mina hus
   (the door leads back in). The house is put together from one part per slot: Vägg, Tak, Dörr,
