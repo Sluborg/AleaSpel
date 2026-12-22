@@ -2466,6 +2466,51 @@
       "tintable": true,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "icon_hand",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_hand.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-22, T-432 (astra/T-432-style-art-review, preview/T-432-raw.png)"
+    },
+    {
+      "id": "badge_sun",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/badge_sun.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-22, T-432 (astra/T-432-style-art-review, preview/T-432-raw.png)"
+    },
+    {
+      "id": "badge_comet",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/badge_comet.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-22, T-432 (astra/T-432-style-art-review, preview/T-432-raw.png)"
+    },
+    {
+      "id": "badge_bolt",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/badge_bolt.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-22, T-432 (astra/T-432-style-art-review, preview/T-432-raw.png)"
+    },
+    {
+      "id": "badge_team",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/badge_team.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-22, T-432 (astra/T-432-style-art-review, preview/T-432-raw.png)"
     }
   ]
 }
