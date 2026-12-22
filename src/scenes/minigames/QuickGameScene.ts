@@ -4,6 +4,7 @@ import { medalsFor, MINIGAMES, type MinigameDef } from '../../data/minigames';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { backdrop } from '../../ui/art';
 import { introCard, resultCard } from '../../ui/gameCards';
+import { cardShape } from '../../ui/Panel';
 import { GymnastView } from '../../ui/GymnastView';
 import { adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
@@ -64,7 +65,7 @@ export abstract class QuickGameScene extends BaseScene {
     this.addBackButton(this.returnTo);
     this.progress = this.text(GAME_WIDTH - 40, 190, '', 34).setOrigin(1, 0.5);
     this.score = this.text(40, 190, '⭐ 0', 34).setOrigin(0, 0.5);
-    this.view = new GymnastView(this, 110, GAME_HEIGHT - 150, 260, this.gymnast, 'traning');
+    this.view = new GymnastView(this, 110, GAME_HEIGHT - 122, 226, this.gymnast, 'traning');
     void this.view.prepareRig();
     void this.view.play('idle');
     this.layer = this.add.container(0, 0);
@@ -103,6 +104,7 @@ export abstract class QuickGameScene extends BaseScene {
     this.roundNo++;
     this.progress.setText(`${this.roundNo} / ${this.def.rounds}`);
     this.layer.removeAll(true);
+    this.layer.add(cardShape(this, PLAY_TOP - 20, PLAY_BOTTOM));
     this.playRound(this.roundNo);
   }
 
@@ -159,7 +161,7 @@ export abstract class QuickGameScene extends BaseScene {
       title: record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Bra kämpat!',
       stars: this.total,
       max,
-      reward: this.practice ? 'Bra tränat!' : `+${earned} 🏅`,
+      reward: this.practice ? 'Bra tränat!' : earned ? `+${earned} 🏅` : 'Snart går det!',
       status: this.practice
         ? 'Medaljer vinner du i Tävlingar'
         : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,

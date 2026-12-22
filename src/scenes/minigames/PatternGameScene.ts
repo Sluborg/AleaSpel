@@ -12,7 +12,8 @@ import {
 import { accuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { introCard, resultCard } from '../../ui/gameCards';
-import { PANEL_DEPTH } from '../../ui/Panel';
+import { cardShape, PANEL_DEPTH } from '../../ui/Panel';
+import theme from '../../ui/theme.json';
 import { GymnastView } from '../../ui/GymnastView';
 import { LEVEL_TIME_SCALE, adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
@@ -315,15 +316,13 @@ export abstract class PatternGameScene extends BaseScene {
     this.pending = false;
     this.live = false;
     const layer = this.add.container(0, 0).setDepth(150);
-    const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 0.9).fillRoundedRect(24, 130, GAME_WIDTH - 48, 870, 40);
-    layer.add(bg);
+    layer.add(cardShape(this, 130, 1000));
     layer.add(
       this.add
         .text(GAME_WIDTH / 2, 180, '✨ Extra uppgift!', {
           fontFamily: FONT,
           fontSize: '40px',
-          color: COLORS.text,
+          color: theme.plum,
           fontStyle: 'bold',
         })
         .setOrigin(0.5),
@@ -334,7 +333,7 @@ export abstract class PatternGameScene extends BaseScene {
           .text(GAME_WIDTH / 2, 235, CHALLENGE_HINT[kind], {
             fontFamily: FONT,
             fontSize: '36px',
-            color: '#ffd84d',
+            color: theme.berry,
             fontStyle: 'bold',
           })
           .setOrigin(0.5),
@@ -534,7 +533,9 @@ export abstract class PatternGameScene extends BaseScene {
         ? 'Bra tränat!'
         : this.team
           ? `${this.total} ⭐ till laget`
-          : `+${earned} 🏅`,
+          : earned
+            ? `+${earned} 🏅`
+            : 'Snart går det!',
       status: this.practice
         ? 'Medaljer vinner du i Tävlingar'
         : this.team

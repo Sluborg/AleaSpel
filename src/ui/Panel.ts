@@ -75,13 +75,7 @@ export function openPanel(scene: Phaser.Scene, title: string, options: PanelOpti
   const card = scene.add
     .zone(GAME_WIDTH / 2, (top + bottom) / 2, w, bottom - top)
     .setInteractive({ cursor: 'default' });
-  const g = scene.add.graphics();
-  g.fillStyle(paint(theme.shadow), 0.22);
-  g.fillRoundedRect(LEFT, top + 8, w, bottom - top, theme.panelRadius);
-  g.fillStyle(paint(theme.lavender)).fillRoundedRect(LEFT, top, w, bottom - top, theme.panelRadius);
-  g.lineStyle(4, paint(theme.paper), 0.9);
-  g.strokeRoundedRect(LEFT + 2, top + 2, w - 4, bottom - top - 4, theme.panelRadius);
-  panel.add(card, g);
+  panel.add(card, cardShape(scene, top, bottom));
   if (title) {
     const t = panelText(scene, GAME_WIDTH / 2, top + 76, title, 48);
     t.setScale(Math.min(1, (w - 2 * (MIN_TOUCH + 36)) / t.width));
@@ -94,6 +88,18 @@ export function openPanel(scene: Phaser.Scene, title: string, options: PanelOpti
     scene.tweens.add({ targets: root, alpha: 1, duration: 140 });
   }
   return panel;
+}
+
+// The light card itself, also used for the play area of the small games.
+export function cardShape(scene: Phaser.Scene, top: number, bottom: number) {
+  const w = GAME_WIDTH - 2 * LEFT;
+  const g = scene.add.graphics();
+  g.fillStyle(paint(theme.shadow), 0.22);
+  g.fillRoundedRect(LEFT, top + 8, w, bottom - top, theme.panelRadius);
+  g.fillStyle(paint(theme.lavender)).fillRoundedRect(LEFT, top, w, bottom - top, theme.panelRadius);
+  g.lineStyle(4, paint(theme.paper), 0.9);
+  g.strokeRoundedRect(LEFT + 2, top + 2, w - 4, bottom - top - 4, theme.panelRadius);
+  return g;
 }
 
 // The round ✕, drawn so it sits exactly in the middle.

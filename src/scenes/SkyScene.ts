@@ -78,7 +78,7 @@ export class SkyScene extends BaseScene {
         title: score > best ? '🎉 Nytt rekord!' : score ? 'Bra jobbat!' : 'Bra kämpat!',
         stars: score,
         max: 5,
-        reward: `+${score} 🏅`,
+        reward: score ? `+${score} 🏅` : 'Snart går det!',
         status: `Rekord ${Math.max(score, best)}   ·   Du har ${SaveService.get().medals} 🏅`,
         note: 'Fler träffar ger fler 🏅!',
         again: () => this.scene.restart(),
