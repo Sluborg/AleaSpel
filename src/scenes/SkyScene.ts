@@ -1,6 +1,6 @@
 import { BLEED } from '../config';
 import { SaveService } from '../services/SaveService';
-import { artImage, backdrop } from '../ui/art';
+import { artImage, backdrop, iconOrEmoji } from '../ui/art';
 import { iconText } from '../ui/IconText';
 import { GymnastView } from '../ui/GymnastView';
 import { introCard, resultCard } from '../ui/gameCards';
@@ -26,10 +26,8 @@ export class SkyScene extends BaseScene {
     const inTarget = () => Math.abs(hero.y - ring.y) <= radius;
     const hero = new GymnastView(this, 360, 803, 286, SaveService.activeGymnast(), 'traning');
     // A sibling stays at the scoring origin even while the pose changes.
-    const halo = this.add.circle(hero.x, hero.y, 35, 0x473261).setStrokeStyle(4, 0xffffff);
-    const star = this.add.star(hero.x, hero.y, 5, 14, 29, 0xffda43).setStrokeStyle(3, 0xfffbdf);
+    const star = iconOrEmoji(this, hero.x, hero.y, 'icon_star', '⭐', 84);
     const syncMarker = () => {
-      halo.setY(hero.y);
       star.setY(hero.y);
       if (open) ring.setStrokeStyle(10, inTarget() ? 0x17865e : 0xffbc28);
     };
@@ -54,7 +52,6 @@ export class SkyScene extends BaseScene {
     const finish = () => {
       tap.destroy();
       ring.destroy();
-      halo.destroy();
       star.destroy();
       feedback.destroy();
       SaveService.update((s) => {

@@ -23,6 +23,7 @@ function toy(
 export interface GameContext {
   scene: Phaser.Scene;
   pet: PetView;
+  name: string;
   home: { x: number; y: number };
   floorY: number;
   width: number;
@@ -117,7 +118,7 @@ const ball: Runner = (ctx) => {
 
 // Hopplek: tap the pet quickly 6 times within 4 seconds, then it does a big spin jump.
 const tapfast: Runner = (ctx) => {
-  ctx.hint('Tryck snabbt på djuret!');
+  ctx.hint(`Tryck snabbt på ${ctx.name}!`);
   let taps = 0;
   let done = false;
   const counter = text(ctx.scene, ctx.width / 2, 300, '0 / 6');
@@ -200,7 +201,7 @@ const pattern: Runner = (ctx) => {
 
 // Balans: hold the finger on the pet for 2.5 seconds while it balances on a plank.
 const hold: Runner = (ctx) => {
-  ctx.hint('Håll fingret på djuret');
+  ctx.hint(`Håll fingret på ${ctx.name}`);
   const plank = toy(ctx.scene, 'toy_plank', ctx.home.x, ctx.floorY - 24, 420, 105, () =>
     ctx.scene.add.rectangle(ctx.home.x, ctx.floorY - 10, 380, 26, 0xb07a4a),
   ).setDepth(5);
@@ -289,7 +290,7 @@ const rub: Runner = (ctx) => {
 
 // Kurragömma: the pet hides in one of three boxes. Find it.
 const hide: Runner = (ctx) => {
-  ctx.hint('Var gömmer sig djuret?');
+  ctx.hint(`Var gömmer sig ${ctx.name}?`);
   ctx.pet.setVisible(false);
   const right = Phaser.Math.Between(0, 2);
   let found = false;
