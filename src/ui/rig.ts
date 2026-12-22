@@ -521,6 +521,8 @@ export interface RigLayer {
   layer: string;
   tint?: number;
   alpha?: number;
+  // Turns with the head but lies over the body and clothes (long hair over the shoulders).
+  front?: boolean;
 }
 
 // The built rig: a container in master pixels with one container per part at its joint.
@@ -529,6 +531,8 @@ export interface Rig {
   joints: Record<RigPart, Phaser.GameObjects.Container>;
   // hair_back turns with the head but is drawn behind the body.
   headBack: Phaser.GameObjects.Container;
+  // Head layers drawn over the body and clothes (RigLayer.front).
+  headFront: Phaser.GameObjects.Container;
   // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
   // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
   setGripHands: (gripping: boolean) => void;
@@ -602,6 +606,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   const headJoint = byId.get('head')!.joint;
   const torsoJoint = byId.get('torso')!.joint;
   const headBack = scene.add.container(headJoint[0] - torsoJoint[0], headJoint[1] - torsoJoint[1]);
+  const headFront = scene.add.container(headBack.x, headBack.y);
   root.add(torso);
   torso.add(headBack);
   // Paper-doll order: a part's children go behind it (their joint caps hide under the parent),
@@ -623,7 +628,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         .setScale(1 / res);
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
-      (l.layer === 'hair_back' ? headBack : c).add(img);
+      (l.layer === 'hair_back' ? headBack : l.front ? headFront : c).add(img);
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
         const frame = scene.textures.get(piece.key).get();
         const cropH = Math.max(
@@ -635,6 +640,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     }
   }
   for (const p of RIG_PARTS) if (p.front && p.parent) joints[p.parent].add(joints[p.id]);
+  torso.add(headFront);
 
   // Grip: the fists stay on the bar line (horizontal in the scene through the grip pivot) however
   // the body turns around it. Each fist slides along the bar to where its hand would be seen from
@@ -735,5 +741,5 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     if (gripping) updateGrip();
   };
 
-  return { root, joints, headBack, setGripHands };
+  return { root, joints, headBack, headFront, setGripHands };
 }

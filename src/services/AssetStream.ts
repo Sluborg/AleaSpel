@@ -5,6 +5,7 @@ import { GYM_EQUIPMENT, equipmentArtId } from '../data/gymEquipment';
 import { MENU_ENTRIES } from '../data/menu';
 import { PET_SPECIES } from '../data/pets';
 import { shopItems } from '../data/shop';
+import { itemArt } from '../data/wardrobe';
 import { SaveService } from './SaveService';
 
 // Art loading. Preload waits for the core (the main menu and the gymnasts); every other scene
@@ -21,9 +22,8 @@ function manifestOf(scene: Phaser.Scene): AssetEntry[] {
 function wornIds(): string[] {
   const ids = new Set<string>(['base_body', 'leotard_basic']); // master + a new gymnast's leotard
   for (const g of SaveService.get().gymnasts) {
-    for (const w of Object.values(g.outfit)) ids.add(w.item);
-    for (const look of Object.values(g.looks ?? {}))
-      for (const w of Object.values(look)) ids.add(w.item);
+    for (const look of [g.outfit, ...Object.values(g.looks ?? {})])
+      for (const w of Object.values(look)) for (const id of itemArt(w.item)) ids.add(id);
   }
   return [...ids];
 }
@@ -85,6 +85,12 @@ const GAME_ICONS = prefixed('icon_game_');
 const GYM_HALL = ids('bg_gym_hall');
 const FIELD = ids('bg_trampoline_field');
 
+// The wardrobe without the hairstyles: Garderob loads those when the Hår tab opens.
+const CLOSET: Pick = (all) =>
+  all
+    .filter((a) => a.file.startsWith('wardrobe/') && !a.category.startsWith('hair_'))
+    .map((a) => a.id);
+
 // What each scene draws. The gymnasts (master + worn items) are added for every scene. A scene
 // that is missing here loads everything but the wardrobe, so a new scene never lacks its art.
 const SCENE_ART: Record<string, Pick> = {
@@ -118,8 +124,8 @@ const SCENE_ART: Record<string, Pick> = {
       return item.art ?? (def ? furnitureArt(def) : item.id);
     }),
   ),
-  Wardrobe: join(ids('ui_tile'), inFolder('wardrobe')),
-  Makeup: join(ids('ui_tile'), inFolder('wardrobe')),
+  Wardrobe: join(ids('ui_tile'), CLOSET),
+  Makeup: join(ids('ui_tile'), CLOSET),
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open', 'icon_medal'),
   MinigameHub: join(ids('icon_medal'), GAME_ICONS),
   TeamCompetition: join(ids('icon_medal'), GAME_ICONS),

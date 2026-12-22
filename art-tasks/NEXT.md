@@ -34,7 +34,7 @@ Take the first **Ready** batch **of your track** that you have not made yet (che
 | B26   | scenes    | `B26.md` | Game icons (art request 120)                                         | 9      | Done   |
 | B27   | animals   | `B27.md` | Pet game icons (art request 120)                                     | 9      | Done   |
 | B28   | clothes   | `B28.md` | Shop tab and wardrobe icons (art request 120)                        | 4      | Done   |
-| B29   | clothes   | `B29.md` | Bald base for hairstyles (template: master), see `docs/hair-plan.md` | 1      | Ready  |
+| B29   | clothes   | `B29.md` | Bald base for hairstyles (template: master), see `docs/hair-plan.md` | 1      | Done   |
 | B30   | clothes   | `B30.md` | Shop shoes and accessories part 1 (art request 170), top priority    | 8      | Done   |
 | B31   | clothes   | `B31.md` | Shop socks and accessories part 2 (art request 170)                  | 8      | Done   |
 | B32   | furniture | `B32.md` | Plush toys (art request 200)                                         | 8      | Done   |

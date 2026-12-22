@@ -4,7 +4,9 @@ import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
 import { BAR_GRIP_POSE, moveById, moveUsesRig } from '../data/moves';
 import { RIG_PARTS, type RigPose } from '../data/rig';
-import { BASE_BODY_ID, drawOrder } from '../data/wardrobe';
+import { HAIR_LAYER } from '../data/hair';
+import { HEAD_LAYERS } from '../data/rig';
+import { drawnLayers } from '../data/wardrobe';
 import type { Gymnast } from '../services/SaveService';
 import { buildRig, cleanBodyTexture, cutLayer, type Rig, type RigCut, type RigLayer } from './rig';
 
@@ -233,6 +235,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
       rig.joints[p.id].setAngle(st[p.id] ?? 0).setScale(1, p.parent ? own / len(p.parent) : own);
     }
     rig.headBack.setAngle(st.head ?? 0);
+    rig.headFront.setAngle(st.head ?? 0);
   }
 
   // Builds the jointed rig in the background, one layer per frame, then swaps it in for the
@@ -277,21 +280,20 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const offY = (CENTRE_Y - this.pivotMasterY) * scale;
     const manifest = this.scene.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
     const known = new Set((manifest?.assets ?? []).map((a) => a.id));
-    const worn = Object.entries(outfitFor(gymnast, occasion))
-      .filter(([, w]) => known.has(w.item) && this.scene.textures.exists(w.item))
-      .sort(([a, wa], [b, wb]) => drawOrder(a, wa.item) - drawOrder(b, wb.item));
-    if (this.scene.textures.exists(BASE_BODY_ID)) {
-      const bodyKey = cleanBodyTexture(this.scene, BASE_BODY_ID);
-      this.spinner.add(this.scene.add.image(0, offY, bodyKey).setScale(scale));
-      this.layers.push({ key: bodyKey, layer: 'body' });
-    }
-    for (const [layer, w] of worn) {
-      const img = this.scene.add.image(0, offY, w.item).setScale(scale);
-      const alpha = w.amount === undefined ? undefined : Math.max(0, Math.min(1, w.amount));
-      if (w.tint !== undefined) wornTint(img, w.tint);
+    const has = (id: string) => known.has(id) && this.scene.textures.exists(id);
+    // Hair and what sits on top of it (hats, glasses) lie over the shoulders and clothes.
+    let overHair = false;
+    for (const d of drawnLayers(outfitFor(gymnast, occasion), has)) {
+      const { layer, tint } = d;
+      const key = layer === 'body' ? cleanBodyTexture(this.scene, d.key) : d.key;
+      const img = this.scene.add.image(0, offY, key).setScale(scale);
+      const alpha = d.amount === undefined ? undefined : Math.max(0, Math.min(1, d.amount));
+      if (tint !== undefined) wornTint(img, tint);
       if (alpha !== undefined) img.setAlpha(alpha);
       this.spinner.add(img);
-      this.layers.push({ key: w.item, layer, tint: w.tint, alpha });
+      overHair ||= layer === HAIR_LAYER;
+      const front = overHair && HEAD_LAYERS.has(layer);
+      this.layers.push({ key, layer, tint, alpha, front });
     }
   }
 }

@@ -6,18 +6,27 @@ import { COLORS, FONT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
 import {
   ANCHORS_KEY,
-  BASE_BODY_ID,
   CATEGORY_TABS,
+  drawnLayers,
   FACE_CATEGORIES,
   FACE_REGION,
+  HAIR_REGION,
   HEAD_CENTRE_Y,
-  PALETTE,
+  paletteFor,
   itemRule,
   layerOfCategory,
   layerRegion,
   wardrobeItems,
   type Anchors,
 } from '../data/wardrobe';
+import {
+  BALD_BASE_ID,
+  HAIR_DEFAULT,
+  HAIR_DEFAULT_TINT,
+  HAIR_LAYER,
+  hairBackId,
+} from '../data/hair';
+import { ensureArt } from '../services/AssetStream';
 import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occasions';
 import { isLockedClothing } from '../data/shop';
 import { SaveService, type Gymnast } from '../services/SaveService';
@@ -60,6 +69,7 @@ export class WardrobeScene extends BaseScene {
   private page = 0;
   private readonly pagesByTab = new Map<string, number>();
   private items: AssetEntry[] = [];
+  private hairLoading = false;
   constructor() {
     super('Wardrobe');
   }
@@ -74,11 +84,14 @@ export class WardrobeScene extends BaseScene {
     this.past = [];
     this.future = [];
     this.items = wardrobeItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest).filter(
-      (i) => this.textures.exists(i.id) && !isLockedClothing(i.id, SaveService.get().owned),
+      (i) =>
+        (this.textures.exists(i.id) || i.category === HAIR_LAYER) &&
+        !isLockedClothing(i.id, SaveService.get().owned),
     );
     this.panel = undefined;
     this.page = 0;
     this.palette = false;
+    this.hairLoading = false;
     this.pagesByTab.clear();
     const first = this.tabs()[0];
     this.tab = first?.label ?? '';
@@ -165,16 +178,21 @@ export class WardrobeScene extends BaseScene {
     const tab = this.currentTab();
     const cat = tab?.categories[0] ?? '';
     this.focusLayer = layerOfCategory(cat) ?? cat;
-    const worn = this.look()[this.focusLayer];
+    const hair = this.focusLayer === HAIR_LAYER;
+    // A gymnast who never chose a hairstyle has the one painted on the master.
+    const worn = this.look()[this.focusLayer] ?? (hair ? { item: HAIR_DEFAULT } : undefined);
+    const palette = paletteFor(this.focusLayer);
+    const swatch = hair ? HAIR_DEFAULT_TINT : 0xffffff;
     const options = this.items.filter((i) => tab?.categories.includes(i.category));
     const tintable = options.find((i) => i.id === worn?.item)?.tintable;
     // Headwear above master row 120 would sit under the 122-unit header.
     const head = this.look().acc_head?.item;
     const tall =
       head && this.textures.exists(head) && (itemBounds(this, head)?.y ?? MASTER_H) < 120;
-    const factor = this.zoom ? (this.mode === 'face' ? 4.15 : 2.45) : 1;
-    const focus =
-      cat === 'shoes' || cat === 'socks'
+    const factor = this.zoom ? (this.mode === 'face' && !hair ? 4.15 : hair ? 2.1 : 2.45) : 1;
+    const focus = hair
+      ? 330
+      : cat === 'shoes' || cat === 'socks'
         ? 1380
         : cat === 'bottoms'
           ? 983
@@ -239,9 +257,9 @@ export class WardrobeScene extends BaseScene {
         colorY,
         184,
         theme.touch,
-        this.palette ? 'Plagg' : 'Färg',
+        !this.palette ? 'Färg' : hair ? 'Frisyr' : 'Plagg',
         () => {
-          const index = PALETTE.indexOf(worn.tint ?? -1);
+          const index = palette.indexOf(worn!.tint ?? -1);
           this.shadePage = Math.max(0, Math.floor(index / shadesPerPage));
           this.palette = !this.palette;
           this.renderPanel();
@@ -252,7 +270,7 @@ export class WardrobeScene extends BaseScene {
         const caption = toggle.getAt(1) as Phaser.GameObjects.Text;
         caption.setX(24);
         toggle.add(
-          this.add.circle(-51, 0, 23, worn.tint ?? 0xffffff).setStrokeStyle(4, paint(theme.plum)),
+          this.add.circle(-51, 0, 23, worn!.tint ?? swatch).setStrokeStyle(4, paint(theme.plum)),
         );
       }
     } else if (this.mode === 'face') button(635, 625, 145, 98, 'Smink', () => this.makeup(), true);
@@ -260,18 +278,19 @@ export class WardrobeScene extends BaseScene {
     box(360, 1011 + BLEED / 2, 720, 618 + BLEED, paint(theme.lavender), theme.panelRadius);
     if (this.palette && tintable) {
       const pageSize = shadesPerPage;
-      const pages = Math.ceil(PALETTE.length / pageSize);
+      const pages = Math.ceil(palette.length / pageSize);
       if (pages > 1)
         button(360, 766, 360, 110, 'Fler färger  ' + (this.shadePage + 1) + ' / ' + pages, () => {
           this.shadePage = (this.shadePage + 1) % pages;
           this.renderPanel();
         });
-      PALETTE.slice(this.shadePage * pageSize, (this.shadePage + 1) * pageSize).forEach(
-        (color, i) => {
+      palette
+        .slice(this.shadePage * pageSize, (this.shadePage + 1) * pageSize)
+        .forEach((color, i) => {
           const x = 70 + (i % 6) * 116,
             y = 883 + Math.floor(i / 6) * theme.touch;
           const dot = this.add.circle(x, y, 31, color).setStrokeStyle(4, 0xffffff);
-          if (worn.tint === color) dot.setStrokeStyle(6, 0x493060);
+          if ((worn!.tint ?? swatch) === color) dot.setStrokeStyle(6, 0x493060);
           ui.add([
             dot,
             this.add
@@ -279,8 +298,7 @@ export class WardrobeScene extends BaseScene {
               .setInteractive()
               .on('pointerup', () => this.setTint(this.focusLayer, color)),
           ]);
-        },
-      );
+        });
       return;
     }
     const tabs = this.tabs().filter((t) => t.label !== 'Smink');
@@ -306,9 +324,13 @@ export class WardrobeScene extends BaseScene {
       );
     });
     const top = 712 + Math.ceil(tabs.length / cols) * pitch;
+    if (hair && !this.loadHair(options)) {
+      text(360, top + 90, 'Laddar...', 34);
+      return;
+    }
     const rows = Math.max(1, Math.floor((1280 - top) / 139));
     const capacity = rows * 5;
-    const list = [null, ...options];
+    const list = hair ? options : [null, ...options];
     const pages = Math.ceil(list.length / capacity);
     // Keep the viewport independent of outfit snapshots in both history directions.
     this.page = Math.min(this.page, pages - 1);
@@ -330,6 +352,19 @@ export class WardrobeScene extends BaseScene {
         ),
       );
     });
+  }
+  // The hairstyles are fetched the first time the Hår tab opens. True when they are all here.
+  private loadHair(styles: AssetEntry[]): boolean {
+    const art = [BALD_BASE_ID, ...styles.flatMap((s) => [s.id, hairBackId(s.id)])];
+    if (art.every((id) => this.textures.exists(id))) return true;
+    if (!this.hairLoading) {
+      this.hairLoading = true;
+      ensureArt(this, art, () => {
+        this.hairLoading = false;
+        if (this.focusLayer === HAIR_LAYER) this.renderPanel();
+      });
+    }
+    return false;
   }
   private makeup() {
     this.scene.start('Makeup', {
@@ -376,15 +411,18 @@ export class WardrobeScene extends BaseScene {
     c.add(g);
     if (item) {
       const face = FACE_CATEGORIES.has(item.category);
+      const hair = item.category === HAIR_LAYER;
       // Face parts: the same zoomed face crop for every tile, the part drawn on her face.
       const r = face
         ? FACE_REGION
-        : (itemBounds(this, item.id) ??
-          layerRegion(
-            layerOfCategory(item.category) ?? '',
-            this.cache.json.get(ANCHORS_KEY) as Anchors,
-          ));
-      const inner = face ? TILE - 18 : art ? TILE - 34 : TILE - 16;
+        : hair
+          ? HAIR_REGION
+          : (itemBounds(this, item.id) ??
+            layerRegion(
+              layerOfCategory(item.category) ?? '',
+              this.cache.json.get(ANCHORS_KEY) as Anchors,
+            ));
+      const inner = face || hair ? TILE - 18 : art ? TILE - 34 : TILE - 16;
       const s = Math.min(inner / r.w, inner / r.h);
       const layerImage = (key: string) =>
         this.add
@@ -392,25 +430,27 @@ export class WardrobeScene extends BaseScene {
           .setOrigin(0)
           .setCrop(r.x, r.y, r.w, r.h)
           .setScale(s);
-      if (face && this.textures.exists(BASE_BODY_ID)) {
-        c.add(layerImage(BASE_BODY_ID));
-        for (const [key, other] of Object.entries(this.look())) {
-          if (
-            key !== this.focusLayer &&
-            FACE_CATEGORIES.has(key) &&
-            this.textures.exists(other.item)
-          ) {
-            const part = layerImage(other.item);
-            if (other.tint !== undefined) wornTint(part, other.tint);
-            part.setAlpha(other.amount ?? 1);
-            c.add(part);
-          }
+      if (face || hair) {
+        // Her own face and hair with this one part changed.
+        const parts = Object.entries(this.look()).filter(
+          ([key]) => FACE_CATEGORIES.has(key) || key === HAIR_LAYER,
+        );
+        const part = {
+          item: item.id,
+          tint: hair ? (tint ?? HAIR_DEFAULT_TINT) : item.tintable ? tint : undefined,
+        };
+        const look = { ...Object.fromEntries(parts), [this.focusLayer]: part };
+        for (const d of drawnLayers(look, (id) => this.textures.exists(id))) {
+          const img = layerImage(d.key).setAlpha(d.amount ?? 1);
+          if (d.tint !== undefined) wornTint(img, d.tint);
+          c.add(img);
         }
+      } else {
+        const img = layerImage(item.id);
+        const preview = selected ? tint : this.lastTint;
+        if (item.tintable && preview !== undefined) wornTint(img, preview);
+        c.add(img);
       }
-      const img = layerImage(item.id);
-      const preview = selected ? tint : this.lastTint;
-      if (item.tintable && preview !== undefined) wornTint(img, preview);
-      c.add(img);
     } else {
       c.add(
         this.add
@@ -463,6 +503,11 @@ export class WardrobeScene extends BaseScene {
         return;
       }
       if (target[layer]?.item === item.id) return;
+      if (layer === HAIR_LAYER) {
+        // A new cut keeps her hair colour.
+        target[layer] = { item: item.id, tint: target[layer]?.tint ?? HAIR_DEFAULT_TINT };
+        return;
+      }
       target[layer] =
         item.tintable && this.lastTint !== undefined
           ? { item: item.id, tint: this.lastTint }
@@ -486,7 +531,12 @@ export class WardrobeScene extends BaseScene {
 
   private setTint(layer: string, color: number): void {
     this.save((g) => {
-      const w = lookTarget(g, this.occasion, layer)[layer];
+      const target = lookTarget(g, this.occasion, layer);
+      if (layer === HAIR_LAYER) {
+        target[layer] = { item: target[layer]?.item ?? HAIR_DEFAULT, tint: color };
+        return;
+      }
+      const w = target[layer];
       if (!w) return;
       this.lastTint = color;
       w.tint = color;
