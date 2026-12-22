@@ -5,7 +5,7 @@ import { SaveService } from '../services/SaveService';
 import { backdrop, iconOrEmoji } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { iconText } from '../ui/IconText';
-import { tileShape } from '../ui/Panel';
+import { bottomSheet, tileShape } from '../ui/Panel';
 import { ScrollList } from '../ui/ScrollList';
 import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
@@ -59,6 +59,7 @@ export class MinigameHubScene extends BaseScene {
       y += 10;
     }
     list.setContentHeight(y);
+    this.add.existing(bottomSheet(this, LIST_BOTTOM)).setDepth(9);
 
     createButton(
       this,
