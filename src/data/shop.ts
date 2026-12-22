@@ -87,6 +87,11 @@ export const CLOTHES_PRICES: Record<string, ClothesRow> = {
   shoes_strap: { name: 'Finskor', price: 6, icon: '👠', release: '2027-01-04' },
   shoes_high: { name: 'Höga sneakers', price: 8, icon: '👟', release: '2026-12-28' },
   bag_bunny: { name: 'Kaninväskan', price: 8, icon: '🐰', release: '2026-12-21' },
+  hat_frost: { name: 'Frostmössa', price: 5, icon: '❄️', release: '2027-01-07' },
+  mittens_frost: { name: 'Stickade vantar', price: 4, icon: '🧤', release: '2027-01-07' },
+  scarf_frost: { name: 'Halsvärmare', price: 4, icon: '🧣', release: '2027-01-07' },
+  skates_frost: { name: 'Skridskor', price: 7, icon: '⛸️', release: '2027-01-07' },
+  jacket_frost: { name: 'Täckjacka', price: 9, icon: '🧥', release: '2027-01-07' },
   // Were gift-only; sold too since T-403 (playtest: "dåligt utbud, t.ex. skor"), a bit dearer.
   shoes_boots: { name: 'Glitterboots', price: 10, icon: '👢', gift: true },
   headband_bunny: { name: 'Kanindiadem', price: 9, icon: '🐰', gift: true },
