@@ -1,0 +1,105 @@
+{
+  "version": 15,
+  "furniture": [
+    {
+      "uid": "a1",
+      "def": "bed",
+      "x": 222,
+      "y": 900
+    },
+    {
+      "uid": "a2",
+      "def": "lamp",
+      "x": 520,
+      "y": 870,
+      "z": 12000
+    },
+    {
+      "uid": "a3",
+      "def": "plush_teddy",
+      "x": 0,
+      "y": 0,
+      "stored": true
+    }
+  ],
+  "gymnasts": [
+    {
+      "id": "g1",
+      "name": "Alma",
+      "outfit": {
+        "onepiece": {
+          "item": "leotard_basic",
+          "tint": 16733866
+        }
+      },
+      "looks": {
+        "fest": {
+          "dress": {
+            "item": "dress_basic",
+            "tint": 16711935
+          }
+        }
+      },
+      "bests": {
+        "trampoline": 12
+      },
+      "levels": {
+        "trampoline": 3
+      }
+    }
+  ],
+  "pets": [
+    {
+      "id": "p1",
+      "name": "Morris",
+      "species": "cat",
+      "color": 16098851,
+      "needs": {
+        "food": 70,
+        "clean": 55,
+        "fun": 90
+      },
+      "updatedAt": 1790000000000,
+      "traits": {
+        "ball": 1,
+        "fish": 1,
+        "hide": -1
+      },
+      "known": ["ball"]
+    }
+  ],
+  "medals": 37,
+  "owned": ["shoes_boots", "bag_bunny"],
+  "activeGymnastId": "g1",
+  "gym": {
+    "equipment": {
+      "eq_beam": {
+        "x": 300,
+        "y": 700
+      }
+    }
+  },
+  "clubhouse": {
+    "pets": {
+      "p1": {
+        "x": 400,
+        "y": 900
+      }
+    }
+  },
+  "team": {
+    "days": 4,
+    "wins": 1,
+    "podiums": 3,
+    "trophies": [
+      {
+        "place": 1,
+        "date": "2026-12-12"
+      }
+    ]
+  },
+  "gifts": {
+    "claimed": "2026-12-20"
+  },
+  "skyBest": 4
+}
