@@ -19,7 +19,7 @@ import { BaseScene } from './BaseScene';
 
 const COLS = 3;
 const TILE_W = 212;
-const TILE_H = 290;
+const TILE_H = 322;
 
 // The room a bought item goes to (furniture: its `room`; gym things: the gym; clothes: Garderob).
 function placeOf(item: ShopItem): { icon: string; place: string } {
@@ -195,7 +195,7 @@ export class ShopScene extends BaseScene {
     );
     c.add(
       this.add
-        .text(0, -34, item.name, {
+        .text(0, -36, item.name, {
           fontFamily: FONT,
           fontSize: '26px',
           color: COLORS.text,
@@ -203,6 +203,8 @@ export class ShopScene extends BaseScene {
         })
         .setOrigin(0.5),
     );
+    const name = c.list[c.list.length - 1] as Phaser.GameObjects.Text;
+    name.setScale(Math.min(1, (TILE_W - 20) / name.width));
     // Events (data/events.ts) get their name on the ribbon; otherwise NY! for this week's news.
     if (item.event || isNew(item.release, localDate())) {
       const ribbon = this.add.graphics();
@@ -227,7 +229,7 @@ export class ShopScene extends BaseScene {
     const where = placeOf(item);
     c.add(
       this.add
-        .text(0, -4, `${where.icon} ${where.place}`, {
+        .text(0, -5, `${where.icon} ${where.place}`, {
           fontFamily: FONT,
           fontSize: '21px',
           color: COLORS.textMuted,
@@ -263,7 +265,7 @@ export class ShopScene extends BaseScene {
     if (!owned && !afford) {
       c.add(
         this.add
-          .text(0, 22, `${item.price - medals} till`, {
+          .text(0, 23, `${item.price - medals} till`, {
             fontFamily: FONT,
             fontSize: '20px',
             color: COLORS.textMuted,

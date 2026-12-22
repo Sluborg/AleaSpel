@@ -34,7 +34,7 @@ export class GiftScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     if (backdrop(this, 'bg_welcome')) {
       this.add
-        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, COLORS.background, 0.6)
+        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x3d2a86, 0.5)
         .setOrigin(0)
         .setDepth(-50000);
     }

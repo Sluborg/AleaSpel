@@ -2,13 +2,30 @@ import Phaser from 'phaser';
 import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { missingAssets, queueAssets } from '../services/AssetStream';
 import { createButton } from '../ui/Button';
+import { paint } from '../ui/Button';
+import { dusk } from '../ui/dusk';
 import { fitCamera } from '../ui/fit';
+import theme from '../ui/theme.json';
 
 const NO_ART_WAIT = new Set(['MainMenu', 'AvatarEditor']);
+// Scenes without a painting of their own play in front of the evening meadow. Every other scene
+// shows it only while its art loads.
+const EVENING = new Set([
+  'AvatarEditor',
+  'MinigameHub',
+  'TeamCompetition',
+  'Shop',
+  'Pets',
+  'MoveLab',
+]);
 export abstract class BaseScene extends Phaser.Scene {
   // Runs on every start, before preload and create: centre the design area on tall screens.
   init(): void {
     fitCamera(this);
+    if (this.scene.key === 'MainMenu') return;
+    const evening = dusk(this);
+    if (!EVENING.has(this.scene.key))
+      this.events.once(Phaser.Scenes.Events.CREATE, () => evening?.destroy());
   }
 
   preload(): void {
@@ -42,6 +59,24 @@ export abstract class BaseScene extends Phaser.Scene {
       .setScrollFactor(0, 1);
     // Long titles shrink so they never touch the back button or the right-hand corner button.
     return text.setScale(Math.min(1, (GAME_WIDTH - 2 * 160) / text.width));
+  }
+
+  // The title on a light pill, for scenes with a bright painting behind it.
+  protected addPillTitle(title: string, x: number, y: number, maxWidth: number) {
+    const text = this.add
+      .text(0, 0, title, {
+        fontFamily: FONT,
+        fontSize: '42px',
+        color: theme.plum,
+        fontStyle: 'bold',
+      })
+      .setOrigin(0.5);
+    text.setScale(Math.min(1, (maxWidth - 64) / text.width));
+    const w = text.displayWidth + 64;
+    const g = this.add.graphics();
+    g.fillStyle(paint(theme.shadow), 0.17).fillRoundedRect(-w / 2, -36, w, 84, 42);
+    g.fillStyle(paint(theme.paper), 0.94).fillRoundedRect(-w / 2, -42, w, 84, 42);
+    return this.add.container(x, y, [g, text]).setScrollFactor(0, 1);
   }
 
   protected addBackButton(target = 'MainMenu', data?: object): Phaser.GameObjects.Container {

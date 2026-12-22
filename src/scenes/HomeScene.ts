@@ -1,7 +1,7 @@
 import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { backdrop } from '../ui/art';
 import { createButton } from '../ui/Button';
-import { ROOM_WORLD_W, RoomScene, pin, type Placeable } from './RoomScene';
+import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, pin, type Placeable } from './RoomScene';
 
 const ROOM = {
   left: 20,
@@ -26,7 +26,7 @@ export class HomeScene extends RoomScene {
   }
 
   protected drawRoom(): void {
-    if (backdrop(this, 'bg_house_room', ROOM)) return;
+    if (backdrop(this, 'bg_house_room', WHOLE_ROOM)) return;
     const g = this.add.graphics();
     const w = ROOM.right - ROOM.left;
     g.fillStyle(COLORS.wall, 1).fillRect(ROOM.left, ROOM.top, w, FLOOR_Y - ROOM.top);

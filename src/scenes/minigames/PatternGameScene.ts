@@ -128,7 +128,8 @@ export abstract class PatternGameScene extends BaseScene {
         color: COLORS.text,
         fontStyle: 'bold',
       })
-      .setOrigin(1, 0.5);
+      .setOrigin(1, 0.5)
+      .setStroke('#3a2a4a', 8);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
@@ -199,8 +200,10 @@ export abstract class PatternGameScene extends BaseScene {
         lineSpacing: 12,
       })
       .setOrigin(0.5);
+    // A long gymnast name must not run past the card.
+    text.setScale(Math.min(1, (GAME_WIDTH - 130) / text.width));
     const extra = this.add
-      .text(GAME_WIDTH / 2, 662, 'Ibland kommer en extra uppgift!', {
+      .text(GAME_WIDTH / 2, 668, 'Ibland kommer en extra uppgift!', {
         fontFamily: FONT,
         fontSize: '28px',
         color: '#ffd84d',
