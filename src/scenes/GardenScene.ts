@@ -7,7 +7,7 @@ import { SaveService, newUid } from '../services/SaveService';
 import { applyHue, artImage, backdrop, hasArt } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { houseView } from '../ui/houseView';
-import { ROOM_WORLD_W, RoomScene, pin, type Placeable } from './RoomScene';
+import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, pin, type Placeable } from './RoomScene';
 
 const GARDEN = {
   left: 20,
@@ -64,15 +64,7 @@ export class GardenScene extends RoomScene {
   }
 
   protected drawRoom(): void {
-    if (
-      backdrop(this, 'bg_trampoline_field', {
-        left: 0,
-        top: 0,
-        right: ROOM_WORLD_W,
-        bottom: GAME_HEIGHT,
-      })
-    )
-      return;
+    if (backdrop(this, 'bg_trampoline_field', WHOLE_ROOM)) return;
     const g = this.add.graphics();
     g.fillStyle(0xbfe3ff, 1).fillRect(0, 0, ROOM_WORLD_W, 760);
     g.fillStyle(0x9ad97a, 1).fillRect(0, 760, ROOM_WORLD_W, GAME_HEIGHT - 760);

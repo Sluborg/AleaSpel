@@ -57,7 +57,7 @@ export class PetsScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     this.mode = 'idle';
     this.adopting = false;
-    this.addTitle('Lagets djur');
+    this.addPillTitle('Lagets djur', GAME_WIDTH / 2, 79, 400).setDepth(100);
     this.addBackButton();
     const pets = SaveService.get().pets;
     SaveService.update(() => pets.forEach((p) => applyDecay(p)));
@@ -86,15 +86,15 @@ export class PetsScene extends BaseScene {
     this.busy = false;
     const pet = this.current();
 
-    // The pet room: the bg_pet_room backdrop (art request 160) cut to the room box, or the drawn
-    // placeholder when the art is missing.
+    // The pet room: the bg_pet_room backdrop (art request 160) from the ceiling down to the rug, or
+    // the drawn placeholder when the art is missing.
     if (hasArt(this, PET_ROOM)) {
-      const img = this.add.image(20, 170, PET_ROOM).setOrigin(0);
-      const sx = img.width / GAME_WIDTH;
+      const img = this.add.image(0, 0, PET_ROOM).setOrigin(0);
       const sy = img.height / GAME_HEIGHT;
-      img.setCrop(20 * sx, 170 * sy, (GAME_WIDTH - 40) * sx, (FLOOR_Y + 50 - 170) * sy);
-      img.setScale(1 / sx, 1 / sy).setPosition(0, 0);
-      this.layer.add(img);
+      img.setCrop(0, 0, img.width, (FLOOR_Y + 50) * sy).setScale(GAME_WIDTH / img.width, 1 / sy);
+      const above = this.add.image(0, 0, PET_ROOM).setOrigin(0, 1).setFlipY(true);
+      above.setScale(GAME_WIDTH / img.width, 1 / sy);
+      this.layer.add([above, img]);
     } else {
       const room = this.add.graphics();
       room.fillStyle(0xf6e7d2, 1).fillRoundedRect(20, 170, GAME_WIDTH - 40, FLOOR_Y - 140, 36);
@@ -103,7 +103,7 @@ export class PetsScene extends BaseScene {
     }
 
     if (!pet) {
-      this.layer.add(this.text(GAME_WIDTH / 2, 420, 'Laget har inget djur än', 44, '#6b4a55'));
+      this.layer.add(this.addPillTitle('Laget har inget djur än', GAME_WIDTH / 2, 700, 600));
       this.layer.add(
         createButton(this, GAME_WIDTH / 2, 1000, 'Hämta ett djur', () => this.openAdopt()),
       );

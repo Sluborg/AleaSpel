@@ -55,7 +55,7 @@ export abstract class QuickGameScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     if (backdrop(this, 'bg_gym_hall')) {
       this.add
-        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, COLORS.background, 0.55)
+        .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x3d2a86, 0.5)
         .setOrigin(0)
         .setDepth(-50000);
     }
@@ -93,7 +93,7 @@ export abstract class QuickGameScene extends BaseScene {
     bg.fillStyle(COLORS.background, 0.95).fillRoundedRect(50, 300, GAME_WIDTH - 100, 620, 40);
     const title = this.text(GAME_WIDTH / 2, 380, `${this.def.icon} ${this.def.name}`, 52);
     const how = this.text(GAME_WIDTH / 2, 530, this.def.intro ?? '', 32, COLORS.textMuted);
-    how.setWordWrapWidth(GAME_WIDTH - 160);
+    how.setWordWrapWidth(GAME_WIDTH - 130);
     const best = this.gymnast.bests[this.def.id];
     const bestText = this.text(
       GAME_WIDTH / 2,

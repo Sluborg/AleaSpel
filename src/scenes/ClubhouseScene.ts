@@ -8,7 +8,7 @@ import { PetView } from '../ui/PetView';
 import { petSpecies } from '../data/pets';
 import type { FurnitureDef } from '../data/furniture';
 import { trophyView } from '../ui/trophy';
-import { ROOM_WORLD_W, RoomScene, pin, type Placeable } from './RoomScene';
+import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, pin, type Placeable } from './RoomScene';
 
 const GYM_DOOR = 'ext_door_1';
 const DOOR_X_IN = 140; // door centre, from the room's right edge
@@ -41,7 +41,7 @@ export class ClubhouseScene extends RoomScene {
   protected drawRoom(): void {
     const g = this.add.graphics();
     const w = ROOM.right - ROOM.left;
-    if (!backdrop(this, 'bg_clubhouse_room', ROOM)) {
+    if (!backdrop(this, 'bg_clubhouse_room', WHOLE_ROOM)) {
       g.fillStyle(0xf7d9c4, 1).fillRect(ROOM.left, ROOM.top, w, FLOOR_Y - ROOM.top);
       // Bunting along the wall.
       for (let i = 0; i < 9; i++) {

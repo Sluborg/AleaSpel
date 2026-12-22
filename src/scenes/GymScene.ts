@@ -3,7 +3,7 @@ import { GYM_EQUIPMENT, equipmentArtId, type EquipmentDef } from '../data/gymEqu
 import { MINIGAMES } from '../data/minigames';
 import { SaveService, type Position } from '../services/SaveService';
 import { applyHue, artHeight, backdrop, hasArt, visibleBottom } from '../ui/art';
-import { ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
+import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, type Placeable } from './RoomScene';
 
 const HALL = { left: 20, top: 250, right: ROOM_WORLD_W - 20, bottom: GAME_HEIGHT - 20 };
 const WALL_Y = 420;
@@ -22,7 +22,7 @@ export class GymScene extends RoomScene {
   }
 
   protected drawRoom(): void {
-    if (backdrop(this, 'bg_gym_hall', HALL)) return;
+    if (backdrop(this, 'bg_gym_hall', WHOLE_ROOM)) return;
     const g = this.add.graphics();
     const w = HALL.right - HALL.left;
     g.fillStyle(0xe8d3b6, 1).fillRect(HALL.left, HALL.top, w, WALL_Y - HALL.top);
