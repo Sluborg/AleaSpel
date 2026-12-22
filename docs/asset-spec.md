@@ -64,13 +64,14 @@ hipL/R, crotch, wristL/R, handL/R, fingertipsL/R, kneeL/R, ankleL/R, cuffL/R, fo
 | 70    | outerwear   | Jackets, hoodies, cardigans, track tops                       |
 | 80    | shoes       | Shoes, gymnastics slippers, boots                             |
 | 90    | accessories | Hair bows, headbands, glasses, bags, medals, wristbands       |
-| 100   | hair_front  | Hair in front of the face and shoulders (fringe, front locks) |
+| 89    | hair_front  | Hair in front of the face and shoulders (fringe, front locks) |
 
 - One-piece outfits sit between bottoms and tops, so shorts can go under a leotard and a T-shirt
   over it.
 - Socks sit directly on the body, under everything else, so trousers cover them and shoes cover
   their feet.
-- A hairstyle is usually two files: `hair_back` and `hair_front` with the same id stem.
+- Hair lies over clothes, bags and necklaces, and under glasses and headwear.
+- A hairstyle is two files, `<id>_back` (hair_back) and `<id>` (hair_front), see section 11.
 - Layer rows live in `src/data/wardrobe.json` (order, allowed region, tolerance). Adding a layer
   is a data row.
 
@@ -193,3 +194,21 @@ Limits of the key-colour method:
   `scripts/art/extract-makeup.mjs`: each pixel is unmixed against the template skin, so soft
   gradients keep their softness. Output is tintable (`<id>_tint.png`).
 - The validator's "empty image" rule is "fewer than 50 visible pixels", so small face parts pass.
+
+## 11. Hairstyles
+
+- **Bald base:** `base_bald` (`public/assets/base/bald.png`) is the master with skin where the hair
+  was and without the bun. It is derived; the master stays untouched. The game draws it instead of
+  the master when a hairstyle is worn (`drawnLayers` in `src/data/wardrobe.ts`).
+- **Painted in code:** `scripts/art/hair/build.py` (Python, setup in the file) paints every style and
+  updates the manifest. `paint.py` is the strand painter, `styles.py` has one function per style.
+  A new style is a function plus a row in `STYLES`; it then shows in the Hår tab by itself.
+- **Rules that keep hair from clipping:**
+  - Above the ears the outline is the master's own hair outline, so hats and headbands fit.
+  - Volume on top (top bun, high ponytail, space buns) needs a row in `UNDER_HAT`
+    (`src/data/hair.ts`): the low style she gets while she wears a `hat_*`.
+  - What starts behind the neck and ends over the shoulder is painted on both layers; the front
+    copy shows only below `cut_above`.
+  - A hat with a brim behind her head is split: `front` in `ITEM_RULES` (see `hat_sun`).
+- Shadows lean slightly red, so blond does not turn olive; the average saturation stays under the
+  validator's limit.

@@ -2,6 +2,14 @@
 // Layers and regions are shared with the tooling in wardrobe.json. Adding clothes = manifest rows.
 import wardrobe from './wardrobe.json';
 import type { AssetEntry, AssetManifest } from './assets';
+import {
+  BALD_BASE_ID,
+  HAIR_DEFAULT_TINT,
+  HAIR_LAYER,
+  HAIR_PALETTE,
+  hairBackId,
+  UNDER_HAT,
+} from './hair';
 
 export const ANCHORS_KEY = 'base-anchors';
 export const BASE_BODY_ID = 'base_body';
@@ -67,6 +75,10 @@ export const PALETTE: number[] = [
 ];
 export const DEFAULT_TINT = 0xff6fae;
 
+export function paletteFor(layer: string): number[] {
+  return layer === HAIR_LAYER ? HAIR_PALETTE : PALETTE;
+}
+
 // Face tabs zoom the gymnast to the head, and their tiles show a zoomed face crop.
 export const FACE_CATEGORIES = new Set([
   'eyes',
@@ -80,22 +92,28 @@ export const FACE_CATEGORIES = new Set([
 // Face crop in master pixels (tiles) and the head centre (zoom).
 export const FACE_REGION = { x: 392, y: 168, w: 240, h: 210 };
 export const HEAD_CENTRE_Y = 265;
+// Hair tiles show the whole head and the hair down to the shoulders.
+export const HAIR_REGION = { x: 327, y: 46, w: 370, h: 400 };
 
 // Item rules against clipping, matched on the item id:
 //   order    draw order that replaces the layer's order (a tutu goes over a leotard)
 //   excludes layers taken off when this item is worn (a dress replaces tops);
 //            wearing something in an excluded layer takes this item off again.
+//   front    manifest id of the part of the item that lies in front of the hair; the item itself is
+//            then drawn behind the hair (the brim of a sun hat goes behind her head)
 export interface ItemRule {
   match: RegExp;
   order?: number;
   excludes?: string[];
   excludesItem?: RegExp;
+  front?: string;
 }
 export const ITEM_RULES: ItemRule[] = [
   // A tutu draws above a leotard and would cut across the dress. Keep only this
   // skirt conflict, leaving shorts and leggings underneath the dress.
   { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
   { match: /^skirt_tutu/, order: 55 },
+  { match: /^hat_sun$/, order: 88.5, front: 'hat_sun_front' },
 ];
 
 export function itemRule(itemId: string): ItemRule | undefined {
@@ -116,9 +134,67 @@ export function layerOrder(layer: string): number {
 }
 
 export function wardrobeItems(manifest: AssetManifest | undefined): AssetEntry[] {
+  const parts = new Set(ITEM_RULES.map((r) => r.front));
   return (manifest?.assets ?? []).filter(
-    (a) => a.category !== 'base' && layerOfCategory(a.category) !== undefined,
+    (a) =>
+      a.category !== 'base' &&
+      a.category !== 'hair_back' &&
+      !parts.has(a.id) &&
+      layerOfCategory(a.category) !== undefined,
   );
+}
+
+// Every art file a worn item may need: the item, its front part, and for a hairstyle its back
+// part, the bald base and the style it turns into under a hat.
+export function itemArt(id: string): string[] {
+  const front = itemRule(id)?.front;
+  if (!id.startsWith('hair_')) return front ? [id, front] : [id];
+  const styles = UNDER_HAT[id] ? [id, UNDER_HAT[id]] : [id];
+  return [BALD_BASE_ID, ...styles.flatMap((s) => [s, hairBackId(s)])];
+}
+
+// One image of the dressed gymnast. `layer` is the wardrobe layer the item is worn in.
+export interface DrawnLayer {
+  key: string;
+  layer: string;
+  order: number;
+  tint?: number;
+  amount?: number;
+}
+
+// The gymnast as images, back to front, base body included. `has` tells whether the art of an id
+// is loaded; a hairstyle that is not complete yet leaves the master with its painted hair.
+export function drawnLayers(
+  outfit: Record<string, { item: string; tint?: number; amount?: number }>,
+  has: (id: string) => boolean,
+): DrawnLayer[] {
+  const out: DrawnLayer[] = [];
+  const hair = outfit[HAIR_LAYER];
+  let body = BASE_BODY_ID;
+  if (hair) {
+    const hat = outfit.acc_head?.item.startsWith('hat_') && has(outfit.acc_head.item);
+    const complete = (id?: string) => !!id && has(id) && has(hairBackId(id)) && has(BALD_BASE_ID);
+    const low = hat ? UNDER_HAT[hair.item] : undefined;
+    const style = complete(low) ? low! : hair.item;
+    if (complete(style)) {
+      const tint = hair.tint ?? HAIR_DEFAULT_TINT;
+      body = BALD_BASE_ID;
+      out.push(
+        { key: hairBackId(style), layer: 'hair_back', order: layerOrder('hair_back'), tint },
+        { key: style, layer: HAIR_LAYER, order: layerOrder(HAIR_LAYER), tint },
+      );
+    }
+  }
+  if (has(body)) out.push({ key: body, layer: 'body', order: layerOrder('body') });
+  for (const [layer, w] of Object.entries(outfit)) {
+    if (layer === HAIR_LAYER || layer === 'hair_back' || !has(w.item)) continue;
+    const { item: key, tint, amount } = w;
+    out.push({ key, layer, order: drawOrder(layer, key), tint, amount });
+    const front = itemRule(key)?.front;
+    if (front && has(front))
+      out.push({ key: front, layer, order: layerOrder(layer), tint, amount });
+  }
+  return out.sort((a, b) => a.order - b.order);
 }
 
 // Resolves a layer region (anchor expressions) to a rectangle in master pixels.
