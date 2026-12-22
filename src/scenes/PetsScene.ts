@@ -20,7 +20,7 @@ import theme from '../ui/theme.json';
 import { openNameInput } from '../ui/NameInput';
 import { artImage, backdrop, hasArt, iconOrEmoji } from '../ui/art';
 import { burst, type Spark } from '../ui/effects';
-import { iconText, nameTag } from '../ui/IconText';
+import { iconText, nameTag, type IconText } from '../ui/IconText';
 import { PetView } from '../ui/PetView';
 import { BaseScene } from './BaseScene';
 import { PET_GAME_RUNNERS } from './pets/petGames';
@@ -65,6 +65,8 @@ export class PetsScene extends BaseScene {
   private cleanup?: () => void;
   private adopting = false;
 
+  // Where she is: the pets, or the game she plays with one of them.
+  private heading!: IconText;
   constructor() {
     super('Pets');
   }
@@ -74,7 +76,7 @@ export class PetsScene extends BaseScene {
     backdrop(this, PET_ROOM);
     this.mode = 'idle';
     this.adopting = false;
-    this.addTitle('Lagets djur');
+    this.heading = this.addTitle('Lagets djur');
     this.addBackButton();
     const pets = SaveService.get().pets;
     SaveService.update(() => pets.forEach((p) => applyDecay(p)));
@@ -108,6 +110,7 @@ export class PetsScene extends BaseScene {
     this.layer = this.add.container(0, 0);
     this.bars = [];
     this.busy = false;
+    if (this.mode === 'idle') this.heading.setText('Lagets djur');
     const pet = this.current();
 
     if (!pet) {
@@ -253,7 +256,7 @@ export class PetsScene extends BaseScene {
     if (!pet || this.busy) return;
     this.busy = true;
     const bowl = this.add
-      .container(PET_X + 70, FLOOR_Y + 10)
+      .container(PET_X + 90, SHEET_TOP - 82)
       .setDepth(30)
       .setAlpha(0);
     const g = this.add.graphics();
@@ -293,7 +296,8 @@ export class PetsScene extends BaseScene {
     if (!pet) return;
     this.mode = 'brush';
     this.build();
-    this.layer!.add(this.addPill('Dra fingret över djuret', GAME_WIDTH / 2, 215, 560));
+    this.heading.setText('Borsta');
+    this.layer!.add(this.addPill(`Dra fingret över ${pet.name}`, GAME_WIDTH / 2, 215, 560));
     this.layer!.add(
       createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle(), { width: 280 }),
     );
@@ -333,13 +337,13 @@ export class PetsScene extends BaseScene {
     if (!pet) return;
     this.mode = 'game';
     this.build();
+    this.heading.setText(game.name);
     let hint: Phaser.GameObjects.Container | undefined;
     const showHint = (t: string) => {
       hint?.destroy();
       hint = t ? this.addPill(t, GAME_WIDTH / 2, 215, 640) : undefined;
       if (hint) this.layer?.add(hint);
     };
-    this.layer!.add(this.addPill(game.name, GAME_WIDTH / 2, 940, 600));
     this.layer!.add(
       createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle(), { width: 280 }),
     );
@@ -359,6 +363,7 @@ export class PetsScene extends BaseScene {
     this.cleanup = PET_GAME_RUNNERS[game.kind]({
       scene: this,
       pet: this.pet!,
+      name: pet.name,
       home: { x: PET_X, y: PET_Y },
       floorY: FLOOR_Y,
       width: GAME_WIDTH,

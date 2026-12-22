@@ -217,7 +217,7 @@ export abstract class PatternGameScene extends BaseScene {
     // Long names shrink to stay right of the pattern preview.
     this.cardName.setText(this.move.name).setScale(1);
     this.cardName.setScale(Math.min(1, CARD_TEXT_W / this.cardName.width));
-    this.cardHint.setText(`Rita: ${shape.name.toLowerCase()}`);
+    this.cardHint.setText(`Rita: ${shape.name.length > 1 ? shape.name.toLowerCase() : shape.name}`);
     this.card.setVisible(true).setScale(0.6);
     this.tweens.add({ targets: this.card, scale: 1, duration: 250, ease: 'Back.out' });
     this.progress.setText(`${this.round} / ${this.def.rounds}`);
