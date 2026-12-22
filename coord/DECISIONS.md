@@ -47,3 +47,10 @@ left in place and dropped in a later save version.
 
 Wearing one no longer removes the other. Clipping is not acceptable: a pair that clips is fixed
 or blocked. Done in T-402.
+
+## D-113 One behaviour everywhere (Accepted 2026-12-22, Lead, under Stefan's goal on controls)
+
+The same finger movement, pop-up, back step and word means the same thing on every screen. The rules
+are in `docs/design-system.md`, "One behaviour everywhere". New screens use the shared helpers
+(`ui/tap`, `ui/Panel`, `ui/toast`, `ui/gameCards`, `services/Back`) instead of their own. Done in
+T-420 to T-422 (#88).

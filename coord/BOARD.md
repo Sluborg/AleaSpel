@@ -25,7 +25,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-071 | Astra  | Mitt lag: keep gymnast, occasion and place on return        | Done         | -            | `astra/T-071-team-return`    |
 | T-080 | Astra  | New paid clothes: tops, bottoms, dresses, jackets, shoes    | Done (#76)   | T-500        | `astra/T-080-paid-clothes`   |
 | T-090 | Stefan | Playtest with Alea: bag, shoes, softer blush unaided        | Backlog      | T-072, T-073 | -                            |
-| T-140 | Lead   | Klubbstugan: show why Fest is locked (lost its 🔒 in #44)   | Ready        | -            | `lead/T-140-fest-lock`       |
+| T-140 | Lead   | Klubbstugan: show why Fest is locked (lost its 🔒 in #44)   | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-100 | Lead   | Test harness: unit tests and save fixtures in CI            | Ready        | -            | `lead/T-100-test-harness`    |
 | T-110 | Lead   | Save architecture v2 (houses, outfits, collections)         | Backlog      | T-100        | `lead/T-110-save-v2`         |
 | T-120 | Lead   | Browser smoke tests on a phone screen in CI                 | Ready        | -            | `lead/T-120-smoke`           |
@@ -51,6 +51,9 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-415 | Lead   | One world: evening meadow, whole rooms, painted equipment   | Done (#82)   | -            | `lead/T-415-one-world`       |
 | T-416 | Lead   | Music and sound effects, made in code                       | Done (#83)   | -            | `lead/T-416-sound`           |
 | T-417 | Lead   | Save copy before upgrades, safe rollback, save tests in CI  | Done (#81)   | -            | `lead/T-417-save-safety`     |
+| T-420 | Lead   | Controls: a scroll or drag never presses, back goes back    | Done (#88)   | -            | `lead/T-420-controls`        |
+| T-421 | Lead   | One pop-up, message, start and result card everywhere       | Done (#88)   | -            | `lead/T-420-controls`        |
+| T-422 | Lead   | Rooms and Butiken: tap shows what she can do, try on first  | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
