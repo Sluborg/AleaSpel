@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, MIN_TOUCH } from '../config';
+import { isTap } from './tap';
 import theme from './theme.json';
 
 export const paint = (hex: string) => parseInt(hex.slice(1), 16);
@@ -17,7 +18,7 @@ export interface ButtonOptions {
 }
 
 // Shared paint and input handling for Canvas and WebGL. A release after dragging
-// furniture across an action must never activate the action.
+// furniture across an action, or after scrolling a list, must never activate the action.
 export function createButton(
   scene: Phaser.Scene,
   x: number,
@@ -101,8 +102,11 @@ export function createButton(
     c.setScale(0.97);
   });
   c.on('pointerout', reset);
+  c.on('pointermove', (p: Phaser.Input.Pointer) => {
+    if (owner === p.id && !isTap(p)) reset();
+  });
   c.on('pointerup', (p: Phaser.Input.Pointer) => {
-    const fire = owner === p.id;
+    const fire = owner === p.id && isTap(p);
     reset();
     if (fire) onClick();
   });

@@ -3,7 +3,7 @@ import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../../config';
 import { medalsFor, MINIGAMES, type MinigameDef } from '../../data/minigames';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { backdrop } from '../../ui/art';
-import { createButton } from '../../ui/Button';
+import { introCard, resultCard } from '../../ui/gameCards';
 import { GymnastView } from '../../ui/GymnastView';
 import { adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
@@ -89,24 +89,13 @@ export abstract class QuickGameScene extends BaseScene {
   }
 
   private showIntro(): void {
-    const panel = this.add.container(0, 0).setDepth(300);
-    const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 0.95).fillRoundedRect(50, 300, GAME_WIDTH - 100, 620, 40);
-    const title = this.text(GAME_WIDTH / 2, 380, `${this.def.icon} ${this.def.name}`, 52);
-    const how = this.text(GAME_WIDTH / 2, 530, this.def.intro ?? '', 32, COLORS.textMuted);
-    how.setWordWrapWidth(GAME_WIDTH - 130);
     const best = this.gymnast.bests[this.def.id];
-    const bestText = this.text(
-      GAME_WIDTH / 2,
-      680,
-      `Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
-      32,
-    );
-    const go = createButton(this, GAME_WIDTH / 2, 820, 'Kör!', () => {
-      panel.destroy();
-      this.nextRound();
+    introCard(this, {
+      title: this.def.name,
+      how: this.def.intro ?? '',
+      status: `Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
+      go: () => this.nextRound(),
     });
-    panel.add([bg, title, how, bestText, go]);
   }
 
   private nextRound(): void {
@@ -166,50 +155,23 @@ export abstract class QuickGameScene extends BaseScene {
     }
     Sound.play(record ? 'win' : 'done');
     void this.view.play(record ? 'victory' : 'bow');
-    const panel = this.add.container(0, 0).setDepth(300);
-    const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 0.95).fillRoundedRect(40, 240, GAME_WIDTH - 80, 780, 40);
-    panel.add([
-      bg,
-      this.text(
-        GAME_WIDTH / 2,
-        330,
-        record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Försök igen!',
-        60,
-      ),
-      this.text(GAME_WIDTH / 2, 470, `${this.total} av ${max} ⭐`, 72, '#ffd84d'),
-      this.text(
-        GAME_WIDTH / 2,
-        590,
-        this.practice ? 'Träning ger inga medaljer' : `${this.total} ⭐ → +${earned} 🏅`,
-        52,
-      ),
-      this.text(
-        GAME_WIDTH / 2,
-        670,
-        `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
-        32,
-        COLORS.textMuted,
-      ),
-      this.text(GAME_WIDTH / 2, 730, this.practice ? '' : 'Fler ⭐ ger fler 🏅!', 30, '#ffd84d'),
-      createButton(
-        this,
-        GAME_WIDTH / 2 - 150,
-        860,
-        'Igen',
-        () =>
-          this.scene.restart({
-            gymnastId: this.gymnast.id,
-            gameId: this.def.id,
-            practice: this.practice,
-            returnTo: this.returnTo,
-          }),
-        { width: 260 },
-      ),
-      createButton(this, GAME_WIDTH / 2 + 150, 860, 'Klar', () => this.scene.start(this.returnTo), {
-        width: 260,
-        color: 0x6b5a85,
-      }),
-    ]);
+    resultCard(this, {
+      title: record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Bra kämpat!',
+      stars: this.total,
+      max,
+      reward: this.practice ? 'Bra tränat!' : `+${earned} 🏅`,
+      status: this.practice
+        ? 'Medaljer vinner du i Tävlingar'
+        : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
+      note: this.practice ? '' : 'Fler ⭐ ger fler 🏅!',
+      again: () =>
+        this.scene.restart({
+          gymnastId: this.gymnast.id,
+          gameId: this.def.id,
+          practice: this.practice,
+          returnTo: this.returnTo,
+        }),
+      done: () => this.scene.start(this.returnTo),
+    });
   }
 }

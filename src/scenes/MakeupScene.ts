@@ -101,7 +101,9 @@ export class MakeupScene extends BaseScene {
     }
     this.drawFace(outfit);
     // Sminkbordet opens from Ansikte (the face mode of Garderob) and goes back there.
-    this.addBackButton('Wardrobe', this.faceMode());
+    // Klar and the arrow both keep what she painted; Ångra and Sudda are there to take it off.
+    this.setBack(() => this.save());
+    this.addBackButton();
     this.hint = this.add
       .text(GAME_WIDTH / 2, 175, '', {
         fontFamily: FONT,
@@ -241,7 +243,7 @@ export class MakeupScene extends BaseScene {
     const ui = this.add.container(0, 0).setDepth(30);
     this.ui = ui;
     const bg = this.add.graphics();
-    bg.fillStyle(COLORS.background, 0.96).fillRoundedRect(
+    bg.fillStyle(paint(theme.lavender)).fillRoundedRect(
       0,
       PANEL_TOP,
       GAME_WIDTH,
@@ -363,14 +365,14 @@ export class MakeupScene extends BaseScene {
       createButton(this, 130, PANEL_TOP + 402, 'Ångra', () => this.doUndo(), {
         width: 220,
         fontSize: 34,
-        color: 0x6b5a85,
+        tone: 'light',
       }),
     );
     ui.add(
       createButton(this, 360, PANEL_TOP + 402, 'Sudda', () => this.clearTool(), {
         width: 200,
         fontSize: 34,
-        color: 0x6b5a85,
+        tone: 'light',
       }),
     );
     ui.add(

@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import theme from '../ui/theme.json';
 import { FONT } from '../config';
 import { MENU_ENTRIES } from '../data/menu';
@@ -8,6 +9,7 @@ import { localDate, SaveService } from '../services/SaveService';
 import { GymnastView } from '../ui/GymnastView';
 import { artImage, medalLabel } from '../ui/art';
 import { meadow } from '../ui/meadow';
+import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
 
 const ink = theme.plum;
@@ -52,9 +54,22 @@ export class MainMenuScene extends BaseScene {
       g.fillStyle(color).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
       return g;
     };
-    const go = (x: number, y: number, w: number, h: number, key: string) => {
+    // The picture gives a little under the finger, like every other button.
+    const go = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      key: string,
+      picture?: Phaser.GameObjects.Image,
+    ) => {
       const z = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true });
-      z.on('pointerup', () => this.scene.start(key));
+      onTap(z, () => this.scene.start(key));
+      if (!picture) return;
+      const scale = picture.scale;
+      z.on('pointerdown', () => picture.setScale(scale * 0.95));
+      z.on('pointerout', () => picture.setScale(scale));
+      z.on('pointerup', () => picture.setScale(scale));
     };
     art(188, 965, 'garden_pond', 260, 173);
     const logo = art(360, 108, 'logo_aleaspel', 364, 185).setInteractive();
@@ -87,7 +102,7 @@ export class MainMenuScene extends BaseScene {
         repeatDelay: 1450,
       });
     }
-    go(86, 87, 148, 138, 'Gift');
+    go(86, 87, 148, 138, 'Gift', gift);
     const place = (key: string, x: number, y: number, w: number, id?: string) => {
       const entry = MENU_ENTRIES.find((a) => a.scene === key);
       // Anchor each cut-out at its visible footprint, ignoring transparent padding.
@@ -120,7 +135,7 @@ export class MainMenuScene extends BaseScene {
       const name = entry?.label ?? 'Stjärnhopp';
       pill(x, y, Math.max(166, name.length * 17 + 38), 58);
       label(x, y, name, 28);
-      go(x, y - 88, 255, 241, key);
+      go(x, y - 88, 255, 241, key, piece);
     };
     place('Home', 157, 488, 232);
     place('Clubhouse', 560, 474, 231);
@@ -155,9 +170,9 @@ export class MainMenuScene extends BaseScene {
     ['AvatarEditor', 'MinigameHub', 'Shop'].forEach((key, i) => {
       const e = MENU_ENTRIES.find((a) => a.scene === key)!;
       const x = 142 + 218 * i;
-      art(x, 1136, e.art, 114, 106);
+      const picture = art(x, 1136, e.art, 114, 106);
       label(x, 1212, e.label, 29);
-      go(x, 1161, 206, 173, key);
+      go(x, 1161, 206, 173, key, picture);
     });
     // Release name + version (CLAUDE.md: always visible on the main menu).
     this.add

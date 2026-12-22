@@ -1,11 +1,15 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, BLEED } from '../config';
+import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { PET_FOODS, PET_GAMES, type PetFood, type PetGame } from '../data/petActivities';
 import { PET_COLORS, PET_SPECIES, petSpecies } from '../data/pets';
 import { ensureArt, petArt } from '../services/AssetStream';
 import { applyDecay, care, react, rollTraits, wish } from '../services/PetCare';
 import { SaveService, type Pet, type PetNeeds } from '../services/SaveService';
-import { createButton } from '../ui/Button';
+import { createButton, paint } from '../ui/Button';
+import { openPanel, panelCount, panelText, type Panel } from '../ui/Panel';
+import { onTap } from '../ui/tap';
+import { toast } from '../ui/toast';
+import theme from '../ui/theme.json';
 import { openNameInput } from '../ui/NameInput';
 import { artImage, hasArt, iconOrEmoji } from '../ui/art';
 import { PetView } from '../ui/PetView';
@@ -70,6 +74,13 @@ export class PetsScene extends BaseScene {
     this.build();
   }
 
+  // Brushing and games are steps inside the pet room: back goes to the pet first.
+  goBack(): boolean {
+    if (this.mode === 'idle' || panelCount(this)) return super.goBack();
+    this.backToIdle();
+    return true;
+  }
+
   private pets(): Pet[] {
     return SaveService.get().pets;
   }
@@ -114,7 +125,7 @@ export class PetsScene extends BaseScene {
 
     this.pet = new PetView(this, PET_X, PET_Y, PET_SIZE, pet.species, pet.color);
     this.pet.setInteractive({ useHandCursor: true });
-    this.pet.on('pointerdown', () => this.onPetTap());
+    onTap(this.pet, () => this.onPetTap());
     this.layer.add(this.pet);
 
     if (this.mode !== 'idle') return;
@@ -132,7 +143,7 @@ export class PetsScene extends BaseScene {
     }
 
     const name = this.text(GAME_WIDTH / 2, 865, `${pet.name} ✎`, 48, COLORS.text);
-    name.setInteractive({ useHandCursor: true }).on('pointerup', () =>
+    onTap(name.setInteractive({ useHandCursor: true }), () =>
       openNameInput(this, pet.name, (n) => this.save(() => (pet.name = n), true), {
         title: 'Vad heter djuret?',
       }),
@@ -155,13 +166,13 @@ export class PetsScene extends BaseScene {
       label: string,
       fn: () => void,
       width = 200,
-      color?: number,
-    ) => this.layer!.add(createButton(this, x, y, label, fn, { width, fontSize: 36, color }));
+      tone: 'main' | 'light' = 'main',
+    ) => this.layer!.add(createButton(this, x, y, label, fn, { width, fontSize: 36, tone }));
     action(130, 1070, 'Mata', () => this.openFoods());
     action(360, 1070, 'Borsta', () => this.startBrush());
     action(590, 1070, 'Leka', () => this.openGames());
-    action(215, 1200, 'Om mig', () => this.openAbout(), 290, 0x6b5a85);
-    action(505, 1200, '+ Nytt djur', () => this.openAdopt(), 290, 0x6b5a85);
+    action(202, 1200, 'Om mig', () => this.openAbout(), 300, 'light');
+    action(518, 1200, '+ Nytt djur', () => this.openAdopt(), 300, 'light');
     this.showWish();
   }
 
@@ -214,15 +225,7 @@ export class PetsScene extends BaseScene {
   }
 
   private say(text: string): void {
-    const t = this.text(GAME_WIDTH / 2, 300, text, 52, '#6b4a55').setDepth(60);
-    this.tweens.add({
-      targets: t,
-      y: 260,
-      alpha: 0,
-      duration: 1600,
-      delay: 600,
-      onComplete: () => t.destroy(),
-    });
+    toast(this, text, 300, 1100);
   }
 
   private showWish(): void {
@@ -302,9 +305,9 @@ export class PetsScene extends BaseScene {
     if (!pet) return;
     this.mode = 'brush';
     this.build();
-    this.layer!.add(this.text(GAME_WIDTH / 2, 230, 'Dra fingret över djuret', 34, '#6b4a55'));
+    this.layer!.add(this.addPillTitle('Dra fingret över djuret', GAME_WIDTH / 2, 215, 560));
     this.layer!.add(
-      createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle(), { width: 240 }),
+      createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle(), { width: 280 }),
     );
     const brush = hasArt(this, 'pet_brush')
       ? artImage(this, PET_X + 120, PET_Y - 60, 'pet_brush', 130, 130).setDepth(60)
@@ -342,14 +345,15 @@ export class PetsScene extends BaseScene {
     if (!pet) return;
     this.mode = 'game';
     this.build();
-    const hint = this.text(GAME_WIDTH / 2, 215, '', 34, '#6b4a55');
-    this.layer!.add(hint);
+    let hint: Phaser.GameObjects.Container | undefined;
+    const showHint = (t: string) => {
+      hint?.destroy();
+      hint = t ? this.addPillTitle(t, GAME_WIDTH / 2, 215, 640) : undefined;
+      if (hint) this.layer?.add(hint);
+    };
     this.layer!.add(this.text(GAME_WIDTH / 2, 900, `${game.icon} ${game.name}`, 48, COLORS.text));
     this.layer!.add(
-      createButton(this, GAME_WIDTH / 2, 1200, 'Sluta', () => this.backToIdle(), {
-        width: 240,
-        color: 0x6b5a85,
-      }),
+      createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle(), { width: 280 }),
     );
     let ended = false;
     const finish = () => {
@@ -371,7 +375,7 @@ export class PetsScene extends BaseScene {
       floorY: FLOOR_Y,
       width: GAME_WIDTH,
       add: (obj) => this.layer?.add(obj),
-      hint: (t) => hint.setText(t),
+      hint: showHint,
       sparkle: (x, y, symbol, count) => this.sparkle(x, y, symbol, count),
       finish,
     });
@@ -384,51 +388,33 @@ export class PetsScene extends BaseScene {
 
   // --- pickers -----------------------------------------------------------
 
-  private modal(title: string): Phaser.GameObjects.Container {
-    const modal = this.add.container(0, 0).setDepth(1500);
-    const dim = this.add
-      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.65)
-      .setOrigin(0)
-      .setInteractive();
-    const panel = this.add.graphics();
-    panel.fillStyle(COLORS.background, 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1000, 36);
-    modal.add([dim, panel, this.text(GAME_WIDTH / 2, 220, title, 50, COLORS.text)]);
-    modal.add(
-      createButton(this, GAME_WIDTH / 2, 1060, 'Stäng', () => modal.destroy(), {
-        width: 280,
-        color: 0x6b5a85,
-      }),
-    );
-    return modal;
-  }
-
   // Grid of icon tiles; known likes are marked so the player learns the personality.
   private tiles(
-    modal: Phaser.GameObjects.Container,
+    modal: Panel,
     rows: { id: string; icon: string; name: string; art?: string }[],
     perRow: number,
     onPick: (id: string) => void,
     artKey: (row: { id: string; art?: string }) => string,
   ): void {
     const pet = this.current()!;
-    const w = perRow === 3 ? 205 : 150;
+    const w = perRow === 3 ? 192 : 142;
     const h = perRow === 3 ? 200 : 180;
     rows.forEach((row, i) => {
-      const x = GAME_WIDTH / 2 + ((i % perRow) - (perRow - 1) / 2) * (w + 20);
+      const x = GAME_WIDTH / 2 + ((i % perRow) - (perRow - 1) / 2) * (w + 16);
       const y = 390 + Math.floor(i / perRow) * (h + 20);
       const g = this.add.graphics();
-      g.fillStyle(0xf6e7d2, 1).fillRoundedRect(x - w / 2, y - h / 2, w, h, 26);
+      g.fillStyle(paint(theme.paper)).fillRoundedRect(x - w / 2, y - h / 2, w, h, 26);
       const icon = iconOrEmoji(this, x, y - 25, artKey(row), row.icon, 100);
-      const label = this.text(x, y + h / 2 - 32, row.name, perRow === 3 ? 25 : 28, '#6b4a55');
-      modal.add([g, icon, label]);
+      const label = this.text(x, y + h / 2 - 32, row.name, perRow === 3 ? 25 : 28, theme.plum);
+      modal.add(g, icon, label);
       if (pet.known.includes(row.id)) {
         modal.add(
           this.text(x + w / 2 - 28, y - h / 2 + 28, MARK[pet.traits[row.id] ?? 0], 32, '#ff4f7b'),
         );
       }
       const hit = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true });
-      hit.on('pointerup', () => {
-        modal.destroy();
+      onTap(hit, () => {
+        modal.close();
         onPick(row.id);
       });
       modal.add(hit);
@@ -436,7 +422,7 @@ export class PetsScene extends BaseScene {
   }
 
   private openFoods(): void {
-    const modal = this.modal('Vad vill du ge?');
+    const modal = openPanel(this, 'Vad vill du ge?', { bottom: 720 });
     this.tiles(
       modal,
       PET_FOODS,
@@ -447,7 +433,7 @@ export class PetsScene extends BaseScene {
   }
 
   private openGames(): void {
-    const modal = this.modal('Vilken lek?');
+    const modal = openPanel(this, 'Vilken lek?', { bottom: 970 });
     this.tiles(
       modal,
       PET_GAMES,
@@ -460,7 +446,7 @@ export class PetsScene extends BaseScene {
   private openAbout(): void {
     const pet = this.current();
     if (!pet) return;
-    const modal = this.modal(`Om ${pet.name}`);
+    const modal = openPanel(this, `Om ${pet.name}`, { bottom: 1060 });
     const all = [...PET_GAMES, ...PET_FOODS];
     const known = all.filter((a) => pet.known.includes(a.id));
     const groups: { label: string; value: number }[] = [
@@ -472,15 +458,15 @@ export class PetsScene extends BaseScene {
     for (const grp of groups) {
       const items = known.filter((a) => (pet.traits[a.id] ?? 0) === grp.value);
       modal.add(
-        this.text(80, y, `${MARK[grp.value]} ${grp.label}`, 36, COLORS.text).setOrigin(0, 0.5),
+        this.text(80, y, `${MARK[grp.value]} ${grp.label}`, 36, theme.plum).setOrigin(0, 0.5),
       );
       y += 40;
-      const line = items.length ? items.map((a) => `${a.icon} ${a.name}`).join('   ') : '...';
+      const line = items.length ? items.map((a) => `${a.icon} ${a.name}`).join('   ') : '?';
       const t = this.add
         .text(80, y, line, {
           fontFamily: FONT,
           fontSize: '32px',
-          color: COLORS.textMuted,
+          color: theme.secondaryKey,
           wordWrap: { width: GAME_WIDTH - 160 },
         })
         .setOrigin(0, 0);
@@ -489,12 +475,14 @@ export class PetsScene extends BaseScene {
     }
     const secrets = all.length - known.length;
     modal.add(
-      this.text(
+      panelText(
+        this,
         GAME_WIDTH / 2,
         960,
-        secrets ? `🤫 ${secrets} hemligheter kvar att upptäcka` : '🎉 Du känner djuret helt!',
+        secrets
+          ? `🤫 ${secrets} hemligheter kvar!\nMata och lek för att hitta dem.`
+          : `🎉 Du vet allt om ${pet.name}!`,
         32,
-        COLORS.text,
       ),
     );
   }
@@ -512,20 +500,12 @@ export class PetsScene extends BaseScene {
   }
 
   private showAdopt(): void {
-    const modal = this.add.container(0, 0).setDepth(1500);
-    const dim = this.add
-      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.65)
-      .setOrigin(0)
-      .setInteractive();
-    const panel = this.add.graphics();
-    panel.fillStyle(COLORS.background, 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1000, 36);
-    modal.add([dim, panel, this.text(GAME_WIDTH / 2, 220, 'Välj ett djur', 50, COLORS.text)]);
-
+    const modal = openPanel(this, 'Välj ett djur', { bottom: 870 });
     PET_SPECIES.forEach((sp, i) => {
-      const x = 180 + (i % 3) * 180;
-      const y = 400 + Math.floor(i / 3) * 290;
+      const x = 160 + (i % 3) * 200;
+      const y = 420 + Math.floor(i / 3) * 290;
       const tile = this.add.graphics();
-      tile.fillStyle(0xf6e7d2, 1).fillRoundedRect(x - 80, y - 110, 160, 220, 28);
+      tile.fillStyle(paint(theme.paper)).fillRoundedRect(x - 92, y - 120, 184, 250, 28);
       const view = new PetView(
         this,
         x,
@@ -534,33 +514,21 @@ export class PetsScene extends BaseScene {
         sp.id,
         PET_COLORS[(i + 1) % PET_COLORS.length],
       );
-      const label = this.text(x, y + 85, sp.name, 30, '#6b4a55');
-      const hit = this.add.zone(x, y, 160, 220).setInteractive({ useHandCursor: true });
-      hit.on('pointerup', () => {
-        modal.destroy();
+      const label = this.text(x, y + 85, sp.name, 30, theme.plum);
+      const hit = this.add.zone(x, y + 5, 184, 250).setInteractive({ useHandCursor: true });
+      onTap(hit, () => {
+        modal.close();
         this.pickColor(sp.id);
       });
-      modal.add([tile, view, label, hit]);
+      modal.add(tile, view, label, hit);
     });
-    modal.add(
-      createButton(this, GAME_WIDTH / 2, 1060, 'Avbryt', () => modal.destroy(), {
-        width: 280,
-        color: 0x6b5a85,
-      }),
-    );
   }
 
   private pickColor(species: string): void {
-    const modal = this.add.container(0, 0).setDepth(1500);
-    const dim = this.add
-      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x000000, 0.65)
-      .setOrigin(0)
-      .setInteractive();
-    const panel = this.add.graphics();
-    panel.fillStyle(COLORS.background, 1).fillRoundedRect(30, 150, GAME_WIDTH - 60, 1000, 36);
+    const modal = openPanel(this, 'Välj färg', { bottom: 1150 });
     let color = PET_COLORS[1];
-    const view = new PetView(this, GAME_WIDTH / 2, 470, 420, species, color);
-    modal.add([dim, panel, this.text(GAME_WIDTH / 2, 220, 'Välj färg', 50, COLORS.text), view]);
+    const view = new PetView(this, GAME_WIDTH / 2, 480, 400, species, color);
+    modal.add(view);
     PET_COLORS.forEach((c, i) => {
       const x = GAME_WIDTH / 2 + ((i % 4) - 1.5) * 130;
       const y = 780 + Math.floor(i / 4) * 120;
@@ -568,15 +536,15 @@ export class PetsScene extends BaseScene {
         .circle(x, y, 46, c)
         .setStrokeStyle(4, 0xffffff)
         .setInteractive({ useHandCursor: true });
-      dot.on('pointerup', () => {
+      onTap(dot, () => {
         color = c;
         view.setColor(c);
       });
       modal.add(dot);
     });
     modal.add(
-      createButton(this, GAME_WIDTH / 2, 1060, 'Välj', () => {
-        modal.destroy();
+      createButton(this, GAME_WIDTH / 2, 1050, 'Klar', () => {
+        modal.close();
         const sp = petSpecies(species);
         const adopt = (name: string) => {
           const now = Date.now();
@@ -600,7 +568,6 @@ export class PetsScene extends BaseScene {
         };
         openNameInput(this, sp.defaultName, adopt, {
           title: 'Vad heter djuret?',
-          onCancel: () => adopt(sp.defaultName),
         });
       }),
     );

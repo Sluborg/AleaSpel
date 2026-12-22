@@ -1,7 +1,8 @@
 import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { backdrop } from '../ui/art';
 import { createButton } from '../ui/Button';
-import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, pin, type Placeable } from './RoomScene';
+import { pin } from '../ui/pin';
+import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, type Placeable } from './RoomScene';
 
 const ROOM = {
   left: 20,
@@ -12,7 +13,7 @@ const ROOM = {
 const FLOOR_Y = 620;
 
 // Mina hus: the gymnast's own room. Furniture pieces from the save (free ones, bought ones taken
-// out of the Förråd); drag to move, tap for layer buttons. 🌳 Ute leads to Trädgården.
+// out of Lådan); drag to move, tap for what to do with a piece. Gå ut leads to Trädgården.
 export class HomeScene extends RoomScene {
   protected readonly title = 'Mina hus';
   protected readonly furnitureRoom = 'house' as const;
@@ -40,17 +41,9 @@ export class HomeScene extends RoomScene {
       this,
       GAME_WIDTH - 115,
       GAME_HEIGHT - 80,
-      'Ute',
-      () => this.scene.start('Garden'),
-      {
-        width: 200,
-        height: 110,
-        fontSize: 34,
-        color: 0x9ad97a,
-        layout: 'row',
-        icon: 'icon_garden',
-        emoji: '🌳',
-      },
+      'Gå ut',
+      () => this.visit('Garden'),
+      { width: 200, fontSize: 34 },
     );
     pin(out).setDepth(40000);
   }

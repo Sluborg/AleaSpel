@@ -2,23 +2,18 @@ import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { FURNITURE } from '../data/furniture';
-import type { ShopItem } from '../data/shop';
+import { whereIs, type ShopItem } from '../data/shop';
 import { ensureArt } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
 import { Sound } from '../services/Sound';
 import { applyHue, artImage, backdrop, clothesPicture, hasArt, medalLabel } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { furnitureArtKey } from '../ui/furnitureView';
+import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
 
 const BOX_Y = 640;
 const TAPS_TO_OPEN = 3;
-
-const WHERE: Record<ShopItem['kind'], string> = {
-  furniture: 'Den ligger i förrådet.',
-  gym: 'Den står i gymmet.',
-  clothes: 'Den finns i garderoben.',
-};
 
 // Daglig present: tap the box a few times, it opens with confetti and shows what was inside.
 export class GiftScene extends BaseScene {
@@ -89,7 +84,7 @@ export class GiftScene extends BaseScene {
       repeat: -1,
       ease: 'Sine.inOut',
     });
-    this.box!.on('pointerup', () => this.tapBox());
+    onTap(this.box!, () => this.tapBox());
   }
 
   private drawnBox(active: boolean): void {
@@ -181,12 +176,7 @@ export class GiftScene extends BaseScene {
     const name = reward.item
       ? `${special ? '✨ ' : ''}Du fick: ${reward.item.name}!`
       : 'Du fick medaljer!';
-    const garden = FURNITURE.find((f) => f.id === reward.item?.id)?.room === 'garden';
-    const where = garden
-      ? 'Den ligger i trädgårdens förråd.'
-      : reward.item
-        ? WHERE[reward.item.kind]
-        : '';
+    const where = reward.item ? whereIs(reward.item).text : '';
     this.add
       .text(GAME_WIDTH / 2, 940, `${name}\n${where}`, {
         fontFamily: FONT,

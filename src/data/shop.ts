@@ -187,3 +187,30 @@ export function isForSale(id: string): boolean {
     GYM_EQUIPMENT.some((e) => e.id === id && e.price)
   );
 }
+
+// Where a bought or given thing is, so she always knows where to look. Butiken and Daglig present
+// say it the same way.
+export interface Whereabouts {
+  icon: string;
+  place: string;
+  text: string; // "Den ..." as a full sentence
+  scene: string;
+}
+export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
+  if (item.kind === 'gym')
+    return { icon: '🤸', place: 'Mitt gym', text: 'Den står i Mitt gym.', scene: 'Gym' };
+  if (item.kind === 'clothes')
+    return {
+      icon: '👗',
+      place: 'Garderob',
+      text: 'Den hänger i Garderoben.',
+      scene: 'Wardrobe',
+    };
+  const room = FURNITURE.find((f) => f.id === item.id)?.room ?? 'house';
+  const [icon, place, scene] = {
+    garden: ['🌳', 'Trädgården', 'Garden'],
+    clubhouse: ['🏡', 'Klubbstugan', 'Clubhouse'],
+    house: ['🏠', 'Mina hus', 'Home'],
+  }[room];
+  return { icon, place, scene, text: `Den ligger i Lådan i ${place}.` };
+}

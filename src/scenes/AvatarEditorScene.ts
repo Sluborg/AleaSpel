@@ -153,7 +153,7 @@ export class AvatarEditorScene extends BaseScene {
         {
           width: MIN_TOUCH,
           height: MIN_TOUCH,
-          color: 0x6b5a85,
+          tone: 'light',
           fontSize: theme.type.tab,
         },
       ),
@@ -192,7 +192,7 @@ export class AvatarEditorScene extends BaseScene {
           width: MIN_TOUCH,
           height: MIN_TOUCH,
           fontSize: theme.type.action,
-          color: 0x6b5a85,
+          tone: 'light',
         }),
       );
     }
@@ -216,7 +216,7 @@ export class AvatarEditorScene extends BaseScene {
         gymnast.name = newName;
         this.saveNew(gymnast);
       },
-      { title: 'Vad ska hon heta?', onCancel: () => this.saveNew(gymnast) },
+      { title: 'Vad ska hon heta?' },
     );
   }
 
