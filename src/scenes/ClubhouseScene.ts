@@ -326,7 +326,7 @@ export class ClubhouseScene extends RoomScene {
         x: pos.x,
         y: pos.y,
         build: () => {
-          view = new PetView(this, 0, 0, size, pet.species, pet.color);
+          view = new PetView(this, 0, 0, size, pet.species, pet.color, pet);
           this.children.remove(view); // the room container owns it
           const name = this.add
             .text(0, size * 0.45 + 14, pet.name, {

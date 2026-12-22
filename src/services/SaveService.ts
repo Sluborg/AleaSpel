@@ -4,7 +4,7 @@ import { rollTraits } from './PetCare';
 // Versioned save data in localStorage.
 // To change the schema: bump SAVE_VERSION, update SaveData, add a migration from the previous version.
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 const STORAGE_KEY = 'aleaspel.save';
 // The last save this version could not use as it was: before a migration, from a newer version
 // (after a rollback) or unreadable. One copy per version, never deleted by the game.
@@ -84,6 +84,8 @@ export interface Pet {
   updatedAt: number; // ms timestamp of the last needs update
   traits: Record<string, number>; // secret personality: game/food id -> -1, 0 or 1
   known: string[]; // traits the player has discovered
+  pattern?: string; // fur pattern id in data/pets.ts; absent = plain (T-503)
+  accessory?: string; // accessory id in data/pets.ts; absent = nothing worn (T-503)
 }
 
 export interface SaveData {
@@ -211,6 +213,8 @@ const MIGRATIONS: Record<number, Migration> = {
   },
   // Daglig present: no gift opened yet, so a welcome gift waits.
   14: (data) => ({ ...data, version: 15, gifts: { claimed: '' } }),
+  // Pets may have a pattern and an accessory. Both are optional, so existing pets stay as they are.
+  15: (data) => ({ ...data, version: 16 }),
 };
 
 function createDefault(): SaveData {

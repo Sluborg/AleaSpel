@@ -199,8 +199,9 @@ Built:
   drawn by `src/ui/PetView.ts`; SVG placeholder (`src/ui/petSvg.ts`) when the ids are missing.
 
 - **Species** as data rows: katt, hund, kanin, marsvin, hamster, ponny (more later).
-- **Pet editor**: species, colour, pattern (fläckar, ränder, tabby), ears/tail variants, name,
-  accessories (rosett, halsband, täcke). Same tab-and-swatch UI as the gymnast editor.
+- **Pet editor** ("Välj stil", for new pets and from Stil by the name): species, colour, pattern
+  (fläckar, ränder, tigrerad) and accessory (rosett, halsband, täcke) on one card; Klar keeps the
+  look, ✕ leaves the pet as it was. Later: ears and tail variants.
 - **Pet furniture**: bed, bowl, toy, cat tree, rabbit hutch, stable. Normal furniture rows with a
   `petSlot` so a pet snaps to them.
 - **Care without guilt**: feed, brush, pet and play give happy reactions and hearts. Needs (Mat,
