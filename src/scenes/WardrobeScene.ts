@@ -1,8 +1,8 @@
-import { createButton, paint } from '../ui/Button';
+import { arrowButton, createButton, paint } from '../ui/Button';
 import theme from '../ui/theme.json';
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { FONT, GAME_WIDTH, BLEED } from '../config';
+import { FONT, GAME_HEIGHT, GAME_WIDTH, BLEED, view } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
 import {
   ANCHORS_KEY,
@@ -34,7 +34,7 @@ import { putOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
 import { cross, PICTURE_BG, tileShape } from '../ui/Panel';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
-import { itemBounds } from '../ui/itemBounds';
+import { pictureBounds } from '../ui/itemBounds';
 import { BaseScene } from './BaseScene';
 
 const TILE = 121;
@@ -105,9 +105,10 @@ export class WardrobeScene extends BaseScene {
     this.view.setMask(clip.createGeometryMask());
     this.events.once('shutdown', () => clip.destroy());
     this.renderPanel();
-    this.addTitle(this.mode === 'face' ? 'Ansikte' : 'Garderob', 330, 300);
+    // Whose look this is, in one pill: a second one would lie over her head.
     const look = OCCASIONS.find((o) => o.id === this.occasion)?.name ?? '';
-    this.addPill(`${this.gymnast.name}  ·  ${look}`, 330, 150, 310, 24);
+    const about = this.mode === 'face' ? 'Ansikte' : look;
+    this.addTitle(`${this.gymnast.name}  ·  ${about}`, 330, 300);
     this.addBackButton('AvatarEditor');
   }
   private tabs() {
@@ -177,7 +178,7 @@ export class WardrobeScene extends BaseScene {
         tone: active ? 'main' : 'light',
       });
       ui.add(hit);
-      if (!enabled) hit.disableInteractive().setAlpha(0.46);
+      if (!enabled) hit.disableInteractive().setVisible(false);
       return hit;
     };
     const tab = this.currentTab();
@@ -190,11 +191,7 @@ export class WardrobeScene extends BaseScene {
     const swatch = hair ? HAIR_DEFAULT_TINT : 0xffffff;
     const options = this.items.filter((i) => tab?.categories.includes(i.category));
     const tintable = options.find((i) => i.id === worn?.item)?.tintable;
-    // Headwear above master row 120 would sit under the 122-unit header.
-    const head = this.look().acc_head?.item;
-    const tall =
-      head && this.textures.exists(head) && (itemBounds(this, head)?.y ?? MASTER_H) < 120;
-    const factor = this.zoom ? (this.mode === 'face' && !hair ? 4.15 : hair ? 2.1 : 2.45) : 1;
+    const factor = this.zoom ? (this.mode === 'face' && !hair ? 3.8 : hair ? 2.1 : 2.45) : 1;
     const focus = hair
       ? 330
       : cat === 'shoes' || cat === 'socks'
@@ -208,11 +205,11 @@ export class WardrobeScene extends BaseScene {
               : this.mode === 'face' || cat === 'acc_head' || cat === 'acc_face'
                 ? HEAD_CENTRE_Y
                 : 603;
+    // The whole figure stands clear of the title, high hair and hats too.
+    const middle = this.mode === 'face' && !hair ? 408 : 391;
     this.view
-      .setScale(!this.zoom && tall ? 0.94 : factor)
-      .setY(
-        this.zoom ? 391 - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : tall ? 407 : 394,
-      );
+      .setScale(this.zoom ? factor : 0.94)
+      .setY(this.zoom ? middle - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : 407);
     button(621, 75, 170, 110, this.zoom ? 'Hel figur' : 'Zooma', () => {
       this.zoom = !this.zoom;
       this.renderPanel();
@@ -323,29 +320,27 @@ export class WardrobeScene extends BaseScene {
       text(360, top + 90, styles ? 'Frisyrerna går inte att hämta just nu.' : 'Laddar...', 34);
       return;
     }
-    const rows = Math.max(1, Math.floor((1280 - top) / 139));
-    const capacity = rows * 5;
+    const rows = Math.max(1, Math.floor((GAME_HEIGHT + view.bleed - top) / 139));
     const list = styles ?? [null, ...options];
+    // More than fits: the last place holds the arrow to the next page.
+    const more = list.length > rows * 5;
+    const capacity = more ? rows * 5 - 1 : rows * 5;
     const pages = Math.ceil(list.length / capacity);
     // Keep the viewport independent of outfit snapshots in both history directions.
     this.page = Math.min(this.page, pages - 1);
-    if (pages > 1) {
-      button(93, 425, 164, 110, 'Fler ' + (this.page + 1) + ' / ' + pages, () => {
+    const place = (i: number) => ({ x: 84 + (i % 5) * 138, y: top + 75 + Math.floor(i / 5) * 139 });
+    if (more) {
+      const { x, y } = place(capacity);
+      const next = () => {
         this.page = (this.page + 1) % pages;
         this.renderPanel();
-      });
+      };
+      ui.add(arrowButton(this, x, y, this.page < pages - 1 ? 1 : -1, next));
     }
     list.slice(this.page * capacity, (this.page + 1) * capacity).forEach((item, i) => {
       const selected = item ? item.id === worn?.item : !worn;
-      ui.add(
-        this.tile(
-          84 + (i % 5) * 138,
-          top + 75 + Math.floor(i / 5) * 139,
-          item,
-          selected,
-          worn?.tint,
-        ),
-      );
+      const { x, y } = place(i);
+      ui.add(this.tile(x, y, item, selected, worn?.tint));
     });
   }
   // The hairstyles are fetched the first time the Hår tab opens. A style is offered once all its
@@ -406,7 +401,7 @@ export class WardrobeScene extends BaseScene {
         ? FACE_REGION
         : hair
           ? HAIR_REGION
-          : (itemBounds(this, item.id) ??
+          : (pictureBounds(this, item.id) ??
             layerRegion(
               layerOfCategory(item.category) ?? '',
               this.cache.json.get(ANCHORS_KEY) as Anchors,

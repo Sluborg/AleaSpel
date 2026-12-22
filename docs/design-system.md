@@ -43,7 +43,7 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
   and the phone's back button close it too. Closing never changes or creates anything. The card
   is only as tall as its content.
 - **Scenes:** each one stands in front of a painting (`backdrop`), never on a dark or empty ground.
-  Its name is on a light pill at the top (`addTitle`), her medals in the right corner
+  Its name is on a light pill at the top (`addTitle`; the wardrobe shows whose look it is), her medals in the right corner
   (`addMedals`), and the buttons of a big scene lie on a `bottomSheet`.
 - **Tiles:** `tileShape` (`ui/Panel.ts`), light, with the pink frame on the chosen one. Pictures of
   clothes lie on `PICTURE_BG`, so white things show too.
