@@ -1,3 +1,5 @@
+import type { AreaId } from './music';
+
 // Events: things that are only in Butiken and Daglig present during a date window (Juldagar,
 // Påsk, ...). Adding an event or an item to one is a data row. Owned items are never taken away.
 // Dates are local YYYY-MM-DD, both days included.
@@ -7,6 +9,7 @@ export interface GameEvent {
   from: string;
   to: string;
   snow?: boolean;
+  tune?: AreaId; // replaces the meadow's music (data/music.ts)
   items: string[]; // furniture ids, gym ids or wardrobe manifest ids
 }
 
@@ -17,6 +20,7 @@ export const EVENTS: GameEvent[] = [
     from: '2026-12-01',
     to: '2027-01-06',
     snow: true,
+    tune: 'jul',
     items: [
       'top_jul',
       'dress_lucia',
@@ -28,6 +32,23 @@ export const EVENTS: GameEvent[] = [
       'julstjarna',
       'pepparkakshus',
       'julklappar',
+    ],
+  },
+  {
+    id: 'vinter2027',
+    name: 'Vinterlov',
+    from: '2027-01-07',
+    to: '2027-02-28',
+    snow: true,
+    items: [
+      'hat_frost',
+      'mittens_frost',
+      'scarf_frost',
+      'skates_frost',
+      'jacket_frost',
+      'snowpal',
+      'sled',
+      'birdtable',
     ],
   },
 ];

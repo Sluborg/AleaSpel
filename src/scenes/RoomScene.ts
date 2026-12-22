@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BLEED, COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Position } from '../services/SaveService';
+import { Sound } from '../services/Sound';
 import { applyHue, artImage, type VisibleBox } from '../ui/art';
 import theme from '../ui/theme.json';
 import { paint, createButton } from '../ui/Button';
@@ -44,6 +45,8 @@ export type FurnitureRoom = 'house' | 'clubhouse' | 'garden';
 
 // Rooms are wider than the screen: drag the floor to look around, like Toca Boca.
 export const ROOM_WORLD_W = GAME_WIDTH * 2;
+// The painting covers the whole screen, ceiling to floor; bounds() only limits where things stand.
+export const WHOLE_ROOM = { left: 0, top: 0, right: ROOM_WORLD_W, bottom: GAME_HEIGHT };
 
 const TAP_DISTANCE = 9; // a drag shorter than this counts as a tap (fingers wobble on phones)
 const EDGE = 42; // dragging an item this close to the screen edge scrolls the room
@@ -115,25 +118,12 @@ export abstract class RoomScene extends BaseScene {
     this.pan = undefined;
     this.drawRoom();
     for (const obj of this.children.list) (obj as Phaser.GameObjects.Image).setDepth?.(-100000);
-    const title = this.addTitle(this.title, 79);
-    if (this.furnitureRoom) title.setX(329).setScale(Math.min(1, 345 / title.width));
+    if (this.furnitureRoom) this.addPillTitle(this.title, 329, 79, 370).setDepth(39000);
+    else this.addPillTitle(this.title, GAME_WIDTH / 2, 79, 400).setDepth(39000);
     this.addBackButton();
     for (const item of [...this.furniturePlaceables(), ...this.placeables()]) this.place(item);
     this.sortByDepth();
     this.outline = this.add.graphics().setDepth(STANDING * 3);
-    if (this.furnitureRoom) {
-      this.add
-        .rectangle(
-          0,
-          GAME_HEIGHT - theme.footer,
-          GAME_WIDTH,
-          theme.footer + BLEED,
-          paint(theme.lavender),
-        )
-        .setOrigin(0)
-        .setScrollFactor(0, 1)
-        .setDepth(39990);
-    }
     this.afterBuild();
     if (this.furnitureRoom) this.addStoreButton();
     this.showFinger();
@@ -247,6 +237,7 @@ export abstract class RoomScene extends BaseScene {
         }
         return;
       }
+      Sound.play('place');
       // Manual depth survives moves until Auto is chosen.
       this.sortByDepth();
       const pos = { x: Math.round(obj.x), y: Math.round(obj.y) };
@@ -507,6 +498,7 @@ export abstract class RoomScene extends BaseScene {
   private react(obj: Phaser.GameObjects.Container): void {
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
     if (!def?.reaction) return;
+    Sound.play('sparkle');
     this.tweens.add({
       targets: obj,
       scaleX: 1.08,
@@ -621,6 +613,7 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private store(obj: Phaser.GameObjects.Container): void {
+    Sound.play('store');
     const id = obj.getData('id') as string;
     this.saveFurniture(id.slice(5), (f) => {
       f.stored = true;
@@ -752,6 +745,7 @@ export abstract class RoomScene extends BaseScene {
 
   // Take a piece out of the Förråd and put it on the floor in the middle of the view.
   private unstore(uid: string, def: FurnitureDef): void {
+    Sound.play('lift');
     const b = this.bounds();
     const { width, height } = furnitureSize(this, def);
     const x = Phaser.Math.Clamp(

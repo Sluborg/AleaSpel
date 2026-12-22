@@ -12,6 +12,7 @@ import { APPARATUS_GAMES } from '../data/minigames';
 import { localDate, SaveService } from '../services/SaveService';
 import { createButton } from '../ui/Button';
 import { BaseScene } from './BaseScene';
+import { Sound } from '../services/Sound';
 
 // One gymnast's routine in the team competition.
 export interface TeamResult {
@@ -191,6 +192,7 @@ export class TeamCompetitionScene extends BaseScene {
     rows.sort((a, b) => b.score - a.score || (a.team ? 1 : -1));
     const place = rows.findIndex((r) => !r.team);
     const reward = PLACEMENT_MEDALS[place] ?? 0;
+    Sound.play(place < 3 ? 'win' : 'done');
     if (!replay) {
       SaveService.update((d) => {
         d.medals += reward;

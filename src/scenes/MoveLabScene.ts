@@ -115,7 +115,7 @@ export class MoveLabScene extends BaseScene {
     const ids = isBars
       ? BAR_MOVES
       : [
-          ...MOVES.filter((m) => m.pivot !== 'grip').map((m) => m.id),
+          ...MOVES.filter((m) => m.pivot !== 'grip' && !m.id.startsWith('bar_')).map((m) => m.id),
           ...PLANNED.filter((p) => !MOVES.some((m) => m.id === p)),
         ];
 

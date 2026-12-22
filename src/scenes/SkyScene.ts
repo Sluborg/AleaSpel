@@ -4,6 +4,7 @@ import { artImage, backdrop } from '../ui/art';
 import { GymnastView } from '../ui/GymnastView';
 import { createButton } from '../ui/Button';
 import { BaseScene } from './BaseScene';
+import { Sound } from '../services/Sound';
 
 // Tap once per jump as the gymnast passes the gold ring. The target moves with each jump.
 export class SkyScene extends BaseScene {
@@ -52,6 +53,7 @@ export class SkyScene extends BaseScene {
       if (!open) return;
       open = false;
       const hit = inTarget();
+      Sound.play(hit ? 'star2' : 'almost');
       if (hit) {
         score++;
         void hero.play('pose_tuck');
@@ -76,6 +78,7 @@ export class SkyScene extends BaseScene {
       text(360, 348, score > best ? 'Nytt rekord!' : 'Bra jobbat!', 54);
       text(360, 463, score + ' av 5   •   +' + score + (score === 1 ? ' medalj' : ' medaljer'), 37);
       void hero.play('victory');
+      Sound.play(score > best ? 'win' : 'done');
       createButton(this, 360, 1130, 'Hoppa igen', () => this.scene.restart());
     };
     const jump = () => {
@@ -86,6 +89,7 @@ export class SkyScene extends BaseScene {
 
       this.time.delayedCall(500, () => {
         open = true;
+        Sound.play('boing');
         this.tweens.add({
           targets: hero,
           onUpdate: syncMarker,

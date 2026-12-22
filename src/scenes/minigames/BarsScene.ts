@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { bars, equipment } from '../../ui/apparatus';
 import { backdrop } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { Sound } from '../../services/Sound';
 
 const BAR_X = GAME_WIDTH / 2;
 // Lowered so 180 deg handstand, giant swing top, and release flight stay completely below the
@@ -32,6 +34,10 @@ export class BarsScene extends PatternGameScene {
       g.fillStyle(0xf6e7d2, 1).fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
       g.fillStyle(0xe8d3b6, 1).fillRect(0, 0, GAME_WIDTH, 300);
       g.fillStyle(0x6fa8dc, 1).fillRect(0, 1000, GAME_WIDTH, GAME_HEIGHT - 1000);
+    }
+    if (equipment(this, 'equip_mat', GAME_WIDTH / 2, 1050, 700)) {
+      bars(this.add.graphics(), 118, GAME_WIDTH - 118, BAR_Y, 829, 1010);
+      return;
     }
     g.fillStyle(0x4f8fd0, 1).fillRoundedRect(20, 960, GAME_WIDTH - 40, 90, 20);
     // Uprights, the low bar behind and the high bar in front.
@@ -112,6 +118,7 @@ export class BarsScene extends PatternGameScene {
       });
       return;
     }
+    Sound.play('whoosh');
     const last = this.round === this.def.rounds;
     if (last) {
       // Dismount: one giant swing around the grip, let go and land on the mat.

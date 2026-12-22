@@ -27,6 +27,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run validate:art
+      - run: npm run test:saves
       - name: Build
         run: |
           # Base path from the real repo name, keeps its casing (e.g. /AleaSpel/).

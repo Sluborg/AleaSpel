@@ -16,6 +16,7 @@ import { GymnastView } from '../../ui/GymnastView';
 import { LEVEL_TIME_SCALE, adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
 import { CHALLENGE_HINT, runChallenge, type ChallengeKind } from './challenges';
+import { Sound } from '../../services/Sound';
 
 // Shared engine for the pattern minigames: move card with the pattern, drawing, accuracy,
 // stars, medals, records and the result panel. A subclass draws its world, positions the
@@ -128,7 +129,8 @@ export abstract class PatternGameScene extends BaseScene {
         color: COLORS.text,
         fontStyle: 'bold',
       })
-      .setOrigin(1, 0.5);
+      .setOrigin(1, 0.5)
+      .setStroke('#3a2a4a', 8);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
@@ -199,8 +201,10 @@ export abstract class PatternGameScene extends BaseScene {
         lineSpacing: 12,
       })
       .setOrigin(0.5);
+    // A long gymnast name must not run past the card.
+    text.setScale(Math.min(1, (GAME_WIDTH - 130) / text.width));
     const extra = this.add
-      .text(GAME_WIDTH / 2, 662, 'Ibland kommer en extra uppgift!', {
+      .text(GAME_WIDTH / 2, 668, 'Ibland kommer en extra uppgift!', {
         fontFamily: FONT,
         fontSize: '28px',
         color: '#ffd84d',
@@ -389,6 +393,7 @@ export abstract class PatternGameScene extends BaseScene {
         const s = Phaser.Math.Clamp(got, 0, 3);
         this.total += s;
         this.lastGot = s;
+        Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[Math.round(s)]);
         this.popup(s ? `${'⭐'.repeat(s)} ${s === 3 ? 'Perfekt!' : 'Bra!'}` : 'Nästan!');
         // The move's reaction uses the move's own scale (1 to its difficulty).
         const d = this.move?.difficulty ?? 1;
@@ -500,6 +505,7 @@ export abstract class PatternGameScene extends BaseScene {
     const pct = Math.round(acc * 100);
     this.total += got;
     this.lastGot = got >= this.move.difficulty ? 3 : got > 0 ? 2 : 0;
+    Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[this.lastGot]);
     // The word follows how close the drawing was, not the stars (an easy move caps at one star,
     // which said "Perfekt!" at 39 %).
     const label =
@@ -552,6 +558,7 @@ export abstract class PatternGameScene extends BaseScene {
       });
     }
 
+    Sound.play(record ? 'win' : 'done');
     void this.view.play(record ? 'victory' : 'bow');
     const panel = this.add.container(0, 0).setDepth(300);
     const bg = this.add.graphics();

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { equipment } from '../../ui/apparatus';
 import { backdrop } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
@@ -9,6 +10,7 @@ const BEAM_LEFT = 70;
 const BEAM_RIGHT = GAME_WIDTH - 70;
 const GYMNAST_H = 320;
 const STAND_Y = BEAM_Y - GYMNAST_H / 2 + 8;
+const BEAM_SLOPE = 0.0925; // rise per pixel of the painted beam
 const WINDOW_MS = 3800; // time to draw once she stands still
 const READ_MS = 400;
 
@@ -19,6 +21,8 @@ export class BeamScene extends PatternGameScene {
   protected readonly introText = `{name} går på bommen.\nRita mönstret innan\nhon börjar vingla!`;
   private wobble?: Phaser.Tweens.Tween;
   private windowTimer?: Phaser.Time.TimerEvent;
+
+  private painted = false;
 
   constructor() {
     super('Beam');
@@ -34,6 +38,9 @@ export class BeamScene extends PatternGameScene {
       for (const x of [90, 300, 510]) g.fillRoundedRect(x, 120, 130, 170, 16);
       g.fillStyle(0x6fa8dc, 1).fillRect(0, BEAM_Y + 170, GAME_WIDTH, GAME_HEIGHT - BEAM_Y - 170);
     }
+    equipment(this, 'equip_mat', GAME_WIDTH / 2, BEAM_Y + 235, 700);
+    this.painted = !!equipment(this, 'equip_beam', GAME_WIDTH / 2, BEAM_Y + 60, 664);
+    if (this.painted) return;
     // Mat.
     g.fillStyle(0x4f8fd0, 1).fillRoundedRect(20, BEAM_Y + 130, GAME_WIDTH - 40, 90, 20);
     // Beam legs and beam.
@@ -44,7 +51,12 @@ export class BeamScene extends PatternGameScene {
   }
 
   protected gymnastStart() {
-    return { x: this.stationX(0), y: STAND_Y, height: GYMNAST_H };
+    return { x: this.stationX(0), y: this.standY(this.stationX(0)), height: GYMNAST_H };
+  }
+
+  // Where she stands at x: the painted beam runs a little uphill.
+  private standY(x = this.view.x): number {
+    return STAND_Y - (this.painted ? BEAM_SLOPE * (x - GAME_WIDTH / 2) : 0);
   }
 
   private stationX(round: number): number {
@@ -62,9 +74,12 @@ export class BeamScene extends PatternGameScene {
       x: tx,
       duration: 900,
       ease: 'Sine.inOut',
+      onUpdate: (tween) => {
+        const step = Math.abs(Math.sin(tween.progress * Math.PI * 3)) * 8;
+        this.view.setY(this.standY(this.view.x) - step);
+      },
       onComplete: () => this.time.delayedCall(READ_MS, () => this.stand()),
     });
-    this.tweens.add({ targets: this.view, y: STAND_Y - 8, duration: 150, yoyo: true, repeat: 2 });
   }
 
   private stand(): void {
@@ -100,7 +115,7 @@ export class BeamScene extends PatternGameScene {
       this.tweens.add({
         targets: this.view,
         x: this.view.x + 110,
-        y: STAND_Y + 190,
+        y: this.standY() + 190,
         angle: got >= 2 ? 360 : 0,
         duration: 700,
         ease: 'Quad.in',
@@ -119,11 +134,11 @@ export class BeamScene extends PatternGameScene {
       case 'flip':
         this.tweens.add({
           targets: this.view,
-          y: STAND_Y - 120,
+          y: this.standY() - 120,
           angle: 360,
           duration: 700,
           onComplete: () => {
-            this.view.setAngle(0).setY(STAND_Y);
+            this.view.setAngle(0).setY(this.standY());
             done();
           },
         });
@@ -132,7 +147,7 @@ export class BeamScene extends PatternGameScene {
         this.rigPose();
         this.tweens.add({
           targets: this.view,
-          y: STAND_Y - 90,
+          y: this.standY() - 90,
           duration: 320,
           yoyo: true,
           onComplete: done,
@@ -142,7 +157,7 @@ export class BeamScene extends PatternGameScene {
         this.rigPose(); // grupperad (tuck); nothing for straight moves
         this.tweens.add({
           targets: this.view,
-          y: STAND_Y - 40,
+          y: this.standY() - 40,
           duration: 300,
           yoyo: true,
           onComplete: done,
@@ -156,10 +171,10 @@ export class BeamScene extends PatternGameScene {
     this.tweens.add({
       targets: this.view,
       angle: { from: 0, to: 18 },
-      y: STAND_Y + 40,
+      y: this.standY() + 40,
       duration: 220,
       yoyo: true,
-      onComplete: () => this.view.setAngle(0).setY(STAND_Y),
+      onComplete: () => this.view.setAngle(0).setY(this.standY()),
     });
   }
 }
