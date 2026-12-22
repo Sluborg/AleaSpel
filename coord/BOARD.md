@@ -46,7 +46,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-409 | Astra  | Playtest: main menu background (paths) looks cheap, redo    | Done         | -            | `astra/T-409-menu-art`       |
 | T-500 | Astra  | Juldagar: Christmas event pack (art + data rows)            | Done (#68)   | T-501        | `astra/T-500-juldagar`       |
 | T-502 | Astra  | Vinterlov: event pack after Jul (7 Jan to 28 Feb)           | Done (#80)   | T-500        | `astra/T-502-vinterlov-fit`  |
-| T-503 | Astra  | Pet looks: patterns and accessories in the pet editor       | Review (#90) | #84 live     | `lead/T-503-integration`     |
+| T-503 | Astra  | Pet looks: patterns and accessories in the pet editor       | Done (#90)   | -            | `lead/T-503-integration`     |
 | T-501 | Lead   | Events: date-limited items in Butiken and Daglig present    | Done (#67)   | -            | `lead/T-501-events`          |
 | T-415 | Lead   | One world: evening meadow, whole rooms, painted equipment   | Done (#82)   | -            | `lead/T-415-one-world`       |
 | T-416 | Lead   | Music and sound effects, made in code                       | Done (#83)   | -            | `lead/T-416-sound`           |
@@ -55,6 +55,9 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-421 | Lead   | One pop-up, message, start and result card everywhere       | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-422 | Lead   | Rooms and Butiken: tap shows what she can do, try on first  | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-430 | Lead   | Hairstyles: 14 styles in 24 colours (#87)                   | Done (#89)   | -            | `lead/T-430-hair`            |
+| T-431 | Motion | Clothes in moves: no loose bits, skirts stay skirts         | Ready        | -            | `motion/T-431-clothes-moves` |
+| T-432 | Astra  | Repaint the few items that break the style, new small icons | Ready        | -            | `astra/T-432-style-art`      |
+| T-433 | Lead   | One look on every screen: light cards, own icons, whole rooms | In progress  | -            | `lead/T-433-one-look`        |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -183,6 +186,52 @@ Astra's own ids (A-01, A-02) are shown in the title.
 
 - **Scope:** #44 made buttons text-only, so the locked Fest button in Klubbstugan lost its 🔒.
   Show the locked state in the label (for example "Fest 🔒") and keep the toast that says why.
+
+## Polish round 2026-12-22 (Stefan: "leta inconsistencies, visual flaws, objects out of style")
+
+Base for all three: `integrate/alea2`. No `SaveData` change.
+
+### T-431 Clothes in moves (Motion)
+
+- **Problem:** `coord/img/T-431-dresses.jpg`. As soon as a joint bends, wide clothes fall apart:
+  (1) scraps of the skirt or jacket hem follow the hands (arms up, straddle, tuck), because
+  `cutLayer` in `src/ui/rig.ts` gives cloth near the hands to the lower arms; (2) in a straddle a
+  dress splits into two trouser legs; (3) in tuck, jacket and dress hems leave horizontal strips.
+- **Scope:** cloth below the waist of dresses, skirts and jackets belongs to the torso/hips, never to
+  arms or hands. Sleeves still follow the arms. Skirts and dresses stay one piece in every pose: let
+  the skirt be its own part that hangs from the hips, widens and shortens with the thighs, and
+  covers them. Pick what to do per layer or item id as data (`src/data/rig.ts` or an item rule),
+  so a new dress needs no new code. Files: `rig.ts`, `data/rig.ts`, `GymnastView.ts`. Not art files.
+- **Acceptance:** one sheet of every dress, `skirt_tutu` and every jacket in `landing`, `star`,
+  `pose_tuck`, `pose_pike`, `pose_straddle`, `flip` and two bars moves: no loose bits, no trouser
+  legs, no holes between body and cloth. Leotards, trousers and hairstyles look the same as
+  before. The rig build is not slower than now.
+
+### T-432 Style art (Astra)
+
+- **Scope, repaint in our soft, rounded, pastel toy style** (reference: `furn_sofa`, `equip_vault`,
+  `garden_pond`; no dark outlines, soft light from the upper left). Same ids, same sizes:
+  1. `garden_trampoline`: dark teal net and thin realistic poles. Make it a sibling of
+     `equip_trampoline` (pink, lavender, soft net).
+  2. `furn_snowpal`, `furn_sled`, `furn_birdtable`: dark outlines and hard gloss. Softer, no lines.
+  3. `glasses_heart`: her eyes are painted inside the lenses, so they show over other eyes. Clear or
+     lightly tinted lenses. Check `glasses_round` for the same.
+  4. `bow_hair`, `clip_star`: ragged cut edges. Clean them.
+- **New small icons** (256 px, same style as `icon_star`): `icon_hand` (a pointing finger that says
+  "tap here", replaces an emoji), and round team badges `badge_sun`, `badge_comet`, `badge_bolt` for
+  the rivals on Tävlingsdag (Solstrålarna, Stjärnskotten, Blixtarna) and `badge_team` for hers.
+- **Out:** scenes and UI code (Lead does those in T-433, also in `WardrobeScene`, `MakeupScene`,
+  `AvatarEditorScene`, `MainMenuScene`; please do not edit them meanwhile).
+- **Acceptance:** before/after sheet next to three existing items; `validate:art` has no new warning;
+  the glasses shown on three different eye shapes.
+
+### T-433 One look on every screen (Lead)
+
+- **Scope:** light cards and panels everywhere (Butiken, Tävlingar, Tävlingsdag, Mitt lag, Lagets djur),
+  the painted shop and the whole pet room as backgrounds, own medal/star/heart icons instead of
+  emoji, one title pill, one kind of arrow, one selected frame, the same picture for a thing in
+  every place.
+- **Acceptance:** contact sheet of all screens before and after; touch checks and smoke pass.
 
 ## Playtest 2026-12-20 (Stefan, release Kiki)
 
