@@ -223,8 +223,8 @@ class SoundService {
     }
     const area = areaOf(scene.scene.key);
     const today = localDate();
-    const christmas = EVENTS.some((e) => e.snow && isEventActive(e.id, today));
-    this.area = area === 'meadow' && christmas ? 'jul' : area;
+    const event = EVENTS.find((e) => e.tune && isEventActive(e.id, today));
+    this.area = area === 'meadow' ? (event?.tune ?? area) : area;
     void this.follow();
   }
 
