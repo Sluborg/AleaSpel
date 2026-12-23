@@ -36,5 +36,30 @@
   "panelRadius": 38,
   "inputRadius": 24,
   "pillRatio": 0.5,
-  "dragThreshold": 12
+  "dragThreshold": 12,
+  "buttons": {
+    "radius": 28,
+    "depth": 12,
+    "travel": 9,
+    "main": {
+      "face": "#BD2468",
+      "edge": "#771646",
+      "ink": "#FFFFFF"
+    },
+    "light": {
+      "face": "#DEC9FF",
+      "edge": "#8963B9",
+      "ink": "#402554"
+    },
+    "back": {
+      "face": "#6443AF",
+      "edge": "#3F247F",
+      "ink": "#FFFFFF"
+    },
+    "success": {
+      "face": "#127463",
+      "edge": "#084C46",
+      "ink": "#FFFFFF"
+    }
+  }
 }
