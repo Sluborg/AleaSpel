@@ -2520,6 +2520,15 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-23, T-455 (assets/source/petstuff/pet_brush_side-raw.png), three-quarter rear view of pet_brush, trimmed and centred on 512 px alpha canvas"
+    },
+    {
+      "id": "bg_dressing_room",
+      "category": "backdrops",
+      "layer": "backdrop",
+      "file": "backdrops/bg_dressing_room.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-465, based on bg_house_room, 720x1280"
     }
   ]
 }
