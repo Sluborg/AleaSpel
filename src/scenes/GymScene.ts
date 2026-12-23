@@ -1,13 +1,13 @@
-import { FONT, GAME_HEIGHT } from '../config';
+import { FONT } from '../config';
 import { GYM_EQUIPMENT, equipmentArtId, type EquipmentDef } from '../data/gymEquipment';
 import { MINIGAMES } from '../data/minigames';
 import { SaveService, type Position } from '../services/SaveService';
-import { applyHue, artHeight, backdrop, hasArt, visibleBottom } from '../ui/art';
+import { applyHue, artHeight, hasArt, roomPainting, visibleBottom } from '../ui/art';
 import { iconText } from '../ui/IconText';
-import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, type Placeable } from './RoomScene';
+import { ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
 
-const HALL = { left: 20, top: 250, right: ROOM_WORLD_W - 20, bottom: GAME_HEIGHT - 20 };
-const WALL_Y = 420;
+const HALL = { left: 20, top: 90, right: ROOM_WORLD_W - 20 };
+const FLOOR_Y = 710; // where the painted floor starts
 
 // Mitt gym: the team's training hall. Drag the apparatus around; tap one to practise its
 // minigame (no medals, records untouched).
@@ -23,14 +23,8 @@ export class GymScene extends RoomScene {
   }
 
   protected drawRoom(): void {
-    if (backdrop(this, 'bg_gym_hall', WHOLE_ROOM)) return;
-    const g = this.add.graphics();
-    const w = HALL.right - HALL.left;
-    g.fillStyle(0xe8d3b6, 1).fillRect(HALL.left, HALL.top, w, WALL_Y - HALL.top);
-    g.fillStyle(0xbfe3ff, 1);
-    for (const x of [80, 300, 520]) g.fillRoundedRect(x, HALL.top + 30, 120, 110, 14);
-    g.fillStyle(0x6fa8dc, 1).fillRect(HALL.left, WALL_Y, w, HALL.bottom - WALL_Y);
-    g.fillStyle(0x4f8fd0, 1).fillRect(HALL.left, WALL_Y - 10, w, 10);
+    if (roomPainting(this, 'bg_gym_hall', FLOOR_Y, this.lens)) return;
+    this.plainRoom(FLOOR_Y, 0xe8d3b6, 0x6fa8dc);
   }
 
   protected placeables(): Placeable[] {
@@ -48,6 +42,7 @@ export class GymScene extends RoomScene {
         build: () => this.equipmentShape(def),
         onTap: def.minigame ? () => this.practise(def.minigame) : undefined,
         flat: def.flat,
+        ground: FLOOR_Y + 10,
         foot: key
           ? (def.minigame ? -15 : 0) +
             (visibleBottom(this, key) - 0.5) * artHeight(this, key, def.width)
@@ -121,6 +116,6 @@ export class GymScene extends RoomScene {
   }
 
   private practicePill(top: number): Phaser.GameObjects.GameObject[] {
-    return [iconText(this, 0, top + 24, 'Träna', { size: 24, pill: true })];
+    return [iconText(this, 0, top + 24, 'Träna', { size: 24 / this.lens.scale, pill: true })];
   }
 }

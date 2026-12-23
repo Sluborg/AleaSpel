@@ -175,8 +175,7 @@ function timingChallenge(ctx: ChallengeCtx): void {
   };
   const stop = createButton(scene, GAME_WIDTH / 2, barY + 240, 'STOPP!', halt, {
     width: 420,
-    height: 170,
-    fontSize: 64,
+    size: 'huge',
   });
   // Stop on the press itself, not on release: the release came a moment later and felt laggy.
   stop.on('pointerdown', halt);

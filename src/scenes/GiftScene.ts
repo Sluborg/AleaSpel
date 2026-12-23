@@ -170,13 +170,8 @@ export class GiftScene extends BaseScene {
       maxWidth: GAME_WIDTH - 40,
     });
     const more = waitingGifts() > 0;
-    createButton(
-      this,
-      GAME_WIDTH / 2,
-      1170,
-      more ? 'Öppna nästa' : 'Klar',
-      () => this.scene.start(more ? 'Gift' : 'MainMenu'),
-      { width: 400, fontSize: 40 },
+    createButton(this, GAME_WIDTH / 2, 1170, more ? 'Öppna nästa' : 'Klar', () =>
+      this.scene.start(more ? 'Gift' : 'MainMenu'),
     );
   }
 

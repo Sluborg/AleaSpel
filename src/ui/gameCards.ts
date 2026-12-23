@@ -80,11 +80,11 @@ export function resultCard(scene: Phaser.Scene, r: Result): void {
   const { again } = r;
   if (again)
     panel.add(
-      createButton(scene, MID - 155, 905, 'Igen', again, { width: 280 }),
+      createButton(scene, MID - 155, 905, 'Igen', again, { width: 290 }),
       createButton(scene, MID + 155, 905, r.doneLabel ?? 'Klar', r.done, {
-        width: 280,
+        width: 290,
         tone: 'light',
       }),
     );
-  else panel.add(createButton(scene, MID, 905, r.doneLabel ?? 'Klar', r.done, { width: 360 }));
+  else panel.add(createButton(scene, MID, 905, r.doneLabel ?? 'Klar', r.done));
 }

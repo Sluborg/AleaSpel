@@ -104,18 +104,12 @@ export class TeamCompetitionScene extends BaseScene {
     this.rivals(ROW_Y + lineup.length * ROW_H + 30);
 
     if (next) {
-      createButton(
-        this,
-        GAME_WIDTH / 2,
-        1170,
-        'Kör!',
-        () =>
-          this.scene.start(next.game.scene, {
-            gymnastId: next.gymnast.id,
-            team: true,
-            returnTo: 'TeamCompetition',
-          }),
-        { width: 560 },
+      createButton(this, GAME_WIDTH / 2, 1170, 'Kör!', () =>
+        this.scene.start(next.game.scene, {
+          gymnastId: next.gymnast.id,
+          team: true,
+          returnTo: 'TeamCompetition',
+        }),
       );
     }
   }
@@ -212,16 +206,16 @@ export class TeamCompetitionScene extends BaseScene {
       { size: 32, pill: true, maxWidth: GAME_WIDTH - 60 },
     );
 
-    const opts = { width: 280 };
+    const opts = { width: 290 };
     createButton(
       this,
-      GAME_WIDTH / 2 - 160,
+      GAME_WIDTH / 2 - 155,
       1170,
       'Igen',
       () => this.scene.restart({ fresh: true }),
       opts,
     );
-    createButton(this, GAME_WIDTH / 2 + 160, 1170, 'Klar', () => this.scene.start('MinigameHub'), {
+    createButton(this, GAME_WIDTH / 2 + 155, 1170, 'Klar', () => this.scene.start('MinigameHub'), {
       ...opts,
       tone: 'light',
     });

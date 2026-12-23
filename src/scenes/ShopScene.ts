@@ -88,7 +88,6 @@ export class ShopScene extends BaseScene {
           },
           {
             width: 200,
-            fontSize: 34,
             tone: t.kind === this.tab ? 'main' : 'light',
           },
         ),
@@ -144,7 +143,7 @@ export class ShopScene extends BaseScene {
           },
           {
             width: 126,
-            fontSize: 26,
+            size: 'tab',
             tone: i === this.group ? 'main' : 'light',
           },
         ),

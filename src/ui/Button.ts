@@ -5,10 +5,16 @@ import theme from './theme.json';
 
 export const paint = (hex: string) => parseInt(hex.slice(1), 16);
 type Tone = 'main' | 'light' | 'secondary' | 'success';
+// Every button is one touch target high with the same letters. `tab` is for rows of choices, where
+// many small words share the width; `huge` is the one button of a reaction game. Nothing else.
+const SIZES = {
+  normal: { height: MIN_TOUCH, font: theme.type.button },
+  tab: { height: MIN_TOUCH, font: theme.type.tab },
+  huge: { height: 170, font: 64 },
+};
 export interface ButtonOptions {
-  width?: number;
-  height?: number;
-  fontSize?: number;
+  width?: number; // wide enough for its word: longer words are squeezed, and look smaller
+  size?: keyof typeof SIZES;
   color?: number;
   icon?: string;
   emoji?: string;
@@ -28,8 +34,9 @@ export function createButton(
   options: ButtonOptions = {},
 ) {
   const min = MIN_TOUCH;
+  const size = SIZES[options.size ?? 'normal'];
   const w = Math.max(min, options.width ?? 440),
-    h = Math.max(min, options.height ?? MIN_TOUCH);
+    h = size.height;
   const tone =
     options.tone ??
     (options.color === paint(theme.secondaryKey)
@@ -75,7 +82,7 @@ export function createButton(
     const t = scene.add
       .text(0, 0, caption, {
         fontFamily: FONT,
-        fontSize: (options.fontSize ?? theme.type.button) + 'px',
+        fontSize: size.font + 'px',
         color: light ? theme.plum : COLORS.text,
         fontStyle: 'bold',
         align: 'center',

@@ -1,6 +1,5 @@
 import { COLORS, GAME_WIDTH } from '../config';
 import { SaveService, createGymnast } from '../services/SaveService';
-import theme from '../ui/theme.json';
 import { backdrop } from '../ui/art';
 import { arrowButton, createButton } from '../ui/Button';
 import { GymnastView } from '../ui/GymnastView';
@@ -103,9 +102,8 @@ export class AvatarEditorScene extends BaseScene {
         },
         {
           width: w - 10,
-          height: 120,
           tone: selected ? 'main' : 'light',
-          fontSize: theme.type.tab,
+          size: 'tab',
         },
       );
       layer.add(c);
@@ -118,7 +116,7 @@ export class AvatarEditorScene extends BaseScene {
       BUTTONS_Y,
       'Garderob',
       () => this.openWardrobe(gymnast.id, 'clothes'),
-      { width: 254, fontSize: 32 },
+      { width: 254 },
     );
     layer.add(edit);
     // A gymnast with no saved look yet: Garderob pulses so a new player sees where to dress her.
@@ -136,14 +134,12 @@ export class AvatarEditorScene extends BaseScene {
     layer.add(
       createButton(this, 404, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
         width: 244,
-        fontSize: 32,
       }),
     );
     if (n < MAX_GYMNASTS) {
       layer.add(
         createButton(this, 618, BUTTONS_Y, '+ Ny', () => this.addGymnast(), {
           width: 164,
-          fontSize: 32,
           tone: 'light',
         }),
       );
