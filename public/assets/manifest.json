@@ -2511,6 +2511,15 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-22, T-432 (astra/T-432-style-art-review, preview/T-432-raw.png)"
+    },
+    {
+      "id": "pet_brush_side",
+      "category": "petstuff",
+      "layer": "icon",
+      "file": "petstuff/pet_brush_side.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-455 (assets/source/petstuff/pet_brush_side-raw.png), side view of pet_brush, trimmed and centred on 512 px alpha canvas"
     }
   ]
 }
