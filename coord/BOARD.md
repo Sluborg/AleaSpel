@@ -70,7 +70,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-452 | Lead   | Garderob with a side list, before picture, colours, + Ny, looks | Done (#110)  | T-451        | `lead/T-452-wardrobe-side`   |
 | T-453 | Astra  | Buttons with character, one family for the whole game       | Done (#109)  | -            | `astra/T-453-buttons`        |
 | T-454 | Lead   | House floor without stripes, soft shadows under things      | Done (#110)  | -            | `lead/T-454-shadows`         |
-| T-455 | Astra  | The pet brush from the side, bristles towards the fur       | Ready        | -            | `astra/T-455-brush-side`     |
+| T-455 | Astra  | The pet brush from behind at an angle, bristle tips showing       | Ready        | -            | `astra/T-455-brush-side`     |
 | T-456 | Lead   | Brushing: the brush turns with the pet's shape              | In progress  | T-455        | `lead/T-456-brushing`        |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
@@ -276,18 +276,23 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
   every place.
 - **Acceptance:** contact sheet of all screens before and after; touch checks and smoke pass.
 
-### T-455 The pet brush from the side (Astra)
+### T-455 The pet brush, seen from behind at an angle (Astra)
 
-- **Why:** Stefan, 23 Dec: the brush in Borsta was held the wrong way round (bristles towards us). My quick
-  repaint of its back did not look like a brush: "Redo med bättre vinklar".
+Changed 23 Dec 13:35 after Stefan's answer. **Not** a flat side view.
+
+- **Why:** the brush in Borsta was held the wrong way round (bristles towards us), and my quick repaint of its
+  back was a blob. Stefan: "Den får gärna vara vänd mot djuret. Men man ser lite strån sticka fram på ett
+  logiskt sätt. Inte en ren sidoborste horisontellt."
 - **Scope:** one new picture, `pet_brush_side`, category `petstuff`, 512x512 with alpha, WebP. The same brush
   as `assets/source/petstuff/pet_brush-raw.png` (coral shell, cream bristles, hole in the handle), same light
-  and finish, seen **straight from the side**: lying level, coral shell on top with its curved back, a full
-  row of cream bristles pointing straight **down**, clearly longer than on the old one (about a third of the
-  brush's height), handle to the **right**. It must read as a hairbrush at 130 px. No hand, no shadow, no fur.
-- **Out:** scenes. Lead turns and moves it in code and puts the old front view back for the button.
+  and finish, in a **three-quarter view from behind**: we look at the rounded coral back, the bristles face away
+  from us, down and to the left, towards the fur. Along the lower left edge of the head the bristle tips stick
+  out from under the shell in a natural row, as they would when the brush lies against something; none along the
+  upper right edge. The handle points up and to the right, about 35-45 degrees. The shell has thickness and
+  a clear edge between back and bristle side, so it reads as a hairbrush at 150 px. No hand, no shadow, no fur.
+- **Out:** scenes. Lead turns and moves it in code; the old front view stays for the button.
 - **Base:** `integrate/alea2`. Raw source in `assets/source/petstuff/`, manifest row with license and source.
-- **Acceptance:** shown at 130 px on the cat and on the dog, turned 0, 90 and -90 degrees; validate:art green.
+- **Acceptance:** shown at 150 px against the cat and the dog, also mirrored; validate:art green.
 
 ### T-453 Buttons with character (Astra)
 
