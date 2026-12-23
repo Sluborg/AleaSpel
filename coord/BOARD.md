@@ -55,9 +55,12 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-421 | Lead   | One pop-up, message, start and result card everywhere       | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-422 | Lead   | Rooms and Butiken: tap shows what she can do, try on first  | Done (#88)   | -            | `lead/T-420-controls`        |
 | T-430 | Lead   | Hairstyles: 14 styles in 24 colours (#87)                   | Done (#89)   | -            | `lead/T-430-hair`            |
-| T-431 | Motion | Clothes in moves: no loose bits, skirts stay skirts         | In progress  | -            | `motion/T-431-clothes-moves` |
+| T-431 | Motion | Clothes in moves: no loose bits, skirts stay skirts         | Done (#98)   | -            | `motion/T-431-clothes-moves` |
 | T-432 | Astra  | Repaint the few items that break the style, new small icons | Done (#91)   | -            | `astra/T-432-style-art`      |
 | T-433 | Lead   | One look on every screen: light cards, own icons, whole rooms | Done (#92)   | -            | `lead/T-433-one-look`        |
+| T-434 | Lead   | Follow-ups to T-433: wardrobe, lists, pet games, new player (#94-#97) | Done         | -            | `lead/T-434-polish`          |
+| T-438 | Lead   | Clothes in moves, finishing touches on T-431                | Review (#99) | -            | `lead/T-438-clothes-details` |
+| T-439 | Astra  | Fill the see-through holes in clothes and shoes             | Ready        | -            | `astra/T-439-clothes-holes`  |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -224,6 +227,23 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
   `AvatarEditorScene`, `MainMenuScene`; please do not edit them meanwhile).
 - **Acceptance:** before/after sheet next to three existing items; `validate:art` has no new warning;
   the glasses shown on three different eye shapes.
+
+### T-439 Fill the holes in clothes (Astra)
+
+- **Why:** some white highlights were cut out together with the background, so what she wears underneath
+  shines through as pink dots (picture: `coord/img/T-439-holes.jpg`, jacket chest and the heart on the
+  varsity jacket).
+- **Scope:** fill the see-through holes with the shade around them, same ids, sizes and outlines:
+  1. `jacket_cloud` (23 holes, chest and sleeves), `jacket_varsity` (heart, buttons, 9).
+  2. `top_sport` (7), `pants_denim` (the one near 517,681), `shorts_ruffle`, `medal_gold`.
+  3. Shoes: `shoes_sneakers` (25), `shoes_boots` (9), `shoes_high`, `shoes_ballet`, `slippers_gym`.
+     Real openings stay open: straps on sandals and strap shoes, the frill socks' foot opening.
+  4. `bag_bunny`, `bag_heart`, `bag_small`: only holes inside the bag, not inside the strap.
+- **Add to `validate:art`** if it is easy: a warning for enclosed transparent spots under 400 px.
+- **Out:** scenes, UI and rig code.
+- **Base:** `integrate/alea2`.
+- **Acceptance:** before/after sheet on a bright pink background; no new warning; worn over the pink
+  leotard no pink shows through.
 
 ### T-433 One look on every screen (Lead)
 
