@@ -79,13 +79,34 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-710 | Kaninväska | A scrap of strap and a grey triangle behind the right ear |  | low | Astra | Ordered (T-472) |
 | I-720 | Lagrummet: Lagsoffa, Mintsoffa | Seen from the side in a frontal room; one foot lower, looks tipped, floats above its shadow | review-rooms-sofa-board-disco-bars.jpg | high | Astra | Ordered (T-472) |
 | I-730 | Lagrummet: Anslagstavla | Slanted, on two feet without a shadow | review-rooms-sofa-board-disco-bars.jpg | high | Lead, Astra | Ordered (T-472) |
-| I-740 | Gymmet: Barr | Too small, the top bar at her chest | review-rooms-sofa-board-disco-bars.jpg | high | Lead | Open |
+| I-740 | Gymmet: Barr | Too small, the top bar at her chest | review-rooms-sofa-board-disco-bars.jpg | high | Lead | Fixed (in T-464) |
 | I-750 | Gymmet: Bom | Too short and slanted, one end floats | review-rooms-sofa-board-disco-bars.jpg | medium | Lead, Astra | Ordered (T-472) |
-| I-760 | Mitt rum: Spegel | Floor mirror without a shadow |  | medium | Lead | Open |
-| I-770 | Mitt rum: Leksakslåda | As wide as one soft toy but holds three |  | medium | Lead | Open |
+| I-760 | Mitt rum: Spegel | Floor mirror without a shadow |  | medium | Lead | Fixed (in T-464) |
+| I-770 | Mitt rum: Leksakslåda | As wide as one soft toy but holds three |  | medium | Lead | Fixed (in T-464) |
 | I-780 | Lagrummet: Fikabord | Mugs wider than her face | review-rooms-sofa-board-disco-bars.jpg | medium | Astra | Ordered (T-472) |
 | I-790 | Lagrummet: Discokula; Mitt rum: Julstjärna | Hang from nothing | review-rooms-sofa-board-disco-bars.jpg | medium | Lead, Astra | Ordered (T-472) |
 | I-800 | Lagrummet: wallpaper | Stripes and bunting start at a hard line under the top edge of a tall phone | review-rooms-sofa-board-disco-bars.jpg | medium | Astra | Ordered (T-472) |
-| I-810 | Gymmet: Matta, Hopp; Mitt rum: Lampa | A little small; Matta and Djurkorg have no shadow |  | low | Lead | Open |
+| I-810 | Gymmet: Matta, Hopp; Mitt rum: Lampa | A little small; Matta and Djurkorg have no shadow |  | low | Lead | Fixed (in T-464) |
 | I-820 | Mitt rum: Gosedjur | Thin pale edge on teddy, bunny and cat |  | low | Astra | Ordered (T-472) |
-| I-830 | Test script check:rooms | Bought apparatus and the gymnast are not in the pictures |  | medium | Lead | Open |
+| I-830 | Test script check:rooms | Bought apparatus and the gymnast are not in the pictures |  | medium | Lead | Fixed (in T-464) |
+| I-840 | Winter jacket with arms up | Body turns into a vest with pointed shoulders, sleeves loose behind the head, grey undersleeve below the sleeve |  | high | Lead | Fixed |
+| I-850 | Lucia dress standing | Shoe shafts and ankle straps on top of the long hem |  | high | Lead | Fixed |
+| I-860 | Knee socks with leggings | Half bow beside each knee, loose ring of sock in moves |  | high | Lead | Fixed |
+| I-870 | Scarf over jacket in moves | The jacket collar cuts a line across the scarf |  | medium | Lead | Fixed |
+| I-880 | Lucia dress in moves | Red scrap of the sash on her sleeve |  | medium | Lead | Fixed |
+| I-890 | Necklace in moves | The chain is gone, only the heart is left |  | medium | Lead | Fixed |
+| I-900 | Sleeveless dress in moves | Loose dress-coloured scrap under the arm |  | medium | Lead | Fixed |
+| I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Astra | Open |
+| I-920 | Tutu under a jacket in tuck; tutu in bar tuck | The front almost disappears; lies like a plate and does not cover the lap |  | medium | Lead | Open |
+| I-930 | Ponytail and pigtails with arms out | Hair tips stick out as loose scraps below the arm; braids cut flat where the sleeve crosses |  | medium | Lead | Open |
+| I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | medium | Lead | Open |
+| I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | medium | Lead | Open |
+| I-960 | Puffer jacket armpit; team jacket elbow in tuck | Hard right-angle cut; dark step at the elbow |  | medium | Lead | Open |
+| I-970 | Small bag over a jacket | Rear strap end is a loose spike; hole in the strap |  | medium | Astra | Open |
+| I-980 | Dress in bar tuck | The hem ends in a sharp corner behind her |  | low | Lead | Open |
+| I-990 | Extra uppgift | 'Bra!' covers half the heading |  | medium | Lead | Fixed |
+| I-1000 | Frisbee | The throw flies over the text |  | medium | Lead | Fixed |
+| I-1010 | Garderob, name pill | The look's name disappears for ordinary names |  | medium | Lead | Fixed |
+| I-1020 | Garderob, Skor zoomed | Shadow too big and dark |  | low | Lead | Fixed |
+| I-1030 | Hopp | At the top her hands never touch the table |  | medium | Motion | Ready to order (T-469) |
+| I-1040 | Studsmatta, Bom, Barr, Stjärnhopp | No shadow under her, while Hopp and Uppvärmning have one |  | low | Lead | Open |
