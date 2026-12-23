@@ -2520,6 +2520,330 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-23, T-455 (assets/source/petstuff/pet_brush_side-raw.png), three-quarter rear view of pet_brush, trimmed and centred on 512 px alpha canvas"
+    },
+    {
+      "id": "pet_cat_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_cat_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_cat_fur at 1024x1024"
+    },
+    {
+      "id": "pet_cat_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_cat_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_cat_fur at 1024x1024"
+    },
+    {
+      "id": "pet_cat_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_cat_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_cat_fur at 1024x1024"
+    },
+    {
+      "id": "pet_cat_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_cat_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_cat_fur at 1024x1024"
+    },
+    {
+      "id": "pet_cat_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_cat_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_cat_fur at 1024x1024"
+    },
+    {
+      "id": "pet_cat_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_cat_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_cat_fur at 1024x1024"
+    },
+    {
+      "id": "pet_dog_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_dog_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_dog_fur at 1024x1024"
+    },
+    {
+      "id": "pet_dog_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_dog_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_dog_fur at 1024x1024"
+    },
+    {
+      "id": "pet_dog_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_dog_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_dog_fur at 1024x1024"
+    },
+    {
+      "id": "pet_dog_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_dog_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_dog_fur at 1024x1024"
+    },
+    {
+      "id": "pet_dog_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_dog_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_dog_fur at 1024x1024"
+    },
+    {
+      "id": "pet_dog_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_dog_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_dog_fur at 1024x1024"
+    },
+    {
+      "id": "pet_rabbit_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_rabbit_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_rabbit_fur at 1024x1024"
+    },
+    {
+      "id": "pet_rabbit_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_rabbit_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_rabbit_fur at 1024x1024"
+    },
+    {
+      "id": "pet_rabbit_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_rabbit_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_rabbit_fur at 1024x1024"
+    },
+    {
+      "id": "pet_rabbit_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_rabbit_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_rabbit_fur at 1024x1024"
+    },
+    {
+      "id": "pet_rabbit_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_rabbit_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_rabbit_fur at 1024x1024"
+    },
+    {
+      "id": "pet_rabbit_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_rabbit_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_rabbit_fur at 1024x1024"
+    },
+    {
+      "id": "pet_hamster_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_hamster_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_hamster_fur at 1024x1024"
+    },
+    {
+      "id": "pet_hamster_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_hamster_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_hamster_fur at 1024x1024"
+    },
+    {
+      "id": "pet_hamster_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_hamster_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_hamster_fur at 1024x1024"
+    },
+    {
+      "id": "pet_hamster_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_hamster_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_hamster_fur at 1024x1024"
+    },
+    {
+      "id": "pet_hamster_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_hamster_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_hamster_fur at 1024x1024"
+    },
+    {
+      "id": "pet_hamster_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_hamster_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_hamster_fur at 1024x1024"
+    },
+    {
+      "id": "pet_guinea_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_guinea_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_guinea_fur at 1024x1024"
+    },
+    {
+      "id": "pet_guinea_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_guinea_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_guinea_fur at 1024x1024"
+    },
+    {
+      "id": "pet_guinea_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_guinea_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_guinea_fur at 1024x1024"
+    },
+    {
+      "id": "pet_guinea_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_guinea_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_guinea_fur at 1024x1024"
+    },
+    {
+      "id": "pet_guinea_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_guinea_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_guinea_fur at 1024x1024"
+    },
+    {
+      "id": "pet_guinea_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_guinea_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_guinea_fur at 1024x1024"
+    },
+    {
+      "id": "pet_pony_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_pony_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_pony_fur at 1024x1024"
+    },
+    {
+      "id": "pet_pony_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_pony_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_pony_fur at 1024x1024"
+    },
+    {
+      "id": "pet_pony_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_pony_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_pony_fur at 1024x1024"
+    },
+    {
+      "id": "pet_pony_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_pony_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_pony_fur at 1024x1024"
+    },
+    {
+      "id": "pet_pony_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_pony_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_pony_fur at 1024x1024"
+    },
+    {
+      "id": "pet_pony_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_pony_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_pony_fur at 1024x1024"
     }
   ]
 }
