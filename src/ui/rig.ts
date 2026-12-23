@@ -2,10 +2,11 @@ import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import {
   HEAD_LAYERS,
-  LAYER_SKIPS,
   NECK_CUT_Y,
   RIG_PARTS,
   rigLabelMap,
+  rigLayerRule,
+  SKIRT_CUT_Y,
   type RigPart,
 } from '../data/rig';
 
@@ -245,12 +246,16 @@ function behind(a: number, b: number): boolean {
   return (pb.parent === pa.id && !pb.front) || (!!pa.front && pa.parent === pb.id);
 }
 
-function partMaps(res: number, layer: string): PartMaps {
-  const skip = LAYER_SKIPS[layer] ?? [];
-  const id = `${res}|${skip.join()}`;
+const TORSO = RIG_PARTS.findIndex((p) => p.id === 'torso');
+const SKIRT = RIG_PARTS.findIndex((p) => p.id === 'skirt');
+const SKIRT_UNDERLAP = 36; // master px of dress cloth kept on torso behind the waist seam
+
+function partMaps(res: number, layer: string, key = ''): PartMaps {
+  const rule = rigLayerRule(layer, key);
+  const id = `${res}|${rule.id}`;
   const cached = maps.get(id);
   if (cached) return cached;
-  const { w, h, labels } = rigLabelMap(res, skip);
+  const { w, h, labels } = rigLabelMap(res, rule);
   const caps = RIG_PARTS.map((p, k) => {
     const pairs: number[] = [];
     if (!p.cap || !p.parent) return new Int32Array(0);
@@ -330,6 +335,20 @@ function partMaps(res: number, layer: string): PartMaps {
           seen |= 1 << l;
           bleed[l].push(i, ny * w + nx);
         }
+      }
+    }
+  }
+  // For dresses split at the waist, keep a small strip of skirt cloth on the torso underneath
+  // the waist joint so tilting the skirt in bars/tuck never exposes a gap at the hip corners.
+  if (rule.skirtCutY && rule.skirtCutY > 0) {
+    const y0 = Math.max(0, Math.floor(SKIRT_CUT_Y * res));
+    const y1 = Math.min(h - 1, Math.ceil((SKIRT_CUT_Y + SKIRT_UNDERLAP) * res));
+    const x0 = Math.max(0, Math.floor((512 - 96) * res));
+    const x1 = Math.min(w - 1, Math.ceil((512 + 96) * res));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = y * w + x;
+        if (labels[i] === SKIRT) bleed[TORSO].push(i, i);
       }
     }
   }
@@ -422,7 +441,7 @@ export function cutLayer(
     }
     return out;
   }
-  const { w, h, labels, caps, bleed, fade } = partMaps(res, layer);
+  const { w, h, labels, caps, bleed, fade } = partMaps(res, layer, key);
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
