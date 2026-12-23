@@ -147,7 +147,8 @@ const STATES = [
 
 if (only.source === '.') rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-const jobs = STATES.filter(([name]) => only.test(name));
+const PET = /^(club-pet|pets-(food|games))$/; // a new player has no pet yet
+const jobs = STATES.filter(([name]) => only.test(name) && !(kind === 'new' && PET.test(name)));
 const count = jobs.length;
 const { url, stop } = await serve();
 const browser = await launch();
