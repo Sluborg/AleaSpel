@@ -18,6 +18,7 @@
     "check:screens": "node scripts/check/screens.mjs",
     "check:touch": "node scripts/check/touch.mjs",
     "check:rooms": "node scripts/check/rooms.mjs",
+    "check:outfits": "node scripts/check/outfits.mjs",
     "check:memory": "node scripts/check/memory.mjs"
   },
   "dependencies": {

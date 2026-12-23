@@ -129,6 +129,34 @@ export function tileShape(
   return g;
 }
 
+// Rounds the corners of a square picture: a frame in the tile's own colour, drawn over it.
+export function roundedFrame(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  color: string = theme.paper,
+): Phaser.GameObjects.Image {
+  const key = `frame/${Math.round(w)}/${Math.round(h)}/${radius}/${color}`;
+  const edge = 4;
+  if (!scene.textures.exists(key)) {
+    const W = Math.round(w) + edge * 2;
+    const H = Math.round(h) + edge * 2;
+    const tex = scene.textures.createCanvas(key, W * 2, H * 2)!;
+    const c = tex.context;
+    c.scale(2, 2);
+    c.beginPath();
+    c.roundRect(0, 0, W, H, 10);
+    c.roundRect(edge + 1, edge + 1, W - edge * 2 - 2, H - edge * 2 - 2, radius);
+    c.fillStyle = color;
+    c.fill('evenodd');
+    tex.refresh();
+  }
+  return scene.add.image(x, y, key).setScale(0.5);
+}
+
 // Behind pictures of things: a little darker than paper, so white clothes show too.
 export const PICTURE_BG = '#DDCEF2';
 

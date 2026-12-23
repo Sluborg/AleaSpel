@@ -12,7 +12,9 @@ import { createButton, paint } from '../ui/Button';
 import { burst } from '../ui/effects';
 import type { IconText } from '../ui/IconText';
 import { bottomSheet, cross, panelText, tileShape } from '../ui/Panel';
+import { ensureArt, thumbId } from '../services/AssetStream';
 import { BaseScene } from './BaseScene';
+import type { WardrobeVisit } from './WardrobeScene';
 
 // Sminkbordet: make-up by rubbing. The face fills the screen; she picks a kind of make-up and a
 // colour and rubs the right spot with her finger. Every stroke makes it one step stronger (amount
@@ -42,6 +44,7 @@ const PANEL_TOP = 814;
 const SHEET_TOP = 646;
 const STRENGTH_Y = 754;
 const VARIANT_W = 120;
+const SWATCHES = 4;
 
 interface Layer {
   item: string;
@@ -57,6 +60,7 @@ export class MakeupScene extends BaseScene {
   private tools: Tool[] = [];
   private tool?: Tool;
   private undo: { layer: string; before: Layer | undefined }[] = [];
+  private visitor?: WardrobeVisit;
   private rubbed = 0;
   private zoomed = false;
   private faceImages: Phaser.GameObjects.Image[] = [];
@@ -71,7 +75,8 @@ export class MakeupScene extends BaseScene {
     super('Makeup');
   }
 
-  create(data: { gymnastId?: string; occasion?: string }): void {
+  create(data: { gymnastId?: string; occasion?: string; visit?: WardrobeVisit }): void {
+    this.visitor = data.visit;
     this.cameras.main.setBackgroundColor(0xf6e1ea);
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
@@ -211,6 +216,9 @@ export class MakeupScene extends BaseScene {
   private pick(tool: Tool | undefined): void {
     this.endStroke();
     this.tool = tool;
+    // The dots start where her colour is.
+    const at = COLOURS.indexOf(this.layers.get(tool?.layer ?? '')?.tint ?? DEFAULT_TINT);
+    this.colourPage = Math.max(0, Math.floor(at / SWATCHES));
     this.hint?.setText(tool ? tool.hint : 'Inget smink än');
     this.drawUi();
     if (!tool) return;
@@ -252,7 +260,7 @@ export class MakeupScene extends BaseScene {
           selected: id === cur.item,
           radius: 20,
         });
-        const pic = artCropped(this, x, y, id, VARIANT_W - 24, 66);
+        const pic = artCropped(this, x, y, thumbId(id), VARIANT_W - 24, 66);
         wornTint(pic, cur.tint ?? DEFAULT_TINT);
         const hit = this.add
           .zone(x, y, VARIANT_W, theme.touch)
@@ -282,10 +290,10 @@ export class MakeupScene extends BaseScene {
         ui.add([tile, label, hit]);
       }
     }
-    const swatches = 5;
+    const swatches = SWATCHES;
     const rowY = PANEL_TOP + 286;
     COLOURS.slice(this.colourPage * swatches, (this.colourPage + 1) * swatches).forEach((c, i) => {
-      const x = 70 + i * 114;
+      const x = 88 + i * 142;
       const dot = this.add.circle(x, rowY, 34, c);
       if (cur?.tint === c) dot.setStrokeStyle(6, paint(theme.plum));
       const hit = this.add.zone(x, rowY, theme.touch, theme.touch).setInteractive();
@@ -328,7 +336,7 @@ export class MakeupScene extends BaseScene {
   private variants(layer: string): string[] {
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
     return (manifest?.assets ?? [])
-      .filter((a) => a.category === layer && this.textures.exists(a.id))
+      .filter((a) => a.category === layer && this.textures.exists(thumbId(a.id)))
       .map((a) => a.id)
       .slice(0, 5);
   }
@@ -338,11 +346,15 @@ export class MakeupScene extends BaseScene {
     const layer = this.tool.layer;
     const cur = this.layers.get(layer)!;
     if (cur.item === id) return;
-    this.undo.push({ layer, before: { ...cur } });
-
-    // A new shape shows at once, even before any rubbing.
-    this.apply(layer, { ...cur, item: id, amount: cur.amount || STEP * 2 });
-    this.pick(this.tool);
+    // Only the shapes she uses are in memory whole; the tiles are small pictures.
+    ensureArt(this, [id], () => {
+      if (!this.textures.exists(id)) return;
+      const now = this.layers.get(layer)!;
+      this.undo.push({ layer, before: { ...now } });
+      // A new shape shows at once, even before any rubbing.
+      this.apply(layer, { ...now, item: id, amount: now.amount || STEP * 2 });
+      if (this.tool?.layer === layer) this.pick(this.tool);
+    });
   }
 
   private setColour(c: number): void {
@@ -440,6 +452,11 @@ export class MakeupScene extends BaseScene {
   }
 
   private faceMode() {
-    return { gymnastId: this.gymnast.id, occasion: this.occasion, mode: 'face' };
+    return {
+      gymnastId: this.gymnast.id,
+      occasion: this.occasion,
+      mode: 'face',
+      visit: this.visitor,
+    };
   }
 }

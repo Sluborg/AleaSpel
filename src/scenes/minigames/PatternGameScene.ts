@@ -352,7 +352,9 @@ export abstract class PatternGameScene extends BaseScene {
 
   private popup(msg: string): void {
     this.lastPopup?.destroy();
-    this.lastPopup = scorePop(this, msg);
+    // In the move card's place, which has done its job: over her it would hide the move she drew.
+    this.card.setVisible(false);
+    this.lastPopup = scorePop(this, msg, 250);
   }
 
   // Ends the drawing window; evaluates what was drawn if the player has not lifted the finger.
@@ -372,14 +374,18 @@ export abstract class PatternGameScene extends BaseScene {
     this.closeWindow();
     this.live = false;
     // Between rounds the gymnast reacts with a whole-body move (her apparatus move is done).
-    const pool = this.lastGot >= 3 ? REACT_GREAT : this.lastGot > 0 ? REACT_GOOD : REACT_MISS;
-    void this.view.play(Phaser.Utils.Array.GetRandom(pool));
+    this.react(this.lastGot);
     this.lastGot = 0;
     this.time.delayedCall(650, () => {
       this.card.setVisible(false);
       this.trail.clear();
       this.nextRound();
     });
+  }
+
+  protected react(got: number): void {
+    const pool = got >= 3 ? REACT_GREAT : got > 0 ? REACT_GOOD : REACT_MISS;
+    void this.view.play(Phaser.Utils.Array.GetRandom(pool));
   }
 
   // --- drawing -----------------------------------------------------------------

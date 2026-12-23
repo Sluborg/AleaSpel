@@ -73,6 +73,8 @@ export const FACE_CATEGORIES = new Set([
 // Face crop in master pixels (tiles) and the head centre (zoom).
 export const FACE_REGION = wardrobe.faceRegion;
 export const HEAD_CENTRE_Y = 265;
+// Her soles below the middle of a GymnastView, as a share of its height.
+export const FEET = (1436 - 768) / 1536;
 // Hair tiles show the whole head and the hair down to the shoulders.
 export const HAIR_REGION = wardrobe.hairRegion;
 
@@ -88,12 +90,14 @@ export interface ItemRule {
   excludes?: string[];
   excludesItem?: RegExp;
   front?: string;
+  overLeotard?: number; // draw order with a leotard on: trousers go over it, but under a dress
 }
 export const ITEM_RULES: ItemRule[] = [
   // A tutu draws above a leotard and would cut across the dress. Keep only this
   // skirt conflict, leaving shorts and leggings underneath the dress.
   { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
   { match: /^skirt_tutu/, order: 55 },
+  { match: /^pants_/, overLeotard: 52 },
   { match: /^hat_sun$/, order: 88.5, front: 'hat_sun_front' },
 ];
 
@@ -171,7 +175,8 @@ export function drawnLayers(
     if (layer === HAIR_LAYER || layer === 'hair_back' || !has(w.item)) continue;
     const { item: key, amount } = w;
     const tint = colourOf(key, w.tint);
-    out.push({ key, layer, order: drawOrder(layer, key), tint, amount });
+    const over = outfit.onepiece?.item.startsWith('leotard_') && itemRule(key)?.overLeotard;
+    out.push({ key, layer, order: over || drawOrder(layer, key), tint, amount });
     const front = itemRule(key)?.front;
     if (front && has(front))
       out.push({ key: front, layer, order: layerOrder(layer), tint, amount });

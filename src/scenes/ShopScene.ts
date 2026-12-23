@@ -257,8 +257,8 @@ export class ShopScene extends BaseScene {
     const button = (label: string, run: () => void) =>
       panel.add(createButton(this, GAME_WIDTH / 2, 1095, label, run, { width: 440 }));
     if (owned) {
-      line(`Du har den redan! ${where.text}`);
-      button('Gå dit', () => this.goTo(item));
+      line(`Redan köpt!\n${where.text}`);
+      button(item.kind === 'clothes' ? 'Ta på' : 'Gå dit', () => this.goTo(item));
     } else if (missing > 0) {
       line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);
       button('Vinn medaljer', () => this.visit('Gym'));
@@ -274,7 +274,7 @@ export class ShopScene extends BaseScene {
   private goTo(item: ShopItem): void {
     const { scene } = whereIs(item);
     if (scene === 'Wardrobe')
-      this.scene.start(scene, { gymnastId: SaveService.activeGymnast().id });
+      this.scene.start(scene, { gymnastId: SaveService.activeGymnast().id, wear: item.id });
     else this.visit(scene);
   }
 
@@ -290,13 +290,20 @@ export class ShopScene extends BaseScene {
     });
     Sound.play('buy');
     this.build(this.list?.offset);
-    const panel = openPanel(this, 'Den är din!');
+    const panel = openPanel(this, 'Köpt!');
     panel.add(
       ...this.picture(item, 590, 620),
       panelText(this, GAME_WIDTH / 2, 965, `${item.name}\n${whereIs(item).text}`, 34),
-      createButton(this, GAME_WIDTH / 2 - 155, 1105, 'Gå dit', () => this.goTo(item), {
-        width: 290,
-      }),
+      createButton(
+        this,
+        GAME_WIDTH / 2 - 155,
+        1105,
+        item.kind === 'clothes' ? 'Ta på' : 'Gå dit',
+        () => this.goTo(item),
+        {
+          width: 290,
+        },
+      ),
       createButton(this, GAME_WIDTH / 2 + 155, 1105, 'Handla mer', () => panel.close(), {
         width: 290,
         tone: 'light',

@@ -136,6 +136,46 @@ export function medalLabel(
   return c;
 }
 
+// A ground shadow that follows `who`: along the floor when it runs, smaller when it jumps. `foot` is
+// how far below its middle it stands.
+export function followShadow(
+  scene: Phaser.Scene,
+  who: Phaser.GameObjects.Container,
+  foot: number,
+  w: number,
+): Phaser.GameObjects.Image {
+  const floor = who.y + foot;
+  const shadow = groundShadow(scene, who.x, floor, w);
+  const { scaleX, scaleY } = shadow;
+  const follow = () => {
+    const up = Math.max(0, floor - foot - who.y);
+    const k = Phaser.Math.Clamp(1 - up / 500, 0.45, 1);
+    shadow
+      .setX(who.x)
+      .setScale(scaleX * k, scaleY * k)
+      .setVisible(who.visible);
+  };
+  scene.events.on('postupdate', follow);
+  shadow.once('destroy', () => scene.events.off('postupdate', follow));
+  return shadow;
+}
+
+// A soft white light behind something, `size` across.
+export function softGlow(scene: Phaser.Scene, x: number, y: number, size: number) {
+  const key = 'soft-glow';
+  if (!scene.textures.exists(key)) {
+    const tex = scene.textures.createCanvas(key, 256, 256)!;
+    const g = tex.context.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    g.addColorStop(0.5, 'rgba(255, 255, 255, 0.6)');
+    g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    tex.context.fillStyle = g;
+    tex.context.fillRect(0, 0, 256, 256);
+    tex.refresh();
+  }
+  return scene.add.image(x, y, key).setDisplaySize(size, size);
+}
+
 // The soft shadow of something `w` wide that stands at (x, y).
 export function groundShadow(scene: Phaser.Scene, x: number, y: number, w: number) {
   const key = 'soft-shadow';

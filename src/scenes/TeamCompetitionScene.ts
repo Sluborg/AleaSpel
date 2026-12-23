@@ -178,11 +178,17 @@ export class TeamCompetitionScene extends BaseScene {
       });
     }
 
-    iconText(this, GAME_WIDTH / 2, 205, `${PLACEMENT_ICONS[place]} ${place + 1}:a plats!`.trim(), {
-      size: 54,
-      pill: true,
-      color: theme.berry,
-    });
+    iconText(
+      this,
+      GAME_WIDTH / 2,
+      205,
+      `${PLACEMENT_ICONS[place] ?? ''} ${place + 1}:a plats!`.trim(),
+      {
+        size: 54,
+        pill: true,
+        color: theme.berry,
+      },
+    );
 
     rows.forEach((r, i) => {
       const y = 340 + i * 104;

@@ -86,7 +86,7 @@ export const CLOTHES_PRICES: Record<string, ClothesRow> = {
   jacket_varsity: { name: 'Lagjacka', price: 8, icon: '🧥', release: '2027-01-11' },
   shoes_strap: { name: 'Finskor', price: 6, icon: '👠', release: '2027-01-04' },
   shoes_high: { name: 'Höga sneakers', price: 8, icon: '👟', release: '2026-12-28' },
-  bag_bunny: { name: 'Kaninväskan', price: 8, icon: '🐰', release: '2026-12-21' },
+  bag_bunny: { name: 'Kaninväska', price: 8, icon: '🐰', release: '2026-12-21' },
   hat_frost: { name: 'Frostmössa', price: 5, icon: '❄️', release: '2027-01-07' },
   mittens_frost: { name: 'Stickade vantar', price: 4, icon: '🧤', release: '2027-01-07' },
   scarf_frost: { name: 'Halsvärmare', price: 4, icon: '🧣', release: '2027-01-07' },
@@ -115,11 +115,11 @@ export const CLOTHES_GROUPS: ClothesGroup[] = [
   { label: 'Alla' },
   { label: 'Skor', categories: ['shoes'] },
   { label: 'Väskor', categories: ['acc_bag'] },
-  { label: 'Kläder', categories: ['onepiece', 'tops', 'bottoms', 'outerwear', 'socks'] },
-  {
-    label: 'Pynt',
-    categories: ['accessories', 'acc_head', 'acc_face', 'acc_neck', 'acc_wrist'],
-  },
+  { label: 'Plagg', categories: ['onepiece', 'tops', 'bottoms', 'outerwear', 'socks'] },
+  // The same words and kinds as in Garderob.
+  { label: 'Hattar', categories: ['acc_head'] },
+  { label: 'Glasögon', categories: ['acc_face'] },
+  { label: 'Pynt', categories: ['accessories', 'acc_neck', 'acc_wrist'] },
   { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },
   { label: 'Hår', categories: ['hair_front', 'hair_back'] },
 ];
@@ -192,15 +192,15 @@ export function isForSale(id: string): boolean {
 // say it the same way.
 export interface Whereabouts {
   place: string;
-  text: string; // "Den ..." as a full sentence
+  text: string; // without 'den' or 'de': it is said about one thing and about a pair of shoes
   scene: string;
 }
 export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
-  if (item.kind === 'gym') return { place: 'Gymmet', text: 'Den står i Gymmet.', scene: 'Gym' };
+  if (item.kind === 'gym') return { place: 'Gymmet', text: 'Står i Gymmet.', scene: 'Gym' };
   if (item.kind === 'clothes')
     return {
       place: 'Garderob',
-      text: 'Den hänger i Garderoben.',
+      text: 'Finns i Garderoben.',
       scene: 'Wardrobe',
     };
   const room = FURNITURE.find((f) => f.id === item.id)?.room ?? 'house';
@@ -209,5 +209,5 @@ export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
     clubhouse: ['Lagrummet', 'Clubhouse'],
     house: ['Mitt rum', 'Home'],
   }[room];
-  return { place, scene, text: `Den ligger i Lådan i ${place}.` };
+  return { place, scene, text: `Ligger i Lådan i ${place}.` };
 }

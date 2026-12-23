@@ -161,9 +161,12 @@ const SCENE_ART: Record<string, Pick> = {
     }),
   ),
   Wardrobe: join(ids('ui_tile', BALD_BASE_ID), CLOSET),
-  Makeup: join(ids('ui_tile'), (all) =>
-    all.filter((a) => isLayer(a) && MAKEUP.has(a.category)).map((a) => a.id),
-  ),
+  // Small pictures of every shape, and whole only the first of each kind (what she rubs on).
+  Makeup: join(ids('ui_tile'), (all) => {
+    const paint = all.filter((a) => isLayer(a) && MAKEUP.has(a.category));
+    const first = paint.filter((a) => paint.find((b) => b.category === a.category) === a);
+    return [...paint.map((a) => thumbId(a.id)), ...first.map((a) => a.id)];
+  }),
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),

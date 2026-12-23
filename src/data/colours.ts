@@ -98,3 +98,15 @@ const FIRST_COLOUR: Record<string, number> = {
 export function colourOf(item: string, chosen?: number): number | undefined {
   return chosen ?? FIRST_COLOUR[item];
 }
+
+// The colour in `palette` that looks most like `colour` (one from the start of the game may not be a dot).
+export function nearestColour(palette: number[], colour: number | undefined): number | undefined {
+  if (colour === undefined || palette.includes(colour)) return colour;
+  const rgb = (c: number) => [c >> 16, (c >> 8) & 255, c & 255];
+  const [r, g, b] = rgb(colour);
+  const far = (c: number) => {
+    const [x, y, z] = rgb(c);
+    return Math.hypot(x - r, y - g, z - b);
+  };
+  return palette.reduce((a, c) => (far(c) < far(a) ? c : a));
+}
