@@ -40,29 +40,29 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-320 | Mitt lag | A drag straight down over her opens Garderob | | low | Lead | Fixed |
 | I-330 | Every game's start card | No way out: the arrow is covered, she has to play | | high | Lead | Fixed |
 | I-340 | Lagrummet, disco ball | Came out of Lådan onto the floor | | medium | Lead | Fixed |
-| I-350 | Tävlingsdag, 4th place | The headline reads "undefined 4:a plats!" | find-tavlingsdag-undefined-4a-plats.jpg | high | Lead | Open |
-| I-360 | Bom, Barr, Hopp | "Perfekt! 89%" covers her body during the move she drew | find-score-pill-covers-gymnast-beam-and-bars.jpg | high | Lead | Open |
-| I-370 | Stjärnhopp | The ring is green when her hands are not in it, yellow when they are | find-sky-ring-green-when-hands-are-not-in-it.jpg | high | Lead | Open |
-| I-380 | Bom: Arabesk, Benlyft | Legs shrink to stumps, she floats 100 above the beam | find-beam-arabesque-legs-vanish-floating.jpg | high | Motion | Open |
-| I-390 | Barr, cheer between rounds | She lets go of the bar or spins free above it | find-bars-cheer-lets-go-of-bar.jpg | high | Lead | Open |
-| I-400 | Hopp, Studsmatta, top of the jump | Head and body go behind the move card; stumps for legs in Pikhopp | find-vault-peak-behind-card-pike-legs-gone.jpg | high | Lead | Open |
-| I-410 | Bom, dismount | Falls head down in front of the beam and lands on its foot | find-beam-dismount-through-beam-lands-on-leg.jpg | high | Lead | Open |
-| I-420 | Hopp, the vault | Flies high over the table without touching it, lands on the mat edge | find-vault-flies-over-table-behind-card-lands-at-edge.jpg | medium | Lead | Open |
-| I-430 | Djur, Balans | The plank lies in front of the pet | find-pet-balans-plank-in-front.jpg | medium | Lead | Open |
-| I-440 | Djur, Hopplek and Trick | "Kul!" lands on the "Hopp!" pill and on the arrows | find-pet-hopp-kul-overlap.jpg | medium | Lead | Open |
-| I-450 | Djur, Fånga musen | The mouse runs backwards | find-pet-mouse-runs-backwards.jpg | medium | Lead | Open |
-| I-460 | Djur, Boll, Frisbee, Hopplek | The shadow stays behind when the pet runs; the pet is cut by the edge | find-pet-ball-shadow-left-behind-cat-cropped.jpg | medium | Lead | Open |
-| I-470 | Färgminne, wrong answer | "Det var grön!" should be "grönt" | find-colours-det-var-gron.jpg | medium | Lead | Open |
-| I-480 | Clothes in moves | The jacket hem disappears; legs come through the long dress | find-clothes-rig-jacket-hem-pops-dress-legs-through.jpg | medium | Motion | Open |
-| I-490 | Bag in moves | A scrap of the bag floats beside her head | find-clothes-bag-becomes-scrap-by-head.jpg | medium | Motion | Open |
-| I-500 | Barr, dismount | Lands on the back edge of the mat | find-bars-dismount-lands-off-mat.jpg | medium | Lead | Open |
-| I-510 | Uppvärmning, cheer | Her head goes behind the game card | find-warmup-cheer-head-behind-card.jpg | medium | Lead | Open |
-| I-520 | Uppvärmning, Hopp | No shadow under her | find-gymnast-no-shadow-warmup.jpg | medium | Lead | Open |
-| I-530 | Djur, Stil | Flat spots and a flat collar on painted fur | find-pets-flat-spots-collar-cut-rabbit-ears.jpg | medium | Astra | Open |
-| I-540 | Kanin | The tips of both ears are cut off | find-pets-flat-spots-collar-cut-rabbit-ears.jpg | medium | Astra | Open |
-| I-550 | Bokstavsjakt, start card | "…" alone on its own line | find-letters-intro-orphan-dots.jpg | medium | Lead | Open |
-| I-560 | Djur, Frisbee | Lands on the face, never caught | find-pet-frisbee-lands-on-face.jpg | low | Lead | Open |
-| I-570 | Djur, Kurragömma | "Tomt!" never goes away | find-pet-hide-tomt-stays.jpg | low | Lead | Open |
-| I-580 | Para ihop, 7 pairs | Last row touches the card edge, not centred | find-pairs-last-row-on-card-edge.jpg | low | Lead | Open |
-| I-590 | Djur, food and games | "Nja" is plain text over the picture | find-pets-nja-over-food.jpg | low | Lead | Open |
-| I-600 | Test script | The screen check never got past a start card, so the games in play were not checked |  | medium | Lead | Open |
+| I-350 | Tävlingsdag, 4th place | The headline reads "undefined 4:a plats!" | find-tavlingsdag-undefined-4a-plats.jpg | high | Lead | Fixed |
+| I-360 | Bom, Barr, Hopp | "Perfekt! 89%" covers her body during the move she drew | find-score-pill-covers-gymnast-beam-and-bars.jpg | high | Lead | Fixed |
+| I-370 | Stjärnhopp | The ring is green when her hands are not in it, yellow when they are | find-sky-ring-green-when-hands-are-not-in-it.jpg | high | Lead | Fixed |
+| I-380 | Bom: Arabesk, Benlyft | Legs shrink to stumps, she floats 100 above the beam | find-beam-arabesque-legs-vanish-floating.jpg | high | Motion | Ordered (T-469) |
+| I-390 | Barr, cheer between rounds | She lets go of the bar or spins free above it | find-bars-cheer-lets-go-of-bar.jpg | high | Lead | Fixed |
+| I-400 | Hopp, Studsmatta, top of the jump | Head and body go behind the move card; stumps for legs in Pikhopp | find-vault-peak-behind-card-pike-legs-gone.jpg | high | Lead, Motion | Head: Fixed. Legs: Ordered (T-469) |
+| I-410 | Bom, dismount | Falls head down in front of the beam and lands on its foot | find-beam-dismount-through-beam-lands-on-leg.jpg | high | Lead | Fixed |
+| I-420 | Hopp, the vault | Flies high over the table without touching it, lands on the mat edge | find-vault-flies-over-table-behind-card-lands-at-edge.jpg | medium | Lead | Fixed |
+| I-430 | Djur, Balans | The plank lies in front of the pet | find-pet-balans-plank-in-front.jpg | medium | Lead | Fixed |
+| I-440 | Djur, Hopplek and Trick | "Kul!" lands on the "Hopp!" pill and on the arrows | find-pet-hopp-kul-overlap.jpg | medium | Lead | Fixed |
+| I-450 | Djur, Fånga musen | The mouse runs backwards | find-pet-mouse-runs-backwards.jpg | medium | Lead | Fixed |
+| I-460 | Djur, Boll, Frisbee, Hopplek | The shadow stays behind when the pet runs; the pet is cut by the edge | find-pet-ball-shadow-left-behind-cat-cropped.jpg | medium | Lead | Fixed |
+| I-470 | Färgminne, wrong answer | "Det var grön!" should be "grönt" | find-colours-det-var-gron.jpg | medium | Lead | Fixed |
+| I-480 | Clothes in moves | The jacket hem disappears; legs come through the long dress | find-clothes-rig-jacket-hem-pops-dress-legs-through.jpg | medium | Lead | Fixed |
+| I-490 | Bag in moves | A scrap of the bag floats beside her head | find-clothes-bag-becomes-scrap-by-head.jpg | medium | Lead | Fixed |
+| I-500 | Barr, dismount | Lands on the back edge of the mat | find-bars-dismount-lands-off-mat.jpg | medium | Lead | Fixed |
+| I-510 | Uppvärmning, cheer | Her head goes behind the game card | find-warmup-cheer-head-behind-card.jpg | medium | Lead | Fixed |
+| I-520 | Uppvärmning, Hopp | No shadow under her | find-gymnast-no-shadow-warmup.jpg | medium | Lead | Fixed |
+| I-530 | Djur, Stil | Flat spots and a flat collar on painted fur | find-pets-flat-spots-collar-cut-rabbit-ears.jpg | medium | Astra | Ordered (T-470) |
+| I-540 | Kanin | The tips of both ears are cut off | find-pets-flat-spots-collar-cut-rabbit-ears.jpg | medium | Astra | Ordered (T-470) |
+| I-550 | Bokstavsjakt, start card | "…" alone on its own line | find-letters-intro-orphan-dots.jpg | medium | Lead | Fixed |
+| I-560 | Djur, Frisbee | Lands on the face, never caught | find-pet-frisbee-lands-on-face.jpg | low | Lead | Fixed |
+| I-570 | Djur, Kurragömma | "Tomt!" never goes away | find-pet-hide-tomt-stays.jpg | low | Lead | Fixed |
+| I-580 | Para ihop, 7 pairs | Last row touches the card edge, not centred | find-pairs-last-row-on-card-edge.jpg | low | Lead | Fixed |
+| I-590 | Djur, food and games | "Nja" is plain text over the picture | find-pets-nja-over-food.jpg | low | Lead | Fixed |
+| I-600 | Test script | The screen check never got past a start card, so the games in play were not checked |  | medium | Lead | Fixed |

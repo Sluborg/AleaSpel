@@ -77,8 +77,12 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-462 | Astra  | Icons for Garderob, Ansikte, Träna, Tävla, Uppvärmning      | Ready        | -            | `astra/T-462-icons` |
 | T-463 | Lead   | Test scripts in the repo: screens, touch, memory            | Done (#118)  | -            | `lead/T-463-checks` |
 | T-464 | Lead   | Menu with five places, Huset with two rooms, Gymmet with all | In progress  | -            | `lead/T-464-five-places` |
-| T-465 | Astra  | Socks, shoes, make-up, bunny ears, hair bow, a dressing room | Ready to start | -          | `astra/T-465-clothes-art` |
+| T-465 | Astra  | Socks, shoes, make-up, bunny ears, hair bow, a dressing room | Ready        | -          | `astra/T-465-clothes-art` |
 | T-466 | Lead   | Fixes from finding round 1: shop, Garderob, Mitt lag, gift  | In progress  | -            | `lead/T-466-round-1`     |
+| T-467 | Lead   | Fixes from finding round 1: apparatus games, Stjärnhopp, pet games | In review    | T-466        | `lead/T-467-games`       |
+| T-468 | Lead   | Clothes in moves, proof with 200 outfits                    | In progress  | T-465, T-467 | `lead/T-468-outfits`     |
+| T-469 | Motion | Arabesque, leg lift, pike and the vault run that look real  | Ready to start (Stefan pastes go) | T-468 | `motion/T-469-moves` |
+| T-470 | Astra  | Pet patterns and collars in fur style, rabbit ears whole    | Ready to start | -          | `astra/T-470-pet-looks`  |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -353,6 +357,36 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 - **Out:** the master, data files, scenes.
 - **Acceptance:** `npm run validate:art` with 0 errors; in the PR a 200% before/after of every piece on her, and the shoes and
   socks each with two leotard colours. One PR to `integrate/alea2`; hand over what is done if something takes long.
+
+### T-469 Moves that look real (Motion)
+
+- **Why:** finding round 1, rows I-380 and I-400 in `coord/INCONSISTENCIES.md`; pictures
+  `coord/img/find/find-beam-arabesque-legs-vanish-floating.jpg` and `find-vault-peak-behind-card-pike-legs-gone.jpg`.
+- **Scope:** `src/data/moves.ts` only (poses are data).
+  1. `pose_arabesque`: one foot stays on the beam, the other leg lifts out to the side and back, arms out. Used by Arabesk.
+  2. `pose_leg_lift`: one leg straight up in front or to the side, the other foot on the beam. Used by Benlyft.
+  3. `pose_pike`: no stump legs. From the front the legs are foreshortened, but feet and knees must read; or turn her
+     body so the pike is seen.
+  4. `run`: a looping run for the vault, arms and knees working, so she does not glide to the board.
+  Lead wires 1, 2 and 4 into the games.
+- **Acceptance:** in the move lab with leotard, long dress (`dress_lucia`) and jeans: no body part missing, standing foot
+  does not move more than 4 px, `npm run check:outfits` still OK. Pictures of the strongest frame of each in the PR.
+
+### T-470 Pet looks in the painted style (Astra)
+
+- **Why:** rows I-530 and I-540. Spots are flat see-through circles over painted fur (one runs over the ear), the collar is
+  a flat strip with square corners on hamster and guinea pig, and the rabbit's ear tips are cut off by the canvas. Picture:
+  `coord/img/find/find-pets-flat-spots-collar-cut-rabbit-ears.jpg`.
+- **Scope:** `public/assets/pets/`. Same canvas and registration as the pet's own `_fur` and `_face` pictures.
+  1. Rabbit `pet_rabbit_face` and `pet_rabbit_fur`: whole ears with at least 12 px of air at the top. The rabbit may be
+     a few per cent smaller; feet stay where they are.
+  2. Patterns, per species, registered to its `_fur`, neutral brown with soft fur edges that follow the body, nothing over
+     the eyes or inside the ears: `pet_<species>_spots`, `_stripes`, `_tabby`.
+  3. Accessories in the same painted finish as the clothes: `pet_<species>_collar` (round the neck, ends hidden behind the
+     cheeks, small bell), `_bow` (at the ear), `_blanket`. One drawing fitted to each species is fine.
+  Start with 1 and the cat, dog and rabbit; hand over in two PRs if that is quicker. Colours today: `src/ui/PetView.ts`.
+- **Out:** scenes and `PetView.ts` (Lead wires them, the drawn ones stay as fallback).
+- **Acceptance:** every species with every pattern and accessory in one picture in the PR, at 412 px width; validate:art 0 errors.
 
 ### T-455 The pet brush, seen from behind at an angle (Astra)
 
