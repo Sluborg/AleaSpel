@@ -183,6 +183,9 @@ export interface RigLayerRule {
   // The whole item has sleeves: everything outside the sleeve line below the chest is sleeve, so a
   // puffy cuff never leaves its edge behind on the body.
   sleeves?: boolean;
+  // For a wide jacket: where its armhole seam runs, as the distance from the middle line at y = 460
+  // and at y = 540, so its side and a print by the seam stay on the body when she lifts her arm.
+  armhole?: readonly [number, number];
   // Round end at the elbow and knee (master px): as wide as the cloth, so a bent joint has no
   // corners. Measured on each item when it is cut (ui/rig.ts); default: the part's own `round`.
   elbowRound?: number;
@@ -221,6 +224,7 @@ const RULE_DRESS: RigLayerRule = {
 const RULE_SKIRT: RigLayerRule = { id: 'skirt', skip: [...ARMS, ...LEGS], skirtCutY: 0 };
 
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
+  { match: /^jacket_frost/, rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114] } },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_/, rule: RULE_DRESS },
   { match: /^skirt_/, rule: RULE_SKIRT },
@@ -320,8 +324,13 @@ export function rigLabelMap(
       ? bones.find((c) => c.round > 0 && RIG_PARTS[c.i].parent === RIG_PARTS[b.i].id)
       : undefined,
   );
+  const [hole460, hole540] = rule.armhole ?? [0, 0];
+  const outsideArmhole = (mx: number, my: number) =>
+    Math.abs(mx - 512) >= hole540 + ((540 - my) / 80) * (hole460 - hole540);
   const outsideSleeveLine = (mx: number, my: number) =>
-    pastSleeveLine(mx, my) && (!!rule.sleeves || !onSashBow(mx, my));
+    pastSleeveLine(mx, my) &&
+    Math.abs(mx - 512) >= hole540 &&
+    (!!rule.sleeves || !onSashBow(mx, my));
   const inSleeveL = (mx: number, my: number) =>
     my <= SLEEVE_MAX_Y &&
     mx < 512 &&
@@ -361,6 +370,7 @@ export function rigLabelMap(
       ) {
         continue;
       }
+      if (rule.armhole && my <= SLEEVE_LINE_Y && arms.has(b.i) && !outsideArmhole(mx, my)) continue;
       if (rule.sleeveClamp && my > SLEEVE_LINE_Y) {
         const outside = outsideSleeveLine(mx, my);
         if (arms.has(b.i) ? !outside : outside && rule.sleeves) continue;
