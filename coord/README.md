@@ -5,7 +5,7 @@ This folder is how the three AI developers and Stefan work together. It lives on
 
 | Who    | Agent         | Role                                                                |
 | ------ | ------------- | ------------------------------------------------------------------- |
-| Stefan | product owner | Decides scope and priorities, plays with Alea, approves releases    |
+| Stefan | product owner | Decides scope and priorities, plays with Alea, releases per D-114   |
 | Lead01 | Claude        | Architecture, integration, deploy, world, saves, progression        |
 | Astra  | ChatGPT       | Creative editors (avatar, wardrobe, make-up), UI, UX, design system |
 | Motion | Gemini        | Character technology, animation, 3D research                        |
@@ -70,7 +70,7 @@ tells Stefan.
 | `<agent>/<task>`  | The task owner                    | One task, one branch, one PR                                          |
 
 - No direct pushes to `main` or `integrate/alea2` by workers. Lead merges reviewed PRs.
-- `integrate/alea2` reaches `main` through one PR per release, after Stefan has tried it.
+- `integrate/alea2` reaches `main` through one PR per release, merged by Lead under D-114.
 - CI runs on every PR (lint, format, art rules, build). Red CI is never merged.
 
 ## Tasks

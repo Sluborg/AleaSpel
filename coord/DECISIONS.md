@@ -54,3 +54,14 @@ The same finger movement, pop-up, back step and word means the same thing on eve
 are in `docs/design-system.md`, "One behaviour everywhere". New screens use the shared helpers
 (`ui/tap`, `ui/Panel`, `ui/toast`, `ui/gameCards`, `services/Back`) instead of their own. Done in
 T-420 to T-422 (#88).
+
+## D-114 Lead releases without asking each time (Accepted 2026-12-23, Stefan)
+
+Lead may merge a release PR from `integrate/alea2` to `main` without a new yes from Stefan when:
+
+- CI and all local checks are green on the exact commit (scenes, touch checks, save tests, art);
+- the save format is unchanged. A release that bumps `SAVE_VERSION` still needs Stefan's yes;
+- the live site and an old save are checked after the deploy, and the rollback commit is noted.
+
+Lead tells Stefan after every release what changed. Replaces "after Stefan has tried it" in D-003.
+Only Lead releases; this does not extend to Astra or Motion.
