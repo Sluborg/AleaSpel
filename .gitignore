@@ -7,3 +7,4 @@ dev-dist/
 !.vscode/extensions.json
 npm-debug.log*
 __pycache__/
+check-out
