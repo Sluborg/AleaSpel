@@ -174,7 +174,8 @@ await inParallel(Array(WORKERS).fill(0), WORKERS, async () => {
       await page.waitForTimeout(800);
       if (script === START) {
         const { width, height } = page.viewportSize();
-        await page.mouse.click(width / 2, height / 2);
+        // 'Kör!' on the start card: 205 design units below the middle.
+        await page.mouse.click(width / 2, height / 2 + 205 * Math.min(width / 720, height / 1280));
         await page.waitForTimeout(1500);
       } else if (script) await inScene(page, script, scene);
       // The helping finger comes and goes: not in the pictures.

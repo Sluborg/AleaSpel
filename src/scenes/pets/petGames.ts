@@ -68,6 +68,9 @@ const spin = (ctx: GameContext, onDone?: () => void) =>
     },
   });
 
+// How far aside the pet may run: all of it stays in the picture.
+const inside = (ctx: GameContext, x: number) => Phaser.Math.Clamp(x, 215, ctx.width - 215);
+
 // Boll: drag the ball and let go, the pet runs and jumps for it. Three throws.
 const ball: Runner = (ctx) => {
   ctx.hint('Dra bollen och släpp');
@@ -101,7 +104,7 @@ const ball: Runner = (ctx) => {
     });
     ctx.scene.tweens.add({
       targets: ctx.pet,
-      x: tx,
+      x: inside(ctx, tx),
       duration: 650,
       ease: 'Sine.inOut',
       onComplete: () =>
@@ -157,7 +160,7 @@ const pattern: Runner = (ctx) => {
   const seq = [0, 1, 2].map(() => Phaser.Math.Between(0, 3));
   const arrows = seq.map((d, i) => {
     const x = ctx.width / 2 + (i - 1) * 142;
-    const a = ctx.scene.add.container(x, 330, [
+    const a = ctx.scene.add.container(x, 920, [
       tileShape(ctx.scene, 0, 0, 124, 124, { shadow: true }),
       artImage(ctx.scene, 0, 0, 'icon_back', 84, 84).setAngle(angles[d]),
     ]);
@@ -204,9 +207,14 @@ const hold: Runner = (ctx) => {
   ctx.hint(`Håll fingret på ${ctx.name}`);
   const plank = toy(ctx.scene, 'toy_plank', ctx.home.x, ctx.floorY - 24, 420, 105, () =>
     ctx.scene.add.rectangle(ctx.home.x, ctx.floorY - 10, 380, 26, 0xb07a4a),
-  ).setDepth(5);
+  );
   const ring = ctx.scene.add.graphics().setDepth(45);
   ctx.add(plank);
+  // Under its paws: it stands on the plank.
+  (
+    plank.parentContainer as Phaser.GameObjects.Container | null
+  )?.moveBelow<Phaser.GameObjects.GameObject>(plank, ctx.pet);
+  ctx.pet.y = ctx.home.y - 38;
   ctx.add(ring);
   const wobble = ctx.scene.tweens.add({
     targets: ctx.pet,
@@ -232,7 +240,7 @@ const hold: Runner = (ctx) => {
       ring.clear().lineStyle(14, 0x7ed957, 1);
       ring
         .beginPath()
-        .arc(ctx.width / 2, 300, 50, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * held) / 2500)
+        .arc(600, 340, 50, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * held) / 2500)
         .strokePath();
       if (held >= 2500) {
         finished = true;
@@ -306,6 +314,8 @@ const hide: Runner = (ctx) => {
         found = true;
         ctx.pet.setPosition(x, ctx.home.y).setVisible(true);
         ctx.scene.tweens.add({ targets: box, y: box.y + 200, alpha: 0, duration: 400 });
+        // The empty ones make room, else they stand in front of the pet.
+        ctx.scene.tweens.add({ targets: boxes.filter((b) => b !== box), alpha: 0, duration: 300 });
         hop(ctx, 100, () =>
           ctx.scene.tweens.add({
             targets: ctx.pet,
@@ -317,6 +327,7 @@ const hide: Runner = (ctx) => {
       } else {
         const t = text(ctx.scene, x, ctx.floorY - 200, 'Tomt!', 34);
         ctx.add(t);
+        ctx.scene.time.delayedCall(800, () => t.destroy());
         ctx.scene.tweens.add({
           targets: box,
           angle: { from: -6, to: 6 },
@@ -349,7 +360,7 @@ const mouse: Runner = (ctx) => {
   const run = () => {
     const fromLeft = Math.random() < 0.5;
     m.setPosition(fromLeft ? -80 : ctx.width + 80, ctx.floorY - 30 - Phaser.Math.Between(0, 60));
-    if (m instanceof Phaser.GameObjects.Image) m.setFlipX(!fromLeft);
+    if (m instanceof Phaser.GameObjects.Image) m.setFlipX(fromLeft);
     running = ctx.scene.tweens.add({
       targets: m,
       x: fromLeft ? ctx.width + 80 : -80,
@@ -361,7 +372,7 @@ const mouse: Runner = (ctx) => {
     running?.stop();
     caught++;
     ctx.sparkle(m.x, m.y - 40, 'star', 2);
-    ctx.scene.tweens.add({ targets: ctx.pet, x: m.x, duration: 250, yoyo: true });
+    ctx.scene.tweens.add({ targets: ctx.pet, x: inside(ctx, m.x), duration: 250, yoyo: true });
     hop(ctx, 60);
     if (caught >= 4) ctx.scene.time.delayedCall(600, ctx.finish);
     else ctx.scene.time.delayedCall(500, run);
@@ -388,21 +399,24 @@ const frisbee: Runner = (ctx) => {
   zone.on('pointerdown', () => {
     if (flying) return;
     flying = true;
-    const tx = Phaser.Math.Between(ctx.width / 2, ctx.width - 120);
-    ctx.scene.tweens.add({ targets: f, angle: 720, duration: 900 });
-    ctx.scene.tweens.add({ targets: f, x: tx, duration: 900, ease: 'Sine.out' });
-    ctx.scene.tweens.add({
+    const tx = inside(ctx, Phaser.Math.Between(ctx.width / 2, ctx.width - 120));
+    // It meets the pet's mouth at the top of the hop and comes down in it.
+    const mouth = ctx.home.y + 28;
+    ctx.scene.tweens.add({ targets: f, angle: 720, duration: 820 });
+    ctx.scene.tweens.add({ targets: f, x: tx, duration: 820, ease: 'Sine.out' });
+    ctx.scene.tweens.chain({
       targets: f,
-      y: ctx.floorY - 420,
-      duration: 450,
-      yoyo: true,
-      ease: 'Sine.out',
+      tweens: [
+        { y: ctx.home.y - 330, duration: 450, ease: 'Sine.out' },
+        { y: mouth - 140, duration: 370, ease: 'Sine.in' },
+        { y: mouth, duration: 220, ease: 'Quad.in' },
+      ],
     });
     ctx.scene.tweens.add({
       targets: ctx.pet,
       x: tx,
-      duration: 700,
-      delay: 100,
+      duration: 550,
+      delay: 50,
       onComplete: () =>
         hop(ctx, 140, () => {
           ctx.sparkle(tx, ctx.home.y - 160, 'star', 2);

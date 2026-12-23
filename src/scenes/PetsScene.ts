@@ -18,7 +18,7 @@ import { onTap } from '../ui/tap';
 import { toast } from '../ui/toast';
 import theme from '../ui/theme.json';
 import { openNameInput } from '../ui/NameInput';
-import { artImage, backdrop, groundShadow, hasArt, iconOrEmoji } from '../ui/art';
+import { artImage, backdrop, followShadow, hasArt, iconOrEmoji } from '../ui/art';
 import { burst, type Spark } from '../ui/effects';
 import { iconText, nameTag, type IconText } from '../ui/IconText';
 import { PetView } from '../ui/PetView';
@@ -126,7 +126,7 @@ export class PetsScene extends BaseScene {
     this.pet = new PetView(this, PET_X, PET_Y, PET_SIZE, pet.species, pet.color, pet);
     this.pet.setInteractive({ useHandCursor: true });
     onTap(this.pet, () => this.onPetTap());
-    this.layer.add([groundShadow(this, PET_X, PET_Y + PET_SIZE * 0.44, PET_SIZE * 0.72), this.pet]);
+    this.layer.add([followShadow(this, this.pet, PET_SIZE * 0.44, PET_SIZE * 0.72), this.pet]);
 
     if (this.mode !== 'idle') return;
 
@@ -369,7 +369,9 @@ export class PetsScene extends BaseScene {
       const r = REACTIONS[liking];
       Sound.play(liking === 1 ? 'star3' : 'star1');
       void this.pet?.reactToGame(game.id);
-      this.say(r.text);
+      // Where the hint was: the game's own signs are still up.
+      showHint('');
+      toast(this, r.text, 215, 1100);
       if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
       SaveService.update(() => care(pet, 'fun', r.game));
       this.time.delayedCall(1400, () => this.backToIdle());
@@ -416,8 +418,9 @@ export class PetsScene extends BaseScene {
       if (pet.known.includes(row.id)) {
         modal.add(
           iconText(this, x + w / 2 - 8, y - h / 2 + 26, MARK[pet.traits[row.id] ?? 0], {
-            size: 26,
+            size: 24,
             originX: 1,
+            pill: true,
             color: theme.secondaryKey,
           }),
         );

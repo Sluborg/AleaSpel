@@ -69,7 +69,21 @@ export class BarsScene extends PatternGameScene {
     else super.rigPose();
   }
 
+  // Between rounds she keeps hold of the bar: a happy little swing instead of a cheer.
+  protected override react(got: number): void {
+    if (this.round >= this.def.rounds) return super.react(got);
+    this.tweens.add({
+      targets: this.pivot,
+      angle: got > 0 ? 14 : 5,
+      duration: 150,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Sine.inOut',
+    });
+  }
+
   protected playRound(): void {
+    this.tweens.killTweensOf(this.pivot);
     this.pivot.setAngle(0);
     this.view.setPosition(0, this.hangY);
     void this.view.setGripMode(true);
@@ -134,8 +148,9 @@ export class BarsScene extends PatternGameScene {
           this.view.setPosition(BAR_X + 60, BAR_Y + this.hangY).setAngle(0);
           this.tweens.add({
             targets: this.view,
-            x: BAR_X + 200,
-            y: 960 - GYMNAST_H / 2 + 8,
+            // On the mat, in front of the bars.
+            x: BAR_X + 90,
+            y: 1070 - GYMNAST_H / 2 + 8,
             angle: got >= 2 ? 360 : 0,
             duration: 650,
             ease: 'Quad.in',

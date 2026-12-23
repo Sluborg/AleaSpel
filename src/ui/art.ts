@@ -136,6 +136,30 @@ export function medalLabel(
   return c;
 }
 
+// A ground shadow that follows `who`: along the floor when it runs, smaller when it jumps. `foot` is
+// how far below its middle it stands.
+export function followShadow(
+  scene: Phaser.Scene,
+  who: Phaser.GameObjects.Container,
+  foot: number,
+  w: number,
+): Phaser.GameObjects.Image {
+  const floor = who.y + foot;
+  const shadow = groundShadow(scene, who.x, floor, w);
+  const { scaleX, scaleY } = shadow;
+  const follow = () => {
+    const up = Math.max(0, floor - foot - who.y);
+    const k = Phaser.Math.Clamp(1 - up / 500, 0.45, 1);
+    shadow
+      .setX(who.x)
+      .setScale(scaleX * k, scaleY * k)
+      .setVisible(who.visible);
+  };
+  scene.events.on('postupdate', follow);
+  shadow.once('destroy', () => scene.events.off('postupdate', follow));
+  return shadow;
+}
+
 // A soft white light behind something, `size` across.
 export function softGlow(scene: Phaser.Scene, x: number, y: number, size: number) {
   const key = 'soft-glow';

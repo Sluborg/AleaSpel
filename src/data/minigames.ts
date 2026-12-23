@@ -191,7 +191,7 @@ export const MINIGAMES: MinigameDef[] = [
     available: true,
     kind: 'warmup',
     variant: 'letters',
-    intro: 'Tryck på bokstäverna i ordning, A, B, C …\nSnabbt och utan fel ger flest stjärnor!',
+    intro: 'Tryck på bokstäverna i ordning:\nA, B, C …\nSnabbt och utan fel ger flest stjärnor!',
   },
   {
     id: 'timing',
