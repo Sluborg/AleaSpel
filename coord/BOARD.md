@@ -62,6 +62,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-438 | Lead   | Clothes in moves, finishing touches on T-431                | Done (#99)   | -            | `lead/T-438-clothes-details` |
 | T-439 | Astra  | Fill the see-through holes in clothes and shoes             | Done (#101)  | -            | `astra/T-439-clothes-holes`  |
 | T-440 | Lead   | Jacket sleeves whole in the tuck, hands in front            | Done (#102)  | -            | `lead/T-440-jacket-tuck`     |
+| T-441 | Lead   | Knees and hips round in every move, trousers without seams  | Done (#103)  | -            | `lead/T-441-knees-frost`     |
+| T-442 | Astra  | jacket_frost: clear the grey wedge between sleeve and body  | Ready        | -            | `astra/T-442-frost-jacket`   |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -245,6 +247,18 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 - **Base:** `integrate/alea2`.
 - **Acceptance:** before/after sheet on a bright pink background; no new warning; worn over the pink
   leotard no pink shows through.
+
+### T-442 Frost jacket without the grey wedge (Astra)
+
+- **Why:** the art has a grey shadow painted in the gap between sleeve and body. When she lifts her arms
+  it stays on the body as a grey wedge (picture: `coord/img/T-442-frost.jpg`, right; the red lines on the
+  left are the rig's sleeve line, not part of the art).
+- **Scope:** `jacket_frost_tint` only. Make that wedge transparent, like the open gap on `jacket_track`,
+  with a clean edge on both the sleeve and the body. Same id, size and outer outline.
+- **Out:** rig code, other items.
+- **Base:** `integrate/alea2`.
+- **Acceptance:** before/after on a bright background; with arms up no grey wedge at the sides; no new
+  `validate:art` warning.
 
 ### T-433 One look on every screen (Lead)
 
