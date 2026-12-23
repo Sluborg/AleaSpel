@@ -223,6 +223,9 @@ const RULE_DRESS: RigLayerRule = {
 };
 const RULE_SKIRT: RigLayerRule = { id: 'skirt', skip: [...ARMS, ...LEGS], skirtCutY: 0 };
 
+// Hangs on the body: a bag by her hip must not follow the arm in front of it.
+const RULE_ON_BODY: RigLayerRule = { id: 'onBody', skip: ['skirt', ...ARMS, ...LEGS] };
+
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   { match: /^jacket_frost/, rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114] } },
   { match: /^leotard_/, rule: RULE_LEOTARD },
@@ -236,6 +239,8 @@ export const LAYER_RIG_RULES: Record<string, RigLayerRule> = {
   shoes: RULE_NO_ARMS,
   tops: RULE_TOP,
   outerwear: RULE_TOP,
+  acc_bag: RULE_ON_BODY,
+  acc_neck: RULE_ON_BODY,
 };
 
 export function rigLayerRule(layer: string, itemId = ''): RigLayerRule {

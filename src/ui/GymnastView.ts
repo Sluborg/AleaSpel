@@ -9,7 +9,15 @@ import { HAIR_LAYER } from '../data/hair';
 import { HEAD_LAYERS } from '../data/rig';
 import { drawnLayers } from '../data/wardrobe';
 import type { Gymnast } from '../services/SaveService';
-import { buildRig, cleanBodyTexture, cutLayer, type Rig, type RigCut, type RigLayer } from './rig';
+import {
+  buildRig,
+  cleanBodyTexture,
+  vestTexture,
+  cutLayer,
+  type Rig,
+  type RigCut,
+  type RigLayer,
+} from './rig';
 
 // The master canvas is 1024x1536; every layer is drawn at the same position and scale.
 export const MASTER_W = 1024;
@@ -258,12 +266,18 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const sideT = Math.min(1, Math.abs(meanThigh) / 80);
     const bendT = Math.min(1, kneeBend / 100);
     const lenFactor = 0.55 * thighLen + 0.45 * shinLen;
-    const skirtAngle = Phaser.Math.Clamp(meanThigh * 0.36, -28, 28);
-    const skirtScaleX = 1 + spreadT * 0.16 + (1 - thighLen) * 0.06 + bendT * 0.04;
-    const skirtScaleY = Math.max(
-      0.52,
-      (0.38 + 0.62 * lenFactor) * (1 - spreadT * 0.24 - sideT * 0.12 - bendT * 0.12),
+    const skirtAngle = Phaser.Math.Clamp(meanThigh * 0.55, -44, 44);
+    const skirtScaleX = 1 + spreadT * 0.04 + (1 - thighLen) * 0.06 + bendT * 0.04;
+    // Spread legs lift the skirt: its hem ends where they come out, and it widens over them.
+    const lifted = Math.min(1, 270 / Math.max(1, rig.skirtLength));
+    const skirtScaleY = Math.min(
+      1 - Math.max(spreadT, sideT * 0.8) * (1 - lifted),
+      Math.max(
+        0.52,
+        (0.38 + 0.62 * lenFactor) * (1 - spreadT * 0.24 - sideT * 0.12 - bendT * 0.12),
+      ),
     );
+    rig.flareSkirt(Math.max(spreadT, sideT * 0.6));
     rig.joints.skirt.setAngle(skirtAngle).setScale(skirtScaleX, skirtScaleY);
     rig.headBack.setAngle(st.head ?? 0);
     rig.headFront.setAngle(st.head ?? 0);
@@ -323,9 +337,15 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const has = (id: string) => known.has(id) && this.scene.textures.exists(id);
     // Hair and what sits on top of it (hats, glasses) lie over the shoulders and clothes.
     let overHair = false;
+    const jacket = !!outfit.outerwear && has(outfit.outerwear.item);
     for (const d of drawnLayers(outfit, has)) {
       const { layer, tint } = d;
-      const key = layer === 'body' ? cleanBodyTexture(this.scene, d.key) : d.key;
+      const key =
+        layer === 'body'
+          ? cleanBodyTexture(this.scene, d.key)
+          : jacket && (layer === 'tops' || layer === 'onepiece')
+            ? vestTexture(this.scene, d.key, layer)
+            : d.key;
       const img = this.scene.add.image(0, offY, key).setScale(scale);
       const alpha = d.amount === undefined ? undefined : Math.max(0, Math.min(1, d.amount));
       if (tint !== undefined) wornTint(img, tint);
