@@ -188,6 +188,9 @@ export interface RigLayerRule {
   // For a wide jacket: where its armhole seam runs, as the distance from the middle line at y = 460
   // and at y = 540, so its side and a print by the seam stay on the body when she lifts her arm.
   armhole?: readonly [number, number];
+  // How much of the shoulder (radius, master px) the sleeve carries along behind the body, so there is
+  // a round shoulder when the arm lifts.
+  shoulder?: number;
   // Round end at the elbow and knee (master px): as wide as the cloth, so a bent joint has no
   // corners. Measured on each item when it is cut (ui/rig.ts); default: the part's own `round`.
   elbowRound?: number;
@@ -240,7 +243,10 @@ const RULE_SCARF: RigLayerRule = { id: 'scarf', skip: [], onHead: true };
 const RULE_NECK: RigLayerRule = { ...RULE_ON_BODY, id: 'neck', thin: true };
 
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
-  { match: /^jacket_frost/, rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114] } },
+  {
+    match: /^jacket_frost/,
+    rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114], shoulder: 54 },
+  },
   { match: /^scarf_/, rule: RULE_SCARF },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },

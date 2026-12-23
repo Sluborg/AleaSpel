@@ -280,6 +280,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
     );
     // Both legs to one side: it swings a little and widens, so it still covers her hips.
     rig.flareSkirt(Math.max(spreadT, sideT * 0.85));
+    // The shoulders follow the arms from a little above level.
+    const lift = (a: number) => Phaser.Math.SmoothStep(Math.abs(a), 60, 140);
+    rig.liftShoulders(lift(st.upperArmL ?? 0), lift(st.upperArmR ?? 0));
     rig.joints.skirt.setAngle(skirtAngle).setScale(skirtScaleX, skirtScaleY);
     rig.headBack.setAngle(st.head ?? 0);
     rig.headFront.setAngle(st.head ?? 0);

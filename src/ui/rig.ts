@@ -301,7 +301,8 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
     // A part this layer never reaches carries nothing along (a leotard has no thighs).
     if (!p.cap || !p.parent || rule.skip.includes(p.id)) return new Int32Array(0);
     const parent = RIG_PARTS.findIndex((q) => q.id === p.parent);
-    const measured = jointRound(rule, p.id);
+    const ball = p.behindJoint ? rule.shoulder : undefined;
+    const measured = ball ?? jointRound(rule, p.id);
     const rc = (measured ?? p.cap) * res;
     // The copy under the parent's round end reaches the whole round end.
     const r = Math.max(measured ?? p.cap, p.round ?? 0) * res;
@@ -324,6 +325,12 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
         if (p.front) {
           if (d > rc) continue;
           if (labels[i] === parent) pairs.push(i, i);
+          continue;
+        }
+        if (ball) {
+          // Cloth from her right side for both: a print on the other must not show twice.
+          const j = p.joint[0] > 512 ? y * w + w - 1 - x : i;
+          if (labels[i] === parent && labels[j] === parent) pairs.push(i, j);
           continue;
         }
         const t = dx * ux + dy * uy;
@@ -645,6 +652,8 @@ export interface Rig {
   setArmsFront: (front: boolean) => void;
   // Widens the skirt towards its hem (0 = as drawn), so spread legs stay under it.
   flareSkirt: (amount: number) => void;
+  // Lifted arms take the shoulders with them, up and in towards the neck (0 = hanging, 1 = up).
+  liftShoulders: (left: number, right: number) => void;
   skirtLength: number; // from the waist to the longest hem, master px
 }
 
@@ -691,6 +700,14 @@ function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
   g.setVisible(false);
   return g;
 }
+
+// Lifted shoulders: how much narrower she is across them, how far up they go (master px), and
+// where on the body that begins and ends.
+const SHOULDER_IN = 0.16;
+const SHOULDER_UP = 16;
+const CHEST_STRIP = 8; // height of the strips the chest is drawn in, master px
+const smooth = Phaser.Math.SmoothStep;
+const shoulderAt = (y: number) => smooth(y, 376, 432) * (1 - smooth(y, 480, 620));
 
 const SKIRT_STRIPS = 64;
 const rad = Phaser.Math.DegToRad;
@@ -761,6 +778,46 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   // A jacket's sleeves cover her own upper arms; under them only slivers would show.
   const jacket = cut.some((c) => c.l.layer === 'outerwear');
   const gripCrops: Array<{ img: Phaser.GameObjects.Image; w: number; cropH: number }> = [];
+  // The chest in strips, a left and a right half each, so either shoulder can go in; the rest whole.
+  const chest: { img: Phaser.GameObjects.Image; x: number; side: number; k: number }[] = [];
+  const addChest = (
+    to: Phaser.GameObjects.Container,
+    l: RigLayer,
+    piece: RigPiece,
+    joint: readonly [number, number],
+  ) => {
+    const { width, height } = scene.textures.get(piece.key).get();
+    const mid = Phaser.Math.Clamp(Math.round((512 - piece.x) * res), 0, width);
+    const x = piece.x - joint[0];
+    const cut = (left: number, top: number, w: number, h: number) => {
+      const img = scene.add
+        .image(x, piece.y - joint[1], piece.key)
+        .setOrigin(0)
+        .setScale(1 / res)
+        .setCrop(left, top, w, h);
+      if (l.tint !== undefined) wornTint(img, l.tint);
+      if (l.alpha !== undefined) img.setAlpha(l.alpha);
+      to.add(img);
+      return img;
+    };
+    const step = Math.max(1, Math.round(CHEST_STRIP * res));
+    let top = 0;
+    while (top < height) {
+      const y = piece.y + (top + step / 2) / res;
+      const k = shoulderAt(y);
+      let h = step;
+      if (!k) {
+        // Above or below the shoulders: all of it in one.
+        while (top + h < height && !shoulderAt(piece.y + (top + h + step / 2) / res)) h += step;
+        cut(0, top, width, Math.min(h + 1, height - top));
+      } else {
+        const tall = Math.min(h + 1, height - top);
+        if (mid > 0) chest.push({ img: cut(0, top, mid, tall), x, side: 0, k });
+        if (mid < width) chest.push({ img: cut(mid, top, width - mid, tall), x, side: 1, k });
+      }
+      top += h;
+    }
+  };
   for (const p of RIG_PARTS) {
     const c = joints[p.id];
     for (const [i, { l, pieces }] of cut.entries()) {
@@ -792,15 +849,19 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         }
         continue;
       }
+      if (p.id === 'torso' && l.layer !== 'hair_back' && !l.front) {
+        const over = firstSkirt >= 0 && i >= firstSkirt;
+        addChest(over ? overSkirt : c, l, piece, p.joint);
+        continue;
+      }
       const img = scene.add
         .image(piece.x - p.joint[0], piece.y - p.joint[1], piece.key)
         .setOrigin(0)
         .setScale(1 / res);
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
-      const over = p.id === 'torso' && firstSkirt >= 0 && i >= firstSkirt;
       const front = l.front || rigLayerRule(l.layer, l.key).onHead;
-      (l.layer === 'hair_back' ? headBack : front ? headFront : over ? overSkirt : c).add(img);
+      (l.layer === 'hair_back' ? headBack : front ? headFront : c).add(img);
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
         const frame = scene.textures.get(piece.key).get();
         const cropH = Math.max(
@@ -814,6 +875,20 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   for (const p of RIG_PARTS) if (p.front && p.parent) joints[p.parent].add(joints[p.id]);
   torso.addAt(overSkirt, torso.getIndex(joints.skirt) + 1);
   torso.add(headFront);
+  const shoulders = (['upperArmL', 'upperArmR'] as const).map((id) => {
+    const { joint } = byId.get(id)!;
+    return { c: joints[id], x: joints[id].x, y: joints[id].y, k: shoulderAt(joint[1]) };
+  });
+  const liftShoulders = (left: number, right: number) => {
+    const lift = [left, right];
+    for (const { img, x, side, k } of chest) {
+      const s = 1 - SHOULDER_IN * k * lift[side];
+      img.setX(x * s).setScale(s / res, 1 / res);
+    }
+    shoulders.forEach(({ c, x, y, k }, side) =>
+      c.setPosition(x * (1 - SHOULDER_IN * k * lift[side]), y - SHOULDER_UP * lift[side]),
+    );
+  };
   const flareSkirt = (amount: number) => {
     for (const { img, x, t } of strips) {
       const k = 1 + amount * Math.pow(t, 0.7);
@@ -951,6 +1026,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     setGripHands,
     setArmsFront,
     flareSkirt,
+    liftShoulders,
     skirtLength,
   };
 }
