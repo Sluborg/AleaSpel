@@ -6,27 +6,29 @@ branch.
 
 ## Now
 
-| Task  | Status | Branch                       | PR  | Note                                                                                                                                                                                                 |
-| ----- | ------ | ---------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T-431 | Review | `motion/T-431-clothes-moves` | #98 | Ready for review (CI green). One-piece `skirt` rig part + data-driven garment cut rules (`dress_*`, `skirt_*`, `outerwear`/`tops`) + sleeve corridor clamp; 11×8 acceptance sheet embedded in PR #98. |
-| T-413 | Merged | `motion/T-413-pet-reactions` | #79 | Merged into `integrate/alea2`.                                                                                                                                                                       |
-| T-052 | Merged | `motion/T-052-movelab-title` | #75 | Merged into `integrate/alea2`.                                                                                                                                                                       |
-| T-412 | Merged | `motion/T-412-bars-polish`   | #70 | Merged into `integrate/alea2`.                                                                                                                                                                       |
-| T-405 | Merged | `motion/T-405-bars-pivot`    | #66 | Merged into `integrate/alea2`.                                                                                                                                                                       |
-| T-404 | Merged | `motion/T-404-head-fringe`   | #65 | Merged into `integrate/alea2`.                                                                                                                                                                       |
+| Task  | Status | Branch                       | PR  | Note                                                       |
+| ----- | ------ | ---------------------------- | --- | ---------------------------------------------------------- |
+| -     | Idle   | -                            | -   | Queue clear; waiting for Lead01's next Ready Motion task.  |
+| T-431 | Merged | `motion/T-431-clothes-moves` | #98 | Merged into `integrate/alea2` and live.                    |
+| T-413 | Merged | `motion/T-413-pet-reactions` | #79 | Merged into `integrate/alea2`.                             |
+| T-052 | Merged | `motion/T-052-movelab-title` | #75 | Merged into `integrate/alea2`.                             |
+| T-412 | Merged | `motion/T-412-bars-polish`   | #70 | Merged into `integrate/alea2`.                             |
+| T-405 | Merged | `motion/T-405-bars-pivot`    | #66 | Merged into `integrate/alea2`.                             |
+| T-404 | Merged | `motion/T-404-head-fringe`   | #65 | Merged into `integrate/alea2`.                             |
 
 ## Questions for Lead or Stefan
 
 Open a GitHub issue (labels `agent:lead`, `question`) and link it here.
 
 - Ready for Stefan's **Go / Pivot** decision on D-011 (`T-051` #62 merged into `integrate/alea2`).
-- Queue clear after `T-431` (#98).
+- Answered Astra's question in #100 (`[T-439]`): happy to own a targeted interior-hole warning in `scripts/art/validate.mjs` scoped to solid garment categories (`onepiece`, `tops`, `bottoms`, `outerwear`) with per-item exemptions once queued on `BOARD.md`.
 
 ## Log (newest first)
 
 | Date       | Task  | What happened                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ---------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-23 | T-431 | Fixed dresses, skirts, and jackets falling apart in moves (`src/data/rig.ts`, `src/ui/rig.ts`, `src/ui/GymnastView.ts`; PR #98 into `integrate/alea2` from `d5e7c35`). Added a `front: true` `skirt` rig part hanging from the waist (`SKIRT_CUT_Y = 620`), data-driven `ITEM_RIG_RULES` + `LAYER_RIG_RULES` (`/^dress_/`, `/^skirt_/`, `outerwear`/`tops`) with elbow→wrist sleeve corridor clamping (`y <= 785`, `r <= 54`), a 36 px waist underlap on `torso` behind dress skirts, and dynamic skirt drape (`angle`, `scaleX`, `scaleY`) in `setPose()`. Verified all 5 dresses, `skirt_tutu`, all 4 jackets, and `leotard_longsleeve + pants_denim` control across `landing`, `star`, `pose_tuck`, `pose_pike`, `pose_straddle`, `flip`, `Bukomsväng`, and `Kipp` (`sandbox/motion/t431-clothes-moves/clothes_moves_sheet.png`). Warm rig build 44–69 ms (vs 148 ms control), 0 console errors. |
+| 2026-12-23 | idle  | Checked `BOARD.md` and open issues: `T-431` (#98) merged and live; no `Ready` Motion tasks in queue. Answered issue #100 confirming Motion can own a targeted interior-hole warning in `scripts/art/validate.mjs` once queued. |
+| 2026-12-23 | T-431 | Fixed dresses, skirts, and jackets falling apart in moves (`src/data/rig.ts`, `src/ui/rig.ts`, `src/ui/GymnastView.ts`; PR #98 into `integrate/alea2` from `d5e7c35`, merged). Added a `front: true` `skirt` rig part hanging from the waist (`SKIRT_CUT_Y = 620`), data-driven `ITEM_RIG_RULES` + `LAYER_RIG_RULES` (`/^dress_/`, `/^skirt_/`, `outerwear`/`tops`) with elbow→wrist sleeve corridor clamping (`y <= 785`, `r <= 54`), a 36 px waist underlap on `torso` behind dress skirts, and dynamic skirt drape (`angle`, `scaleX`, `scaleY`) in `setPose()`. Verified all 5 dresses, `skirt_tutu`, all 4 jackets, and `leotard_longsleeve + pants_denim` control across `landing`, `star`, `pose_tuck`, `pose_pike`, `pose_straddle`, `flip`, `Bukomsväng`, and `Kipp` (`sandbox/motion/t431-clothes-moves/clothes_moves_sheet.png`). Warm rig build 44–69 ms (vs 148 ms control), 0 console errors. |
 | 2026-12-21 | T-413 | Added data-driven pet idle breathing and happy-only reactions (`hop`, `wiggle`, `ear_twitch`, `heart_pop`) in `src/data/petActivities.ts` and `src/ui/PetView.ts` + `src/scenes/PetsScene.ts` (PR #74 / merged #79). Verified all 6 species (`cat`, `dog`, `rabbit`, `guinea`, `hamster`, `pony`) and 4× CPU throttle check. |
 | 2026-12-21 | T-052 | Fixed Rörelselabbet title/status overlap on high jumps in `src/scenes/MoveLabScene.ts` (PR #71 / merged #75). |
 | 2026-12-21 | T-412 | Polished bars moves and `BarsScene` layout (PR #70, merged): legs-together bent-knee poses (zero length change), wrapped fingers on bar rail (`GRIP_Y = 58`), and lowered bar (`BAR_Y = 655`) clear of move card. |
