@@ -15,6 +15,7 @@ import {
   type PetFit,
   type PetLook,
 } from '../data/pets';
+import { ensureArt } from '../services/AssetStream';
 import { hasArt } from './art';
 import { PET_SVG_SIZE, petTextureKey } from './petSvg';
 
@@ -256,11 +257,20 @@ export class PetView extends Phaser.GameObjects.Container {
       : { forehead: [128, 56], neck: [128, 161, 49], bow: [85, 65] };
     const layer = (id?: string) => {
       if (!id || !fit) return;
-      const key = lookTexture(scene, this.fur, fit, id);
-      if (key)
-        this.paws.add(
-          scene.add.image(0, this.faceBaseY, key).setDisplaySize(this.canvasSize, this.canvasSize),
-        );
+      // The painted one, else the one drawn in code.
+      const painted = `pet_${s}_${id}`;
+      const place = (key?: string) =>
+        key &&
+        img.setTexture(key).setDisplaySize(this.canvasSize, this.canvasSize).setVisible(true);
+      const img = scene.add.image(0, this.faceBaseY, '__WHITE').setVisible(false);
+      this.paws.add(img);
+      const show = () => {
+        if (!img.scene) return;
+        if (art && hasArt(scene, painted)) place(painted);
+        else place(lookTexture(scene, this.fur, fit, id));
+      };
+      if (art) ensureArt(scene, [painted], show);
+      else show();
     };
     this.paws.add(this.fur);
     layer(PET_PATTERNS.find((row) => row.id === look.pattern)?.id);
