@@ -1,6 +1,8 @@
-// Cut-out rig (movement plan, stage 2): the gymnast is split into ten parts that turn at their
-// joints. Every layer (body, clothes, accessories) is split with the same part map at runtime, so
-// a sleeve moves with its arm. All coordinates are master pixels (1024x1536 canvas).
+// Cut-out rig (movement plan, stage 2): the gymnast is split into eleven parts that turn at their
+// joints (including a one-piece skirt part hanging from the waist/hips for dresses and skirts).
+// Every layer (body, clothes, accessories) is split with a cached part map at runtime, so a sleeve
+// moves with its arm while wide skirts and jacket hems stay with the torso/hips.
+// All coordinates are master pixels (1024x1536 canvas).
 //
 //   joint   the point the part turns around (its parent keeps still there)
 //   parent  the part it hangs from ('' = the root, which never turns on its own)
@@ -13,6 +15,7 @@
 // Each part draws every layer in layer order.
 export type RigPart =
   | 'torso'
+  | 'skirt'
   | 'thighL'
   | 'shinL'
   | 'thighR'
@@ -44,9 +47,21 @@ export interface RigPartDef {
   xMin?: number;
 }
 
+// Waist line where a dress splits into bodice (torso) and one-piece skirt (skirt).
+export const SKIRT_CUT_Y = 620;
+
 // L/R are as seen on screen (left = the gymnast's right hand, like the anchors).
 export const RIG_PARTS: RigPartDef[] = [
   { id: 'torso', parent: '', joint: [512, 600], bone: [512, 400, 512, 700], radius: 94, cap: 0 },
+  {
+    id: 'skirt',
+    parent: 'torso',
+    joint: [512, SKIRT_CUT_Y],
+    bone: [512, SKIRT_CUT_Y, 512, 1100],
+    radius: 140,
+    cap: 0,
+    front: true,
+  },
   {
     id: 'thighL',
     parent: 'torso',
@@ -55,6 +70,7 @@ export const RIG_PARTS: RigPartDef[] = [
     radius: 55,
     cap: 66,
     capFill: true,
+    round: 42,
   },
   {
     id: 'shinL',
@@ -73,6 +89,7 @@ export const RIG_PARTS: RigPartDef[] = [
     radius: 55,
     cap: 66,
     capFill: true,
+    round: 42,
   },
   {
     id: 'shinR',
@@ -152,17 +169,109 @@ export const HEAD_LAYERS = new Set([
   'hair_front',
 ]);
 
-// Parts a layer may be split into. Skirts and shoes never ride on the arms (a tutu reaches out
-// next to the hands), tops never on the legs. Layers not listed may use every part.
+// Data-driven cut rules per item id or wardrobe layer. Adding a new dress_* or skirt_* item
+// needs no code change; leotards, trousers and base body keep the default split.
+export interface RigLayerRule {
+  id: string;
+  skip: readonly RigPart[];
+  // Pixels at or below this master Y go to `skirt` instead of torso/legs (forearm sleeves still
+  // stay on lowerArmL/R when sleeveClamp is set).
+  skirtCutY?: number;
+  // Keeps lowerArmL/R inside the tight elbow-to-wrist sleeve corridor so wide skirts and jacket
+  // hems below the waist never get grabbed by the hands.
+  sleeveClamp?: boolean;
+  // The whole item has sleeves: everything outside the sleeve line below the chest is sleeve, so a
+  // puffy cuff never leaves its edge behind on the body.
+  sleeves?: boolean;
+  // For a wide jacket: where its armhole seam runs, as the distance from the middle line at y = 460
+  // and at y = 540, so its side and a print by the seam stay on the body when she lifts her arm.
+  armhole?: readonly [number, number];
+  // Round end at the elbow and knee (master px): as wide as the cloth, so a bent joint has no
+  // corners. Measured on each item when it is cut (ui/rig.ts); default: the part's own `round`.
+  elbowRound?: number;
+  kneeRound?: number;
+  // Clothes keep a hard cut edge; a faded one would show the body as a thin pale line.
+  hardEdge?: boolean;
+}
+
+export function jointRound(rule: RigLayerRule, part: RigPart): number | undefined {
+  if (part === 'lowerArmL' || part === 'lowerArmR') return rule.elbowRound;
+  if (part === 'shinL' || part === 'shinR') return rule.kneeRound;
+  return undefined;
+}
+
 const ARMS: RigPart[] = ['upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
 const LEGS: RigPart[] = ['thighL', 'shinL', 'thighR', 'shinR'];
-export const LAYER_SKIPS: Record<string, RigPart[]> = {
-  bottoms: ARMS,
-  socks: ARMS,
-  shoes: ARMS,
-  tops: LEGS,
-  outerwear: LEGS,
+
+const RULE_DEFAULT: RigLayerRule = { id: 'default', skip: ['skirt'] };
+const RULE_NO_ARMS: RigLayerRule = { id: 'noArms', skip: ['skirt', ...ARMS], hardEdge: true };
+// A leotard ends above the legs: cut with them, its lower tip hung from the thighs in a straddle.
+const RULE_LEOTARD: RigLayerRule = { id: 'leotard', skip: ['skirt', ...LEGS], hardEdge: true };
+const RULE_TOP: RigLayerRule = {
+  id: 'top',
+  skip: ['skirt', ...LEGS],
+  sleeveClamp: true,
+  sleeves: true,
+  hardEdge: true,
 };
+const RULE_DRESS: RigLayerRule = {
+  id: 'dress',
+  skip: LEGS,
+  skirtCutY: SKIRT_CUT_Y,
+  sleeveClamp: true,
+  hardEdge: true,
+};
+const RULE_SKIRT: RigLayerRule = { id: 'skirt', skip: [...ARMS, ...LEGS], skirtCutY: 0 };
+
+export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
+  { match: /^jacket_frost/, rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114] } },
+  { match: /^leotard_/, rule: RULE_LEOTARD },
+  { match: /^dress_/, rule: RULE_DRESS },
+  { match: /^skirt_/, rule: RULE_SKIRT },
+];
+
+export const LAYER_RIG_RULES: Record<string, RigLayerRule> = {
+  bottoms: RULE_NO_ARMS,
+  socks: RULE_NO_ARMS,
+  shoes: RULE_NO_ARMS,
+  tops: RULE_TOP,
+  outerwear: RULE_TOP,
+};
+
+export function rigLayerRule(layer: string, itemId = ''): RigLayerRule {
+  return (
+    ITEM_RIG_RULES.find((r) => r.match.test(itemId))?.rule ?? LAYER_RIG_RULES[layer] ?? RULE_DEFAULT
+  );
+}
+
+// Forearm sleeve corridor (elbow to wrist) in master pixels: sleeves end at the wrist (y <= 785)
+// and stay close to the forearm bone, clearly separated from flared skirts and jacket hems.
+const SLEEVE_MAX_Y = 785;
+const SLEEVE_RADIUS = 54;
+// The gap between a sleeve and the body, measured on the jackets and dresses with sleeves: how far
+// from the middle line (x = 512) the sleeve starts at height y.
+const SLEEVE_LINE_Y = 540;
+const pastSleeveLine = (mx: number, my: number) => Math.abs(mx - 512) >= 109 + (my - 620) * 0.3;
+// The bow of the sash on dress_lucia fills the gap at the elbow; it stays on the waist.
+const onSashBow = (mx: number, my: number) => mx > 512 && mx < 627.5 && my > 594 && my < 636;
+
+// Between the thighs, where they meet: stays with the body, so no corner swings out in a straddle.
+export const inCrotch = (mx: number, my: number) => Math.abs(mx - 512) < 17 && my < 796;
+
+function distToSegment(
+  mx: number,
+  my: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const t0 = ((mx - ax) * dx + (my - ay) * dy) / (dx * dx + dy * dy);
+  const t = t0 > 1 ? 1 : t0 < 0 ? 0 : t0;
+  return Math.hypot(mx - ax - t * dx, my - ay - t * dy);
+}
 
 // Part index (into RIG_PARTS) for every pixel of a w x h map; res = map pixels per master pixel.
 // A pixel belongs to the part whose bone is nearest after subtracting the part's radius. Limbs
@@ -170,12 +279,17 @@ export const LAYER_SKIPS: Record<string, RigPart[]> = {
 // out from under them). Labels are found per 4x4 block and per pixel only where parts meet.
 export function rigLabelMap(
   res: number,
-  skip: readonly RigPart[] = [],
+  rule: RigLayerRule = RULE_DEFAULT,
 ): { w: number; h: number; labels: Uint8Array } {
   const w = Math.round(1024 * res);
   const h = Math.round(1536 * res);
   const labels = new Uint8Array(w * h);
   const head = RIG_PARTS.findIndex((p) => p.id === 'head');
+  const skirt = RIG_PARTS.findIndex((p) => p.id === 'skirt');
+  const lowerArmL = RIG_PARTS.findIndex((p) => p.id === 'lowerArmL');
+  const lowerArmR = RIG_PARTS.findIndex((p) => p.id === 'lowerArmR');
+  const arms = new Set(ARMS.map((id) => RIG_PARTS.findIndex((p) => p.id === id)));
+  const skip = rule.skip;
   const bones = RIG_PARTS.map((p, i) => {
     const [ax, ay, bx, by] = p.bone;
     const dx = bx - ax;
@@ -191,25 +305,81 @@ export function rigLabelMap(
       r: p.radius,
       // Limbs start at their joint, unless they carry what lies behind it.
       fromJoint: p.parent !== '' && !p.behindJoint,
-      // The parent keeps a round end around the joint (a limb's parent only).
-      round: parent?.parent ? (p.round ?? 0) : 0,
+      // The parent keeps a round end around the joint.
+      // The body's hip stays inside the clothes', so it never shows below the hem of shorts.
+      round: parent
+        ? (jointRound(rule, p.id) ?? (p.round ?? 0) - (p.capFill && !rule.hardEdge ? 9 : 0))
+        : 0,
       jx: p.joint[0],
       jy: p.joint[1],
       xMax: p.xMax ?? Infinity,
       xMin: p.xMin ?? -Infinity,
     };
-  }).filter((b) => b.i !== head && !skip.includes(RIG_PARTS[b.i].id));
+  }).filter((b) => b.i !== head && b.i !== skirt && !skip.includes(RIG_PARTS[b.i].id));
+
+  // Past its elbow or knee a limb keeps only its round end; the corners beside it belong to the
+  // next part, else they stick out as spikes when the joint bends.
+  const next = bones.map((b) =>
+    RIG_PARTS[b.i].parent
+      ? bones.find((c) => c.round > 0 && RIG_PARTS[c.i].parent === RIG_PARTS[b.i].id)
+      : undefined,
+  );
+  const [hole460, hole540] = rule.armhole ?? [0, 0];
+  const outsideArmhole = (mx: number, my: number) =>
+    Math.abs(mx - 512) >= hole540 + ((540 - my) / 80) * (hole460 - hole540);
+  const outsideSleeveLine = (mx: number, my: number) =>
+    pastSleeveLine(mx, my) &&
+    Math.abs(mx - 512) >= hole540 &&
+    (!!rule.sleeves || !onSashBow(mx, my));
+  const inSleeveL = (mx: number, my: number) =>
+    my <= SLEEVE_MAX_Y &&
+    mx < 512 &&
+    outsideSleeveLine(mx, my) &&
+    distToSegment(mx, my, 362, 605, 294, 774) <= SLEEVE_RADIUS;
+  const inSleeveR = (mx: number, my: number) =>
+    my <= SLEEVE_MAX_Y &&
+    mx > 512 &&
+    outsideSleeveLine(mx, my) &&
+    distToSegment(mx, my, 662, 605, 729, 774) <= SLEEVE_RADIUS;
+
   const at = (x: number, y: number): number => {
     const mx = (x + 0.5) / res;
     const my = (y + 0.5) / res;
     if (my < NECK_CUT_Y) return head;
+    if (rule.skirtCutY !== undefined && my >= rule.skirtCutY) {
+      if (rule.sleeveClamp) {
+        if (!skip.includes('lowerArmL') && inSleeveL(mx, my)) return lowerArmL;
+        if (!skip.includes('lowerArmR') && inSleeveR(mx, my)) return lowerArmR;
+      }
+      return skirt;
+    }
     let best = head;
     let bestD = Infinity;
-    for (const b of bones) {
+    for (let n = 0; n < bones.length; n++) {
+      const b = bones[n];
       const t0 = ((mx - b.ax) * b.dx + (my - b.ay) * b.dy) / b.len2;
       if (b.fromJoint && t0 < 0) continue;
       if (mx > b.xMax || mx < b.xMin) continue;
       if (b.round && Math.hypot(mx - b.jx, my - b.jy) < b.round) continue;
+      if (RIG_PARTS[b.i].capFill && inCrotch(mx, my)) continue;
+      const c = next[n];
+      if (
+        c &&
+        (mx - c.ax) * c.dx + (my - c.ay) * c.dy > 0 &&
+        Math.hypot(mx - c.jx, my - c.jy) >= c.round
+      ) {
+        continue;
+      }
+      if (rule.armhole && my <= SLEEVE_LINE_Y && arms.has(b.i) && !outsideArmhole(mx, my)) continue;
+      if (rule.sleeveClamp && my > SLEEVE_LINE_Y) {
+        const outside = outsideSleeveLine(mx, my);
+        if (arms.has(b.i) ? !outside : outside && rule.sleeves) continue;
+        if (!rule.sleeves) {
+          if (b.i === lowerArmL && !inSleeveL(mx, my)) continue;
+          if (b.i === lowerArmR && !inSleeveR(mx, my)) continue;
+          if (arms.has(b.i) && my > SKIRT_CUT_Y + 8) continue;
+        }
+      }
       const t = t0 > 1 ? 1 : t0 < 0 ? 0 : t0;
       const ex = mx - b.ax - t * b.dx;
       const ey = my - b.ay - t * b.dy;

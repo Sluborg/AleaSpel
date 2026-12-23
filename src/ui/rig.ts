@@ -2,10 +2,13 @@ import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import {
   HEAD_LAYERS,
-  LAYER_SKIPS,
+  jointRound,
   NECK_CUT_Y,
   RIG_PARTS,
   rigLabelMap,
+  rigLayerRule,
+  type RigLayerRule,
+  SKIRT_CUT_Y,
   type RigPart,
 } from '../data/rig';
 
@@ -245,19 +248,63 @@ function behind(a: number, b: number): boolean {
   return (pb.parent === pa.id && !pb.front) || (!!pa.front && pa.parent === pb.id);
 }
 
-function partMaps(res: number, layer: string): PartMaps {
-  const skip = LAYER_SKIPS[layer] ?? [];
-  const id = `${res}|${skip.join()}`;
+const TORSO = RIG_PARTS.findIndex((p) => p.id === 'torso');
+const SKIRT = RIG_PARTS.findIndex((p) => p.id === 'skirt');
+const SKIRT_UNDERLAP = 36; // master px of dress cloth kept on torso behind the waist seam
+
+// How far a layer reaches outwards from a joint, the mean of left and right (master px).
+function reachAt(parts: RigPart[], src: Uint8ClampedArray, w: number, res: number): number {
+  let sum = 0;
+  parts.forEach((id, side) => {
+    const [ax, ay, bx, by] = RIG_PARTS.find((p) => p.id === id)!.bone;
+    const len = Math.hypot(bx - ax, by - ay);
+    const out = side === 0 ? 1 : -1;
+    const nx = (-(by - ay) / len) * out;
+    const ny = ((bx - ax) / len) * out;
+    let d = 0;
+    while (d < 60) {
+      const x = Math.round((ax + nx * d) * res);
+      const y = Math.round((ay + ny * d) * res);
+      if (src[(y * w + x) * 4 + 3] < 128) break;
+      d++;
+    }
+    sum += d;
+  });
+  return Math.round(sum / 4) * 2;
+}
+
+// The rule of a layer with its elbows and knees measured, so their round ends are exactly as wide
+// as the cloth. No cloth at the joint (short sleeves, shorts): the part's own round end stays.
+function measuredRule(rule: RigLayerRule, src: Uint8ClampedArray, w: number, res: number) {
+  const at = (parts: RigPart[]) => {
+    const d = rule.skip.includes(parts[0]) ? 0 : reachAt(parts, src, w, res);
+    // The body's round end stays just inside the clothes', so no skin shows as a line around it.
+    return d >= 12 ? (rule.hardEdge ? d : d - 4) : undefined;
+  };
+  const elbowRound = at(['lowerArmL', 'lowerArmR']);
+  const kneeRound = at(['shinL', 'shinR']);
+  return {
+    ...rule,
+    id: `${rule.id}-${elbowRound ?? ''}-${kneeRound ?? ''}`,
+    elbowRound,
+    kneeRound,
+  };
+}
+
+function partMaps(res: number, rule: RigLayerRule): PartMaps {
+  const id = `${res}|${rule.id}`;
   const cached = maps.get(id);
   if (cached) return cached;
-  const { w, h, labels } = rigLabelMap(res, skip);
+  const { w, h, labels } = rigLabelMap(res, rule);
   const caps = RIG_PARTS.map((p, k) => {
     const pairs: number[] = [];
-    if (!p.cap || !p.parent) return new Int32Array(0);
+    // A part this layer never reaches carries nothing along (a leotard has no thighs).
+    if (!p.cap || !p.parent || rule.skip.includes(p.id)) return new Int32Array(0);
     const parent = RIG_PARTS.findIndex((q) => q.id === p.parent);
-    const rc = p.cap * res;
+    const measured = jointRound(rule, p.id);
+    const rc = (measured ?? p.cap) * res;
     // The copy under the parent's round end reaches the whole round end.
-    const r = Math.max(p.cap, p.round ?? 0) * res;
+    const r = Math.max(measured ?? p.cap, p.round ?? 0) * res;
     const cx = p.joint[0] * res;
     const cy = p.joint[1] * res;
     const [ax, ay, bx, by] = p.bone;
@@ -271,6 +318,9 @@ function partMaps(res: number, layer: string): PartMaps {
         const dy = y + 0.5 - cy;
         const d = Math.hypot(dx, dy);
         if (labels[i] === k || d > r) continue;
+        // The hip reaches further outwards than inwards; its inner side is the round end only.
+        const inner = (512 * res - cx) * dx > 0;
+        if (p.capFill && inner && d > (p.round ?? p.cap) * res) continue;
         if (p.front) {
           if (d > rc) continue;
           if (labels[i] === parent) pairs.push(i, i);
@@ -333,6 +383,20 @@ function partMaps(res: number, layer: string): PartMaps {
       }
     }
   }
+  // For dresses split at the waist, keep a small strip of skirt cloth on the torso underneath
+  // the waist joint so tilting the skirt in bars/tuck never exposes a gap at the hip corners.
+  if (rule.skirtCutY && rule.skirtCutY > 0) {
+    const y0 = Math.max(0, Math.floor(SKIRT_CUT_Y * res));
+    const y1 = Math.min(h - 1, Math.ceil((SKIRT_CUT_Y + SKIRT_UNDERLAP) * res));
+    const x0 = Math.max(0, Math.floor((512 - 96) * res));
+    const x1 = Math.min(w - 1, Math.ceil((512 + 96) * res));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = y * w + x;
+        if (labels[i] === SKIRT) bleed[TORSO].push(i, i);
+      }
+    }
+  }
   const fade = new Uint8Array(w * h).fill(255);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -346,6 +410,7 @@ function partMaps(res: number, layer: string): PartMaps {
           const ny = y + dy;
           if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
           const b = labels[ny * w + nx];
+          if (rule.hardEdge && a !== SKIRT) continue;
           if (b !== a && behind(a, b)) d2 = Math.min(d2, dx * dx + dy * dy);
         }
       }
@@ -422,7 +487,8 @@ export function cutLayer(
     }
     return out;
   }
-  const { w, h, labels, caps, bleed, fade } = partMaps(res, layer);
+  const w = Math.round(1024 * res);
+  const h = Math.round(1536 * res);
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -430,6 +496,9 @@ export function cutLayer(
   ctx.drawImage(scene.textures.get(key).getSourceImage() as CanvasImageSource, 0, 0, w, h);
   const src = ctx.getImageData(0, 0, w, h).data;
   const headOnly = HEAD_LAYERS.has(layer);
+  const base = rigLayerRule(layer, key);
+  const rule = headOnly ? base : measuredRule(base, src, w, res);
+  const { labels, caps, bleed, fade } = partMaps(res, rule);
   // A cap pixel needs a visible source; a source taken from the parent must lie at least INSET
   // pixels inside the layer, so the parent's outline never rides along and pokes out.
   const inset = Math.max(1, Math.round(INSET * res));
@@ -536,6 +605,8 @@ export interface Rig {
   // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
   // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
   setGripHands: (gripping: boolean) => void;
+  // Draws the arms in front of the body and skirt (hands on the knees) or behind it.
+  setArmsFront: (front: boolean) => void;
 }
 
 // A layer with its cut pieces (cutLayer), ready for buildRig.
@@ -730,6 +801,29 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     scene.events.off(Phaser.Scenes.Events.POST_UPDATE, updateGrip),
   );
 
+  // In front: the forearm hangs from the torso, above the clothes, at the elbow of the upper arm
+  // (which stays behind the body, so the shoulder keeps its edge).
+  let armsFront = false;
+  const forearms = (['L', 'R'] as const).map((side) => {
+    const upper = joints[`upperArm${side}`];
+    const lower = joints[`lowerArm${side}`];
+    return { upper, lower, x: lower.x, y: lower.y };
+  });
+  const setArmsFront = (front: boolean) => {
+    if (front !== armsFront) {
+      armsFront = front;
+      for (const { upper, lower, x, y } of forearms) {
+        if (front) torso.addAt(lower, torso.getIndex(joints.skirt) + 1);
+        else upper.addAt(lower.setPosition(x, y), 0);
+      }
+    }
+    if (!front) return;
+    for (const { upper, lower, x, y } of forearms) {
+      const [ex, ey] = turn(upper.angle, x, y * upper.scaleY);
+      lower.setPosition(upper.x + ex, upper.y + ey).setAngle(upper.angle + lower.angle);
+    }
+  };
+
   const setGripHands = (gripping: boolean) => {
     if (gripping === grippingNow) return;
     grippingNow = gripping;
@@ -741,5 +835,5 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     if (gripping) updateGrip();
   };
 
-  return { root, joints, headBack, headFront, setGripHands };
+  return { root, joints, headBack, headFront, setGripHands, setArmsFront };
 }
