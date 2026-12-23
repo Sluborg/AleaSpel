@@ -18,7 +18,7 @@ import { onTap } from '../ui/tap';
 import { toast } from '../ui/toast';
 import theme from '../ui/theme.json';
 import { openNameInput } from '../ui/NameInput';
-import { artImage, backdrop, hasArt, iconOrEmoji } from '../ui/art';
+import { artImage, backdrop, groundShadow, hasArt, iconOrEmoji } from '../ui/art';
 import { burst, type Spark } from '../ui/effects';
 import { iconText, nameTag, type IconText } from '../ui/IconText';
 import { PetView } from '../ui/PetView';
@@ -124,7 +124,7 @@ export class PetsScene extends BaseScene {
     this.pet = new PetView(this, PET_X, PET_Y, PET_SIZE, pet.species, pet.color, pet);
     this.pet.setInteractive({ useHandCursor: true });
     onTap(this.pet, () => this.onPetTap());
-    this.layer.add(this.pet);
+    this.layer.add([groundShadow(this, PET_X, PET_Y + PET_SIZE * 0.44, PET_SIZE * 0.72), this.pet]);
 
     if (this.mode !== 'idle') return;
 
@@ -140,17 +140,11 @@ export class PetsScene extends BaseScene {
 
     this.layer.add(bottomSheet(this, SHEET_TOP));
     this.layer.add(
-      nameTag(this, 252, 868, pet.name, 420, () =>
+      nameTag(this, 360, 868, pet.name, 440, () =>
         openNameInput(this, pet.name, (n) => this.save(() => (pet.name = n), true), {
           title: 'Vad heter djuret?',
         }),
       ),
-    );
-    this.layer.add(
-      createButton(this, 590, 868, 'Stil', () => this.editLook(pet.species, pet), {
-        width: 200,
-        tone: 'light',
-      }),
     );
 
     NEEDS.forEach((need, i) => {
@@ -170,12 +164,15 @@ export class PetsScene extends BaseScene {
       fn: () => void,
       width = 200,
       tone: 'main' | 'light' = 'main',
-    ) => this.layer!.add(createButton(this, x, y, label, fn, { width, tone }));
-    action(130, 1085, 'Mata', () => this.openFoods());
-    action(360, 1085, 'Borsta', () => this.startBrush());
-    action(590, 1085, 'Leka', () => this.openGames());
-    action(202, 1208, 'Om mig', () => this.openAbout(), 300, 'light');
-    action(518, 1208, '+ Nytt djur', () => this.openAdopt(), 300, 'light');
+      icon?: string,
+    ) => this.layer!.add(createButton(this, x, y, label, fn, { width, tone, icon }));
+    action(127, 1085, 'Mata', () => this.openFoods(), 224, 'main', 'pet_bowl');
+    action(360, 1085, 'Borsta', () => this.startBrush(), 224, 'main', 'pet_brush');
+    action(593, 1085, 'Leka', () => this.openGames(), 224, 'main', 'toy_ball');
+    action(245, 1208, 'Stil', () => this.editLook(pet.species, pet), 200, 'light');
+    action(475, 1208, 'Om mig', () => this.openAbout(), 200, 'light');
+    // In the corner, like a new gymnast in Mitt lag: it is not about this pet.
+    action(621, 75, '+ Nytt', () => this.openAdopt(), 170, 'light');
     this.showWish();
   }
 

@@ -18,7 +18,7 @@ import { createButton, paint } from '../ui/Button';
 import { burst } from '../ui/effects';
 import { iconText } from '../ui/IconText';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
-import { DEFAULT_TINT } from '../data/wardrobe';
+import { letGoOfLayers, thumbId } from '../services/AssetStream';
 import { putOn } from '../services/Dress';
 import { GymnastView } from '../ui/GymnastView';
 import { openPanel, PANEL_DEPTH, panelText, PICTURE_BG, tileShape } from '../ui/Panel';
@@ -74,7 +74,7 @@ export class ShopScene extends BaseScene {
     this.medalText = this.addMedals();
 
     SHOP_TABS.forEach((t, i) => {
-      const x = GAME_WIDTH / 2 + (i - (SHOP_TABS.length - 1) / 2) * 215;
+      const x = GAME_WIDTH / 2 + (i - (SHOP_TABS.length - 1) / 2) * 228;
       this.layer!.add(
         createButton(
           this,
@@ -87,8 +87,9 @@ export class ShopScene extends BaseScene {
             this.build();
           },
           {
-            width: 200,
+            width: 216,
             tone: t.kind === this.tab ? 'main' : 'light',
+            icon: t.icon,
           },
         ),
       );
@@ -174,7 +175,7 @@ export class ShopScene extends BaseScene {
     ]);
     const def = FURNITURE.find((f) => f.id === item.id);
     const artKey = item.art ?? (def ? (furnitureArtKey(this, def) ?? '') : item.id);
-    if (!hasArt(this, artKey)) {
+    if (!hasArt(this, item.kind === 'clothes' ? thumbId(artKey) : artKey)) {
       c.add(this.add.text(0, picY, item.icon, { fontSize: '60px' }).setOrigin(0.5));
     } else if (item.kind === 'clothes') {
       c.add(clothesPicture(this, artKey, 156, PIC_H - 18, 0, picY));
@@ -218,7 +219,7 @@ export class ShopScene extends BaseScene {
   private picture(item: ShopItem, y: number, h: number): Phaser.GameObjects.GameObject[] {
     const def = FURNITURE.find((f) => f.id === item.id);
     const key = item.art ?? (def ? (furnitureArtKey(this, def) ?? '') : item.id);
-    if (!hasArt(this, key))
+    if (!hasArt(this, item.kind === 'clothes' ? thumbId(key) : key))
       return [this.add.text(GAME_WIDTH / 2, y, item.icon, { fontSize: '160px' }).setOrigin(0.5)];
     if (item.kind !== 'clothes')
       return [applyHue(artImage(this, GAME_WIDTH / 2, y, key, 440, h * 0.8), item.hue)];
@@ -226,7 +227,7 @@ export class ShopScene extends BaseScene {
     const entry = manifest.assets.find((a) => a.id === key);
     const gymnast = SaveService.activeGymnast();
     const outfit = outfitFor(gymnast, DEFAULT_OCCASION);
-    if (entry) putOn(outfit, entry, DEFAULT_TINT);
+    if (entry) putOn(outfit, entry, undefined);
     const view = new GymnastView(
       this,
       270,
@@ -248,6 +249,7 @@ export class ShopScene extends BaseScene {
   private show(item: ShopItem, owned: boolean): void {
     const save = SaveService.get();
     const missing = item.price - save.medals;
+    letGoOfLayers(this, undefined, 6); // what she tried on before
     const where = whereIs(item);
     const panel = openPanel(this, item.name);
     panel.add(...this.picture(item, 600, 640));

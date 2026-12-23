@@ -3,7 +3,7 @@ import { COLORS, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { FURNITURE } from '../data/furniture';
 import { whereIs, type ShopItem } from '../data/shop';
-import { ensureArt } from '../services/AssetStream';
+import { ensureArt, thumbId } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
 import { Sound } from '../services/Sound';
 import { applyHue, artImage, backdrop, clothesPicture, hasArt } from '../ui/art';
@@ -127,7 +127,7 @@ export class GiftScene extends BaseScene {
   private rewardArt(item: ShopItem | undefined): string[] {
     if (!item) return [];
     const def = FURNITURE.find((f) => f.id === item.id);
-    return [item.art ?? (def ? (def.art ?? `furn_${def.id}`) : item.id)];
+    return [item.art ?? (def ? (def.art ?? `furn_${def.id}`) : thumbId(item.id))];
   }
 
   private reveal(reward: GiftReward): void {
@@ -179,7 +179,8 @@ export class GiftScene extends BaseScene {
     if (!item) return artImage(this, 0, 0, 'icon_medal', 240, 240);
     const def = FURNITURE.find((f) => f.id === item.id);
     const key = item.art ?? (def ? (furnitureArtKey(this, def) ?? '') : item.id);
-    if (item.kind === 'clothes' && hasArt(this, key)) return clothesPicture(this, key, 280, 280);
+    if (item.kind === 'clothes' && hasArt(this, thumbId(key)))
+      return clothesPicture(this, key, 280, 280);
     if (hasArt(this, key)) return applyHue(artImage(this, 0, 0, key, 280, 280), item.hue);
     return this.add.text(0, 0, item.icon, { fontSize: '160px' }).setOrigin(0.5);
   }

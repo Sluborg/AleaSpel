@@ -61,8 +61,13 @@ export class MinigameHubScene extends BaseScene {
     list.setContentHeight(y);
     this.add.existing(bottomSheet(this, LIST_BOTTOM)).setDepth(9);
 
-    createButton(this, GAME_WIDTH / 2, GAME_HEIGHT - 75, 'Tävlingsdag', () =>
-      this.scene.start('TeamCompetition', { fresh: true }),
+    createButton(
+      this,
+      GAME_WIDTH / 2,
+      GAME_HEIGHT - 75,
+      'Tävlingsdag',
+      () => this.scene.start('TeamCompetition', { fresh: true }),
+      { icon: 'trophy_gold' },
     ).setDepth(10);
   }
 

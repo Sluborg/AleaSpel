@@ -12,12 +12,16 @@ export interface Occasion {
 export const OCCASIONS: Occasion[] = [
   { id: 'vardag', name: 'Vardag', icon: '🏠' },
   { id: 'traning', name: 'Träning', icon: '🤸' },
-  { id: 'tavling', name: 'Tävling', icon: '🏆' },
   { id: 'fest', name: 'Fest', icon: '🎉' },
-  { id: 'chill', name: 'Chill', icon: '🛋️' },
 ];
 
 export const DEFAULT_OCCASION = 'vardag';
+
+// Looks that are put aside for now (Stefan 2026-12-23: too many to choose from): the scenes that ask
+// for them show another one. What she saved in them stays in the save. To bring one back, take it
+// out of here and put its row in OCCASIONS ('Tävling', 'Chill').
+const INSTEAD: Record<string, string> = { tavling: 'traning', chill: 'vardag' };
+const shown = (occasion: string) => INSTEAD[occasion] ?? occasion;
 
 // Layers that are part of the shared look (face and hair). Everything else belongs to an occasion.
 const SHARED_LAYERS = new Set(['body', 'eyes', 'brows', 'mouth', 'hair_back', 'hair_front']);
@@ -29,7 +33,7 @@ export function isSharedLayer(layer: string): boolean {
 // The look for an occasion, falling back to vardag and then to the shared outfit's clothes.
 export function lookOf(gymnast: Gymnast, occasion: string): Record<string, WornItem> {
   const looks = gymnast.looks ?? {};
-  const own = looks[occasion] ?? looks[DEFAULT_OCCASION];
+  const own = looks[shown(occasion)] ?? looks[DEFAULT_OCCASION];
   if (own) return own;
   return Object.fromEntries(Object.entries(gymnast.outfit).filter(([l]) => !isSharedLayer(l)));
 }
@@ -45,7 +49,8 @@ export function outfitFor(gymnast: Gymnast, occasion: string): Record<string, Wo
 // The record to write a layer into for an occasion; creates the look from its fallback first.
 export function lookTarget(gymnast: Gymnast, occasion: string, layer: string) {
   if (isSharedLayer(layer)) return gymnast.outfit;
+  const id = shown(occasion);
   gymnast.looks ??= {};
-  gymnast.looks[occasion] ??= { ...lookOf(gymnast, occasion) };
-  return gymnast.looks[occasion];
+  gymnast.looks[id] ??= { ...lookOf(gymnast, id) };
+  return gymnast.looks[id];
 }
