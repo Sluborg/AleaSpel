@@ -14,7 +14,10 @@
     "validate:art": "node scripts/art/validate.mjs",
     "art:thumbs": "node scripts/art/thumbs.mjs",
     "art:webp": "node scripts/to-webp.mjs",
-    "test:saves": "node scripts/test-saves.mjs"
+    "test:saves": "node scripts/test-saves.mjs",
+    "check:screens": "node scripts/check/screens.mjs",
+    "check:touch": "node scripts/check/touch.mjs",
+    "check:memory": "node scripts/check/memory.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"
