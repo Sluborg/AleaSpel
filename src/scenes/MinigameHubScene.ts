@@ -1,15 +1,17 @@
-import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { MINIGAMES, type MinigameDef } from '../data/minigames';
 import { levelOf } from '../services/Difficulty';
 import { SaveService } from '../services/SaveService';
-import { iconOrEmoji, medalLabel } from '../ui/art';
+import { backdrop, iconOrEmoji } from '../ui/art';
 import { createButton } from '../ui/Button';
+import { iconText } from '../ui/IconText';
+import { bottomSheet, tileShape } from '../ui/Panel';
 import { ScrollList } from '../ui/ScrollList';
 import { onTap } from '../ui/tap';
+import theme from '../ui/theme.json';
 import { BaseScene } from './BaseScene';
 
-const LIST_TOP = 220;
+const LIST_TOP = 150;
 const LIST_BOTTOM = GAME_HEIGHT - 150;
 const CARD_H = 128;
 const GAP = 20;
@@ -22,16 +24,11 @@ export class MinigameHubScene extends BaseScene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(COLORS.background);
-    this.addTitle('Tävlingar');
+    if (!backdrop(this, 'bg_gym_hall')) this.cameras.main.setBackgroundColor(COLORS.wall);
+    this.addTitle('Tävlingar', 330, 340);
     this.addBackButton();
-    const save = SaveService.get();
+    this.addMedals();
     const gymnast = SaveService.activeGymnast();
-    medalLabel(this, GAME_WIDTH / 2, 175, `${save.medals} medaljer   ·   ${gymnast.name}`, {
-      fontFamily: FONT,
-      fontSize: '32px',
-      color: COLORS.textMuted,
-    });
 
     const list = new ScrollList(this, LIST_TOP, LIST_BOTTOM);
     const sections: [string, MinigameDef[]][] = [
@@ -41,26 +38,28 @@ export class MinigameHubScene extends BaseScene {
     let y = 10;
     for (const [label, games] of sections) {
       if (!games.length) continue;
-      list.content.add(
-        this.add
-          .text(50, y + 25, label, {
-            fontFamily: FONT,
-            fontSize: '34px',
-            color: '#ffd84d',
-            fontStyle: 'bold',
-          })
-          .setOrigin(0, 0.5),
-      );
-      y += 60;
+      const heading = iconText(this, 40, y + 28, label, { size: 30, pill: true, originX: 0 });
+      list.content.add(heading);
+      if (y === 10)
+        list.content.add(
+          iconText(this, GAME_WIDTH - 40, y + 28, `${gymnast.name} tävlar`, {
+            size: 30,
+            pill: true,
+            originX: 1,
+            maxWidth: 400,
+          }),
+        );
+      y += 76;
       for (const game of games) {
         const best = gymnast.bests[game.id];
-        const info = `Nivå ${levelOf(gymnast, game.id)} · ${best ? `Rekord ${best} ⭐` : 'Nytt spel'}`;
+        const info = `Nivå ${levelOf(gymnast, game.id)}  ·  ${best ? `Rekord ${best} ⭐` : 'Nytt spel'}`;
         list.content.add(this.card(game, y + CARD_H / 2, info));
         y += CARD_H + GAP;
       }
       y += 10;
     }
     list.setContentHeight(y);
+    this.add.existing(bottomSheet(this, LIST_BOTTOM)).setDepth(9);
 
     createButton(
       this,
@@ -73,9 +72,6 @@ export class MinigameHubScene extends BaseScene {
   }
 
   private card(game: MinigameDef, y: number, info: string) {
-    const c = this.add.container(0, y);
-    const g = this.add.graphics();
-    g.fillStyle(0x3a2752, 1).fillRoundedRect(40, -CARD_H / 2, GAME_WIDTH - 80, CARD_H, 36);
     const start = () =>
       this.scene.start(game.scene, { gymnastId: SaveService.activeGymnast().id, gameId: game.id });
     // The whole card starts the game, not only its button.
@@ -83,31 +79,13 @@ export class MinigameHubScene extends BaseScene {
       .zone(GAME_WIDTH / 2, 0, GAME_WIDTH - 80, CARD_H)
       .setInteractive({ useHandCursor: true });
     onTap(hit, start);
-    const play = createButton(this, GAME_WIDTH - 130, 0, 'Spela', start, {
-      width: 140,
-      fontSize: 36,
-    });
-    c.add([
-      g,
+    return this.add.container(0, y, [
+      tileShape(this, GAME_WIDTH / 2, 0, GAME_WIDTH - 80, CARD_H, { radius: 36, shadow: true }),
       hit,
-      iconOrEmoji(this, 110, 0, `icon_game_${game.id}`, game.icon, 80),
-      this.add
-        .text(160, -22, game.name, {
-          fontFamily: FONT,
-          fontSize: '34px',
-          color: COLORS.text,
-          fontStyle: 'bold',
-        })
-        .setOrigin(0, 0.5),
-      this.add
-        .text(160, 26, info, {
-          fontFamily: FONT,
-          fontSize: '26px',
-          color: COLORS.textMuted,
-        })
-        .setOrigin(0, 0.5),
-      play,
+      iconOrEmoji(this, 112, 0, `icon_game_${game.id}`, game.icon, 92),
+      iconText(this, 174, -23, game.name, { size: 34, originX: 0, maxWidth: 330 }),
+      iconText(this, 174, 27, info, { size: 26, originX: 0, color: theme.secondaryKey }),
+      createButton(this, GAME_WIDTH - 130, 0, 'Spela', start, { width: 140, fontSize: 36 }),
     ]);
-    return c as Phaser.GameObjects.Container;
   }
 }

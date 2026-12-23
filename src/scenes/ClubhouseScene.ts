@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { SaveService, type Position } from '../services/SaveService';
 import { backdrop, hasArt, visibleBox } from '../ui/art';
-import { createButton } from '../ui/Button';
+import { createButton, paint } from '../ui/Button';
+import { CONFETTI, confettiBit } from '../ui/effects';
+import { iconText } from '../ui/IconText';
+import theme from '../ui/theme.json';
 import { GymnastView } from '../ui/GymnastView';
 import { PetView } from '../ui/PetView';
 import { petSpecies } from '../data/pets';
@@ -84,7 +87,7 @@ export class ClubhouseScene extends RoomScene {
       this,
       GAME_WIDTH - 115,
       GAME_HEIGHT - 80,
-      unlocked ? 'Fest' : '🔒 Fest',
+      'Fest',
       () =>
         unlocked
           ? this.toggleParty()
@@ -95,20 +98,10 @@ export class ClubhouseScene extends RoomScene {
     pin(fest).setDepth(40000);
 
     // A sign over the door, so it reads as the way to the gym.
-    const sign = this.add.container(ROOM.right - DOOR_X_IN, FLOOR_Y - DOOR_H - 40);
-    const label = this.add
-      .text(0, 0, '🤸 Gymmet', {
-        fontFamily: FONT,
-        fontSize: '28px',
-        color: '#3a2a4a',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    const board = this.add.graphics();
-    board
-      .fillStyle(0xffffff, 0.92)
-      .fillRoundedRect(-label.width / 2 - 18, -26, label.width + 36, 52, 26);
-    sign.add([board, label]);
+    iconText(this, ROOM.right - DOOR_X_IN, FLOOR_Y - DOOR_H - 40, 'Gymmet', {
+      size: 28,
+      pill: true,
+    });
     const door = this.add
       .zone(ROOM.right - DOOR_X_IN, FLOOR_Y - DOOR_H / 2, 200, DOOR_H)
       .setInteractive({ useHandCursor: true });
@@ -140,12 +133,12 @@ export class ClubhouseScene extends RoomScene {
     this.party = party;
     this.festLabel?.setText('Stoppa');
     const dark = this.add
-      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, 0x1a0f2e, 0.45)
+      .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.45)
       .setOrigin(0);
     party.add(dark);
-    const colours = [0xff6fae, 0xffd84d, 0x7ec8ff, 0x9ad97a, 0xc9a2ff];
-    colours.forEach((c, i) => {
-      const spot = this.add.ellipse(120 + i * 120, 500, 220, 140, c, 0.28).setBlendMode('ADD');
+    CONFETTI.forEach((c, i) => {
+      const spot = this.add.image(120 + i * 120, 500, this.spotlight()).setTint(c);
+      spot.setDisplaySize(400, 260).setAlpha(0.4).setBlendMode('ADD');
       party.add(spot);
       this.tweens.add({
         targets: spot,
@@ -160,25 +153,7 @@ export class ClubhouseScene extends RoomScene {
     const confetti = this.time.addEvent({
       delay: 120,
       loop: true,
-      callback: () => {
-        const bit = this.add
-          .rectangle(
-            Phaser.Math.Between(20, GAME_WIDTH - 20),
-            150,
-            14,
-            22,
-            Phaser.Utils.Array.GetRandom(colours),
-          )
-          .setAngle(Phaser.Math.Between(0, 180));
-        party.add(bit);
-        this.tweens.add({
-          targets: bit,
-          y: GAME_HEIGHT + 30,
-          angle: '+=540',
-          duration: Phaser.Math.Between(1800, 2800),
-          onComplete: () => bit.destroy(),
-        });
-      },
+      callback: () => party.add(confettiBit(this, 0)),
     });
     party.setData('confetti', confetti);
     pin(party);
@@ -207,6 +182,21 @@ export class ClubhouseScene extends RoomScene {
     }
   }
 
+  // A soft round light (white in the middle, fading out), made once.
+  private spotlight(): string {
+    const key = 'spotlight';
+    if (this.textures.exists(key)) return key;
+    const t = this.textures.createCanvas(key, 128, 128)!;
+    const g = t.context.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.4)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    t.context.fillStyle = g;
+    t.context.fillRect(0, 0, 128, 128);
+    t.refresh();
+    return key;
+  }
+
   private endParty(): void {
     const party = this.party;
     this.party = undefined;
@@ -232,17 +222,7 @@ export class ClubhouseScene extends RoomScene {
     if (def.action !== 'trophies') return [];
     const count = SaveService.get().team.trophies.length;
     if (!count) return [];
-    const badge = this.add.graphics();
-    badge.fillStyle(COLORS.primary, 1).fillCircle(def.width / 2 - 14, -60, 26);
-    const text = this.add
-      .text(def.width / 2 - 14, -60, String(count), {
-        fontFamily: FONT,
-        fontSize: '28px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    return [badge, text];
+    return [iconText(this, def.width / 2 - 14, -60, String(count), { size: 26, pill: true })];
   }
 
   protected furnitureAction(def: FurnitureDef) {
@@ -326,16 +306,9 @@ export class ClubhouseScene extends RoomScene {
         x: pos.x,
         y: pos.y,
         build: () => {
-          view = new PetView(this, 0, 0, size, pet.species, pet.color);
+          view = new PetView(this, 0, 0, size, pet.species, pet.color, pet);
           this.children.remove(view); // the room container owns it
-          const name = this.add
-            .text(0, size * 0.45 + 14, pet.name, {
-              fontFamily: FONT,
-              fontSize: '24px',
-              color: '#3a2a4a',
-              fontStyle: 'bold',
-            })
-            .setOrigin(0.5);
+          const name = iconText(this, 0, size * 0.45 + 18, pet.name, { size: 22, pill: true });
           return [view, name];
         },
         foot: size * 0.47,

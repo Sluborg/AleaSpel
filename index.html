@@ -38,6 +38,12 @@
         width: 100%;
         height: 100%;
       }
+      /* A canvas that fills the screen: no dark hairline from rounding (main.ts, fillScreen). */
+      #game.fills canvas {
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+      }
     </style>
   </head>
   <body>

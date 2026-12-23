@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
-import { COLORS, FONT } from '../../config';
 import type { GameKind } from '../../data/petActivities';
 import type { PetView } from '../../ui/PetView';
 import { artImage, hasArt } from '../../ui/art';
+import { tileShape } from '../../ui/Panel';
+import type { Spark } from '../../ui/effects';
+import { iconText } from '../../ui/IconText';
 
 // Toy art from the manifest (Visuals), or the placeholder shape when the id is missing.
 function toy(
@@ -21,27 +23,20 @@ function toy(
 export interface GameContext {
   scene: Phaser.Scene;
   pet: PetView;
+  name: string;
   home: { x: number; y: number };
   floorY: number;
   width: number;
   add: (obj: Phaser.GameObjects.GameObject) => void;
   hint: (text: string) => void;
-  sparkle: (x: number, y: number, symbol: string, count?: number) => void;
+  sparkle: (x: number, y: number, kind: Spark, count?: number) => void;
   finish: () => void;
 }
 
 type Runner = (ctx: GameContext) => () => void;
 
-const text = (scene: Phaser.Scene, x: number, y: number, s: string, size = 64) =>
-  scene.add
-    .text(x, y, s, {
-      fontFamily: FONT,
-      fontSize: `${size}px`,
-      color: COLORS.text,
-      fontStyle: 'bold',
-    })
-    .setOrigin(0.5)
-    .setDepth(45);
+const text = (scene: Phaser.Scene, x: number, y: number, s: string, size = 44) =>
+  iconText(scene, x, y, s, { size, pill: true }).setDepth(45);
 
 const hop = (ctx: GameContext, height = 70, onDone?: () => void) =>
   ctx.scene.tweens.add({
@@ -76,7 +71,7 @@ const spin = (ctx: GameContext, onDone?: () => void) =>
 // Boll: drag the ball and let go, the pet runs and jumps for it. Three throws.
 const ball: Runner = (ctx) => {
   ctx.hint('Dra bollen och släpp');
-  const b = toy(ctx.scene, 'toy_ball', 150, ctx.floorY - 20, 90, 90, () =>
+  const b = toy(ctx.scene, 'icon_pet_ball', 150, ctx.floorY - 20, 90, 90, () =>
     ctx.scene.add.circle(150, ctx.floorY - 20, 36, 0xff4f7b).setStrokeStyle(6, 0xffffff),
   ).setDepth(35);
   ctx.add(b);
@@ -96,7 +91,7 @@ const ball: Runner = (ctx) => {
       ease: 'Bounce.out',
     });
     // She sees it at once: a "!" and little running hops on the way.
-    ctx.sparkle(ctx.pet.x, ctx.home.y - 140, '❗', 1);
+    ctx.sparkle(ctx.pet.x, ctx.home.y - 140, 'star', 1);
     ctx.scene.tweens.add({
       targets: ctx.pet,
       y: ctx.home.y - 25,
@@ -111,7 +106,7 @@ const ball: Runner = (ctx) => {
       ease: 'Sine.inOut',
       onComplete: () =>
         hop(ctx, 90, () => {
-          ctx.sparkle(ctx.pet.x, ctx.home.y - 120, '⭐', 2);
+          ctx.sparkle(ctx.pet.x, ctx.home.y - 120, 'star', 2);
           throws++;
           ctx.scene.tweens.add({ targets: ctx.pet, x: ctx.home.x, duration: 450, delay: 150 });
           if (throws >= 3) ctx.scene.time.delayedCall(700, ctx.finish);
@@ -123,10 +118,10 @@ const ball: Runner = (ctx) => {
 
 // Hopplek: tap the pet quickly 6 times within 4 seconds, then it does a big spin jump.
 const tapfast: Runner = (ctx) => {
-  ctx.hint('Tryck snabbt på djuret!');
+  ctx.hint(`Tryck snabbt på ${ctx.name}!`);
   let taps = 0;
   let done = false;
-  const counter = text(ctx.scene, ctx.width / 2, 300, '0 / 6', 56);
+  const counter = text(ctx.scene, ctx.width / 2, 300, '0 / 6');
   ctx.add(counter);
   const onTap = () => {
     if (done) return;
@@ -158,10 +153,14 @@ const tapfast: Runner = (ctx) => {
 // Trick: swipe the three arrows in order. The pet rolls around.
 const pattern: Runner = (ctx) => {
   ctx.hint('Svep i pilarnas riktning');
-  const dirs = ['↑', '→', '↓', '←'];
+  const angles = [90, 180, -90, 0]; // up, right, down, left (the painted arrow points left)
   const seq = [0, 1, 2].map(() => Phaser.Math.Between(0, 3));
   const arrows = seq.map((d, i) => {
-    const a = text(ctx.scene, ctx.width / 2 + (i - 1) * 130, 300, dirs[d], 90).setColor('#6b4a55');
+    const x = ctx.width / 2 + (i - 1) * 142;
+    const a = ctx.scene.add.container(x, 330, [
+      tileShape(ctx.scene, 0, 0, 124, 124, { shadow: true }),
+      artImage(ctx.scene, 0, 0, 'icon_back', 84, 84).setAngle(angles[d]),
+    ]);
     ctx.add(a);
     return a;
   });
@@ -177,7 +176,7 @@ const pattern: Runner = (ctx) => {
     const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0;
     const arrow = arrows[step];
     if (dir === seq[step]) {
-      arrow.setColor('#2e9e4f');
+      arrow.add(artImage(ctx.scene, 44, -44, 'icon_check', 50, 50));
       ctx.scene.tweens.add({ targets: arrow, scale: 1.3, duration: 120, yoyo: true });
       step++;
       if (step === seq.length) spin(ctx, ctx.finish);
@@ -202,7 +201,7 @@ const pattern: Runner = (ctx) => {
 
 // Balans: hold the finger on the pet for 2.5 seconds while it balances on a plank.
 const hold: Runner = (ctx) => {
-  ctx.hint('Håll fingret på djuret');
+  ctx.hint(`Håll fingret på ${ctx.name}`);
   const plank = toy(ctx.scene, 'toy_plank', ctx.home.x, ctx.floorY - 24, 420, 105, () =>
     ctx.scene.add.rectangle(ctx.home.x, ctx.floorY - 10, 380, 26, 0xb07a4a),
   ).setDepth(5);
@@ -271,7 +270,7 @@ const rub: Runner = (ctx) => {
     last = new Phaser.Math.Vector2(p.x, p.worldY);
     if (dist > 250) {
       dist = 0;
-      ctx.sparkle(p.x, p.worldY - 40, '💗', 1);
+      ctx.sparkle(p.x, p.worldY - 40, 'heart', 1);
       ctx.scene.tweens.add({
         targets: ctx.pet,
         angle: { from: -4, to: 4 },
@@ -291,7 +290,7 @@ const rub: Runner = (ctx) => {
 
 // Kurragömma: the pet hides in one of three boxes. Find it.
 const hide: Runner = (ctx) => {
-  ctx.hint('Var gömmer sig djuret?');
+  ctx.hint(`Var gömmer sig ${ctx.name}?`);
   ctx.pet.setVisible(false);
   const right = Phaser.Math.Between(0, 2);
   let found = false;
@@ -316,7 +315,7 @@ const hide: Runner = (ctx) => {
           }),
         );
       } else {
-        const t = text(ctx.scene, x, ctx.floorY - 200, 'Tomt!', 40).setColor('#6b4a55');
+        const t = text(ctx.scene, x, ctx.floorY - 200, 'Tomt!', 34);
         ctx.add(t);
         ctx.scene.tweens.add({
           targets: box,
@@ -342,7 +341,7 @@ const mouse: Runner = (ctx) => {
   ctx.hint('Tryck på musen!');
   let caught = 0;
   let running: Phaser.Tweens.Tween | null = null;
-  const m = toy(ctx.scene, 'toy_mouse', -80, ctx.floorY - 30, 110, 110, () =>
+  const m = toy(ctx.scene, 'icon_pet_mouse', -80, ctx.floorY - 30, 110, 110, () =>
     ctx.scene.add.ellipse(-80, ctx.floorY - 30, 80, 50, 0x9a9a9a),
   ).setDepth(35);
   ctx.add(m);
@@ -361,7 +360,7 @@ const mouse: Runner = (ctx) => {
   m.on('pointerdown', () => {
     running?.stop();
     caught++;
-    ctx.sparkle(m.x, m.y - 40, '⭐', 2);
+    ctx.sparkle(m.x, m.y - 40, 'star', 2);
     ctx.scene.tweens.add({ targets: ctx.pet, x: m.x, duration: 250, yoyo: true });
     hop(ctx, 60);
     if (caught >= 4) ctx.scene.time.delayedCall(600, ctx.finish);
@@ -380,7 +379,7 @@ const frisbee: Runner = (ctx) => {
   let throws = 0;
   let flying = false;
   const startX = 120;
-  const f = toy(ctx.scene, 'toy_frisbee', startX, ctx.floorY - 200, 120, 120, () =>
+  const f = toy(ctx.scene, 'icon_pet_frisbee', startX, ctx.floorY - 200, 120, 120, () =>
     ctx.scene.add.ellipse(startX, ctx.floorY - 200, 100, 40, 0xff9f40),
   ).setDepth(35);
   ctx.add(f);
@@ -406,7 +405,7 @@ const frisbee: Runner = (ctx) => {
       delay: 100,
       onComplete: () =>
         hop(ctx, 140, () => {
-          ctx.sparkle(tx, ctx.home.y - 160, '⭐', 2);
+          ctx.sparkle(tx, ctx.home.y - 160, 'star', 2);
           throws++;
           ctx.scene.tweens.add({ targets: ctx.pet, x: ctx.home.x, duration: 450, delay: 150 });
           ctx.scene.tweens.add({
@@ -465,7 +464,7 @@ const bubbles: Runner = (ctx) => {
       rise.stop();
       live.delete(b);
       b.disableInteractive();
-      ctx.sparkle(b.x, b.y, '💦', 2);
+      ctx.sparkle(b.x, b.y, 'bubble', 2);
       ctx.scene.tweens.add({
         targets: b,
         scale: 1.5,

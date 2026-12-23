@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { moveById as bodyMoveById } from '../../data/moves';
-import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { FONT, GAME_WIDTH } from '../../config';
 import { shapeById, type Pt } from '../../data/gestureShapes';
 import {
   medalsFor,
@@ -12,7 +12,9 @@ import {
 import { accuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { introCard, resultCard } from '../../ui/gameCards';
-import { cardShape, PANEL_DEPTH } from '../../ui/Panel';
+import { cardShape, tileShape } from '../../ui/Panel';
+import { scorePop } from '../../ui/effects';
+import { iconText, type IconText } from '../../ui/IconText';
 import theme from '../../ui/theme.json';
 import { GymnastView } from '../../ui/GymnastView';
 import { LEVEL_TIME_SCALE, adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
@@ -52,7 +54,7 @@ export abstract class PatternGameScene extends BaseScene {
   private cardShape!: Phaser.GameObjects.Graphics;
   private cardName!: Phaser.GameObjects.Text;
   private cardHint!: Phaser.GameObjects.Text;
-  private progress!: Phaser.GameObjects.Text;
+  private progress!: IconText;
   private stroke: Pt[] = [];
   private drawing = false;
   private live = false; // a round's card is showing: strokes may start
@@ -62,7 +64,7 @@ export abstract class PatternGameScene extends BaseScene {
   private total = 0;
   private maxTotal = 0;
   private done = false;
-  private lastPopup?: Phaser.GameObjects.Text;
+  private lastPopup?: Phaser.GameObjects.Container;
   private practice = false; // from Mitt gym: no medals, records untouched
   private team = false; // from Tävlingsdag: stars go to the team, medals come from the placement
   private returnTo = 'MinigameHub';
@@ -124,15 +126,7 @@ export abstract class PatternGameScene extends BaseScene {
     void this.view.prepareRig(); // cut the rig now, so the first pose starts on time
     this.trail = this.add.graphics().setDepth(200);
     this.buildCard();
-    this.progress = this.add
-      .text(GAME_WIDTH - 40, 60, '', {
-        fontFamily: FONT,
-        fontSize: '34px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(1, 0.5)
-      .setStroke('#3a2a4a', 8);
+    this.progress = iconText(this, GAME_WIDTH - 20, 79, '', { size: 32, pill: true, originX: 1 });
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
@@ -143,19 +137,18 @@ export abstract class PatternGameScene extends BaseScene {
   // --- card ------------------------------------------------------------------
 
   private buildCard(): void {
-    const bg = this.add.graphics();
-    bg.fillStyle(0xffffff, 0.95).fillRoundedRect(-300, -110, 600, 220, 36);
+    const bg = tileShape(this, 0, 0, 600, 220, { radius: 38, shadow: true });
     this.cardShape = this.add.graphics();
     this.cardName = this.add
       .text(CARD_TEXT_X, -40, '', {
         fontFamily: FONT,
         fontSize: '48px',
-        color: '#3a2a4a',
+        color: theme.plum,
         fontStyle: 'bold',
       })
       .setOrigin(0.5);
     this.cardHint = this.add
-      .text(CARD_TEXT_X, 35, '', { fontFamily: FONT, fontSize: '32px', color: '#6b4a55' })
+      .text(CARD_TEXT_X, 35, '', { fontFamily: FONT, fontSize: '32px', color: theme.secondaryKey })
       .setOrigin(0.5);
     this.card = this.add.container(GAME_WIDTH / 2, 250, [
       bg,
@@ -224,7 +217,7 @@ export abstract class PatternGameScene extends BaseScene {
     // Long names shrink to stay right of the pattern preview.
     this.cardName.setText(this.move.name).setScale(1);
     this.cardName.setScale(Math.min(1, CARD_TEXT_W / this.cardName.width));
-    this.cardHint.setText(`Rita: ${shape.name.toLowerCase()}`);
+    this.cardHint.setText(`Rita: ${shape.name.length > 1 ? shape.name.toLowerCase() : shape.name}`);
     this.card.setVisible(true).setScale(0.6);
     this.tweens.add({ targets: this.card, scale: 1, duration: 250, ease: 'Back.out' });
     this.progress.setText(`${this.round} / ${this.def.rounds}`);
@@ -317,16 +310,7 @@ export abstract class PatternGameScene extends BaseScene {
     this.live = false;
     const layer = this.add.container(0, 0).setDepth(150);
     layer.add(cardShape(this, 130, 1000));
-    layer.add(
-      this.add
-        .text(GAME_WIDTH / 2, 180, '✨ Extra uppgift!', {
-          fontFamily: FONT,
-          fontSize: '40px',
-          color: theme.plum,
-          fontStyle: 'bold',
-        })
-        .setOrigin(0.5),
-    );
+    layer.add(iconText(this, GAME_WIDTH / 2, 180, '⭐ Extra uppgift! ⭐', { size: 38 }));
     if (CHALLENGE_HINT[kind])
       layer.add(
         this.add
@@ -368,26 +352,7 @@ export abstract class PatternGameScene extends BaseScene {
 
   private popup(msg: string): void {
     this.lastPopup?.destroy();
-    const t = this.add
-      .text(GAME_WIDTH / 2, 640, msg, {
-        fontFamily: FONT,
-        fontSize: '56px',
-        color: '#ffffff',
-        fontStyle: 'bold',
-        stroke: '#3a2a4a',
-        strokeThickness: 8,
-      })
-      .setOrigin(0.5)
-      .setDepth(250);
-    this.tweens.add({
-      targets: t,
-      y: 560,
-      alpha: 0,
-      duration: 1400,
-      delay: 500,
-      onComplete: () => t.destroy(),
-    });
-    this.lastPopup = t;
+    this.lastPopup = scorePop(this, msg);
   }
 
   // Ends the drawing window; evaluates what was drawn if the player has not lifted the finger.
@@ -477,25 +442,7 @@ export abstract class PatternGameScene extends BaseScene {
             : acc >= 0.4
               ? 'Bra!'
               : 'Okej!';
-    const t = this.add
-      .text(GAME_WIDTH / 2, 640, `${'⭐'.repeat(got)}${got ? ' ' : ''}${label}  ${pct}%`, {
-        fontFamily: FONT,
-        fontSize: '56px',
-        color: '#ffffff',
-        fontStyle: 'bold',
-        stroke: '#3a2a4a',
-        strokeThickness: 8,
-      })
-      .setOrigin(0.5)
-      .setDepth(250);
-    this.tweens.add({
-      targets: t,
-      y: 560,
-      alpha: 0,
-      duration: 1400,
-      delay: 500,
-      onComplete: () => t.destroy(),
-    });
+    this.popup(`${'⭐'.repeat(got)} ${label} ${pct}%`.trim());
     this.onPattern(got);
   }
 
@@ -553,23 +500,5 @@ export abstract class PatternGameScene extends BaseScene {
             }),
       done: () => this.scene.start(this.returnTo, this.team ? { result } : undefined),
     });
-    for (let i = 0; i < 12; i++) {
-      const c = this.add
-        .rectangle(
-          Phaser.Math.Between(60, GAME_WIDTH - 60),
-          Phaser.Math.Between(-100, 0),
-          18,
-          28,
-          Phaser.Math.Between(0x60ff60, 0xff60ff),
-        )
-        .setDepth(PANEL_DEPTH + 5);
-      this.tweens.add({
-        targets: c,
-        y: GAME_HEIGHT + 40,
-        angle: 720,
-        duration: Phaser.Math.Between(1800, 3200),
-        delay: i * 80,
-      });
-    }
   }
 }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_WIDTH } from '../config';
-import { iconOrEmoji } from '../ui/art';
+import { COLORS, GAME_WIDTH } from '../config';
+import { backdrop, iconOrEmoji } from '../ui/art';
 import {
   PLACEMENT_ICONS,
   PLACEMENT_MEDALS,
@@ -11,6 +11,10 @@ import {
 import { APPARATUS_GAMES } from '../data/minigames';
 import { localDate, SaveService } from '../services/SaveService';
 import { createButton } from '../ui/Button';
+import { confetti } from '../ui/effects';
+import { iconText } from '../ui/IconText';
+import { tileShape } from '../ui/Panel';
+import theme from '../ui/theme.json';
 import { BaseScene } from './BaseScene';
 import { Sound } from '../services/Sound';
 
@@ -28,7 +32,7 @@ interface TeamDay {
 }
 
 const REGISTRY_KEY = 'teamDay';
-const ROW_Y = 300;
+const ROW_Y = 330;
 const ROW_H = 96;
 
 // Tävlingsdag: every gymnast in the team performs one routine (apparatus rotate), the stars are
@@ -40,7 +44,7 @@ export class TeamCompetitionScene extends BaseScene {
   }
 
   create(data: { fresh?: boolean; result?: TeamResult }): void {
-    this.cameras.main.setBackgroundColor(COLORS.background);
+    if (!backdrop(this, 'bg_gym_hall')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Tävlingsdag');
     this.addBackButton('MinigameHub');
 
@@ -70,49 +74,31 @@ export class TeamCompetitionScene extends BaseScene {
       return;
     }
 
-    this.add
-      .text(GAME_WIDTH / 2, 175, `Du möter ${RIVAL_TEAMS.length} lag!`, {
-        fontFamily: FONT,
-        fontSize: '36px',
-        color: '#ffd84d',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    this.add
-      .text(GAME_WIDTH / 2, 225, 'Alla i laget får hoppa en gång', {
-        fontFamily: FONT,
-        fontSize: '28px',
-        color: COLORS.textMuted,
-      })
-      .setOrigin(0.5);
+    iconText(
+      this,
+      GAME_WIDTH / 2,
+      190,
+      `Du möter ${RIVAL_TEAMS.length} lag!\nAlla i laget tävlar en gång`,
+      { size: 30, pill: true },
+    );
 
     lineup.forEach((l, i) => {
       const y = ROW_Y + i * ROW_H;
       const done = day.results.find((r) => r.gymnastId === l.gymnast.id);
       const current = l === next;
-      this.add
-        .graphics()
-        .fillStyle(current ? 0x4a3266 : 0x3a2752, 1)
-        .fillRoundedRect(40, y - 40, GAME_WIDTH - 80, 84, 24);
-      iconOrEmoji(this, 100, y, `icon_game_${l.game.id}`, l.game.icon, 64);
-      const row = this.add
-        .text(150, y, `${l.gymnast.name} · ${l.game.name}`, {
-          fontFamily: FONT,
-          fontSize: '34px',
-          color: COLORS.text,
-          fontStyle: current ? 'bold' : 'normal',
-        })
-        .setOrigin(0, 0.5);
-      // Leave room for the result on the right (stars, Nu!).
-      row.setScale(Math.min(1, (GAME_WIDTH - 150 - 170) / row.width));
-      this.add
-        .text(GAME_WIDTH - 70, y, done ? `${done.stars} ⭐` : current ? 'Nu!' : '…', {
-          fontFamily: FONT,
-          fontSize: '34px',
-          color: done ? '#ffd84d' : COLORS.textMuted,
-          fontStyle: 'bold',
-        })
-        .setOrigin(1, 0.5);
+      this.row(y, current);
+      iconOrEmoji(this, 100, y, `icon_game_${l.game.id}`, l.game.icon, 66);
+      iconText(this, 152, y, `${l.gymnast.name}  ·  ${l.game.name}`, {
+        size: 33,
+        originX: 0,
+        maxWidth: GAME_WIDTH - 152 - 170, // room for the result on the right
+      });
+      if (done || current)
+        iconText(this, GAME_WIDTH - 66, y, done ? `${done.stars} ⭐` : 'Nu!', {
+          size: 34,
+          originX: 1,
+          color: done ? theme.plum : theme.berry,
+        });
     });
 
     this.rivals(ROW_Y + lineup.length * ROW_H + 30);
@@ -134,33 +120,21 @@ export class TeamCompetitionScene extends BaseScene {
     }
   }
 
+  private row(y: number, selected: boolean): void {
+    tileShape(this, GAME_WIDTH / 2, y, GAME_WIDTH - 80, 84, { selected, shadow: true });
+  }
+
   // The rival clubs as badges, so a small team still has something to look at. Skipped when a
   // big team's line-up leaves no room above the Kör! button.
   private rivals(top: number): void {
     if (top + 230 > 1090) return;
-    this.add
-      .text(GAME_WIDTH / 2, top, 'Dagens motståndare', {
-        fontFamily: FONT,
-        fontSize: '30px',
-        color: COLORS.textMuted,
-      })
-      .setOrigin(0.5);
+    iconText(this, GAME_WIDTH / 2, top, 'Dagens motståndare', { size: 28, pill: true });
     RIVAL_TEAMS.forEach((t, i) => {
-      const x = GAME_WIDTH / 2 + (i - (RIVAL_TEAMS.length - 1) / 2) * 215;
-      const y = top + 110;
-      const badge = this.add.container(x, y);
-      badge.add([
-        this.add.circle(0, 0, 62, t.color),
-        this.add.circle(0, 0, 62).setStrokeStyle(6, 0xffffff, 0.8),
-        this.add.text(0, 2, t.icon, { fontSize: '56px' }).setOrigin(0.5),
-        this.add
-          .text(0, 92, t.name, {
-            fontFamily: FONT,
-            fontSize: '26px',
-            color: COLORS.text,
-            fontStyle: 'bold',
-          })
-          .setOrigin(0.5),
+      const x = GAME_WIDTH / 2 + (i - (RIVAL_TEAMS.length - 1) / 2) * 220;
+      const y = top + 122;
+      const badge = this.add.container(x, y, [
+        this.badge(0, 0, 128, t),
+        iconText(this, 0, 96, t.name, { size: 25, pill: true, maxWidth: 212 }),
       ]);
       this.tweens.add({
         targets: badge,
@@ -173,6 +147,10 @@ export class TeamCompetitionScene extends BaseScene {
     });
   }
 
+  private badge(x: number, y: number, size: number, team?: RivalTeam) {
+    return iconOrEmoji(this, x, y, `badge_${team?.id ?? 'team'}`, '', size);
+  }
+
   // Standings: rivals draw a random share of the same maximum. Rewards are saved once.
   private showResults(day: TeamDay, replay = false): void {
     const ours = day.results.reduce((s, r) => s + r.stars, 0);
@@ -181,14 +159,12 @@ export class TeamCompetitionScene extends BaseScene {
       day.results.reduce((s, r) => s + r.max, 0),
     );
     const rng = new Phaser.Math.RandomDataGenerator([day.results.map((r) => r.stars).join(',')]);
-    const rows: { name: string; color: number; score: number; team?: RivalTeam }[] =
-      RIVAL_TEAMS.map((t) => ({
-        name: t.name,
-        color: t.color,
-        score: Math.round(max * rng.realInRange(t.skill[0], t.skill[1])),
-        team: t,
-      }));
-    rows.push({ name: TEAM_NAME, color: COLORS.primary, score: ours });
+    const rows: { name: string; score: number; team?: RivalTeam }[] = RIVAL_TEAMS.map((t) => ({
+      name: t.name,
+      score: Math.round(max * rng.realInRange(t.skill[0], t.skill[1])),
+      team: t,
+    }));
+    rows.push({ name: TEAM_NAME, score: ours });
     rows.sort((a, b) => b.score - a.score || (a.team ? 1 : -1));
     const place = rows.findIndex((r) => !r.team);
     const reward = PLACEMENT_MEDALS[place] ?? 0;
@@ -208,60 +184,33 @@ export class TeamCompetitionScene extends BaseScene {
       });
     }
 
-    this.add
-      .text(GAME_WIDTH / 2, 190, `${PLACEMENT_ICONS[place]} ${place + 1}:a plats!`, {
-        fontFamily: FONT,
-        fontSize: '56px',
-        color: '#ffd84d',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-
-    rows.forEach((r, i) => {
-      const y = 320 + i * 110;
-      const mine = !r.team;
-      this.add
-        .graphics()
-        .fillStyle(mine ? 0x5a3a7a : 0x3a2752, 1)
-        .fillRoundedRect(40, y - 45, GAME_WIDTH - 80, 94, 24);
-      this.add.rectangle(85, y, 30, 30, r.color).setOrigin(0.5);
-      this.add
-        .text(130, y, `${PLACEMENT_ICONS[i]} ${r.name}`, {
-          fontFamily: FONT,
-          fontSize: '36px',
-          color: COLORS.text,
-          fontStyle: mine ? 'bold' : 'normal',
-        })
-        .setOrigin(0, 0.5);
-      this.add
-        .text(GAME_WIDTH - 70, y, `${r.score} ⭐`, {
-          fontFamily: FONT,
-          fontSize: '36px',
-          color: '#ffd84d',
-          fontStyle: 'bold',
-        })
-        .setOrigin(1, 0.5);
+    iconText(this, GAME_WIDTH / 2, 205, `${PLACEMENT_ICONS[place]} ${place + 1}:a plats!`.trim(), {
+      size: 54,
+      pill: true,
+      color: theme.berry,
     });
 
+    rows.forEach((r, i) => {
+      const y = 340 + i * 104;
+      const mine = !r.team;
+      this.row(y, mine);
+      if (PLACEMENT_ICONS[i]) iconText(this, 92, y, PLACEMENT_ICONS[i], { size: 48 });
+      else iconText(this, 92, y, String(i + 1), { size: 38, color: theme.secondaryKey });
+      this.badge(168, y, 62, r.team);
+      iconText(this, 214, y, r.name, { size: 34, originX: 0 });
+      iconText(this, GAME_WIDTH - 66, y, `${r.score} ⭐`, { size: 34, originX: 1 });
+    });
+    if (place < 3 && !replay) confetti(this, 5);
+
     const save = SaveService.get();
-    this.add
-      .text(GAME_WIDTH / 2, 800, `+${reward} 🏅 till laget`, {
-        fontFamily: FONT,
-        fontSize: '48px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    this.add
-      .text(
-        GAME_WIDTH / 2,
-        870,
-        place < 3
-          ? 'Ny pokal i Prisskåpet i Klubbstugan!'
-          : `Du har ${save.medals} medaljer · ${save.team.wins} vinster av ${save.team.days} tävlingar`,
-        { fontFamily: FONT, fontSize: '28px', color: COLORS.textMuted },
-      )
-      .setOrigin(0.5);
+    iconText(
+      this,
+      GAME_WIDTH / 2,
+      860,
+      `+${reward} 🏅 till laget\n` +
+        (place < 3 ? 'Ny pokal i Prisskåpet i Klubbstugan!' : `Ni har ${save.medals} 🏅`),
+      { size: 32, pill: true, maxWidth: GAME_WIDTH - 60 },
+    );
 
     const opts = { width: 280 };
     createButton(

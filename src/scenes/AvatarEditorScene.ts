@@ -1,8 +1,10 @@
-import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
+import { COLORS, GAME_WIDTH } from '../config';
 import { SaveService, createGymnast } from '../services/SaveService';
 import theme from '../ui/theme.json';
-import { createButton } from '../ui/Button';
+import { backdrop } from '../ui/art';
+import { arrowButton, createButton } from '../ui/Button';
 import { GymnastView } from '../ui/GymnastView';
+import { nameTag } from '../ui/IconText';
 import { openNameInput } from '../ui/NameInput';
 import { DEFAULT_OCCASION, OCCASIONS } from '../data/occasions';
 import { BaseScene } from './BaseScene';
@@ -13,7 +15,7 @@ const VIEW_H = 700;
 const LOOKS_Y = 1065;
 const BUTTONS_Y = 1190;
 
-// "Mitt lag": the team's selection screen. Choose a gymnast (◀ name ▶), browse her looks (one per
+// "Mitt lag": the team's selection screen. Choose a gymnast (the arrows beside her name), browse her looks (one per
 // occasion: Vardag, Träning, Tävling, Fest, Chill) by tapping a look or swiping her, and "Ändra"
 // opens Garderob for that look. The shown gymnast is the active one (used in Tävlingar).
 export class AvatarEditorScene extends BaseScene {
@@ -33,7 +35,7 @@ export class AvatarEditorScene extends BaseScene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(COLORS.background);
+    if (!backdrop(this, 'bg_welcome')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Mitt lag');
     this.addBackButton();
     this.build();
@@ -48,54 +50,28 @@ export class AvatarEditorScene extends BaseScene {
     const index = save.gymnasts.indexOf(gymnast);
     const n = save.gymnasts.length;
 
-    // Gymnast switcher: ◀ name ▶
-    const name = this.add
-      .text(GAME_WIDTH / 2, 215, gymnast.name, {
-        fontFamily: FONT,
-        fontSize: '44px',
-        color: COLORS.text,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    name.setScale(Math.min(1, 380 / name.width));
-    layer.add(name);
+    // The gymnast's name (tap to change it) between the arrows to the others.
+    layer.add(
+      nameTag(this, GAME_WIDTH / 2, 215, gymnast.name, 400, () =>
+        openNameInput(this, gymnast.name, (name) => {
+          // gymnast is the object inside the save data.
+          SaveService.update(() => (gymnast.name = name));
+          this.build();
+        }),
+      ),
+    );
     if (n > 1) {
-      layer.add(
-        this.add
-          .text(
-            GAME_WIDTH / 2,
-            262,
-            `${index + 1} av ${n} · ${OCCASIONS.find((o) => o.id === this.shownOccasion)?.name ?? ''}`,
-            {
-              fontFamily: FONT,
-              fontSize: '24px',
-              color: COLORS.textMuted,
-            },
-          )
-          .setOrigin(0.5),
-      );
       const go = (d: number) => {
         const next = save.gymnasts[(index + d + n) % n];
         SaveService.update((data) => (data.activeGymnastId = next.id));
         this.build();
       };
-      layer.add(createButton(this, 90, 230, '◀', () => go(-1), { width: MIN_TOUCH }));
-      layer.add(
-        createButton(this, GAME_WIDTH - 90, 230, '▶', () => go(1), {
-          width: MIN_TOUCH,
-        }),
-      );
+      layer.add(arrowButton(this, 75, 215, -1, () => go(-1)));
+      layer.add(arrowButton(this, GAME_WIDTH - 75, 215, 1, () => go(1)));
     }
 
     // The gymnast, big, wearing the chosen look. Tap = Ändra; swipe = next/previous look.
-    const glow = this.add.ellipse(
-      GAME_WIDTH / 2,
-      VIEW_Y + VIEW_H / 2 - 20,
-      360,
-      70,
-      0x000000,
-      0.18,
-    );
+    const glow = this.add.ellipse(GAME_WIDTH / 2, VIEW_Y + VIEW_H / 2 - 24, 250, 40, 0x371b52, 0.2);
     layer.add(glow);
     const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, this.shownOccasion);
     view.setSize(420, VIEW_H).setInteractive({ useHandCursor: true });
@@ -136,35 +112,13 @@ export class AvatarEditorScene extends BaseScene {
     });
 
     // Keep face and clothing actions separate.
-    layer.add(
-      createButton(
-        this,
-        70,
-        BUTTONS_Y,
-        'Namn',
-        () =>
-          openNameInput(this, gymnast.name, (newName) => {
-            // gymnast is the object inside the save data.
-            SaveService.update(() => {
-              gymnast.name = newName;
-            });
-            this.build();
-          }),
-        {
-          width: MIN_TOUCH,
-          height: MIN_TOUCH,
-          tone: 'light',
-          fontSize: theme.type.tab,
-        },
-      ),
-    );
     const edit = createButton(
       this,
-      253,
+      147,
       BUTTONS_Y,
       'Garderob',
       () => this.openWardrobe(gymnast.id, 'clothes'),
-      { width: 220, fontSize: 28 },
+      { width: 254, fontSize: 32 },
     );
     layer.add(edit);
     // A gymnast with no saved look yet: Garderob pulses so a new player sees where to dress her.
@@ -180,18 +134,16 @@ export class AvatarEditorScene extends BaseScene {
       edit.once('destroy', () => pulse.remove());
     }
     layer.add(
-      createButton(this, 480, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
-        width: 190,
-        fontSize: 28,
-        color: 0xff6fae,
+      createButton(this, 404, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
+        width: 244,
+        fontSize: 32,
       }),
     );
     if (n < MAX_GYMNASTS) {
       layer.add(
-        createButton(this, GAME_WIDTH - 70, BUTTONS_Y, 'Ny', () => this.addGymnast(), {
-          width: MIN_TOUCH,
-          height: MIN_TOUCH,
-          fontSize: theme.type.action,
+        createButton(this, 618, BUTTONS_Y, '+ Ny', () => this.addGymnast(), {
+          width: 164,
+          fontSize: 32,
           tone: 'light',
         }),
       );

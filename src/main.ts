@@ -46,7 +46,16 @@ document.addEventListener('touchmove', (e) => e.touches.length > 1 && e.preventD
 });
 document.addEventListener('dblclick', prevent);
 
+// Portrait phones: the canvas has the screen's shape to within a pixel, so CSS stretches it over the
+// last one. Wide windows keep their side bands.
+function fillScreen(): void {
+  const ratio = (GAME_HEIGHT + 2 * view.bleed) / GAME_WIDTH;
+  const gap = Math.abs(window.innerHeight - window.innerWidth * ratio);
+  document.getElementById('game')?.classList.toggle('fills', gap < 3);
+}
+
 view.bleed = measureBleed();
+fillScreen();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -102,8 +111,13 @@ window.addEventListener('resize', () => {
   window.clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(() => {
     const bleed = measureBleed();
-    if (bleed === view.bleed) return;
+    if (bleed === view.bleed) {
+      fillScreen();
+      game.scale.refresh();
+      return;
+    }
     view.bleed = bleed;
+    fillScreen();
     game.scale.setGameSize(GAME_WIDTH, GAME_HEIGHT + 2 * bleed);
     for (const scene of game.scene.getScenes(true)) fitCamera(scene);
   }, 150);
