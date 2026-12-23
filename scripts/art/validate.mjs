@@ -1,5 +1,6 @@
 // Validates public/assets/manifest.json and every wardrobe PNG against docs/asset-spec.md.
 // Run: npm run validate:art   (CI runs it before the build; exits 1 on any error)
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { readPng, alphaOf, alphaReport, bbox, components, distanceTo, CANVAS } from './lib.mjs';
 
@@ -49,6 +50,9 @@ if (mr.haloPixels > 0 || mr.components !== 1 || mr.borderPixels > 0) {
   err('base_body', `master alpha not clean ${JSON.stringify(mr)}`);
 }
 
+// The small pictures (scripts/art/thumbs.mjs) must be made from today's layers.
+const thumbs = JSON.parse(readFileSync('assets/source/thumbs.json', 'utf-8'));
+
 const seen = new Set();
 for (const entry of manifest.assets) {
   const id = entry.id ?? '(missing id)';
@@ -62,6 +66,13 @@ for (const entry of manifest.assets) {
   if (!existsSync(`${ROOT}/${entry.file}`)) {
     err(id, `file not found: ${entry.file}`);
     continue;
+  }
+  if (entry.file.startsWith('wardrobe/')) {
+    const sha = createHash('sha1')
+      .update(readFileSync(`${ROOT}/${entry.file}`))
+      .digest('hex');
+    if (thumbs[id] !== sha.slice(0, 12) || !existsSync(`${ROOT}/thumbs/${id}.webp`))
+      err(id, 'small picture missing or old: run npm run art:thumbs');
   }
   if (!categories.has(entry.category)) continue; // not a wardrobe asset, other rules later
   const category = categories.get(entry.category);

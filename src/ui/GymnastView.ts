@@ -1,5 +1,6 @@
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
+import { ensureArt, gymnastArt } from '../services/AssetStream';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
 import { BAR_GRIP_POSE, moveById, moveUsesRig } from '../data/moves';
@@ -40,6 +41,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
   // Bumped by refresh() and by every play(), so stale rig builds and moves stop.
   private outfitGen = 0;
   private playGen = 0;
+  private dressing = 0;
 
   constructor(
     scene: Phaser.Scene,
@@ -298,7 +300,16 @@ export class GymnastView extends Phaser.GameObjects.Container {
     }
   }
 
+  // Dresses her. Art that is not in memory yet is fetched first: until then she keeps what she has on.
   refresh(gymnast: Gymnast, occasion = DEFAULT_OCCASION): void {
+    const turn = ++this.dressing;
+    const outfit = outfitFor(gymnast, occasion);
+    ensureArt(this.scene, gymnastArt(gymnast, occasion), () => {
+      if (turn === this.dressing && this.scene) this.dress(outfit);
+    });
+  }
+
+  private dress(outfit: ReturnType<typeof outfitFor>): void {
     this.spinner.removeAll(true);
     this.rig = undefined;
     this.rigReady = undefined;
@@ -312,7 +323,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const has = (id: string) => known.has(id) && this.scene.textures.exists(id);
     // Hair and what sits on top of it (hats, glasses) lie over the shoulders and clothes.
     let overHair = false;
-    for (const d of drawnLayers(outfitFor(gymnast, occasion), has)) {
+    for (const d of drawnLayers(outfit, has)) {
       const { layer, tint } = d;
       const key = layer === 'body' ? cleanBodyTexture(this.scene, d.key) : d.key;
       const img = this.scene.add.image(0, offY, key).setScale(scale);

@@ -1,6 +1,7 @@
 // Wardrobe data for the game: layer order, Swedish labels, colour palette, items from the manifest.
 // Layers and regions are shared with the tooling in wardrobe.json. Adding clothes = manifest rows.
 import wardrobe from './wardrobe.json';
+import { colourOf, PALETTE } from './colours';
 import type { AssetEntry, AssetManifest } from './assets';
 import {
   BALD_BASE_ID,
@@ -32,47 +33,27 @@ export const LAYERS: WardrobeLayer[] = [...wardrobe.layers].sort((a, b) => a.ord
 export interface WardrobeTab {
   label: string;
   categories: string[];
+  region?: { x: number; y: number; w: number; h: number }; // her own face, this close, as its picture
 }
 export const CATEGORY_TABS: WardrobeTab[] = [
-  { label: 'Ögon', categories: ['eyes'] },
-  { label: 'Bryn', categories: ['brows'] },
-  { label: 'Mun', categories: ['mouth'] },
+  { label: 'Ögon', categories: ['eyes'], region: { x: 428, y: 232, w: 172, h: 86 } },
+  { label: 'Bryn', categories: ['brows'], region: { x: 428, y: 190, w: 172, h: 80 } },
+  { label: 'Mun', categories: ['mouth'], region: { x: 454, y: 288, w: 128, h: 74 } },
+  { label: 'Hår', categories: ['hair_front'] },
   { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },
+  { label: 'Skor', categories: ['shoes'] },
+  { label: 'Väskor', categories: ['acc_bag'] },
   { label: 'Dräkter', categories: ['onepiece'] },
   { label: 'Tröjor', categories: ['tops'] },
   { label: 'Byxor', categories: ['bottoms'] },
   { label: 'Jackor', categories: ['outerwear'] },
   { label: 'Strumpor', categories: ['socks'] },
-  { label: 'Skor', categories: ['shoes'] },
-  { label: 'Hår', categories: ['hair_front'] },
-  {
-    label: 'Pynt',
-    categories: ['accessories', 'acc_head', 'acc_face', 'acc_neck', 'acc_wrist', 'acc_bag'],
-  },
+  { label: 'Hattar', categories: ['acc_head'] },
+  { label: 'Glasögon', categories: ['acc_face'] },
+  { label: 'Pynt', categories: ['accessories', 'acc_neck', 'acc_wrist'] },
 ];
 
-// Colours offered for tintable items: every hue in a light, a medium and a strong shade (that is
-// also how colour strength is chosen), then neutrals. Medium shades are the original palette.
-const HUES = [
-  0xff6fae, 0xff4f7b, 0xff8a3d, 0xffd84d, 0x7ed957, 0x3fd0c9, 0x5aa9ff, 0x8f7bff, 0xc77dff,
-  0xb07a4f,
-];
-const mix = (a: number, b: number, t: number) => {
-  const ch = (c: number, sh: number) => (c >> sh) & 255;
-  const m = (sh: number) => Math.round(ch(a, sh) + (ch(b, sh) - ch(a, sh)) * t);
-  return (m(16) << 16) | (m(8) << 8) | m(0);
-};
-export const PALETTE: number[] = [
-  ...HUES.map((h) => mix(h, 0xffffff, 0.55)),
-  ...HUES,
-  ...HUES.map((h) => mix(h, 0x000000, 0.35)),
-  0xffffff,
-  0xd9d9e0,
-  0x9aa0a6,
-  0x5c5c6e,
-  0x3a3a4a,
-  0x1e1e28,
-];
+// Make-up starts in this colour. Clothes: see data/colours.ts.
 export const DEFAULT_TINT = 0xff6fae;
 
 export function paletteFor(layer: string): number[] {
@@ -90,10 +71,10 @@ export const FACE_CATEGORIES = new Set([
   'facepaint',
 ]);
 // Face crop in master pixels (tiles) and the head centre (zoom).
-export const FACE_REGION = { x: 392, y: 168, w: 240, h: 210 };
+export const FACE_REGION = wardrobe.faceRegion;
 export const HEAD_CENTRE_Y = 265;
 // Hair tiles show the whole head and the hair down to the shoulders.
-export const HAIR_REGION = { x: 327, y: 46, w: 370, h: 400 };
+export const HAIR_REGION = wardrobe.hairRegion;
 
 // Item rules against clipping, matched on the item id:
 //   order    draw order that replaces the layer's order (a tutu goes over a leotard)
@@ -188,7 +169,8 @@ export function drawnLayers(
   if (has(body)) out.push({ key: body, layer: 'body', order: layerOrder('body') });
   for (const [layer, w] of Object.entries(outfit)) {
     if (layer === HAIR_LAYER || layer === 'hair_back' || !has(w.item)) continue;
-    const { item: key, tint, amount } = w;
+    const { item: key, amount } = w;
+    const tint = colourOf(key, w.tint);
     out.push({ key, layer, order: drawOrder(layer, key), tint, amount });
     const front = itemRule(key)?.front;
     if (front && has(front))

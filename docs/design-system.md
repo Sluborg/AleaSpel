@@ -27,7 +27,8 @@ ScrollList and the shared tap rule handle this. Verify drag-off releases do noth
 
 ## Words and pictures
 
-Use text-only pills. Keep art in item previews, never inside an action label.
+A button is a word, with one of our own painted icons before it when that says the same thing
+(Mata: the bowl). Never an icon that needs explaining.
 The shared back arrow is navigation. Keep it in the upper left. Use one familiar
 Swedish word when possible, such as “Klar”, “Ångra” or “Fler”. Keep “Garderob”
 for clothing and “Ansikte” for face editing. Give one short, concrete prompt such
@@ -40,8 +41,12 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
   lists and rooms call `cancelTap`. Only games and drawing react on `pointerdown`.
 - **Buttons:** one height and one letter size everywhere (`createButton`). Only two others exist:
   `tab` for rows of choices and `huge` for the one button of a reaction game. Make a button wide
-  enough for its word; alone it is 440 wide, two side by side are 290 each.
-- **Colours:** berry is the main thing to do or the selected tab, light is everything else.
+  enough for its word; alone it is 440 wide, two side by side are 290 each. An `icon` is optional.
+- **Colours:** berry is the main thing to do or the selected tab, violet goes back, lavender is
+  everything else.
+- **One more:** a new gymnast or pet is `+ Ny` in the upper right corner, apart from the buttons for
+  the one she sees.
+- **Shadows:** what stands on a floor has a `groundShadow` (`ui/art.ts`); RoomScene adds it.
 - **Pop-ups:** `openPanel` (`ui/Panel.ts`). Title on top, round ✕ in the upper right; a tap outside
   and the phone's back button close it too. Closing never changes or creates anything. The card
   is only as tall as its content.
@@ -54,7 +59,7 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
   clothes lie on `PICTURE_BG`, so white things show too.
 - **Icons:** our own painted ones, never the phone's emoji. `iconText` (`ui/IconText.ts`) draws signs
   such as 🏅 and ⭐ in a text as our art; a new sign is a row in `SIGNS`. The same thing has the same
-  picture everywhere. No icons on buttons.
+  picture everywhere.
 - **More this way:** `arrowButton`. **Change a name:** `nameTag` (tap the name with the pencil).
 - **Joy:** `burst`, `confetti` and `scorePop` (`ui/effects.ts`), in one set of pastel colours.
 - **Short messages:** `toast` (`ui/toast.ts`), a light pill, never loose text over a picture.

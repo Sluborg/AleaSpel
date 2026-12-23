@@ -5,9 +5,11 @@ import { GYM_EQUIPMENT, equipmentArtId } from '../data/gymEquipment';
 import { MENU_ENTRIES } from '../data/menu';
 import { PAIR_ART } from '../data/minigames';
 import { PET_SPECIES } from '../data/pets';
-import { shopItems } from '../data/shop';
-import { itemArt } from '../data/wardrobe';
-import { SaveService } from './SaveService';
+import { SHOP_TABS, shopItems } from '../data/shop';
+import { BALD_BASE_ID } from '../data/hair';
+import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
+import { BASE_BODY_ID, itemArt } from '../data/wardrobe';
+import { SaveService, type Gymnast } from './SaveService';
 
 // Art loading. Preload waits for the core (the main menu and the gymnasts); every other scene
 // loads only what it draws (SCENE_ART) before it shows. Once the main menu is up, the rest of the
@@ -16,24 +18,63 @@ import { SaveService } from './SaveService';
 const AUDIO_EXT = /\.(mp3|ogg|wav|m4a)$/i;
 export const assetUrl = (a: AssetEntry) => `assets/${a.file}`;
 
+// The small picture of a wardrobe layer (made by scripts/art/thumbs.mjs): what lists show.
+export const thumbId = (id: string) => `thumb_${id}`;
+const isLayer = (a: AssetEntry) => a.file.startsWith('wardrobe/');
+
+let rows: { from: AssetEntry[]; all: AssetEntry[] } | undefined;
 function manifestOf(scene: Phaser.Scene): AssetEntry[] {
-  return (scene.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined)?.assets ?? [];
+  const from = (scene.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined)?.assets;
+  if (!from) return [];
+  if (rows?.from !== from) {
+    const small = from.filter(isLayer).map((a) => ({
+      ...a,
+      id: thumbId(a.id),
+      file: `thumbs/${a.id}.webp`,
+    }));
+    rows = { from, all: [...from, ...small] };
+  }
+  return rows.all;
 }
 
-function wornIds(): string[] {
-  const ids = new Set<string>(['base_body', 'leotard_basic']); // master + a new gymnast's leotard
-  for (const g of SaveService.get().gymnasts) {
-    for (const look of [g.outfit, ...Object.values(g.looks ?? {})])
-      for (const w of Object.values(look)) for (const id of itemArt(w.item)) ids.add(id);
-  }
-  return [...ids];
+// Her body and everything she wears in one look.
+export function gymnastArt(g: Gymnast, occasion: string): string[] {
+  const worn = Object.values(outfitFor(g, occasion)).flatMap((w) => itemArt(w.item));
+  return [...new Set([BASE_BODY_ID, ...worn])];
+}
+// Places where she wears her training clothes.
+const TRAINING = new Set([
+  'Sky',
+  'Trampoline',
+  'Beam',
+  'Bars',
+  'Vault',
+  'OrderGame',
+  'TimingGame',
+  'ColorMemory',
+]);
+// The gymnast a scene shows: the one it was started with, else the active one.
+function shownArt(scene: Phaser.Scene): string[] {
+  const data = (scene.sys.settings.data ?? {}) as { gymnastId?: string; occasion?: string };
+  const everyday = TRAINING.has(scene.scene.key) ? 'traning' : DEFAULT_OCCASION;
+  const gymnast =
+    SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ?? SaveService.activeGymnast();
+  return gymnastArt(gymnast, data.occasion ?? everyday);
 }
 
 const furnitureArt = (f: FurnitureDef) => f.art ?? `furn_${f.id}`;
 const TROPHIES = ['trophy_gold', 'trophy_silver', 'trophy_bronze'];
 // Small pictures used all over (ui/IconText, ui/effects): part of the core.
 const SIGNS = ['icon_medal', 'icon_star', 'icon_heart', 'icon_pencil', 'icon_check', 'icon_party'];
-const ROOM_FUN = ['icon_menu_pets', 'food_cookie', 'food_apple', 'icon_hand', ...TROPHIES];
+const ROOM_FUN = [
+  'icon_storage',
+  'icon_party',
+  'icon_menu_pets',
+  'food_cookie',
+  'food_apple',
+  'icon_hand',
+  ...TROPHIES,
+];
 
 // Furniture of one room that the save owns (placed or stored).
 function ownedFurniture(room: NonNullable<FurnitureDef['room']>): string[] {
@@ -83,13 +124,13 @@ const GYM_HALL = ids('bg_gym_hall');
 const PAIRS = ids(...PAIR_ART);
 const FIELD = ids('bg_trampoline_field');
 
-// The wardrobe without the hairstyles: Garderob loads those when the Hår tab opens.
-const CLOSET: Pick = (all) =>
-  all
-    .filter((a) => a.file.startsWith('wardrobe/') && !a.category.startsWith('hair_'))
-    .map((a) => a.id);
+// A whole layer takes 6 MB of the phone's memory, and a phone throws out an app that takes much as
+// soon as she looks at another one. So lists show small pictures, a layer is loaded when it is worn
+// (`ensureArt`), and what a scene does not need is let go (`letGoOfLayers`).
+const CLOSET: Pick = (all) => all.filter((a) => a.file.startsWith('thumbs/')).map((a) => a.id);
+const MAKEUP = new Set(['eyeshadow', 'blush', 'lips', 'facepaint']);
 
-// What each scene draws. The gymnasts (master + worn items) are added for every scene. A scene
+// What each scene draws. The gymnast it shows (master + worn items) is added for every scene. A scene
 // that is missing here loads everything but the wardrobe, so a new scene never lacks its art.
 const SCENE_ART: Record<string, Pick> = {
   MainMenu: MENU,
@@ -103,6 +144,7 @@ const SCENE_ART: Record<string, Pick> = {
     ids('bg_clubhouse_room', 'ext_door_1', ...ROOM_FUN),
     () => ownedFurniture('clubhouse'),
     () => (SaveService.get().pets.length ? petArt() : []),
+    () => SaveService.get().gymnasts.flatMap((g) => gymnastArt(g, DEFAULT_OCCASION)),
   ),
   Gym: join(ids('bg_gym_hall', 'icon_hand'), () => GYM_EQUIPMENT.map(equipmentArtId)),
   Pets: join(
@@ -111,16 +153,18 @@ const SCENE_ART: Record<string, Pick> = {
     prefixed('icon_pet_'),
     () => petArt(),
   ),
-  Shop: join(ids('bg_shop'), (all) =>
+  Shop: join(ids('bg_shop', ...SHOP_TABS.map((t) => t.icon)), (all) =>
     shopItems({ version: 0, assets: all }).flatMap((item) => {
       const def = FURNITURE.find((f) => f.id === item.id);
-      return item.art ?? (def ? furnitureArt(def) : itemArt(item.id));
+      return item.art ?? (def ? furnitureArt(def) : thumbId(item.id));
     }),
   ),
-  Wardrobe: join(ids('ui_tile'), CLOSET),
-  Makeup: join(ids('ui_tile'), CLOSET),
+  Wardrobe: join(ids('ui_tile', BALD_BASE_ID), CLOSET),
+  Makeup: join(ids('ui_tile'), (all) =>
+    all.filter((a) => isLayer(a) && MAKEUP.has(a.category)).map((a) => a.id),
+  ),
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
-  MinigameHub: join(GYM_HALL, GAME_ICONS),
+  MinigameHub: join(GYM_HALL, GAME_ICONS, ids('trophy_gold')),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
   Trampoline: join(FIELD, PAIRS, ids('equip_trampoline')),
@@ -132,29 +176,41 @@ const SCENE_ART: Record<string, Pick> = {
   ColorMemory: GYM_HALL,
 };
 
-function sceneIds(key: string, all: AssetEntry[]): Set<string> {
+function sceneIds(key: string, all: AssetEntry[], worn: string[]): Set<string> {
   const pick = SCENE_ART[key];
   const list = pick
     ? pick(all)
     : all
         .filter((a) => !a.file.startsWith('wardrobe/') && !AUDIO_EXT.test(a.file))
         .map((a) => a.id);
-  return new Set([...list, ...wornIds()]);
+  return new Set([...list, ...worn]);
 }
 
 // Core art that Preload waits for: the main menu and the gymnasts.
 export function coreAssets(scene: Phaser.Scene): AssetEntry[] {
   const all = manifestOf(scene);
-  const want = sceneIds('MainMenu', all);
+  const want = sceneIds('MainMenu', all, gymnastArt(SaveService.activeGymnast(), DEFAULT_OCCASION));
   return all.filter((a) => want.has(a.id));
 }
 
 // The art this scene draws that is not loaded yet.
 export function missingAssets(scene: Phaser.Scene, extra: Iterable<string> = []): AssetEntry[] {
   const all = manifestOf(scene);
-  const want = sceneIds(scene.scene.key, all);
+  const want = sceneIds(scene.scene.key, all, shownArt(scene));
   for (const id of extra) want.add(id);
   return all.filter((a) => want.has(a.id) && !scene.textures.exists(a.id));
+}
+
+// Takes wardrobe layers out of memory, oldest first, with the parts cut from them for the moves.
+// `keep`: what must stay. `spare`: how many others may stay, for clothes she just looked at.
+export function letGoOfLayers(scene: Phaser.Scene, keep?: Iterable<string>, spare = 0): void {
+  const all = manifestOf(scene);
+  const stay = new Set(keep ?? sceneIds(scene.scene.key, all, shownArt(scene)));
+  const layers = new Set(all.filter(isLayer).map((a) => a.id));
+  const keys = Object.keys(scene.textures.list);
+  const loose = keys.filter((k) => layers.has(k) && !stay.has(k));
+  const gone = new Set(loose.slice(0, Math.max(0, loose.length - spare)));
+  for (const k of keys) if (gone.has(k.split('@')[0])) scene.textures.remove(k);
 }
 
 // Files fetched ahead (manifest id -> object URL); the scene loaders read them from memory.
@@ -169,7 +225,8 @@ export function queueAssets(scene: Phaser.Scene, assets: AssetEntry[]): void {
     const audio = AUDIO_EXT.test(a.file);
     if (audio) scene.load.audio(a.id, url);
     else scene.load.image(a.id, url);
-    if (blob)
+    // A wardrobe layer is let go and loaded again, so its file (a tenth of its size on screen) stays.
+    if (blob && !isLayer(a))
       scene.load.once(`filecomplete-${audio ? 'audio' : 'image'}-${a.id}`, () => {
         prefetched.delete(a.id);
         URL.revokeObjectURL(blob);

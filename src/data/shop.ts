@@ -39,10 +39,10 @@ export function isNew(release: string | undefined, today: string): boolean {
   return days < NEW_DAYS;
 }
 
-export const SHOP_TABS: { kind: ShopKind; label: string }[] = [
-  { kind: 'furniture', label: 'Möbler' },
-  { kind: 'gym', label: 'Gym' },
-  { kind: 'clothes', label: 'Kläder' },
+export const SHOP_TABS: { kind: ShopKind; label: string; icon: string }[] = [
+  { kind: 'furniture', label: 'Möbler', icon: 'icon_tab_furniture' },
+  { kind: 'gym', label: 'Gym', icon: 'icon_tab_gym' },
+  { kind: 'clothes', label: 'Kläder', icon: 'icon_tab_clothes' },
 ];
 
 // Clothes rows: manifest id -> price and Swedish name. A wardrobe item without a row is a free
