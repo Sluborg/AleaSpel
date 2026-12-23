@@ -469,6 +469,24 @@ export interface RigPiece {
 
 const HEAD = RIG_PARTS.findIndex((p) => p.id === 'head');
 
+// The label map with the red pixels of the bow moved to the torso.
+function withBow(
+  map: Uint8Array,
+  src: Uint8ClampedArray,
+  w: number,
+  res: number,
+  bow: readonly [number, number, number, number],
+): Uint8Array {
+  const labels = map.slice();
+  const [x0, y0, x1, y1] = bow.map((v) => Math.round(v * res));
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      const i = y * w + x;
+      if (src[i * 4] > src[i * 4 + 1] * 1.25) labels[i] = TORSO;
+    }
+  return labels;
+}
+
 // Cuts the texture `key` into rig parts. Head layers (face, hair, hats) go whole to the head.
 export function cutLayer(
   scene: Phaser.Scene,
@@ -498,7 +516,8 @@ export function cutLayer(
   const headOnly = HEAD_LAYERS.has(layer);
   const base = rigLayerRule(layer, key);
   const rule = headOnly ? base : measuredRule(base, src, w, res);
-  const { labels, caps, bleed, fade } = partMaps(res, rule);
+  const { labels: map, caps, bleed, fade } = partMaps(res, rule);
+  const labels = rule.redBow ? withBow(map, src, w, res, rule.redBow) : map;
   // A cap pixel needs a visible source; a source taken from the parent must lie at least INSET
   // pixels inside the layer, so the parent's outline never rides along and pokes out.
   const inset = Math.max(1, Math.round(INSET * res));
@@ -655,7 +674,7 @@ function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
   return g;
 }
 
-const SKIRT_STRIPS = 28;
+const SKIRT_STRIPS = 64;
 const rad = Phaser.Math.DegToRad;
 
 // Rotates (x, y) by `deg` degrees (clockwise on screen, like a container angle).
@@ -716,7 +735,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       if (child.parent === p.id && !child.front) joints[p.id].add(joints[child.id]);
     }
   }
-  // What is worn over a skirt (a jacket, a bag) also lies over it on the jointed figure.
+  // The top half of a dress and what is worn over a skirt (a jacket, a bag) lie over it.
   const overSkirt = scene.add.container(0, 0);
   const firstSkirt = cut.findIndex((c) => c.pieces.has('skirt'));
   const strips: { img: Phaser.GameObjects.Image; x: number; t: number }[] = [];
@@ -758,7 +777,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         .setScale(1 / res);
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
-      const over = p.id === 'torso' && firstSkirt >= 0 && i > firstSkirt;
+      const over = p.id === 'torso' && firstSkirt >= 0 && i >= firstSkirt;
       (l.layer === 'hair_back' ? headBack : l.front ? headFront : over ? overSkirt : c).add(img);
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
         const frame = scene.textures.get(piece.key).get();

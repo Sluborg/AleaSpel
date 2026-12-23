@@ -20,7 +20,7 @@ import {
 } from '../data/wardrobe';
 import { HAIR_DEFAULT, HAIR_DEFAULT_TINT, HAIR_LAYER } from '../data/hair';
 import { colourOf, nearestColour } from '../data/colours';
-import { gymnastArt, letGoOfLayers, thumbId } from '../services/AssetStream';
+import { ensureArt, gymnastArt, letGoOfLayers, thumbId } from '../services/AssetStream';
 import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occasions';
 import { isLockedClothing } from '../data/shop';
 import { SaveService, type Gymnast } from '../services/SaveService';
@@ -30,7 +30,7 @@ import { onTap } from '../ui/tap';
 import { clothesPicture, groundShadow } from '../ui/art';
 import { iconText, type IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
-import { cross, panelText, PICTURE_BG, roundedFrame, tileShape } from '../ui/Panel';
+import { cross, panelText, PICTURE_BG, roundedFrame, tileRing, tileShape } from '../ui/Panel';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
 import { BaseScene } from './BaseScene';
 
@@ -98,7 +98,8 @@ export class WardrobeScene extends BaseScene {
     this.past = data.visit?.past ?? [];
     // The paint from Sminkbordet is one step back.
     const last = this.past.at(-1);
-    if (last && JSON.stringify(last) === JSON.stringify(this.gymnast)) this.past.pop();
+    const seen = (g: Gymnast) => JSON.stringify(Object.entries(outfitFor(g, this.occasion)).sort());
+    if (last && seen(last) === seen(this.gymnast)) this.past.pop();
     this.future = [];
     this.items = wardrobeItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest).filter(
       (i) =>
@@ -126,7 +127,8 @@ export class WardrobeScene extends BaseScene {
     this.view = new GymnastView(this, FIGURE_X, 394, 640, this.gymnast, this.occasion);
     const clip = this.make.graphics({}, false);
     clip.fillStyle(0xffffff).fillRect(0, -BLEED, GAME_WIDTH, 703 + BLEED);
-    this.view.setMask(clip.createGeometryMask());
+    const mask = clip.createGeometryMask();
+    for (const o of [this.view, ...this.shadows]) o.setMask(mask);
     this.events.once('shutdown', () => clip.destroy());
     this.snapBefore();
     this.renderPanel();
@@ -137,7 +139,7 @@ export class WardrobeScene extends BaseScene {
     const about = this.mode === 'face' ? 'Ansikte' : look;
     this.sign = this.addTitle(`${this.gymnast.name}  ·  ${about}`, 330, 300);
     // A long name stays readable: then it stands alone.
-    if (this.sign.scale < 0.8) {
+    if (this.sign.shrunk < 0.62) {
       this.sign.destroy();
       this.sign = this.addTitle(this.gymnast.name, 330, 300);
     }
@@ -182,9 +184,14 @@ export class WardrobeScene extends BaseScene {
     const face = this.mode === 'face';
     const height = face ? 420 : h + 14;
     const y = face ? h / 2 - ((HEAD_CENTRE_Y - 20) / MASTER_H - 0.5) * height : h / 2 + 2;
-    const small = new GymnastView(this, w / 2, y, height, this.startLook, this.occasion);
-    this.before = this.add.renderTexture(RIGHT_X, 226, w, h).draw(small);
-    small.destroy();
+    const picture = this.add.renderTexture(RIGHT_X, 226, w, h).setDepth(1);
+    this.before = picture;
+    // What she has taken off since then may need to be fetched again.
+    ensureArt(this, gymnastArt(this.startLook, this.occasion), () => {
+      const small = new GymnastView(this, w / 2, y, height, this.startLook, this.occasion);
+      picture.draw(small);
+      small.destroy();
+    });
   }
   private placeViews(factor: number, y: number) {
     this.beforeView?.destroy();
@@ -196,7 +203,7 @@ export class WardrobeScene extends BaseScene {
       this.shadows[i]
         .setDisplaySize(w, w * 0.22)
         .setPosition(x, middle + 640 * FEET * scale)
-        .setVisible(true);
+        .setVisible(middle + 640 * FEET * scale < LIST_TOP);
     };
     this.shadows[1].setVisible(false);
     if (!this.comparing) {
@@ -249,7 +256,9 @@ export class WardrobeScene extends BaseScene {
     const tintable = options.find((i) => i.id === worn?.item)?.tintable;
     const colour =
       worn && (hair ? (worn.tint ?? HAIR_DEFAULT_TINT) : (colourOf(worn.item, worn.tint) ?? WHITE));
-    const wrists = this.focusLayer === 'acc_wrist'; // both hands in the picture
+    // Both hands in the picture, and her neck too when she wears something there.
+    const wrists = cat === 'accessories' && !!this.look().acc_wrist;
+    const both = wrists && !!this.look().acc_neck;
     const factor = this.zoom
       ? this.mode === 'face' && !hair
         ? 3.4
@@ -266,7 +275,9 @@ export class WardrobeScene extends BaseScene {
         : cat === 'bottoms'
           ? 983
           : wrists
-            ? 760
+            ? both
+              ? 620
+              : 760
             : cat === 'accessories'
               ? 395
               : cat === 'acc_bag'
@@ -345,7 +356,7 @@ export class WardrobeScene extends BaseScene {
       palette.forEach((c, i) => {
         const { x, y } = cell(i, 5, theme.touch);
         const dot = this.add.circle(x, y, 38, c).setStrokeStyle(4, 0xffffff);
-        if (nearest === c) dot.setRadius(42).setStrokeStyle(8, paint(theme.accent));
+        if (nearest === c) this.list!.content.add(this.add.circle(x, y, 47, paint(theme.accent)));
         const hit = this.add.zone(x, y, theme.touch, theme.touch).setInteractive();
         this.list!.content.add([dot, onTap(hit, () => this.setTint(this.focusLayer, c))]);
       });
@@ -443,6 +454,9 @@ export class WardrobeScene extends BaseScene {
     this.comparing = false;
     this.view.refresh(this.gymnast, this.occasion);
     this.renderPanel();
+    // The small heads down the side show what she wears now, as soon as it is here.
+    const now = gymnastArt(this.gymnast, this.occasion);
+    if (now.some((id) => !this.textures.exists(id))) ensureArt(this, now, () => this.renderPanel());
     // Some of what she tried stays in memory for a quick way back, the rest is let go.
     const worn = [this.gymnast, this.startLook].flatMap((g) => gymnastArt(g, this.occasion));
     letGoOfLayers(this, worn, 8);
@@ -503,12 +517,21 @@ export class WardrobeScene extends BaseScene {
     // Her own eyes, brows or mouth, instead of a cross that says 'no eyes'.
     const plain =
       !item && this.currentTab()?.region
-        ? this.head([], FACE_REGION, (TILE - 18) / FACE_REGION.h, this.focusLayer)
+        ? this.head(
+            [],
+            FACE_REGION,
+            (TILE - 18) / Math.max(FACE_REGION.w, FACE_REGION.h),
+            this.focusLayer,
+          )
         : undefined;
     if (item) c.add(this.itemPicture(item, whole ? TILE - 18 : TILE - 30));
     else if (plain) c.add(plain);
     else c.add(cross(this, 18, theme.secondaryKey));
-    if (whole || plain) c.add(roundedFrame(this, 0, 0, TILE - 18, TILE - 18, 20));
+    if (whole || plain) {
+      c.add(roundedFrame(this, 0, 0, TILE - 18, TILE - 18, 20));
+      // The frame's corners lie over the ring of a chosen tile.
+      if (selected) c.add(tileRing(this, 0, 0, TILE, TILE));
+    }
     c.setSize(TILE, TILE).setInteractive({ useHandCursor: true });
     onTap(c, () => this.wear(item));
     return c;

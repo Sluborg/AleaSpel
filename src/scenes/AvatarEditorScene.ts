@@ -74,12 +74,13 @@ export class AvatarEditorScene extends BaseScene {
     layer.add(groundShadow(this, GAME_WIDTH / 2, VIEW_Y + VIEW_H * FEET + 8, 270));
     const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, this.shownOccasion);
     view.setSize(420, VIEW_H).setInteractive({ useHandCursor: true });
-    let downX: number | undefined;
-    view.on('pointerdown', (p: Phaser.Input.Pointer) => (downX = p.x));
+    let down: { x: number; y: number } | undefined;
+    view.on('pointerdown', (p: Phaser.Input.Pointer) => (down = { x: p.x, y: p.y }));
     view.on('pointerup', (p: Phaser.Input.Pointer) => {
-      const dx = downX === undefined ? 0 : p.x - downX;
-      downX = undefined;
-      if (Math.abs(dx) > 60) this.stepLook(dx < 0 ? 1 : -1);
+      const dx = down ? p.x - down.x : 0;
+      const dy = down ? p.y - down.y : 0;
+      down = undefined;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) this.stepLook(dx < 0 ? 1 : -1);
       else if (p.getDistance() < 24) this.openWardrobe(gymnast.id, 'clothes');
     });
     // Keep the original continuous drawing in the studio, including the neck and shoulders.
