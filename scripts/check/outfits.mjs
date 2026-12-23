@@ -26,10 +26,10 @@ const POSES = {
     thighR_len: 0.35,
   },
   straddle: { thighL: 62, thighR: -62, upperArmL: 95, upperArmR: -95 },
-  armsUp: { upperArmL: 165, upperArmR: -165 },
+  armsUp: { upperArmL: 136, lowerArmL: 18, upperArmR: -136, lowerArmR: -18 },
   star: { upperArmL: 130, upperArmR: -130, thighL: 24, thighR: -24 },
   armsLow: { upperArmL: -20, lowerArmL: -10, upperArmR: 20, lowerArmR: 10 },
-  barTuck: { upperArmL: 160, upperArmR: -160, thighL: 70, thighR: 70, shinL: -95, shinR: -95 },
+  barTuck: { upperArmL: 149, upperArmR: -149, thighL: 70, thighR: 70, shinL: -95, shinR: -95 },
   side: { upperArmL: 95, upperArmR: -95, thighL: 40 },
 };
 

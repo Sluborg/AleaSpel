@@ -24,7 +24,7 @@ export const MASTER_W = 1024;
 export const MASTER_H = 1536;
 
 // Feet of the master (image pixels, measured bbox bottom), canvas centre, body middle, and
-// overhead bar grip height (palms when arms are raised to BAR_GRIP_POSE: ±160 deg).
+// overhead bar grip height (palms when arms are raised to BAR_GRIP_POSE).
 const FEET_Y = 1436;
 const CENTRE_Y = MASTER_H / 2;
 const BODY_MID_Y = (124 + 1436) / 2;
@@ -143,8 +143,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const h = this.viewHeight;
     const feetY = this.feet.y;
     const restPose: RigPose = this.gripMode ? BAR_GRIP_POSE : {};
-    const gripL = BAR_GRIP_POSE.upperArmL ?? 160;
-    const gripR = BAR_GRIP_POSE.upperArmR ?? -160;
+    const gripL = BAR_GRIP_POSE.upperArmL ?? 149;
+    const gripR = BAR_GRIP_POSE.upperArmR ?? -149;
     return new Promise((resolve) => {
       // Every value is tweened on one plain object and copied to the containers each frame:
       // Phaser wraps `angle` to -180..180, so a flip from -180 to -360 would take the wrong way.
@@ -273,7 +273,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const skirtScaleY = Math.min(
       1 - Math.max(spreadT, sideT * 0.8) * (1 - lifted),
       Math.max(
-        0.52,
+        // A short skirt still shows below a jacket when she tucks.
+        Phaser.Math.Clamp(230 / Math.max(1, rig.skirtLength), 0.52, 1),
         (0.38 + 0.62 * lenFactor) * (1 - spreadT * 0.24 - sideT * 0.12 - bendT * 0.12),
       ),
     );

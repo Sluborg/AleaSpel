@@ -656,11 +656,12 @@ export interface RigCut {
 
 // Master Y where the palm ends and open straight fingers begin on lowerArmL/R (wrist is 774).
 const HAND_PALM_Y = 812;
-// Palm grip centres in master pixels when arms are raised to BAR_GRIP_POSE (±160 deg), and the
+// Palm centres in master pixels when the arms are raised `angle` degrees, `hold` where along the bar
+// the fists sit (the arms pass beside her head), and the
 // bar point between them that bars moves turn around (GRIP_Y in GymnastView).
 const GRIP_HANDS = [
-  { centre: [434, 58], upper: 'upperArmL', lower: 'lowerArmL', angle: 160 },
-  { centre: [590, 58], upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
+  { centre: [434, 58], hold: 352, upper: 'upperArmL', lower: 'lowerArmL', angle: 160 },
+  { centre: [590, 58], hold: 672, upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
 ] as const;
 const GRIP_PIVOT = [512, 58] as const;
 
@@ -833,7 +834,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     const v0 = turn(-h.angle, h.centre[0] - shoulder[0], h.centre[1] - shoulder[1]);
     const e: [number, number] = [elbow[0] - shoulder[0], elbow[1] - shoulder[1]];
     const u: [number, number] = [v0[0] - e[0], v0[1] - e[1]];
-    const fist = buildGripHand(scene).setPosition(h.centre[0], h.centre[1]);
+    const fist = buildGripHand(scene).setPosition(h.hold, h.centre[1]);
     root.add(fist);
     return { ...h, upper, lower, v0, e, u, fist };
   });
@@ -895,7 +896,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     const turned = Math.atan2(-rootM.c, rootM.d);
     const flipped = rootM.a * rootM.d - rootM.b * rootM.c < 0;
     for (const g of grips) {
-      rootM.transformPoint(g.centre[0], g.centre[1], pt);
+      rootM.transformPoint(g.hold, g.centre[1], pt);
       const wx = pt.x;
       rootM.applyInverse(wx, barY, pt);
       g.fist.setPosition(pt.x, pt.y).setRotation(flipped ? turned : -turned);
