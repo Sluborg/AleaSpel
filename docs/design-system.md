@@ -15,8 +15,8 @@ The secondaryKey and successKey colours only translate legacy calls into tones.
 
 ## Layout and type
 
-Use bold system sans. Start with 48 for titles, 40 for default buttons, 30 for actions,
-26 for tabs and 24 for supporting text. Check the longest Swedish label at 412 × 915.
+Use bold system sans. Start with 48 for titles, 34 for buttons, 26 for tabs and 24
+for supporting text. Check the longest Swedish label at 412 × 915.
 Leave 8 units between controls, 24 inside fields and 40 at dialog edges.
 Use a 38 radius for sheets, 24 for inputs and half the short side for pills.
 
@@ -38,6 +38,9 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
 - **Tap:** press and release on the same thing. Use `createButton`, or `onTap` (`ui/tap.ts`) for
   other objects, never a bare `pointerup`. A press that became a scroll, pan or drag is no tap:
   lists and rooms call `cancelTap`. Only games and drawing react on `pointerdown`.
+- **Buttons:** one height and one letter size everywhere (`createButton`). Only two others exist:
+  `tab` for rows of choices and `huge` for the one button of a reaction game. Make a button wide
+  enough for its word; alone it is 440 wide, two side by side are 290 each.
 - **Colours:** berry is the main thing to do or the selected tab, light is everything else.
 - **Pop-ups:** `openPanel` (`ui/Panel.ts`). Title on top, round ✕ in the upper right; a tap outside
   and the phone's back button close it too. Closing never changes or creates anything. The card
@@ -45,6 +48,8 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
 - **Scenes:** each one stands in front of a painting (`backdrop`), never on a dark or empty ground.
   Its name is on a light pill at the top (`addTitle`; the wardrobe shows whose look it is), her medals in the right corner
   (`addMedals`), and the buttons of a big scene lie on a `bottomSheet`.
+- **Rooms:** nothing lies over the floor. Buttons stand at the top (Lådan, under it Fest); the card
+  for a picked thing lies at the bottom, or at the top when the thing stands there.
 - **Tiles:** `tileShape` (`ui/Panel.ts`), light, with the pink frame on the chosen one. Pictures of
   clothes lie on `PICTURE_BG`, so white things show too.
 - **Icons:** our own painted ones, never the phone's emoji. `iconText` (`ui/IconText.ts`) draws signs

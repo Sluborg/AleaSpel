@@ -61,13 +61,8 @@ export class MinigameHubScene extends BaseScene {
     list.setContentHeight(y);
     this.add.existing(bottomSheet(this, LIST_BOTTOM)).setDepth(9);
 
-    createButton(
-      this,
-      GAME_WIDTH / 2,
-      GAME_HEIGHT - 75,
-      'Tävlingsdag',
-      () => this.scene.start('TeamCompetition', { fresh: true }),
-      { width: 500 },
+    createButton(this, GAME_WIDTH / 2, GAME_HEIGHT - 75, 'Tävlingsdag', () =>
+      this.scene.start('TeamCompetition', { fresh: true }),
     ).setDepth(10);
   }
 
@@ -85,7 +80,7 @@ export class MinigameHubScene extends BaseScene {
       iconOrEmoji(this, 112, 0, `icon_game_${game.id}`, game.icon, 92),
       iconText(this, 174, -23, game.name, { size: 34, originX: 0, maxWidth: 330 }),
       iconText(this, 174, 27, info, { size: 26, originX: 0, color: theme.secondaryKey }),
-      createButton(this, GAME_WIDTH - 130, 0, 'Spela', start, { width: 140, fontSize: 36 }),
+      createButton(this, GAME_WIDTH - 130, 0, 'Spela', start, { width: 140 }),
     ]);
   }
 }

@@ -64,7 +64,7 @@ Decided with Alea (2026-09-30):
   and dances, the pets hop. Tap Fest again to stop.
 - **Each gymnast has her own house.** A new gymnast gets a house.
 - **Rooms, built (Stefan's feedback 2026-09-30):** every room (Mina hus, Klubbstugan, Mitt gym)
-  is two screens wide; drag the floor to look around, dragging an item to the screen edge
+  is about two screens wide; drag the floor to look around, dragging an item to the screen edge
   scrolls along (‹ › arrows show there is more). Depth follows where things stand (lower on
   screen = in front); flat things (rug, mat, pet bed, wall items: `flat: true`) are always
   behind. Tap a thing to pick it: it reacts and a bar says what
@@ -76,12 +76,15 @@ Decided with Alea (2026-09-30):
   Furniture is sized to the painted room (T-406, Stefan: the window was huge next to the bed):
   in Mina hus a bed is nearly as wide as the window, in Klubbstugan pieces match the gymnast and
   the gym door is clearly taller than her. Taps and the selection outline use the visible part of
-  the art, and a piece can stand right down to the bottom bar.
+  the art, and a piece can stand right down to the edge of the screen.
+  Rooms are drawn at 0.64 of their size (`Lens` in `RoomScene.ts`, T-450, Stefan: too zoomed in),
+  painting and things alike. The save keeps room units, so the scale can change without a new save.
 
 - **Tap reactions (built):** tapping a piece of furniture selects it and, when its row has a
   `reaction`, the piece wobbles and a few small pictures float up (hearts, stars, apples...).
 
-- **Trädgården (built, first version):** the house from outside, reached with 🌳 Ute in Mina hus
+- **Trädgården (built, closed for now, Stefan 2026-12-23):** nothing leads there and its things are
+  not in Butiken or Daglig present (`CLOSED_ROOMS` in `src/data/furniture.ts`). The house from outside, reached with 🌳 Ute in Mina hus
   (the door leads back in). The house is put together from one part per slot: Vägg, Tak, Dörr,
   Fönster (`src/data/exterior.ts`: art rows times `HOUSE_HUES` colour shifts). 🎨 Bygg opens the
   part picker. The choice is saved as one piece per slot in `SaveData.furniture` (no schema

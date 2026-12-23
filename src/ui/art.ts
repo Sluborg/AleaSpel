@@ -46,6 +46,41 @@ export function backdrop(
   return true;
 }
 
+// A room painting drawn smaller than the screen (RoomScene's lens): side by side with mirrored
+// copies, the ceiling drawn on upwards, and the floor (from row `floorRow` down) drawn deeper and
+// then mirrored, so it reaches the bottom of any phone.
+const FLOOR_DEEPER = 1.8;
+export function roomPainting(
+  scene: Phaser.Scene,
+  key: string,
+  floorRow: number,
+  lens: { scale: number; top: number; width: number },
+): boolean {
+  if (!hasArt(scene, key)) return false;
+  const { scale, top } = lens;
+  const floorY = top + floorRow * scale;
+  for (let i = 0; i * GAME_WIDTH < lens.width; i++) {
+    // Rows `from`..`to` of the painting, `h` high from `y` down; `turned` upside down.
+    const part = (from: number, to: number, y: number, h: number, turned = false) => {
+      const img = scene.add.image(i * GAME_WIDTH * scale, 0, key).setOrigin(0);
+      const px = img.height / GAME_HEIGHT; // picture rows per unit
+      const sy = h / ((to - from) * px);
+      img
+        .setCrop(0, from * px, img.width, (to - from) * px)
+        .setScale((GAME_WIDTH * scale) / img.width, turned ? -sy : sy)
+        .setY(turned ? y + to * px * sy : y - from * px * sy)
+        .setFlipX(i % 2 === 1)
+        .setDepth(-100000);
+    };
+    part(0, CEILING_ROWS, top - BLEED * 2, BLEED * 2 + 1);
+    part(0, floorRow, top, floorRow * scale + 1);
+    const deep = (GAME_HEIGHT - floorRow) * scale * FLOOR_DEEPER;
+    for (let n = 0, y = floorY; y < GAME_HEIGHT + BLEED; n++, y += deep)
+      part(floorRow, GAME_HEIGHT, y, deep + 1, n % 2 === 1);
+  }
+  return true;
+}
+
 // Paintings with things all the way down to their lower edge (a mirror would double them): they
 // grow to fill a tall screen instead, and lose a little at the sides.
 const COVER = new Set(['bg_welcome']);

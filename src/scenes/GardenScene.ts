@@ -10,13 +10,15 @@ import { houseView } from '../ui/houseView';
 import { openPanel, type Panel } from '../ui/Panel';
 import { pin } from '../ui/pin';
 import { onTap } from '../ui/tap';
-import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, type Placeable } from './RoomScene';
+import { RoomScene, type Placeable } from './RoomScene';
+
+const ROOM_WORLD_W = GAME_WIDTH * 2;
+const WHOLE_ROOM = { left: 0, top: 0, right: ROOM_WORLD_W, bottom: GAME_HEIGHT };
 
 const GARDEN = {
   left: 20,
   top: 460,
   right: ROOM_WORLD_W - 20,
-  bottom: GAME_HEIGHT - 20,
 };
 const HOUSE_X = 360;
 const GROUND = 830; // where the house stands
@@ -26,10 +28,12 @@ const TILE = 120;
 
 // Trädgården: the house from outside and its garden. Build the house from parts (wall, roof,
 // door, windows, each in several colours), place garden things like furniture, tap the door to
-// go inside (Mina hus).
+// go inside (Mina hus). Closed for now (CLOSED_ROOMS in data/furniture.ts): nothing leads here. It
+// is still drawn full size, without the lens of the indoor rooms.
 export class GardenScene extends RoomScene {
   protected readonly title = 'Trädgården';
   protected readonly furnitureRoom = 'garden' as const;
+  protected readonly lens = { scale: 1, top: 0, width: ROOM_WORLD_W };
   private house?: Phaser.GameObjects.Container;
   private builder?: Panel;
   private buttons: Phaser.GameObjects.Container[] = []; // Bygg huset and Gå in
@@ -91,7 +95,6 @@ export class GardenScene extends RoomScene {
       () => this.openBuilder(),
       {
         width: 260,
-        fontSize: 34,
       },
     );
     const inside = createButton(
@@ -100,7 +103,7 @@ export class GardenScene extends RoomScene {
       GAME_HEIGHT - 80,
       'Gå in',
       () => this.scene.start('Home'),
-      { width: 200, fontSize: 34 },
+      { width: 200 },
     );
     this.buttons = [build, inside].map((b) => pin(b).setDepth(40000));
   }
@@ -150,7 +153,7 @@ export class GardenScene extends RoomScene {
           PANEL_TOP + 72,
           s.label,
           () => this.showSlot(s.slot),
-          { width: tabW, fontSize: 26, tone: s.slot === this.slot ? 'main' : 'light' },
+          { width: tabW, size: 'tab', tone: s.slot === this.slot ? 'main' : 'light' },
         ),
       );
     });

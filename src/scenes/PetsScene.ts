@@ -149,7 +149,6 @@ export class PetsScene extends BaseScene {
     this.layer.add(
       createButton(this, 590, 868, 'Stil', () => this.editLook(pet.species, pet), {
         width: 200,
-        fontSize: 36,
         tone: 'light',
       }),
     );
@@ -171,7 +170,7 @@ export class PetsScene extends BaseScene {
       fn: () => void,
       width = 200,
       tone: 'main' | 'light' = 'main',
-    ) => this.layer!.add(createButton(this, x, y, label, fn, { width, fontSize: 36, tone }));
+    ) => this.layer!.add(createButton(this, x, y, label, fn, { width, tone }));
     action(130, 1085, 'Mata', () => this.openFoods());
     action(360, 1085, 'Borsta', () => this.startBrush());
     action(590, 1085, 'Leka', () => this.openGames());
@@ -298,9 +297,7 @@ export class PetsScene extends BaseScene {
     this.build();
     this.heading.setText('Borsta');
     this.layer!.add(this.addPill(`Dra fingret över ${pet.name}`, GAME_WIDTH / 2, 215, 560));
-    this.layer!.add(
-      createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle(), { width: 280 }),
-    );
+    this.layer!.add(createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle()));
     const brush = hasArt(this, 'pet_brush')
       ? artImage(this, PET_X + 120, PET_Y - 60, 'pet_brush', 130, 130).setDepth(60)
       : null;
@@ -344,9 +341,7 @@ export class PetsScene extends BaseScene {
       hint = t ? this.addPill(t, GAME_WIDTH / 2, 215, 640) : undefined;
       if (hint) this.layer?.add(hint);
     };
-    this.layer!.add(
-      createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle(), { width: 280 }),
-    );
+    this.layer!.add(createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle()));
     let ended = false;
     const finish = () => {
       if (ended) return;
@@ -555,7 +550,6 @@ export class PetsScene extends BaseScene {
         choices.add(
           createButton(this, 158 + i * 202, 690, label, pick, {
             width: 192,
-            fontSize: 32,
             tone: tab === id ? 'main' : 'light',
           }),
         );

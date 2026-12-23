@@ -62,7 +62,7 @@ export function openNameInput(
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') confirm();
   });
-  panel.add(createButton(scene, GAME_WIDTH / 2, 730, 'Klar', confirm, { width: 360 }));
+  panel.add(createButton(scene, GAME_WIDTH / 2, 730, 'Klar', confirm));
   // In the same moment as her tap, so the keyboard opens at once and no letter is lost; once more
   // for browsers that move focus back to the canvas after the tap.
   input.focus();

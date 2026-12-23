@@ -7,7 +7,12 @@ import { introCard, resultCard } from '../ui/gameCards';
 import { BaseScene } from './BaseScene';
 import { Sound } from '../services/Sound';
 
-// Tap once per jump as the gymnast passes the gold ring. The target moves with each jump.
+const TOP = 400; // how high her middle comes
+const REACH = 110; // from her middle up to her raised hands
+const STARS = [310, 378, 436, 335, 474];
+
+// A star hangs in a gold ring over the trampoline. She jumps with her arms up: tap when her hands
+// are in the ring, and she takes the star. It hangs at a new height every jump.
 export class SkyScene extends BaseScene {
   constructor() {
     super('Sky');
@@ -21,17 +26,16 @@ export class SkyScene extends BaseScene {
     const best = SaveService.get().skyBest ?? 0;
     const info = text(360, 163, 'Rekord  ' + best + ' / 5');
     artImage(this, 360, 956, 'equip_trampoline', 520, 303);
-    const ring = this.add.circle(360, 380, 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
-    const radius = ring.radius;
-    const inTarget = () => Math.abs(hero.y - ring.y) <= radius;
+    const ring = this.add.circle(360, STARS[0], 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
+    const star = iconOrEmoji(this, 360, STARS[0], 'icon_star', '⭐', 104);
+    const hands = () => hero.y - REACH;
+    const inTarget = () => Math.abs(hands() - ring.y) <= ring.radius;
     const hero = new GymnastView(this, 360, 803, 286, SaveService.activeGymnast(), 'traning');
-    // A sibling stays at the scoring origin even while the pose changes.
-    const star = iconOrEmoji(this, hero.x, hero.y, 'icon_star', '⭐', 84);
-    const syncMarker = () => {
-      star.setY(hero.y);
+    const starScale = star.scale;
+    const syncRing = () => {
       if (open) ring.setStrokeStyle(10, inTarget() ? 0x17865e : 0xffbc28);
     };
-    const feedback = text(540, 430, '', 32);
+    const feedback = text(570, 430, '', 32);
     let score = 0,
       round = 0,
       open = false;
@@ -43,10 +47,18 @@ export class SkyScene extends BaseScene {
       Sound.play(hit ? 'star2' : 'almost');
       if (hit) {
         score++;
-        void hero.play('pose_tuck');
+        // The star goes to the score.
+        this.tweens.add({
+          targets: star,
+          y: 163,
+          scale: star.scale * 0.4,
+          alpha: 0,
+          duration: 420,
+          ease: 'Sine.in',
+        });
       }
       ring.setStrokeStyle(10, hit ? 0x32d4a3 : 0xff899f);
-      feedback.setText(hit ? 'Snyggt!' : 'Nästan!').setY(ring.y - 85);
+      feedback.setText(hit ? 'Snyggt!' : 'Nästan!').setY(ring.y);
       info.setText('Hopp ' + round + ' / 5     Träffar ' + score);
     });
     const finish = () => {
@@ -73,18 +85,21 @@ export class SkyScene extends BaseScene {
       });
     };
     const jump = () => {
-      const y = [355, 422, 480, 382, 518][round++];
+      const y = STARS[round++];
       info.setText('Hopp ' + round + ' / 5     Träffar ' + score);
       feedback.setText('');
       ring.setY(y).setStrokeStyle(10, 0xffbc28);
+      this.tweens.killTweensOf(star);
+      star.setY(y).setScale(starScale).setAlpha(1);
 
       this.time.delayedCall(500, () => {
         open = true;
         Sound.play('boing');
+        void hero.play('arms_up');
         this.tweens.add({
           targets: hero,
-          onUpdate: syncMarker,
-          y: 340,
+          onUpdate: syncRing,
+          y: TOP,
           duration: 1040,
           yoyo: true,
           ease: 'Quad.out',
@@ -92,7 +107,6 @@ export class SkyScene extends BaseScene {
             open = false;
             this.tweens.add({
               targets: hero,
-              onUpdate: syncMarker,
               y: 826,
               scaleY: 0.91,
               duration: 130,
@@ -108,7 +122,7 @@ export class SkyScene extends BaseScene {
     };
     introCard(this, {
       title: 'Stjärnhopp',
-      how: 'Tryck på skärmen\nnär stjärnan är i ringen!',
+      how: 'Tryck på skärmen\nnär hon når stjärnan!',
       status: best ? `Rekord: ${best} av 5` : 'Första gången!',
       go: jump,
     });

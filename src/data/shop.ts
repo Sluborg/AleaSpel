@@ -3,7 +3,7 @@
 // Clothes are manifest ids with a price here; the wardrobe hides them until owned.
 import type { AssetManifest } from './assets';
 import { eventOf, isInSeason } from './events';
-import { FURNITURE } from './furniture';
+import { FURNITURE, isClosed } from './furniture';
 import { GYM_EQUIPMENT, equipmentArtId } from './gymEquipment';
 import { localDate } from '../services/SaveService';
 
@@ -136,7 +136,7 @@ export function isLockedClothing(id: string, owned: readonly string[]): boolean 
 }
 
 export function shopItems(manifest: AssetManifest | undefined, today = localDate()): ShopItem[] {
-  const furniture: ShopItem[] = FURNITURE.filter((f) => f.price).map((f) => ({
+  const furniture: ShopItem[] = FURNITURE.filter((f) => f.price && !isClosed(f)).map((f) => ({
     id: f.id,
     kind: 'furniture',
     name: f.name,
