@@ -139,7 +139,7 @@ export class WardrobeScene extends BaseScene {
     const about = this.mode === 'face' ? 'Ansikte' : look;
     this.sign = this.addTitle(`${this.gymnast.name}  ·  ${about}`, 330, 300);
     // A long name stays readable: then it stands alone.
-    if (this.sign.shrunk < 0.62) {
+    if (this.sign.shrunk < 0.5) {
       this.sign.destroy();
       this.sign = this.addTitle(this.gymnast.name, 330, 300);
     }
@@ -199,7 +199,7 @@ export class WardrobeScene extends BaseScene {
     this.placeTitle();
     // Under her feet, however close we are.
     const shadow = (i: number, x: number, middle: number, scale: number) => {
-      const w = 250 * scale;
+      const w = 250 * Math.min(scale, 1.3);
       this.shadows[i]
         .setDisplaySize(w, w * 0.22)
         .setPosition(x, middle + 640 * FEET * scale)

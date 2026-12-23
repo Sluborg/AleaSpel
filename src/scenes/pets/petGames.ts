@@ -407,7 +407,7 @@ const frisbee: Runner = (ctx) => {
     ctx.scene.tweens.chain({
       targets: f,
       tweens: [
-        { y: ctx.home.y - 330, duration: 450, ease: 'Sine.out' },
+        { y: ctx.home.y - 250, duration: 450, ease: 'Sine.out' },
         { y: mouth - 140, duration: 370, ease: 'Sine.in' },
         { y: mouth, duration: 220, ease: 'Quad.in' },
       ],

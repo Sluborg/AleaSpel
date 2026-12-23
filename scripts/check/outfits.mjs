@@ -1,13 +1,14 @@
 // Proof for the clothes: 200 random outfits, each standing and in one pose of a move. Every garment
 // is drawn, and wherever her bare body is seen in the same pose, the dressed one is there too (no gaps
 // or missing parts). Clipping is for the eye: check-out/outfits/ holds the pictures, four to a sheet.
-// `npm run check:outfits -- [--count 200] [--seed 1]`
+// `npm run check:outfits -- [--count 200] [--seed 1] [--sheets 6,13]`
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { arg, inParallel, inScene, launch, oldSave, openGame, serve, toScene } from './lib.mjs';
 
 const COUNT = Number(arg('count', '200'));
 const OUT = 'check-out/outfits/';
+const only = arg('sheets', '').split(',').filter(Boolean).map(Number); // some sheets only
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
@@ -130,17 +131,17 @@ async function draw(page, sheet, dressed) {
       (g, i) => new View(x, 180 + 360 * (i % 2), 320 + 640 * (i >> 1), 470, g, 'vardag'),
     );
     window.__people = views;
-    const want = (g) => Object.values({ ...g.outfit, ...g.looks.vardag }).map((w) => w.item);
+    const want = (g) => Object.keys({ ...g.outfit, ...g.looks.vardag });
     const t0 = performance.now();
     for (const [i, v] of views.entries()) {
-      const need = want(people[i]).filter((id) => !id.startsWith('hair_'));
+      const need = want(people[i]).filter((l) => l !== 'hair_front');
       while (performance.now() - t0 < 9000) {
-        const have = v.layers.map((l) => l.key.split('@')[0]);
-        if (v.layers.length && need.every((id) => have.includes(id))) break;
+        const have = v.layers.map((l) => l.layer);
+        if (v.layers.length && need.every((l) => have.includes(l))) break;
         await new Promise((r) => setTimeout(r, 30));
       }
-      const have = v.layers.map((l) => l.key.split('@')[0]);
-      drawn.push(need.filter((id) => !have.includes(id)));
+      const have = v.layers.map((l) => l.layer);
+      drawn.push(need.filter((l) => !have.includes(l)));
       if (people[i].pose) {
         await v.prepareRig();
         v.showRig(true);
@@ -167,6 +168,7 @@ await inParallel([0, 1, 2], 3, async (worker) => {
     `x.children.list.forEach((o) => o.setVisible(false)); x.tweens.killAll?.(); x.before = undefined`,
   );
   for (let i = worker; i < sheets.length; i += 3) {
+    if (only.length && !only.includes(i)) continue;
     const sheet = sheets[i];
     try {
       const bare = await draw(page, sheet, false);
@@ -186,7 +188,8 @@ await inParallel([0, 1, 2], 3, async (worker) => {
         }
       gone.forEach((n, k) => {
         const f = sheet[k];
-        if (f && n > 150)
+        // A jacket's sleeve stands in for her arm, and is not as wide in the armpit.
+        if (f && n > (f.o.outerwear ? 350 : 150))
           wrong(
             `outfit ${f.n} ${f.pose}: ${n} pixels of her are missing (${Object.values(f.o)
               .map((w) => w.item)

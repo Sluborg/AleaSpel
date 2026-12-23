@@ -487,6 +487,19 @@ function withBow(
   return labels;
 }
 
+// The edge of an armhole is not a sleeve: a few pixels on an arm stay with what the arm hangs on.
+const ARM_SCRAPS = 2600; // master px
+function withoutArmScraps(map: Uint8Array, src: Uint8ClampedArray, res: number): Uint8Array {
+  const count = RIG_PARTS.map(() => 0);
+  for (let i = 0; i < map.length; i++) if (src[i * 4 + 3]) count[map[i]]++;
+  const to = RIG_PARTS.map((_, k) => k);
+  RIG_PARTS.forEach((p, k) => {
+    if (!/Arm[LR]$/.test(p.id) || !count[k] || count[k] >= ARM_SCRAPS * res * res) return;
+    to[k] = to[RIG_PARTS.findIndex((q) => q.id === p.parent)];
+  });
+  return to.every((t, k) => t === k) ? map : map.map((k) => to[k]);
+}
+
 // Cuts the texture `key` into rig parts. Head layers (face, hair, hats) go whole to the head.
 export function cutLayer(
   scene: Phaser.Scene,
@@ -513,16 +526,19 @@ export function cutLayer(
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(scene.textures.get(key).getSourceImage() as CanvasImageSource, 0, 0, w, h);
   const src = ctx.getImageData(0, 0, w, h).data;
-  const headOnly = HEAD_LAYERS.has(layer);
   const base = rigLayerRule(layer, key);
+  const headOnly = HEAD_LAYERS.has(layer) || !!base.onHead;
   const rule = headOnly ? base : measuredRule(base, src, w, res);
   const { labels: map, caps, bleed, fade } = partMaps(res, rule);
-  const labels = rule.redBow ? withBow(map, src, w, res, rule.redBow) : map;
+  const bowed = rule.redBow ? withBow(map, src, w, res, rule.redBow) : map;
+  const labels = headOnly ? bowed : withoutArmScraps(bowed, src, res);
   // A cap pixel needs a visible source; a source taken from the parent must lie at least INSET
   // pixels inside the layer, so the parent's outline never rides along and pokes out.
   const inset = Math.max(1, Math.round(INSET * res));
+  // Pixels moved to the body above (a bow, a scrap) are not spread back to the arm.
+  const moved = (i: number) => labels[i] !== map[i] && /Arm[LR]$/.test(RIG_PARTS[map[i]].id);
   const capOk = (k: number, j: number) => {
-    if (!src[j * 4 + 3]) return false;
+    if (!src[j * 4 + 3] || moved(j)) return false;
     if (labels[j] === k) return true;
     const x = j % w;
     const y = (j - x) / w;
@@ -535,7 +551,8 @@ export function cutLayer(
     );
   };
   // A bleed pixel is used when it and the part's own neighbour are both solid.
-  const solid = (i: number, j: number) => src[i * 4 + 3] > 0 && src[j * 4 + 3] >= 160;
+  const solid = (i: number, j: number) =>
+    !moved(i) && !moved(j) && src[i * 4 + 3] > 0 && src[j * 4 + 3] >= 160;
   const partOf = (i: number) => (headOnly ? HEAD : labels[i]);
   // Bounding box of each part's visible pixels, caps included.
   const box = RIG_PARTS.map(() => [w, h, -1, -1]);
@@ -591,7 +608,7 @@ export function cutLayer(
         if (capOk(k, pairs[n + 1])) copy(pairs[n], pairs[n + 1]);
       }
     }
-    dropIslands(img.data, bw, bh, res);
+    if (!rule.thin) dropIslands(img.data, bw, bh, res);
     tex.context.putImageData(img, 0, 0);
     tex.refresh();
     const piece = { key: tag(p.id), x: x0 / res, y: y0 / res };
@@ -740,12 +757,15 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   const firstSkirt = cut.findIndex((c) => c.pieces.has('skirt'));
   const strips: { img: Phaser.GameObjects.Image; x: number; t: number }[] = [];
   let skirtLength = 0;
+  // A jacket's sleeves cover her own upper arms; under them only slivers would show.
+  const jacket = cut.some((c) => c.l.layer === 'outerwear');
   const gripCrops: Array<{ img: Phaser.GameObjects.Image; w: number; cropH: number }> = [];
   for (const p of RIG_PARTS) {
     const c = joints[p.id];
     for (const [i, { l, pieces }] of cut.entries()) {
       const piece = pieces.get(p.id);
       if (!piece) continue;
+      if (jacket && l.layer === 'body' && /^upperArm/.test(p.id)) continue;
       if (p.id === 'skirt') {
         // In strips across, each a little wider than the one above when the skirt flares.
         const frame = scene.textures.get(piece.key).get();
@@ -778,7 +798,8 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
       const over = p.id === 'torso' && firstSkirt >= 0 && i >= firstSkirt;
-      (l.layer === 'hair_back' ? headBack : l.front ? headFront : over ? overSkirt : c).add(img);
+      const front = l.front || rigLayerRule(l.layer, l.key).onHead;
+      (l.layer === 'hair_back' ? headBack : front ? headFront : over ? overSkirt : c).add(img);
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
         const frame = scene.textures.get(piece.key).get();
         const cropH = Math.max(

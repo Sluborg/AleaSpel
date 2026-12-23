@@ -152,6 +152,8 @@ export const RIG_PARTS: RigPartDef[] = [
 
 // Everything above this line belongs to the head (a clean cut across the neck).
 export const NECK_CUT_Y = 374;
+// Where a wide jacket's armhole seam is widest (RigLayerRule.armhole).
+const SHOULDER_Y = 470;
 
 // Layers that move with the head as a whole (face, hair, hats). hair_back is drawn behind the body
 // but still turns with the head.
@@ -193,6 +195,10 @@ export interface RigLayerRule {
   // A red bow at the waist (left, top, right, bottom): stays whole on the body, however close the
   // sleeve is and wherever the skirt swings.
   redBow?: readonly [number, number, number, number];
+  // Turns with the head as one piece.
+  onHead?: boolean;
+  // A thin chain falls into small bits; they are not scraps to clean away.
+  thin?: boolean;
   // Clothes keep a hard cut edge; a faded one would show the body as a thin pale line.
   hardEdge?: boolean;
 }
@@ -229,10 +235,15 @@ const RULE_SKIRT: RigLayerRule = { id: 'skirt', skip: [...ARMS, ...LEGS], skirtC
 // Hangs on the body: a bag by her hip must not follow the arm in front of it.
 const RULE_ON_BODY: RigLayerRule = { id: 'onBody', skip: ['skirt', ...ARMS, ...LEGS] };
 
+// A scarf lies round the neck, over any collar: all of it turns with the head.
+const RULE_SCARF: RigLayerRule = { id: 'scarf', skip: [], onHead: true };
+const RULE_NECK: RigLayerRule = { ...RULE_ON_BODY, id: 'neck', thin: true };
+
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   { match: /^jacket_frost/, rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114] } },
+  { match: /^scarf_/, rule: RULE_SCARF },
   { match: /^leotard_/, rule: RULE_LEOTARD },
-  { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [495, 560, 650, 682] } },
+  { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },
   { match: /^dress_/, rule: RULE_DRESS },
   { match: /^skirt_/, rule: RULE_SKIRT },
 ];
@@ -244,7 +255,7 @@ export const LAYER_RIG_RULES: Record<string, RigLayerRule> = {
   tops: RULE_TOP,
   outerwear: RULE_TOP,
   acc_bag: RULE_ON_BODY,
-  acc_neck: RULE_ON_BODY,
+  acc_neck: RULE_NECK,
 };
 
 export function rigLayerRule(layer: string, itemId = ''): RigLayerRule {
@@ -332,8 +343,12 @@ export function rigLabelMap(
       : undefined,
   );
   const [hole460, hole540] = rule.armhole ?? [0, 0];
-  const outsideArmhole = (mx: number, my: number) =>
-    Math.abs(mx - 512) >= hole540 + ((540 - my) / 80) * (hole460 - hole540);
+  // Above the seam's widest point the shoulder is round, so no corner stands up when the arm lifts.
+  const outsideArmhole = (mx: number, my: number) => {
+    const up = Math.min(1, Math.max(0, (SHOULDER_Y - my) / (SHOULDER_Y - NECK_CUT_Y)));
+    const seam = hole540 + ((540 - Math.max(my, SHOULDER_Y)) / 80) * (hole460 - hole540);
+    return Math.abs(mx - 512) >= seam - 78 * (1 - Math.sqrt(1 - up * up));
+  };
   const outsideSleeveLine = (mx: number, my: number) =>
     pastSleeveLine(mx, my) && Math.abs(mx - 512) >= hole540;
   const inSleeveL = (mx: number, my: number) =>
