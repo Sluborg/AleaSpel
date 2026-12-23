@@ -1,11 +1,13 @@
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import {
+  elbowEnd,
   HEAD_LAYERS,
   NECK_CUT_Y,
   RIG_PARTS,
   rigLabelMap,
   rigLayerRule,
+  type RigLayerRule,
   SKIRT_CUT_Y,
   type RigPart,
 } from '../data/rig';
@@ -250,8 +252,33 @@ const TORSO = RIG_PARTS.findIndex((p) => p.id === 'torso');
 const SKIRT = RIG_PARTS.findIndex((p) => p.id === 'skirt');
 const SKIRT_UNDERLAP = 36; // master px of dress cloth kept on torso behind the waist seam
 
-function partMaps(res: number, layer: string, key = ''): PartMaps {
-  const rule = rigLayerRule(layer, key);
+// The rule of a layer with its elbow measured: how far the sleeve reaches outwards from the elbow,
+// so its round end is exactly as wide as the cloth and a bent elbow has no corners.
+function measuredRule(rule: RigLayerRule, src: Uint8ClampedArray, w: number, res: number) {
+  if (rule.skip.includes('lowerArmL')) return rule;
+  let sum = 0;
+  for (const id of ['lowerArmL', 'lowerArmR'] as const) {
+    const [ax, ay, bx, by] = RIG_PARTS.find((p) => p.id === id)!.bone;
+    const len = Math.hypot(bx - ax, by - ay);
+    const out = id === 'lowerArmL' ? 1 : -1;
+    const nx = (-(by - ay) / len) * out;
+    const ny = ((bx - ax) / len) * out;
+    let d = 0;
+    while (d < 60) {
+      const x = Math.round((ax + nx * d) * res);
+      const y = Math.round((ay + ny * d) * res);
+      if (src[(y * w + x) * 4 + 3] < 128) break;
+      d++;
+    }
+    sum += d;
+  }
+  // No cloth at the elbow (short sleeves): keep the arm's own round end.
+  if (sum < 24) return rule;
+  const elbowRound = Math.round(sum / 4) * 2;
+  return { ...rule, id: `${rule.id}-${elbowRound}`, elbowRound };
+}
+
+function partMaps(res: number, rule: RigLayerRule): PartMaps {
   const id = `${res}|${rule.id}`;
   const cached = maps.get(id);
   if (cached) return cached;
@@ -260,9 +287,10 @@ function partMaps(res: number, layer: string, key = ''): PartMaps {
     const pairs: number[] = [];
     if (!p.cap || !p.parent) return new Int32Array(0);
     const parent = RIG_PARTS.findIndex((q) => q.id === p.parent);
-    const rc = p.cap * res;
+    const elbow = elbowEnd(rule, p.id);
+    const rc = (elbow ?? p.cap) * res;
     // The copy under the parent's round end reaches the whole round end.
-    const r = Math.max(p.cap, p.round ?? 0) * res;
+    const r = Math.max(elbow ?? p.cap, p.round ?? 0) * res;
     const cx = p.joint[0] * res;
     const cy = p.joint[1] * res;
     const [ax, ay, bx, by] = p.bone;
@@ -365,6 +393,7 @@ function partMaps(res: number, layer: string, key = ''): PartMaps {
           const ny = y + dy;
           if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
           const b = labels[ny * w + nx];
+          if (rule.hardEdge && a !== SKIRT) continue;
           if (b !== a && behind(a, b)) d2 = Math.min(d2, dx * dx + dy * dy);
         }
       }
@@ -441,7 +470,8 @@ export function cutLayer(
     }
     return out;
   }
-  const { w, h, labels, caps, bleed, fade } = partMaps(res, layer, key);
+  const w = Math.round(1024 * res);
+  const h = Math.round(1536 * res);
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -449,6 +479,9 @@ export function cutLayer(
   ctx.drawImage(scene.textures.get(key).getSourceImage() as CanvasImageSource, 0, 0, w, h);
   const src = ctx.getImageData(0, 0, w, h).data;
   const headOnly = HEAD_LAYERS.has(layer);
+  const base = rigLayerRule(layer, key);
+  const rule = headOnly ? base : measuredRule(base, src, w, res);
+  const { labels, caps, bleed, fade } = partMaps(res, rule);
   // A cap pixel needs a visible source; a source taken from the parent must lie at least INSET
   // pixels inside the layer, so the parent's outline never rides along and pokes out.
   const inset = Math.max(1, Math.round(INSET * res));
@@ -555,6 +588,8 @@ export interface Rig {
   // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
   // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
   setGripHands: (gripping: boolean) => void;
+  // Draws the arms in front of the body and skirt (hands on the knees) or behind it.
+  setArmsFront: (front: boolean) => void;
 }
 
 // A layer with its cut pieces (cutLayer), ready for buildRig.
@@ -749,6 +784,29 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     scene.events.off(Phaser.Scenes.Events.POST_UPDATE, updateGrip),
   );
 
+  // In front: the forearm hangs from the torso, above the clothes, at the elbow of the upper arm
+  // (which stays behind the body, so the shoulder keeps its edge).
+  let armsFront = false;
+  const forearms = (['L', 'R'] as const).map((side) => {
+    const upper = joints[`upperArm${side}`];
+    const lower = joints[`lowerArm${side}`];
+    return { upper, lower, x: lower.x, y: lower.y };
+  });
+  const setArmsFront = (front: boolean) => {
+    if (front !== armsFront) {
+      armsFront = front;
+      for (const { upper, lower, x, y } of forearms) {
+        if (front) torso.addAt(lower, torso.getIndex(joints.skirt) + 1);
+        else upper.addAt(lower.setPosition(x, y), 0);
+      }
+    }
+    if (!front) return;
+    for (const { upper, lower, x, y } of forearms) {
+      const [ex, ey] = turn(upper.angle, x, y * upper.scaleY);
+      lower.setPosition(upper.x + ex, upper.y + ey).setAngle(upper.angle + lower.angle);
+    }
+  };
+
   const setGripHands = (gripping: boolean) => {
     if (gripping === grippingNow) return;
     grippingNow = gripping;
@@ -760,5 +818,5 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     if (gripping) updateGrip();
   };
 
-  return { root, joints, headBack, headFront, setGripHands };
+  return { root, joints, headBack, headFront, setGripHands, setArmsFront };
 }

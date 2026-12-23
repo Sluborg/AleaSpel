@@ -235,6 +235,11 @@ export class GymnastView extends Phaser.GameObjects.Container {
       const own = len(p.id);
       rig.joints[p.id].setAngle(st[p.id] ?? 0).setScale(1, p.parent ? own / len(p.parent) : own);
     }
+    // Hands reaching in over the body (tuck, pike) go in front of it.
+    const inward = (upper = 0, lower = 0) => upper >= 0 && upper <= 30 && upper + lower >= 18;
+    rig.setArmsFront(
+      inward(st.upperArmR, st.lowerArmR) && inward(-(st.upperArmL ?? 0), -(st.lowerArmL ?? 0)),
+    );
     // One-piece skirt hanging from the waist: widens a little on straddle/star (more would show as a
     // step at the waist), shortens when legs tuck or
     // pike, and swings gently when both legs kick to one side (bars tuck/kip).

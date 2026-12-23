@@ -181,6 +181,15 @@ export interface RigLayerRule {
   // The whole item has sleeves: everything outside the sleeve line below the chest is sleeve, so a
   // puffy cuff never leaves its edge behind on the body.
   sleeves?: boolean;
+  // Round end of the sleeve at the elbow (master px): as wide as the cloth, so a bent elbow stays
+  // whole. Measured on each item when it is cut (ui/rig.ts); default: the arm's own `round`.
+  elbowRound?: number;
+  // Clothes keep a hard cut edge; a faded one would show the body as a thin pale line.
+  hardEdge?: boolean;
+}
+
+export function elbowEnd(rule: RigLayerRule, part: RigPart): number | undefined {
+  return part === 'lowerArmL' || part === 'lowerArmR' ? rule.elbowRound : undefined;
 }
 
 const ARMS: RigPart[] = ['upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
@@ -189,18 +198,20 @@ const LEGS: RigPart[] = ['thighL', 'shinL', 'thighR', 'shinR'];
 const RULE_DEFAULT: RigLayerRule = { id: 'default', skip: ['skirt'] };
 const RULE_NO_ARMS: RigLayerRule = { id: 'noArms', skip: ['skirt', ...ARMS] };
 // A leotard ends above the legs: cut with them, its lower tip hung from the thighs in a straddle.
-const RULE_LEOTARD: RigLayerRule = { id: 'leotard', skip: ['skirt', ...LEGS] };
+const RULE_LEOTARD: RigLayerRule = { id: 'leotard', skip: ['skirt', ...LEGS], hardEdge: true };
 const RULE_TOP: RigLayerRule = {
   id: 'top',
   skip: ['skirt', ...LEGS],
   sleeveClamp: true,
   sleeves: true,
+  hardEdge: true,
 };
 const RULE_DRESS: RigLayerRule = {
   id: 'dress',
   skip: LEGS,
   skirtCutY: SKIRT_CUT_Y,
   sleeveClamp: true,
+  hardEdge: true,
 };
 const RULE_SKIRT: RigLayerRule = { id: 'skirt', skip: [...ARMS, ...LEGS], skirtCutY: 0 };
 
@@ -283,7 +294,7 @@ export function rigLabelMap(
       // Limbs start at their joint, unless they carry what lies behind it.
       fromJoint: p.parent !== '' && !p.behindJoint,
       // The parent keeps a round end around the joint (a limb's parent only).
-      round: parent?.parent ? (p.round ?? 0) : 0,
+      round: parent?.parent ? (elbowEnd(rule, p.id) ?? p.round ?? 0) : 0,
       jx: p.joint[0],
       jy: p.joint[1],
       xMax: p.xMax ?? Infinity,
@@ -291,6 +302,11 @@ export function rigLabelMap(
     };
   }).filter((b) => b.i !== head && b.i !== skirt && !skip.includes(RIG_PARTS[b.i].id));
 
+  // Past its elbow or knee a limb keeps only its round end; the corners beside it belong to the
+  // next part, else they stick out as spikes when the joint bends.
+  const next = bones.map((b) =>
+    bones.find((c) => c.round > 0 && RIG_PARTS[c.i].parent === RIG_PARTS[b.i].id),
+  );
   const outsideSleeveLine = (mx: number, my: number) =>
     pastSleeveLine(mx, my) && (!!rule.sleeves || !onSashBow(mx, my));
   const inSleeveL = (mx: number, my: number) =>
@@ -317,11 +333,20 @@ export function rigLabelMap(
     }
     let best = head;
     let bestD = Infinity;
-    for (const b of bones) {
+    for (let n = 0; n < bones.length; n++) {
+      const b = bones[n];
       const t0 = ((mx - b.ax) * b.dx + (my - b.ay) * b.dy) / b.len2;
       if (b.fromJoint && t0 < 0) continue;
       if (mx > b.xMax || mx < b.xMin) continue;
       if (b.round && Math.hypot(mx - b.jx, my - b.jy) < b.round) continue;
+      const c = next[n];
+      if (
+        c &&
+        (mx - c.ax) * c.dx + (my - c.ay) * c.dy > 0 &&
+        Math.hypot(mx - c.jx, my - c.jy) >= c.round
+      ) {
+        continue;
+      }
       if (rule.sleeveClamp && my > SLEEVE_LINE_Y) {
         const outside = outsideSleeveLine(mx, my);
         if (arms.has(b.i) ? !outside : outside && rule.sleeves) continue;
