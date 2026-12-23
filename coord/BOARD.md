@@ -72,6 +72,11 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-454 | Lead   | House floor without stripes, soft shadows under things      | Done (#110)  | -            | `lead/T-454-shadows`         |
 | T-455 | Astra  | The pet brush from behind at an angle, bristle tips showing       | Done (#112)  | -            | `astra/T-455-brush-side`     |
 | T-456 | Lead   | Brushing: the brush turns with the pet's shape              | Done (#113)  | T-455        | `lead/T-456-brushing`        |
+| T-460 | Astra  | Three buildings for the meadow: house, gym, pet house       | Ready        | -            | `astra/T-460-buildings` |
+| T-461 | Astra  | Lagrummet: a room that belongs in the same house as Mitt rum | Ready        | T-460        | `astra/T-461-team-room` |
+| T-462 | Astra  | Icons for Garderob, Ansikte, Träna, Tävla, Uppvärmning      | Ready        | -            | `astra/T-462-icons` |
+| T-463 | Lead   | Test scripts in the repo: screens, touch, memory            | In progress  | -            | `lead/T-463-checks` |
+| T-464 | Lead   | Menu with five places, Huset with two rooms, Gymmet with all | In progress  | -            | `lead/T-464-five-places` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -275,6 +280,49 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
   emoji, one title pill, one kind of arrow, one selected frame, the same picture for a thing in
   every place.
 - **Acceptance:** contact sheet of all screens before and after; touch checks and smoke pass.
+
+### T-460 Three buildings for the meadow (Astra)
+
+- **Why:** Stefan, 23 Dec: "Mina hus och klubbstugan har olika vinklar. Mina djur med... Mitt gym behöver ny bild."
+  He has said yes to a menu with five places: **Huset**, **Gymmet**, **Djuren** on the meadow, Mitt lag and
+  Butiken in the bottom row. Picture of today: `coord/img/T-460-places-now.jpg` (first screen: the house turns
+  one way, the clubhouse is seen straight on, the pet house turns the other way, the gym is only a beam).
+- **Goal:** three buildings that look like one village, painted in one go so they match.
+- **Scope:** three pictures, category `places`, 512x512 with alpha, WebP: `place_house`, `place_gym`, `place_pets`.
+  1. **Same camera for all three:** today's pink house (`icon_menu_house`) is the reference: seen slightly from
+     above, the front turned a little to the right, its left side visible. Same light (upper left), same outline
+     softness, same roof tiles, same rounded toy finish, same door height on house and gym.
+  2. `place_house`: today's pink house, a little wider: the team has its own room there, so two doors or a small
+     wing with a pennant is welcome. Heart window stays.
+  3. `place_gym`: a gymnastics hall in the same family (lilac and mint so it differs from the house), wide arched
+     roof, big window or open door where a beam or rings can be glimpsed, a star over the door. No text.
+  4. `place_pets`: a small pet house or stable for several pets, warm wood and mint, paw over the door.
+  5. The lowest visible pixel of each at row 490 of 512, centred, no shadow, no grass (code adds the shadow).
+     It is shown about 230 px wide on a 412 px phone: few, big shapes.
+- **Out:** `MainMenuScene.ts` and `menu.ts`. Lead changes them in T-464 by agreement with this row.
+- **Gate:** Stefan sees the first building before it goes live. Lead shows him.
+- **Acceptance:** all three side by side on `bg` of the menu at 230 px, in the PR; validate:art green.
+
+### T-461 Lagrummet, a room in the same house (Astra)
+
+- **Why:** Klubbstugan becomes the second room in Huset. Today its beams, floor height and light differ from Mitt
+  rum (same picture, second and third screen).
+- **Scope:** one painting, `bg_team_room`, 720x1280, the same way as `bg_house_room`: straight from the front, wall
+  meets floor at row 830 of 1280, the same white skirting board, window style and floor boards. The wall in lilac
+  and mint instead of pink stripes, with something that says team: a string of pennants high up, a calm wave or
+  stars. No furniture, no trophies, no lamps (things are dragged in there).
+- **Technical:** code repeats it three times side by side, every second mirrored, so left and right edge must be
+  plain wall and floor. Rows 0-40 are drawn out upwards on tall phones: plain wall there. Even light on the floor:
+  no diagonal light patches (they turn into stripes when repeated).
+- **Gate:** Stefan sees it with furniture in it before it goes live.
+- **Acceptance:** a 3x mirrored strip next to `bg_house_room` in the PR; validate:art green.
+
+### T-462 Icons for the last bare buttons (Astra)
+
+- **Scope:** category and size as `icon_party`: `icon_wardrobe` (clothes hanger or wardrobe), `icon_face` (hand mirror),
+  `icon_train` (a mat or rings), `icon_compete` (medal ribbon or podium, not the medal used as money),
+  `icon_warmup` (skipping rope or stopwatch), `icon_team_room` (pennant), `icon_my_room` (bed or pillow).
+- **Acceptance:** readable at 40 px on berry and on lavender buttons, shown in the PR; validate:art green.
 
 ### T-455 The pet brush, seen from behind at an angle (Astra)
 
