@@ -60,7 +60,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-433 | Lead   | One look on every screen: light cards, own icons, whole rooms | Done (#92)   | -            | `lead/T-433-one-look`        |
 | T-434 | Lead   | Follow-ups to T-433: wardrobe, lists, pet games, new player (#94-#97) | Done         | -            | `lead/T-434-polish`          |
 | T-438 | Lead   | Clothes in moves, finishing touches on T-431                | Done (#99)   | -            | `lead/T-438-clothes-details` |
-| T-439 | Astra  | Fill the see-through holes in clothes and shoes             | Ready        | -            | `astra/T-439-clothes-holes`  |
+| T-439 | Astra  | Fill the see-through holes in clothes and shoes             | Done (#101)  | -            | `astra/T-439-clothes-holes`  |
+| T-440 | Lead   | Jacket sleeves whole in the tuck, hands in front            | Done (#102)  | -            | `lead/T-440-jacket-tuck`     |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
