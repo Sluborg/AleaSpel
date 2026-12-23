@@ -126,6 +126,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
 
   // Plays a move from data/moves.ts. Resolves when it ends (never for looping moves).
   play(moveId: string): Promise<void> {
+    // The pose was being made ready while the screen closed.
+    if (!this.scene) return Promise.resolve();
     const move = moveById(moveId);
     this.stopMove();
     const gen = ++this.playGen;
