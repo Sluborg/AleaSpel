@@ -153,9 +153,9 @@ const { url, stop } = await serve();
 const browser = await launch();
 let failed = 0;
 // One page per worker, used for state after state: starting the game anew every time takes three
-// times as long. The save goes back to the start between states, and so does the page after a
-// state that broke.
-await inParallel([0, 1, 2, 3], 4, async () => {
+// times as long. A state that broke gets the next one a fresh page.
+const WORKERS = 4;
+await inParallel(Array(WORKERS).fill(0), WORKERS, async () => {
   let game;
   while (jobs.length) {
     const [name, scene, data, script] = jobs.shift();
@@ -194,7 +194,7 @@ await inParallel([0, 1, 2, 3], 4, async () => {
     }
     if (problems.length) failed++;
     for (const p of problems) console.log(`FAIL ${name}: ${p}`);
-    if (problems.length || script) {
+    if (problems.length) {
       await game.context.close();
       game = undefined;
     }

@@ -2,11 +2,11 @@
 // They need Playwright with Chromium, which is not in package.json: it is installed on the machine.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 export const SIZES = { big: { width: 412, height: 915 }, small: { width: 360, height: 640 } };
-const PORT = 4280;
 
 // A team that has played for a while, saved by an older version (15) so the migration runs too.
 export function oldSave() {
@@ -78,11 +78,20 @@ export function arg(name, fallback) {
   return i < 0 ? fallback : process.argv[i + 1];
 }
 
+// Several checks can run at the same time, each with its own server.
+const freePort = () =>
+  new Promise((done) => {
+    const probe = createServer().listen(0, () => {
+      const { port } = probe.address();
+      probe.close(() => done(port));
+    });
+  });
+
 // The game to check: --url (the live site, or a server that is already up), else dist/ served here.
 export async function serve() {
   const url = arg('url');
   if (url) return { url, stop: () => {} };
-  const port = Number(arg('port', PORT));
+  const port = await freePort();
   const vite = createRequire(import.meta.url).resolve('vite/package.json');
   const child = spawn(
     process.execPath,
@@ -95,9 +104,10 @@ export async function serve() {
     ],
     { stdio: 'ignore' },
   );
+  process.on('exit', () => child.kill());
+  for (const sign of ['SIGINT', 'SIGTERM']) process.on(sign, () => process.exit(1));
   const at = `http://localhost:${port}/`;
   for (let i = 0; i < 50; i++) {
-    if (child.exitCode !== null) throw new Error(`Port ${port} is taken: pass --port or --url`);
     if (
       await fetch(at).then(
         (r) => r.ok,
