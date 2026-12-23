@@ -46,7 +46,7 @@ export class TeamCompetitionScene extends BaseScene {
   create(data: { fresh?: boolean; result?: TeamResult }): void {
     if (!backdrop(this, 'bg_gym_hall')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Tävlingsdag');
-    this.addBackButton('MinigameHub');
+    this.addBackButton('Gym');
 
     let day = this.registry.get(REGISTRY_KEY) as TeamDay | undefined;
     if (data.fresh || !day) day = { results: [], finished: false };
@@ -202,7 +202,7 @@ export class TeamCompetitionScene extends BaseScene {
       GAME_WIDTH / 2,
       860,
       `+${reward} 🏅 till laget\n` +
-        (place < 3 ? 'Ny pokal i Prisskåpet i Klubbstugan!' : `Ni har ${save.medals} 🏅`),
+        (place < 3 ? 'Ny pokal i Prisskåpet i Lagrummet!' : `Ni har ${save.medals} 🏅`),
       { size: 32, pill: true, maxWidth: GAME_WIDTH - 60 },
     );
 
@@ -215,7 +215,7 @@ export class TeamCompetitionScene extends BaseScene {
       () => this.scene.restart({ fresh: true }),
       opts,
     );
-    createButton(this, GAME_WIDTH / 2 + 155, 1170, 'Klar', () => this.scene.start('MinigameHub'), {
+    createButton(this, GAME_WIDTH / 2 + 155, 1170, 'Klar', () => this.scene.start('Gym'), {
       ...opts,
       tone: 'light',
     });

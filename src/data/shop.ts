@@ -196,7 +196,7 @@ export interface Whereabouts {
   scene: string;
 }
 export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
-  if (item.kind === 'gym') return { place: 'Mitt gym', text: 'Den står i Mitt gym.', scene: 'Gym' };
+  if (item.kind === 'gym') return { place: 'Gymmet', text: 'Den står i Gymmet.', scene: 'Gym' };
   if (item.kind === 'clothes')
     return {
       place: 'Garderob',
@@ -206,8 +206,8 @@ export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
   const room = FURNITURE.find((f) => f.id === item.id)?.room ?? 'house';
   const [place, scene] = {
     garden: ['Trädgården', 'Garden'],
-    clubhouse: ['Klubbstugan', 'Clubhouse'],
-    house: ['Mina hus', 'Home'],
+    clubhouse: ['Lagrummet', 'Clubhouse'],
+    house: ['Mitt rum', 'Home'],
   }[room];
   return { place, scene, text: `Den ligger i Lådan i ${place}.` };
 }

@@ -14,6 +14,7 @@ export interface PanelOptions {
   // false: no ✕, and neither a tap outside nor the phone's back button closes it (a game's start
   // and result cards, which have their own buttons).
   closable?: boolean;
+  outside?: boolean; // false: only ✕ and the back button close it, not a tap beside it
   shade?: boolean; // false: the scene behind stays bright and usable (the house builder)
   animate?: boolean;
   onClose?: () => void; // she closed it herself (✕, a tap outside, the phone's back button)
@@ -42,7 +43,14 @@ export function dismissTopPanel(scene: Phaser.Scene): boolean {
 // The one pop-up of the game: a light card with its title on top and a round ✕ in the upper right
 // corner. Tapping outside it closes it too. `title` may be empty (the house builder).
 export function openPanel(scene: Phaser.Scene, title: string, options: PanelOptions = {}): Panel {
-  const { top = 150, bottom = 1210, closable = true, shade = true, animate = true } = options;
+  const {
+    top = 150,
+    bottom = 1210,
+    closable = true,
+    outside = true,
+    shade = true,
+    animate = true,
+  } = options;
   const root = scene.add.container(0, 0).setDepth(PANEL_DEPTH);
   const w = GAME_WIDTH - 2 * LEFT;
   const stack = open.get(scene) ?? [];
@@ -68,7 +76,7 @@ export function openPanel(scene: Phaser.Scene, title: string, options: PanelOpti
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.55)
       .setOrigin(0)
       .setInteractive();
-    if (closable) onTap(dim, panel.dismiss);
+    if (closable && outside) onTap(dim, panel.dismiss);
     panel.add(dim);
   }
   // Taps on the card itself never reach what is behind it.

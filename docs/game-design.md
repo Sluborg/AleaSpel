@@ -18,15 +18,14 @@ Inputs: `research/interview-alea-2026-09-30.md`, `research/avatar-world.md`,
 
 ## 2. World map (screens)
 
-| Order | Scene (code) | Swedish name | Purpose                                                |
-| ----- | ------------ | ------------ | ------------------------------------------------------ |
-| 10    | MainMenu     | Start        | Entry, version, (later) a street/map view              |
-| 20    | AvatarEditor | Mitt lag     | Team roster plus the gymnast editor                    |
-| 30    | Home         | Mina hus     | Houses: interior rooms, exterior, garden               |
-| 40    | Gym          | Mitt gym     | Build the gym, tap equipment to practice               |
-| 50    | MinigameHub  | Tävlingar    | All minigames, personal bests, competition day         |
-| 60    | Pets         | Lagets djur  | Pet roster plus the pet editor, pet care and pet games |
-| 70    | Collection   | Samlarboken  | Stickers, medals, found secrets (later)                |
+| Order | Scene (code)    | Swedish name | Purpose                                                |
+| ----- | --------------- | ------------ | ------------------------------------------------------ |
+| 10    | MainMenu        | Start        | Entry, version, (later) a street/map view              |
+| 20    | AvatarEditor    | Mitt lag     | Team roster plus the gymnast editor                    |
+| 30    | Home, Clubhouse | Huset        | Two rooms with tabs: Mitt rum and Lagrummet            |
+| 40    | Gym             | Gymmet       | All gymnastics: tap an apparatus, Träna or Tävla       |
+| 60    | Pets            | Djuren       | Pet roster plus the pet editor, pet care and pet games |
+| 70    | Collection      | Samlarboken  | Stickers, medals, found secrets (later)                |
 
 Shared UI: a **bench bar** at the bottom of Home and Gym holding all gymnasts and pets. Drag one
 out to place it in the scene, drag it back to put it away (Toca Boca's character bar pattern).
@@ -34,7 +33,7 @@ out to place it in the scene, drag it back to put it away (Toca Boca's character
 ## 3. Gymnastics team (Mitt lag)
 
 - A list of gymnasts (built: up to 8, "+ Ny gymnast" in Mitt lag, browse with arrows; the shown
-  gymnast is the active one, `SaveData.activeGymnastId` v7, used in Tävlingar).
+  gymnast is the active one, `SaveData.activeGymnastId` v7, used in Gymmet).
 - Each gymnast: name, look, personal bests per move, unlocked moves.
 - **Gymnast editor** with icon tabs: Kropp, Ansikte, Hår, Dräkt (leotard), Tillbehör, Skor.
   - Each tab is a row of swatches; tap to apply. Colour dots under the selected part.
@@ -46,20 +45,20 @@ out to place it in the scene, drag it back to put it away (Toca Boca's character
   (`src/data/occasions.ts`). Face and hair are shared; clothes, shoes, make-up and accessories
   are one look per occasion (`Gymnast.looks`, save v11, the old outfit became Vardag). Chips in
   Garderob pick which look is dressed; a new look starts as a copy of Vardag. Scenes choose the
-  look: Klubbstugan, Mitt lag and Mina hus = Vardag, everything in the gym = Träning, Fest is for
+  look: Lagrummet, Mitt lag and Mitt rum = Vardag, everything in the gym = Träning, Fest is for
   events. Tävling and Chill are put aside (Stefan 2026-12-23, too many to choose from); what was
   saved in them stays in the save.
 - **Garderob** (Stefan 2026-12-23): the kinds of clothes down the left side, the things to the right,
   her above. Före is a small picture of how she looked when it opened; a tap shows both beside each
   other. Every piece has its own first colour (`src/data/colours.ts`), never plain white.
 
-## 4. Houses (Mina hus)
+## 4. Huset
 
 Decided with Alea (2026-09-30):
 
-- **Klubbstugan** (the club house) belongs to the team and is built together with the gym. The
+- **Lagrummet** (was Klubbstugan) is the team's room, next door to Mitt rum (tabs on top). The
   team's pets live there. Built: `scenes/ClubhouseScene.ts` on the shared `RoomScene` base
-  (drag-and-drop, tap, depth, saved positions, also used by Mina hus and Mitt gym): club
+  (drag-and-drop, tap, depth, saved positions, also used by Mitt rum and Gymmet): club
   furniture rows (`room: 'clubhouse'` in `data/furniture.ts`, two of them for sale), the pets
   sit in the room (drag them, tap to care), the active gymnast stands there (tap for Mitt lag),
   and a door leads to the gym. Positions in `SaveData.clubhouse` (v9).
@@ -67,7 +66,7 @@ Decided with Alea (2026-09-30):
   the room into a party (lights down, disco spots, confetti); the gymnast switches to her Fest look
   and dances, the pets hop. Tap Fest again to stop.
 - **Each gymnast has her own house.** A new gymnast gets a house.
-- **Rooms, built (Stefan's feedback 2026-09-30):** every room (Mina hus, Klubbstugan, Mitt gym)
+- **Rooms, built (Stefan's feedback 2026-09-30):** every room (Mitt rum, Lagrummet, Gymmet)
   is about two screens wide; drag the floor to look around, dragging an item to the screen edge
   scrolls along (‹ › arrows show there is more). Depth follows where things stand (lower on
   screen = in front); flat things (rug, mat, pet bed, wall items: `flat: true`) are always
@@ -78,7 +77,7 @@ Decided with Alea (2026-09-30):
   of pieces (`SaveData.furniture`, v12): several of a kind, each placed or stored. The 📦
   Lådan button lists stored pieces of that room; tap one to put it in the middle of the view.
   Furniture is sized to the painted room (T-406, Stefan: the window was huge next to the bed):
-  in Mina hus a bed is nearly as wide as the window, in Klubbstugan pieces match the gymnast and
+  in Mitt rum a bed is nearly as wide as the window, in Lagrummet pieces match the gymnast and
   the gym door is clearly taller than her. Taps and the selection outline use the visible part of
   the art, and a piece can stand right down to the edge of the screen.
   Rooms are drawn at 0.64 of their size (`Lens` in `RoomScene.ts`, T-450, Stefan: too zoomed in),
@@ -88,7 +87,7 @@ Decided with Alea (2026-09-30):
   `reaction`, the piece wobbles and a few small pictures float up (hearts, stars, apples...).
 
 - **Trädgården (built, closed for now, Stefan 2026-12-23):** nothing leads there and its things are
-  not in Butiken or Daglig present (`CLOSED_ROOMS` in `src/data/furniture.ts`). The house from outside, reached with 🌳 Ute in Mina hus
+  not in Butiken or Daglig present (`CLOSED_ROOMS` in `src/data/furniture.ts`). The house from outside, reached with 🌳 Ute in Mitt rum
   (the door leads back in). The house is put together from one part per slot: Vägg, Tak, Dörr,
   Fönster (`src/data/exterior.ts`: art rows times `HOUSE_HUES` colour shifts). 🎨 Bygg opens the
   part picker. The choice is saved as one piece per slot in `SaveData.furniture` (no schema
@@ -108,14 +107,14 @@ Decided with Alea (2026-09-30):
 - **Snap slots**: beds, chairs, sofas and equipment have slots; a gymnast or pet dropped near a slot
   snaps to it (sit, lie, stand on beam).
 
-## 5. Gym (Mitt gym)
+## 5. Gymmet
 
 - Built: `scenes/GymScene.ts`, rows in `data/gymEquipment.ts` (trampoline, beam, bars, vault,
   mat). Drag to move (positions in `SaveData.gym.equipment`, v8), tap to practise the apparatus'
   minigame in practice mode: same game, no medals, records untouched, "Bra tränat!".
 - **Rekordtavla**: a board showing each gymnast's personal best per apparatus.
 
-## 6. Minigames (Tävlingar)
+## 6. Minigames
 
 Core mechanic: **finger patterns**. Each move is a data row with a gesture template; the player
 draws the gesture during a routine and is scored on shape match and timing.
@@ -154,7 +153,8 @@ they were drawn (percent shown, stars by accuracy bands per difficulty).
     swing, a release move or a giant; the last round is a dismount onto the mat.
   - **Hopp**: run-up, springboard, flight over the table; draw during the run and flight; stuck
     landing on 2+ stars, a stumble otherwise.
-  - Tävlingar hub lists all four games with the active gymnast's records, then the
+  - In Gymmet a tap on an apparatus shows the active gymnast's level and record, Tävla, Träna and
+    (trampoline) Stjärnhopp; Uppvärmning lists the quick games. Then the
     **Uppvärmning** quick games (built after Stefan's feedback 2026-09-30) on
     `scenes/minigames/QuickGameScene.ts` (intro, 5 rounds of 0-3 stars, medals, record):
     Sifferhopp and Bokstavsjakt (`OrderGameScene`, tap 1, 2, 3 … or A, B, C … in order, Å Ä Ö
@@ -185,13 +185,13 @@ they were drawn (percent shown, stars by accuracy bands per difficulty).
   per routine). The total meets three rival clubs (`src/data/competition.ts`, random share of the
   same maximum), placement gives 12/8/5/2 medals. Wins and podiums are saved (`team`).
   Every top-three place adds a cup (gold, silver, bronze) to `team.trophies` (save v14); the
-  Prisskåp in Klubbstugan shows the count and, when tapped, "🏆 Visa pokaler" opens the shelf.
+  Prisskåp in Lagrummet shows the count and, when tapped, "🏆 Visa pokaler" opens the shelf.
   Later: pets as mascots.
 
 ## 7. Pets (Mina djur)
 
 Requested by the parent; Alea (2026-09-30): she wants to play with the pets and take care of
-them, and **the pets belong to the team**, not to single gymnasts. They live in Klubbstugan.
+them, and **the pets belong to the team**, not to single gymnasts. They live in Lagrummet.
 
 Built:
 
@@ -227,18 +227,18 @@ Built:
 
 Alea's wish: nicer furniture and clothes are bought with prizes from winning competitions.
 
-- **Medaljer** (currency): won in Tävlingar (more for more stars) and in pet shows.
+- **Medaljer** (currency): won in Gymmet (more for more stars) and in pet shows.
 - **Butiken**: nicer furniture, clothes, pet accessories. Every item row gets an optional `price`;
   no price = free from the start. Bought items are kept forever. Furniture can be bought again
   and again (goes to Lådan, tiles show ×N); clothes once. A tap on a tile opens the thing big
   (clothes on the active gymnast) with Köp; afterwards Gå dit leads to where it is.
 - Built: **Gym tab** in Butiken: extra apparatus and mats (`price` rows in `data/gymEquipment.ts`),
-  bought once, they appear in Mitt gym. Colour variants reuse the apparatus art with a hue shift
+  bought once, they appear in Gymmet. Colour variants reuse the apparatus art with a hue shift
   (`hue` in the row): Rosa and Lila matta, Mintbom, Minitramp, Guldbock.
 - No real money, no timers, no loot boxes. Prices tuned so a new item comes every few games.
 - Built: **Butiken** (`scenes/ShopScene.ts`, data in `data/shop.ts`): tabs Möbler and Kläder,
   tiles with price, "Köp" when affordable, "Köpt" when owned, "N till" otherwise. Furniture rows
-  with a `price` in `data/furniture.ts` are for sale and appear in Mina hus once bought. Clothes
+  with a `price` in `data/furniture.ts` are for sale and appear in Mitt rum once bought. Clothes
   for sale are manifest ids in `CLOTHES_PRICES`: a wardrobe item without a row is a free starter,
   every row is sold in Butiken (the wardrobe hides it until owned). Rows with `gift: true` are
   also Daglig present surprises (T-403: they used to be gift-only). The Kläder tab has filter

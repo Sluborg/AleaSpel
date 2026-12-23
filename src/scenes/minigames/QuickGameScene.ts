@@ -30,7 +30,7 @@ export abstract class QuickGameScene extends BaseScene {
   protected layer!: Phaser.GameObjects.Container;
   private total = 0;
   private practice = false;
-  private returnTo = 'MinigameHub';
+  private returnTo = 'Gym';
   private progress!: IconText;
   private score!: IconText;
   private view!: GymnastView;
@@ -50,7 +50,7 @@ export abstract class QuickGameScene extends BaseScene {
     const gymnasts = SaveService.get().gymnasts;
     this.gymnast = gymnasts.find((g) => g.id === data.gymnastId) ?? SaveService.activeGymnast();
     this.practice = data.practice ?? false;
-    this.returnTo = data.returnTo ?? 'MinigameHub';
+    this.returnTo = data.returnTo ?? 'Gym';
     this.level = levelOf(this.gymnast, this.def.id);
     this.roundNo = 0;
     this.total = 0;
@@ -133,7 +133,7 @@ export abstract class QuickGameScene extends BaseScene {
       max,
       reward: this.practice ? 'Bra tränat!' : earned ? `+${earned} 🏅` : 'Snart går det!',
       status: this.practice
-        ? 'Medaljer vinner du i Tävlingar'
+        ? 'Välj Tävla för att vinna 🏅'
         : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
       note: this.practice ? '' : 'Fler ⭐ ger fler 🏅!',
       again: () =>

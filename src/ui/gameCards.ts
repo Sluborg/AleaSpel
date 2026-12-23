@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH } from '../config';
+import type { CanGoBack } from '../services/Back';
 import { artImage } from './art';
 import { createButton, paint } from './Button';
 import { confetti } from './effects';
@@ -18,10 +19,17 @@ export function introCard(
   scene: Phaser.Scene,
   card: { title: string; how: string; note?: string; status: string; go: () => void },
 ): void {
-  const panel = openPanel(scene, '', { top: 300, bottom: 940, closable: false });
+  // ✕ (or the phone's back button) leaves the game: she may have picked the wrong one.
+  const panel = openPanel(scene, '', {
+    top: 300,
+    bottom: 940,
+    outside: false,
+    onClose: () => (scene as Phaser.Scene & Partial<CanGoBack>).goBack?.(),
+  });
   const fit = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, (GAME_WIDTH - 120) / t.width));
+  const titled = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, 380 / t.width));
   panel.add(
-    fit(panelText(scene, MID, 385, card.title, 58)),
+    titled(panelText(scene, MID, 385, card.title, 54)),
     fit(panelText(scene, MID, 540, card.how, 32).setLineSpacing(10).setWordWrapWidth(620)),
     fit(panelText(scene, MID, 668, card.note ?? '', 28, theme.berry)),
     line(scene, 726, card.status, 32, SOFT),

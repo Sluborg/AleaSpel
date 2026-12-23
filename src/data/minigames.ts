@@ -77,6 +77,7 @@ export interface MinigameDef {
   rounds: number;
   available: boolean; // false = "Kommer snart"
   kind?: 'apparatus' | 'warmup'; // warmup games are quick brain games, not in Tävlingsdag
+  bonus?: { name: string; scene: string }; // another game on the same apparatus
   intro?: string; // warmup: how to play, shown before the first round
   variant?: string; // warmup: which challenge the OrderGame scene runs (numbers, letters, pairs)
   // apparatus: what a round can be, picked at random each round ('pattern' = draw the move).
@@ -91,6 +92,7 @@ export const MINIGAMES: MinigameDef[] = [
     name: 'Studsmatta',
     icon: '🤸',
     scene: 'Trampoline',
+    bonus: { name: 'Stjärnhopp', scene: 'Sky' },
     mix: ['pattern', 'pattern', 'pattern', 'timing', 'colors'],
     moves: [
       'straight_jump',
@@ -230,7 +232,8 @@ export const MINIGAMES: MinigameDef[] = [
   },
 ];
 
-// Apparatus games (the gymnastics events), for Tävlingsdag and Mitt gym.
+// Quick games (Uppvärmning) and the gymnastics events (Tävlingsdag, the apparatus in Gymmet).
+export const WARMUP_GAMES = MINIGAMES.filter((g) => g.kind === 'warmup');
 export const APPARATUS_GAMES = MINIGAMES.filter((g) => (g.kind ?? 'apparatus') === 'apparatus');
 
 // Medals per star earned in a round.
@@ -253,7 +256,7 @@ export const PAIR_ART = [
   'icon_heart',
   'icon_menu_gift',
   'icon_menu_pets',
-  'icon_menu_house',
+  'icon_my_room',
   'icon_garden',
   'icon_pet_mouse',
   'icon_pet_ball',

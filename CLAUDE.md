@@ -34,15 +34,16 @@ src/
   main.ts            Phaser game config, SW registration, zoom/scroll blocking
   config.ts          design resolution, colors, MIN_TOUCH
   scenes/            Boot, Preload, MainMenu, AvatarEditor (Mitt lag), Wardrobe (Garderob),
-                     Pets (Lagets djur, games in scenes/pets/), RoomScene base for Home,
+                     Pets (Djuren, games in scenes/pets/), RoomScene base for Home (Huset, Mitt rum),
                      Garden (Trädgården, house exterior builder; closed for now),
-                     Clubhouse (Klubbstugan) and Gym (Mitt gym, practice),
-                     MinigameHub (Tävlingar), TeamCompetition (Tävlingsdag), Gift (Fredagspaket),
+                     Clubhouse (Huset, Lagrummet; tabs in ui/roomTabs.ts) and Gym (Gymmet: every
+                     apparatus, Uppvärmning, the way to Tävlingsdag),
+                     TeamCompetition (Tävlingsdag), Gift (Fredagspaket),
                      minigames/ (PatternGameScene base: Trampoline, Beam, Bars, Vault;
                      QuickGameScene base: OrderGame, TimingGame, ColorMemory; challenges.ts
                      shared by both), Shop (Butiken)
                      BaseScene (title, back button), PlaceholderScene (empty scenes)
-  data/              game content as data (menu, furniture, wardrobe, pets, pet games/foods,
+  data/              game content as data (menu (the five places), furniture, wardrobe, pets, pet games/foods,
                      minigames: shapes, moves, games; competition rivals; gym equipment; shop;
                      clothing occasions; colours (palette, first colour per garment); music (tunes as notes), sounds (effects))
   services/          SaveService, PetCare, Gesture (finger-pattern recognizer), Difficulty (levels),
@@ -104,6 +105,10 @@ research/              interviews with Alea, reference-game research
   in `main.ts`).
 - Main menu shows the release name (A-Z per deploy, from the workflow run number, `__APP_NAME__`)
   and the version: `package.json` version + short commit hash, `__APP_VERSION__`.
+- Browser checks (need Playwright on the machine, not in CI): `npm run check:screens` (every screen and
+  state, `--size small`, `--save new`), `check:touch` (the control rules), `check:memory` (200 MB limit,
+  also `-- --url <live site>`). Run them on a fresh `npm run build` before a release. A new scene or
+  pop-up gets a row in `scripts/check/screens.mjs`.
 - UI text in Swedish (the player is Swedish). Code, comments and docs in English.
 
 ## Deploy flow

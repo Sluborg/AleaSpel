@@ -1,18 +1,35 @@
-import { FONT } from '../config';
+import { FONT, GAME_WIDTH } from '../config';
 import { GYM_EQUIPMENT, equipmentArtId, type EquipmentDef } from '../data/gymEquipment';
-import { MINIGAMES } from '../data/minigames';
+import { MINIGAMES, WARMUP_GAMES, type MinigameDef } from '../data/minigames';
+import { levelOf } from '../services/Difficulty';
 import { SaveService, type Position } from '../services/SaveService';
-import { applyHue, artHeight, hasArt, roomPainting, visibleBottom } from '../ui/art';
+import {
+  applyHue,
+  artHeight,
+  artImage,
+  hasArt,
+  iconOrEmoji,
+  roomPainting,
+  visibleBottom,
+} from '../ui/art';
+import { createButton } from '../ui/Button';
 import { iconText } from '../ui/IconText';
-import { ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
+import { openPanel, tileShape } from '../ui/Panel';
+import { pin } from '../ui/pin';
+import { ROW_2 } from '../ui/roomTabs';
+import { onTap } from '../ui/tap';
+import theme from '../ui/theme.json';
+import { biggerThings, ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
 
 const HALL = { left: 20, top: 90, right: ROOM_WORLD_W - 20 };
 const FLOOR_Y = 710; // where the painted floor starts
+const { wall: WALL, things: THINGS } = biggerThings(1.25, FLOOR_Y);
 
-// Mitt gym: the team's training hall. Drag the apparatus around; tap one to practise its
-// minigame (no medals, records untouched).
+// Gymmet: everything gymnastics. Drag the apparatus around; tap one to choose Träna (no medals,
+// records untouched) or Tävla. Tävlingsdag and the Uppvärmning games are the buttons on top.
 export class GymScene extends RoomScene {
-  protected readonly title = 'Mitt gym';
+  protected readonly title = 'Gymmet';
+  protected readonly lens = THINGS;
 
   constructor() {
     super('Gym');
@@ -23,7 +40,7 @@ export class GymScene extends RoomScene {
   }
 
   protected drawRoom(): void {
-    if (roomPainting(this, 'bg_gym_hall', FLOOR_Y, this.lens)) return;
+    if (roomPainting(this, 'bg_gym_hall', FLOOR_Y, WALL)) return;
     this.plainRoom(FLOOR_Y, 0xe8d3b6, 0x6fa8dc);
   }
 
@@ -40,7 +57,7 @@ export class GymScene extends RoomScene {
         x: pos.x,
         y: pos.y,
         build: () => this.equipmentShape(def),
-        onTap: def.minigame ? () => this.practise(def.minigame) : undefined,
+        onTap: def.minigame ? () => this.openGame(def) : undefined,
         flat: def.flat,
         ground: FLOOR_Y + 10,
         foot: key
@@ -57,13 +74,124 @@ export class GymScene extends RoomScene {
     });
   }
 
-  private practise(minigameId: string): void {
-    const game = MINIGAMES.find((g) => g.id === minigameId);
-    if (!game?.available) return;
+  protected afterBuild(): void {
+    pin(this.addMedals()).setDepth(39000);
+    const button = (x: number, label: string, icon: string, run: () => void) =>
+      pin(createButton(this, x, ROW_2, label, run, { width: 334, icon, tone: 'light' })).setDepth(
+        39000,
+      );
+    button(187, 'Tävlingsdag', 'trophy_gold', () =>
+      this.scene.start('TeamCompetition', { fresh: true }),
+    );
+    button(533, 'Uppvärmning', 'icon_warmup', () => this.openWarmups());
+  }
+
+  private play(game: MinigameDef, practice: boolean): void {
     this.scene.start(game.scene, {
       gymnastId: SaveService.activeGymnast().id,
-      practice: true,
+      gameId: game.id,
+      practice,
       returnTo: 'Gym',
+    });
+  }
+
+  private status(game: MinigameDef): string {
+    const gymnast = SaveService.activeGymnast();
+    const best = gymnast.bests[game.id];
+    return `Nivå ${levelOf(gymnast, game.id)}   ·   ${best ? `Rekord ${best} ⭐` : 'Inget rekord än'}`;
+  }
+
+  // What to do on an apparatus: two or three big choices with a line that says what they mean.
+  private openGame(def: EquipmentDef): void {
+    const game = MINIGAMES.find((g) => g.id === def.minigame);
+    if (!game?.available) return;
+    const { bonus } = game;
+    const choices = [
+      {
+        label: 'Tävla',
+        icon: 'icon_compete',
+        text: 'Vinn 🏅 och slå rekord',
+        tone: 'main' as const,
+        run: () => this.play(game, false),
+      },
+      {
+        label: 'Träna',
+        icon: 'icon_train',
+        text: 'Öva så mycket du vill',
+        tone: 'light' as const,
+        run: () => this.play(game, true),
+      },
+      ...(bonus
+        ? [
+            {
+              label: bonus.name,
+              icon: 'icon_star',
+              text: 'Fånga stjärnor i luften',
+              tone: 'light' as const,
+              run: () => this.visit(bonus.scene),
+            },
+          ]
+        : []),
+    ];
+    const top = 230;
+    const first = top + 510;
+    const panel = openPanel(this, def.name, { top, bottom: first + choices.length * 176 - 44 });
+    const key = this.artKey(def);
+    if (key) panel.add(applyHue(artImage(this, GAME_WIDTH / 2, top + 260, key, 330, 230), def.hue));
+    panel.add(
+      iconText(
+        this,
+        GAME_WIDTH / 2,
+        top + 415,
+        `${SaveService.activeGymnast().name}   ·   ${this.status(game)}`,
+        {
+          size: 30,
+          color: theme.secondaryKey,
+          maxWidth: 600,
+        },
+      ),
+    );
+    choices.forEach((c, i) => {
+      const y = first + i * 176;
+      panel.add(
+        createButton(this, GAME_WIDTH / 2, y, c.label, c.run, {
+          width: 440,
+          icon: c.icon,
+          tone: c.tone,
+        }),
+        iconText(this, GAME_WIDTH / 2, y + 78, c.text, { size: 27, maxWidth: 600 }),
+      );
+    });
+  }
+
+  // The quick games, one row each with her record.
+  private openWarmups(): void {
+    const top = 200;
+    const rowH = 134;
+    const first = top + 215;
+    const panel = openPanel(this, 'Uppvärmning', {
+      top,
+      bottom: first + WARMUP_GAMES.length * rowH - 30,
+    });
+    WARMUP_GAMES.forEach((game, i) => {
+      const y = first + i * rowH;
+      const w = GAME_WIDTH - 110;
+      const hit = this.add
+        .zone(GAME_WIDTH / 2, y, w, rowH - 14)
+        .setInteractive({ useHandCursor: true });
+      onTap(hit, () => this.play(game, false));
+      panel.add(
+        tileShape(this, GAME_WIDTH / 2, y, w, rowH - 14, { shadow: true }),
+        hit,
+        iconOrEmoji(this, 122, y, `icon_game_${game.id}`, game.icon, 88),
+        iconText(this, 186, y - 22, game.name, { size: 34, originX: 0, maxWidth: 440 }),
+        iconText(this, 186, y + 26, this.status(game), {
+          size: 26,
+          originX: 0,
+          color: theme.secondaryKey,
+          maxWidth: 440,
+        }),
+      );
     });
   }
 
@@ -81,9 +209,11 @@ export class GymScene extends RoomScene {
       applyHue(img, def.hue);
       const children: Phaser.GameObjects.GameObject[] = [img];
       if (def.minigame) {
-        // A small "Träna" pill just under the apparatus' visible bottom.
+        // Its name on a small sign just under the apparatus' visible bottom.
         const bottom = img.y + (visibleBottom(this, key) - 0.5) * img.displayHeight;
-        children.push(...this.practicePill(bottom + 6));
+        children.push(
+          iconText(this, 0, bottom + 30, def.name, { size: 24 / this.lens.scale, pill: true }),
+        );
       }
       return children;
     }
@@ -104,7 +234,7 @@ export class GymScene extends RoomScene {
     if (def.minigame && !low) {
       children.push(
         this.add
-          .text(0, def.height / 2 - 4, 'Träna', {
+          .text(0, def.height / 2 - 4, 'Välj', {
             fontFamily: FONT,
             fontSize: '22px',
             color: '#ffffff',
@@ -113,9 +243,5 @@ export class GymScene extends RoomScene {
       );
     }
     return children;
-  }
-
-  private practicePill(top: number): Phaser.GameObjects.GameObject[] {
-    return [iconText(this, 0, top + 24, 'Träna', { size: 24 / this.lens.scale, pill: true })];
   }
 }

@@ -1,13 +1,13 @@
 import type Phaser from 'phaser';
 import theme from '../ui/theme.json';
 import { FONT } from '../config';
-import { MENU_ENTRIES } from '../data/menu';
+import { MEADOW_PLACES, MENU_ROW, type MenuPlace } from '../data/menu';
 import { startPrefetch } from '../services/AssetStream';
 import { waitingGifts } from '../services/Gifts';
 import { EVENTS, isEventActive } from '../data/events';
 import { localDate, SaveService } from '../services/SaveService';
 import { GymnastView } from '../ui/GymnastView';
-import { artImage, medalLabel } from '../ui/art';
+import { artImage, groundShadow, medalLabel } from '../ui/art';
 import { meadow } from '../ui/meadow';
 import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
@@ -71,7 +71,6 @@ export class MainMenuScene extends BaseScene {
       z.on('pointerout', () => picture.setScale(scale));
       z.on('pointerup', () => picture.setScale(scale));
     };
-    art(188, 965, 'garden_pond', 260, 173);
     const logo = art(360, 108, 'logo_aleaspel', 364, 185).setInteractive();
     let hold: Phaser.Time.TimerEvent | undefined;
     logo.on('pointerdown', () => {
@@ -103,46 +102,23 @@ export class MainMenuScene extends BaseScene {
       });
     }
     go(86, 87, 148, 138, 'Gift', gift);
-    const place = (key: string, x: number, y: number, w: number, id?: string) => {
-      const entry = MENU_ENTRIES.find((a) => a.scene === key);
-      // Anchor each cut-out at its visible footprint, ignoring transparent padding.
-      const ground = y - 46;
-      const shadow = (cx: number, cy: number, width: number, height: number) => {
-        for (let i = 0; i < 8; i++) {
-          const scale = 1.15 - i * 0.1;
-          this.add.ellipse(cx, cy, width * scale, height * scale, 0x384f42, 0.04);
-        }
-      };
-      const beam = key === 'Gym';
-      const trampoline = key === 'Sky';
-      if (beam) {
-        shadow(x - 69, ground - 4, 87, 30);
-        shadow(x + 73, ground - 29, 87, 30);
-      } else {
-        shadow(x, ground - (trampoline ? 12 : 7), w, trampoline ? 58 : 46);
+    const place = ({ scene, label: name, art: id, x, y, width }: MenuPlace) => {
+      const ground = y - 42;
+      for (let i = 0; i < 8; i++) {
+        const scale = 1.1 - i * 0.1;
+        this.add.ellipse(x, ground - 10, width * 0.94 * scale, 58 * scale, 0x384f42, 0.04);
       }
-      const piece = art(x, ground, id ?? entry!.art, w, 212);
-      // Lower edge of the feet in each square source image.
-      const baseline = beam
-        ? 405 / 512
-        : trampoline
-          ? 445 / 512
-          : key === 'Pets'
-            ? 483 / 512
-            : 246 / 256;
-      piece.setOrigin(0.5, baseline);
-      if (key === 'Pets') art(x + 71, ground - 32, 'icon_menu_pets', 86);
-      const name = entry?.label ?? 'Stjärnhopp';
-      pill(x, y, Math.max(166, name.length * 17 + 38), 58);
-      label(x, y, name, 28);
-      go(x, y - 88, 255, 241, key, piece);
+      // Every building stands on row 490 of its 512 px picture.
+      const piece = art(x, ground, id, width).setOrigin(0.5, 490 / 512);
+      pill(x, y, Math.max(166, name.length * 17 + 46), 62);
+      label(x, y, name, 32);
+      go(x, y - width * 0.4, width, width * 0.86 + 20, scene, piece);
     };
-    place('Home', 157, 488, 232);
-    place('Clubhouse', 560, 474, 231);
-    place('Gym', 146, 781, 231, 'equip_beam');
-    place('Pets', 565, 781, 195, 'garden_pethouse');
-    place('Sky', 545, 1044, 225, 'equip_trampoline');
-    const hero = new GymnastView(this, 331, 910, 198, SaveService.activeGymnast());
+    MEADOW_PLACES.forEach(place);
+    const heroAt = { x: 515, y: 935 };
+    const heroH = 230;
+    const underHer = groundShadow(this, heroAt.x, heroAt.y + heroH * 0.47, 96);
+    const hero = new GymnastView(this, heroAt.x, heroAt.y, heroH, SaveService.activeGymnast());
     void hero.play('idle');
     const move = (x: number, y: number) => {
       this.tweens.killTweensOf(hero);
@@ -155,6 +131,7 @@ export class MainMenuScene extends BaseScene {
         ease: 'Sine.inOut',
         onUpdate: (t) => {
           hero.angle = 6 * Math.sin(t.progress * Math.PI * 6);
+          underHer.setPosition(hero.x, hero.y + heroH * 0.47);
         },
         onComplete: () => {
           hero.angle = 0;
@@ -166,14 +143,12 @@ export class MainMenuScene extends BaseScene {
       .setDepth(-1)
       .setInteractive()
       .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, p.worldY - 60));
-    pill(360, 1164, 684, 175);
-    ['AvatarEditor', 'MinigameHub', 'Shop'].forEach((key, i) => {
-      const e = MENU_ENTRIES.find((a) => a.scene === key)!;
-      const x = 142 + 218 * i;
-      const picture = art(x, 1136, e.art, 114, 106);
-      label(x, 1212, e.label, 29);
-      go(x, 1161, 206, 173, key, picture);
-    });
+    pill(360, 1164, 580, 175);
+    for (const { scene, label: name, art: id, x, y, width } of MENU_ROW) {
+      const picture = art(x, y - 76, id, width, 106);
+      label(x, y, name, 29);
+      go(x, y - 51, 256, 173, scene, picture);
+    }
     // Release name + version (CLAUDE.md: always visible on the main menu).
     this.add
       .text(360, 1266, `${__APP_NAME__} · v${__APP_VERSION__}`, {

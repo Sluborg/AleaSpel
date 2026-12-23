@@ -10,7 +10,6 @@ import { GymScene } from './scenes/GymScene';
 import { HomeScene } from './scenes/HomeScene';
 import { SkyScene } from './scenes/SkyScene';
 import { MainMenuScene } from './scenes/MainMenuScene';
-import { MinigameHubScene } from './scenes/MinigameHubScene';
 import { TeamCompetitionScene } from './scenes/TeamCompetitionScene';
 import { ColorMemoryScene } from './scenes/minigames/ColorMemoryScene';
 import { OrderGameScene } from './scenes/minigames/OrderGameScene';
@@ -80,7 +79,6 @@ const game = new Phaser.Game({
     GiftScene,
     ClubhouseScene,
     GymScene,
-    MinigameHubScene,
     TeamCompetitionScene,
     OrderGameScene,
     TimingGameScene,

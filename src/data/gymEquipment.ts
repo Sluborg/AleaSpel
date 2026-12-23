@@ -28,8 +28,8 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     width: 260,
     height: 110,
     color: 0x2b6cb0,
-    defaultX: 250,
-    defaultY: 1000,
+    defaultX: 240,
+    defaultY: 1090,
   },
   {
     id: 'eq_beam',
@@ -39,7 +39,7 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     height: 70,
     color: 0xd9b48c,
     defaultX: 620,
-    defaultY: 840,
+    defaultY: 860,
   },
   {
     id: 'eq_bars',
@@ -48,8 +48,8 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     width: 240,
     height: 200,
     color: 0x7a7a85,
-    defaultX: 200,
-    defaultY: 700,
+    defaultX: 190,
+    defaultY: 790,
   },
   {
     id: 'eq_vault',
@@ -58,8 +58,8 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     width: 200,
     height: 120,
     color: 0x5aa9ff,
-    defaultX: 900,
-    defaultY: 1080,
+    defaultX: 640,
+    defaultY: 1180,
   },
   {
     id: 'eq_mat',
@@ -68,8 +68,8 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     width: 260,
     height: 90,
     color: 0x4f8fd0,
-    defaultX: 560,
-    defaultY: 1240,
+    defaultX: 300,
+    defaultY: 1330,
     flat: true,
   },
   // Butiken (Gym tab): extra apparatus and mats, bought once with medals.

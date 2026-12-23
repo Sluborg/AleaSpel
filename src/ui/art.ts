@@ -97,7 +97,7 @@ function cover(scene: Phaser.Scene, key: string): void {
 // Past the painting's edge: mirrored, so the seam always matches (sky, clouds, floor). Under a
 // ceiling (CEILINGS) a mirror would hang lamps and windows upside down, so there the first rows
 // are drawn out upwards instead: wallpaper stripes and beams simply go on.
-const CEILINGS = new Set(['bg_house_room', 'bg_gym_hall', 'bg_clubhouse_room', 'bg_shop']);
+const CEILINGS = new Set(['bg_house_room', 'bg_gym_hall', 'bg_team_room', 'bg_shop']);
 const CEILING_ROWS = 3;
 function edge(scene: Phaser.Scene, key: string, i: number, side: 'top' | 'bottom'): void {
   const img = scene.add.image(i * GAME_WIDTH, side === 'top' ? 0 : GAME_HEIGHT, key);

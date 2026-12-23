@@ -67,7 +67,7 @@ export abstract class PatternGameScene extends BaseScene {
   private lastPopup?: Phaser.GameObjects.Container;
   private practice = false; // from Mitt gym: no medals, records untouched
   private team = false; // from Tävlingsdag: stars go to the team, medals come from the placement
-  private returnTo = 'MinigameHub';
+  private returnTo = 'Gym';
   protected level = 1; // this gymnast's level in this game (1-5)
   private ending = false; // roundDone already ran for this round
   private lastGot = 0; // this round's result for the gymnast's reaction (0 none, 2 good, 3 perfect)
@@ -94,7 +94,7 @@ export abstract class PatternGameScene extends BaseScene {
     this.gymnast = gymnasts.find((g) => g.id === data.gymnastId) ?? SaveService.activeGymnast();
     this.practice = data.practice ?? false;
     this.team = data.team ?? false;
-    this.returnTo = data.returnTo ?? 'MinigameHub';
+    this.returnTo = data.returnTo ?? 'Gym';
     this.round = 0;
     this.total = 0;
     this.maxTotal = 0;
@@ -484,7 +484,7 @@ export abstract class PatternGameScene extends BaseScene {
             ? `+${earned} 🏅`
             : 'Snart går det!',
       status: this.practice
-        ? 'Medaljer vinner du i Tävlingar'
+        ? 'Välj Tävla för att vinna 🏅'
         : this.team
           ? `${levelLine}   ·   Laget väntar på dig`
           : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,

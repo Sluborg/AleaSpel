@@ -100,7 +100,6 @@ const SCENE_AREA: Record<string, AreaId> = {
   Garden: 'meadow',
   Sky: 'meadow',
   Gym: 'gym',
-  MinigameHub: 'gym',
   TeamCompetition: 'gym',
   Trampoline: 'gym',
   Beam: 'gym',

@@ -261,7 +261,7 @@ export class ShopScene extends BaseScene {
       button('Gå dit', () => this.goTo(item));
     } else if (missing > 0) {
       line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);
-      button('Vinn medaljer', () => this.visit('MinigameHub'));
+      button('Vinn medaljer', () => this.visit('Gym'));
     } else {
       line(`Du har ${save.medals} medaljer.`);
       button(`Köp för ${item.price} ${item.price === 1 ? 'medalj' : 'medaljer'}`, () => {

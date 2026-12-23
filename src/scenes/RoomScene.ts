@@ -66,6 +66,20 @@ export interface Lens {
 }
 export const ROOM_WORLD_W = GAME_WIDTH * 3;
 export const ROOM_SCALE = 0.64;
+export const ROOM_LENS: Lens = { scale: ROOM_SCALE, top: 100, width: ROOM_WORLD_W };
+// Some rooms have things made for a smaller scale (their sizes and spots are in the save and the data
+// rows). They are drawn `bigger` times larger in front of a wall as big as in the other rooms:
+// `things` is their lens, `wall` the painting's. Unit row `floor` lies on row `painted` of the wall.
+export function biggerThings(bigger: number, floor: number, painted = floor) {
+  const wall: Lens = { ...ROOM_LENS, width: ROOM_LENS.width * bigger };
+  const scale = ROOM_LENS.scale * bigger;
+  const things: Lens = {
+    ...ROOM_LENS,
+    scale,
+    top: wall.top + painted * wall.scale - floor * scale,
+  };
+  return { wall, things };
+}
 
 const TAP_DISTANCE = 9; // a drag shorter than this counts as a tap (fingers wobble on phones)
 const EDGE = 42; // dragging an item this close to the screen edge scrolls the room
@@ -85,10 +99,10 @@ const CARD_TOP = 146; // under the title, when the piece stands where the card w
 // into taps and scrolls sideways. A tap picks a thing: it reacts, gets a frame, and a bar at the
 // card says what she can do with it. Klar, or a tap on the floor, lets go of it.
 export abstract class RoomScene extends BaseScene {
-  protected abstract readonly title: string;
+  protected abstract readonly title: string; // empty in Huset: its tabs stand there
   // Set in furniture rooms: pieces of that room come from the save and can be stored.
   protected readonly furnitureRoom?: FurnitureRoom;
-  protected readonly lens: Lens = { scale: ROOM_SCALE, top: 100, width: ROOM_WORLD_W };
+  protected readonly lens: Lens = ROOM_LENS;
   private dragFrom = new Map<string, Position>();
   private dragging?: Phaser.GameObjects.Container;
   private selected?: Phaser.GameObjects.Container;
@@ -154,8 +168,7 @@ export abstract class RoomScene extends BaseScene {
     this.storeButton = undefined;
     this.drawRoom();
     for (const obj of this.children.list) (obj as Phaser.GameObjects.Image).setDepth?.(-100000);
-    if (this.furnitureRoom) this.addTitle(this.title, 329, 370);
-    else this.addTitle(this.title);
+    if (this.title) this.addTitle(this.title, 330, 340);
     this.addBackButton();
     for (const item of [...this.furniturePlaceables(), ...this.placeables()]) this.place(item);
     this.sortByDepth();

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { SaveService, type Position } from '../services/SaveService';
-import { hasArt, roomPainting, visibleBox } from '../ui/art';
+import { roomPainting } from '../ui/art';
 import { createButton, paint } from '../ui/Button';
 import { CONFETTI, confettiBit } from '../ui/effects';
 import { iconText } from '../ui/IconText';
@@ -13,27 +13,28 @@ import type { FurnitureDef } from '../data/furniture';
 import { trophyView } from '../ui/trophy';
 import { openPanel, panelText } from '../ui/Panel';
 import { pin } from '../ui/pin';
-import { onTap } from '../ui/tap';
+import { roomTabs, ROW_2 } from '../ui/roomTabs';
 import { toast } from '../ui/toast';
 import { SOUNDS, type SoundId } from '../data/sounds';
 import { Sound } from '../services/Sound';
-import { ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
-
-const GYM_DOOR = 'ext_door_1';
-const DOOR_X = ROOM_WORLD_W - 360; // door centre, in the middle of the last wall
-const DOOR_H = 380; // visible door height: clearly taller than the gymnast (GYMNAST_H)
+import { biggerThings, ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
 
 const ROOM = { left: 20, top: 90, right: ROOM_WORLD_W - 20 };
-const FLOOR_Y = 655; // where the painted floor starts
-const ROW_2 = 204; // buttons under the title and Lådan: the floor stays free
+const FLOOR_Y = 655; // the floor in room units (spots in the save)
+// The same wall as in Mitt rum (its floor starts at row 830). The things here are 230 px per metre
+// and those in Mitt rum 290 (data/furniture.ts): drawn that much bigger, a sofa is as big in both.
+const PAINTED_FLOOR = 830;
+const { wall: WALL, things: THINGS } = biggerThings(290 / 230, FLOOR_Y, PAINTED_FLOOR);
 const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecies.roomSize)
 const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
 
-// Klubbstugan: the team's club house, joined to the gym. The team's pets live here (drag them
-// around, tap one to say hi and visit it), the active gymnast hangs out, and a door leads to the gym.
+// Huset, Lagrummet: the team's room, next door to Mitt rum. The team's pets live here (drag them
+// around, tap one to say hi and visit it), the active gymnast hangs out, the cups stand here and it
+// is where the team has its party.
 export class ClubhouseScene extends RoomScene {
-  protected readonly title = 'Klubbstugan';
+  protected readonly title = '';
   protected readonly furnitureRoom = 'clubhouse' as const;
+  protected readonly lens = THINGS;
 
   constructor() {
     super('Clubhouse');
@@ -44,22 +45,8 @@ export class ClubhouseScene extends RoomScene {
   }
 
   protected drawRoom(): void {
-    if (!roomPainting(this, 'bg_clubhouse_room', FLOOR_Y, this.lens))
-      this.plainRoom(FLOOR_Y, 0xf7d9c4, 0xd9a27a);
-    // The door to the gym on the right wall: the house door art standing on the floor line, or a
-    // drawn door as the fallback.
-    const { scale } = this.lens;
-    const [x, y] = [this.drawnX(DOOR_X), this.drawnY(FLOOR_Y)];
-    if (hasArt(this, GYM_DOOR)) {
-      // Scale so the visible door (not the art's transparent margin) is DOOR_H tall.
-      const box = visibleBox(this, GYM_DOOR);
-      const img = this.add.image(x, y, GYM_DOOR).setOrigin(0.5, box.bottom);
-      img.setScale((DOOR_H * scale) / ((box.bottom - box.top) * img.height));
-    } else {
-      const door = this.add.graphics({ x, y }).setScale(scale);
-      door.fillStyle(0x8fd36b, 1).fillRoundedRect(-60, -250, 120, 250, 12);
-      door.fillStyle(0x4a7a2a, 1).fillCircle(30, -120, 8);
-    }
+    if (!roomPainting(this, 'bg_team_room', PAINTED_FLOOR, WALL))
+      this.plainRoom(FLOOR_Y, 0xe3d3f5, 0xf2bd92);
   }
 
   private gymnastView?: GymnastView;
@@ -82,23 +69,13 @@ export class ClubhouseScene extends RoomScene {
       { width: 200, tone: unlocked ? 'main' : 'light', icon: 'icon_party' },
     );
     this.festButton = fest;
+    roomTabs(this, (key) => this.swapTo(key));
     pin(fest).setDepth(40000);
-
-    // A sign over the door, so it reads as the way to the gym.
-    const doorX = this.drawnX(DOOR_X);
-    const doorH = DOOR_H * this.lens.scale;
-    const floor = this.drawnY(FLOOR_Y);
-    iconText(this, doorX, floor - doorH - 30, 'Gymmet', { size: 28, pill: true });
-    const door = this.add
-      .zone(doorX, floor - doorH / 2, 170, doorH)
-      .setInteractive({ useHandCursor: true });
-    door.setData('door', true);
-    onTap(door, () => this.visit('Gym'));
 
     // No pet yet: a fixed button left of Fest.
     if (!SaveService.get().pets.length) {
-      const get = createButton(this, 190, ROW_2, 'Hämta ett djur', () => this.visit('Pets'), {
-        width: 340,
+      const get = createButton(this, 182, ROW_2 + 126, 'Hämta ett djur', () => this.visit('Pets'), {
+        width: 324,
       });
       pin(get).setDepth(40000);
     }
