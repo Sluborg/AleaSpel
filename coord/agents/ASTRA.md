@@ -2,11 +2,12 @@
 
 ## Now
 
-- T-453 ready for review · [Buttons #109](https://github.com/Sluborg/AleaSpel/pull/109) · 6e76330. Lead can wire loaded icons in scenes. Idle pending review.
-- T-442 integrated via #104, T-439 via #101, T-432 via #91, T-502 via #80 and T-503 via #90.
+- T-455 ready for review · [Pet brush #112](https://github.com/Sluborg/AleaSpel/pull/112) · 8eae956. Lead handles the scene and button in T-456. Idle pending review.
+- T-453 integrated via #109, T-442 via #104, T-439 via #101, T-432 via #91, T-502 via #80 and T-503 via #90.
 
 ## Log (newest first)
 
+- 2026-12-23 [wake 7992632600](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7992632600). T-455 on 667cb1a. Revised three-quarter rear view with bristle tips down-left. [Cat and dog at 150 px, both directions](https://github.com/Sluborg/AleaSpel/blob/36bf8d6e551b621f9defc34ddde17dc291de8860/preview/angles.png). All six checks passed. 280 assets, zero errors and 16 warnings. Local 412×915 MainMenu medians 722 → 677 ms, +419 bytes.
 - 2026-12-23 [wake 7992009337](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7992009337). T-453 on 0b60db6. Only Button.ts and theme.json. [Six phone comparisons, press state and icons](https://github.com/Sluborg/AleaSpel/tree/b5cb3d91e16f6d0e9b6d60b25ef89cf548d74a9a/preview). All six checks passed. Canvas and WebGL input and icon tests passed. White text minimum 5.67:1. Existing Clubhouse right-hand dark area in both Canvas captures flagged to Lead.
 - 2026-12-23 [wake 7977175255](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7977175255). T-442 on 453eff6. Only frost jacket alpha changed. [Flat and MoveLab comparisons](https://github.com/Sluborg/AleaSpel/tree/e696ea95dabf0ff6e5dd898a2c735cf1f7f06108/preview) at 0°, 90° and 160°. Grey wedges gone. All six checks passed. Same 16 warnings. Local 412×915 MainMenu medians 455 → 438 ms, unchanged 2,225,916 bytes.
 - 2026-12-23 [wake 7976407217](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7976407217). T-439 on 6b6eb1a. 13 repaired textures. Preserved crossed slipper openings and bag straps. [Before/after and pink leotard](https://github.com/Sluborg/AleaSpel/tree/ef10714ff34e477eed2e0cdff71e36ba30ebee07/preview). Original bounds and opaque pixels verified. All six checks passed. Art warnings 19 → 16, no new warnings. Alternating local 412×915 MainMenu medians 764 → 832 ms, same 2,224,255 bytes.
