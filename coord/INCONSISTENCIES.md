@@ -6,76 +6,76 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 
 | Id  | Place | What is wrong | Picture | Severity | Owner | Status |
 | --- | ----- | ------------- | ------- | -------- | ----- | ------ |
-| I-010 | Butiken, clothes she owns | "Du har den redan! Den hänger i Garderoben." runs out over both sides of the card | find-text-outside-card.jpg | high | Lead | Fixed |
-| I-020 | Sminkbordet, freckles | Empty tile, full Styrka shows almost nothing, the rub frame lies over one eye | find-makeup-does-nothing.jpg | high | Astra | Fixed |
-| I-030 | Sminkbordet, first eye shadow | Full Styrka is almost invisible, so rubbing seems to do nothing | find-makeup-does-nothing.jpg | high | Astra | Fixed |
-| I-040 | Garderob, Zooma on tops | The name pill lies across her eyes | find-zoom-title-over-eyes.jpg | high | Lead | Fixed |
-| I-050 | Garderob, Volangstrumpor | A ragged skin-coloured hole down both feet, bare toes | find-frill-socks-hole.jpg | high | Astra | Fixed |
-| I-060 | Garderob, shoes | Toes or skin beside and under five of the shoes | find-toes-outside-shoes.jpg | high | Astra | Fixed |
-| I-070 | Mitt lag | She hovers over a hard flat shadow | find-mittlag-hovering.jpg | high | Lead | Fixed |
-| I-080 | Butiken, Gå dit | Garderob opens on Skor, not on what she bought; back does not lead to Butiken | find-gadit-wrong-tab.jpg | high | Lead | Fixed |
-| I-090 | Garderob, zoom on shoes | The shadow stays far under her feet | find-zoom-shoes-shadow.jpg | high | Lead | Fixed |
-| I-100 | Sminkbordet | 230 MB of pictures in memory, the limit is 200 | | high | Lead | Fixed |
-| I-110 | Garderob, Butiken: jeans | The leotard is drawn over jeans, like pink briefs | find-jeans-under-leotard.jpg | medium | Lead | Fixed |
-| I-120 | Garderob, jacket over puffed sleeves | The sleeves stick out behind the shoulders | find-sleeves-through-jacket.jpg | medium | Lead | Fixed |
-| I-130 | Ansikte, back from Smink | Före shows the new make-up, undo is empty | find-fore-shows-after.jpg | medium | Lead | Fixed |
-| I-140 | Ansikte, tiles | Heads are hard squares; a ponytail sticks out over the round corner | find-face-tiles-cropped.jpg | medium | Lead | Fixed |
-| I-150 | Ansikte, kinds on the left | Sharp face cut-outs on white; Hår always shows a bun | find-face-side-tabs.jpg | medium | Lead | Fixed |
-| I-160 | Kaninväskan, Kanindiadem | See-through holes in the ears | find-bunny-holes.jpg | medium | Astra | Fixed |
-| I-170 | Fredagspaket, nothing to open | The box is see-through, like a fault | find-gift-ghost.jpg | medium | Lead | Fixed |
-| I-180 | Garderob, plain and knee socks | Knee socks end at the ankle; ankle socks look like painted feet | find-socks-toes.jpg | medium | Astra | Fixed |
-| I-190 | Garderob, Pynt with Zooma | Bracelets and mittens are outside the picture | find-zoom-bracelet-hidden.jpg | medium | Lead | Fixed |
-| I-200 | Garderob, Före/Nu | Two girls, one shadow between them | find-compare-one-shadow.jpg | medium | Lead | Fixed |
-| I-210 | Garderob, hair bow | Hangs in the air beside the ear | find-bow-in-air.jpg | medium | Astra | Fixed |
-| I-220 | Garderob, Ansikte, Sminkbordet | Flat pink ground, two different pinks, no painted room | find-empty-garderob.jpg | medium | Astra | Fixed |
-| I-230 | Butiken and Garderob | Hats are under Pynt in one, Hattar in the other; a Kläder chip inside Kläder | find-shop-hats-in-pynt.jpg | medium | Lead | Fixed |
-| I-240 | Garderob, title | Long names shrink until they cannot be read | find-longname.jpg | medium | Lead | Fixed |
-| I-250 | Butiken, after buying | "Den är din! Jeans." Wrong Swedish for plurals | find-gadit-wrong-tab.jpg | medium | Lead | Fixed |
-| I-260 | Garderob, wristband tile | Looks like a green pillow | find-wristband-tile.jpg | low | Astra | Fixed |
-| I-270 | Garderob, new gymnast | Her leotard colour has no ring in Färg | find-newplayer-no-ring.jpg | low | Lead | Fixed |
-| I-280 | Garderob, jeans | A thin grey edge along the right leg | find-jeans-grey-edge.jpg | low | Astra | Fixed |
-| I-290 | Sminkbordet, more colours | Page 2 has three dots and no sign of the chosen one | find-smink-fler.jpg | low | Lead | Fixed |
-| I-300 | Fredagspaket, opened | The glow is a hard disc | find-gift-glow.jpg | low | Lead | Fixed |
-| I-310 | Ansikte: Ögon, Bryn, Mun | The first tile is ✕, which reads as "no eyes" | | low | Lead | Fixed |
-| I-320 | Mitt lag | A drag straight down over her opens Garderob | | low | Lead | Fixed |
-| I-330 | Every game's start card | No way out: the arrow is covered, she has to play | | high | Lead | Fixed |
-| I-340 | Lagrummet, disco ball | Came out of Lådan onto the floor | | medium | Lead | Fixed |
-| I-350 | Tävlingsdag, 4th place | The headline reads "undefined 4:a plats!" | find-tavlingsdag-undefined-4a-plats.jpg | high | Lead | Fixed |
-| I-360 | Bom, Barr, Hopp | "Perfekt! 89%" covers her body during the move she drew | find-score-pill-covers-gymnast-beam-and-bars.jpg | high | Lead | Fixed |
-| I-370 | Stjärnhopp | The ring is green when her hands are not in it, yellow when they are | find-sky-ring-green-when-hands-are-not-in-it.jpg | high | Lead | Fixed |
+| I-010 | Butiken, clothes she owns | "Du har den redan! Den hänger i Garderoben." runs out over both sides of the card | find-text-outside-card.jpg | high | Lead | Live (Tindra) |
+| I-020 | Sminkbordet, freckles | Empty tile, full Styrka shows almost nothing, the rub frame lies over one eye | find-makeup-does-nothing.jpg | high | Astra | Live (Tindra) |
+| I-030 | Sminkbordet, first eye shadow | Full Styrka is almost invisible, so rubbing seems to do nothing | find-makeup-does-nothing.jpg | high | Astra | Live (Tindra) |
+| I-040 | Garderob, Zooma on tops | The name pill lies across her eyes | find-zoom-title-over-eyes.jpg | high | Lead | Live (Tindra) |
+| I-050 | Garderob, Volangstrumpor | A ragged skin-coloured hole down both feet, bare toes | find-frill-socks-hole.jpg | high | Astra | Live (Tindra) |
+| I-060 | Garderob, shoes | Toes or skin beside and under five of the shoes | find-toes-outside-shoes.jpg | high | Astra | Live (Tindra) |
+| I-070 | Mitt lag | She hovers over a hard flat shadow | find-mittlag-hovering.jpg | high | Lead | Live (Tindra) |
+| I-080 | Butiken, Gå dit | Garderob opens on Skor, not on what she bought; back does not lead to Butiken | find-gadit-wrong-tab.jpg | high | Lead | Live (Tindra) |
+| I-090 | Garderob, zoom on shoes | The shadow stays far under her feet | find-zoom-shoes-shadow.jpg | high | Lead | Live (Tindra) |
+| I-100 | Sminkbordet | 230 MB of pictures in memory, the limit is 200 | | high | Lead | Live (Tindra) |
+| I-110 | Garderob, Butiken: jeans | The leotard is drawn over jeans, like pink briefs | find-jeans-under-leotard.jpg | medium | Lead | Live (Tindra) |
+| I-120 | Garderob, jacket over puffed sleeves | The sleeves stick out behind the shoulders | find-sleeves-through-jacket.jpg | medium | Lead | Live (Tindra) |
+| I-130 | Ansikte, back from Smink | Före shows the new make-up, undo is empty | find-fore-shows-after.jpg | medium | Lead | Live (Tindra) |
+| I-140 | Ansikte, tiles | Heads are hard squares; a ponytail sticks out over the round corner | find-face-tiles-cropped.jpg | medium | Lead | Live (Tindra) |
+| I-150 | Ansikte, kinds on the left | Sharp face cut-outs on white; Hår always shows a bun | find-face-side-tabs.jpg | medium | Lead | Live (Tindra) |
+| I-160 | Kaninväskan, Kanindiadem | See-through holes in the ears | find-bunny-holes.jpg | medium | Astra | Live (Tindra) |
+| I-170 | Fredagspaket, nothing to open | The box is see-through, like a fault | find-gift-ghost.jpg | medium | Lead | Live (Tindra) |
+| I-180 | Garderob, plain and knee socks | Knee socks end at the ankle; ankle socks look like painted feet | find-socks-toes.jpg | medium | Astra | Live (Tindra) |
+| I-190 | Garderob, Pynt with Zooma | Bracelets and mittens are outside the picture | find-zoom-bracelet-hidden.jpg | medium | Lead | Live (Tindra) |
+| I-200 | Garderob, Före/Nu | Two girls, one shadow between them | find-compare-one-shadow.jpg | medium | Lead | Live (Tindra) |
+| I-210 | Garderob, hair bow | Hangs in the air beside the ear | find-bow-in-air.jpg | medium | Astra | Live (Tindra) |
+| I-220 | Garderob, Ansikte, Sminkbordet | Flat pink ground, two different pinks, no painted room | find-empty-garderob.jpg | medium | Astra | Live (Tindra) |
+| I-230 | Butiken and Garderob | Hats are under Pynt in one, Hattar in the other; a Kläder chip inside Kläder | find-shop-hats-in-pynt.jpg | medium | Lead | Live (Tindra) |
+| I-240 | Garderob, title | Long names shrink until they cannot be read | find-longname.jpg | medium | Lead | Live (Tindra) |
+| I-250 | Butiken, after buying | "Den är din! Jeans." Wrong Swedish for plurals | find-gadit-wrong-tab.jpg | medium | Lead | Live (Tindra) |
+| I-260 | Garderob, wristband tile | Looks like a green pillow | find-wristband-tile.jpg | low | Astra | Live (Tindra) |
+| I-270 | Garderob, new gymnast | Her leotard colour has no ring in Färg | find-newplayer-no-ring.jpg | low | Lead | Live (Tindra) |
+| I-280 | Garderob, jeans | A thin grey edge along the right leg | find-jeans-grey-edge.jpg | low | Astra | Live (Tindra) |
+| I-290 | Sminkbordet, more colours | Page 2 has three dots and no sign of the chosen one | find-smink-fler.jpg | low | Lead | Live (Tindra) |
+| I-300 | Fredagspaket, opened | The glow is a hard disc | find-gift-glow.jpg | low | Lead | Live (Tindra) |
+| I-310 | Ansikte: Ögon, Bryn, Mun | The first tile is ✕, which reads as "no eyes" | | low | Lead | Live (Tindra) |
+| I-320 | Mitt lag | A drag straight down over her opens Garderob | | low | Lead | Live (Tindra) |
+| I-330 | Every game's start card | No way out: the arrow is covered, she has to play | | high | Lead | Live (Tindra) |
+| I-340 | Lagrummet, disco ball | Came out of Lådan onto the floor | | medium | Lead | Live (Tindra) |
+| I-350 | Tävlingsdag, 4th place | The headline reads "undefined 4:a plats!" | find-tavlingsdag-undefined-4a-plats.jpg | high | Lead | Live (Tindra) |
+| I-360 | Bom, Barr, Hopp | "Perfekt! 89%" covers her body during the move she drew | find-score-pill-covers-gymnast-beam-and-bars.jpg | high | Lead | Live (Tindra) |
+| I-370 | Stjärnhopp | The ring is green when her hands are not in it, yellow when they are | find-sky-ring-green-when-hands-are-not-in-it.jpg | high | Lead | Live (Tindra) |
 | I-380 | Bom: Arabesk, Benlyft | Legs shrink to stumps, she floats 100 above the beam | find-beam-arabesque-legs-vanish-floating.jpg | high | Motion | Ordered (T-469) |
-| I-390 | Barr, cheer between rounds | She lets go of the bar or spins free above it | find-bars-cheer-lets-go-of-bar.jpg | high | Lead | Fixed |
+| I-390 | Barr, cheer between rounds | She lets go of the bar or spins free above it | find-bars-cheer-lets-go-of-bar.jpg | high | Lead | Live (Tindra) |
 | I-400 | Hopp, Studsmatta, top of the jump | Head and body go behind the move card; stumps for legs in Pikhopp | find-vault-peak-behind-card-pike-legs-gone.jpg | high | Lead, Motion | Head: Fixed. Legs: Ordered (T-469) |
-| I-410 | Bom, dismount | Falls head down in front of the beam and lands on its foot | find-beam-dismount-through-beam-lands-on-leg.jpg | high | Lead | Fixed |
-| I-420 | Hopp, the vault | Flies high over the table without touching it, lands on the mat edge | find-vault-flies-over-table-behind-card-lands-at-edge.jpg | medium | Lead | Fixed |
-| I-430 | Djur, Balans | The plank lies in front of the pet | find-pet-balans-plank-in-front.jpg | medium | Lead | Fixed |
-| I-440 | Djur, Hopplek and Trick | "Kul!" lands on the "Hopp!" pill and on the arrows | find-pet-hopp-kul-overlap.jpg | medium | Lead | Fixed |
-| I-450 | Djur, Fånga musen | The mouse runs backwards | find-pet-mouse-runs-backwards.jpg | medium | Lead | Fixed |
-| I-460 | Djur, Boll, Frisbee, Hopplek | The shadow stays behind when the pet runs; the pet is cut by the edge | find-pet-ball-shadow-left-behind-cat-cropped.jpg | medium | Lead | Fixed |
-| I-470 | Färgminne, wrong answer | "Det var grön!" should be "grönt" | find-colours-det-var-gron.jpg | medium | Lead | Fixed |
-| I-480 | Clothes in moves | The jacket hem disappears; legs come through the long dress | find-clothes-rig-jacket-hem-pops-dress-legs-through.jpg | medium | Lead | Fixed |
-| I-490 | Bag in moves | A scrap of the bag floats beside her head | find-clothes-bag-becomes-scrap-by-head.jpg | medium | Lead | Fixed |
-| I-500 | Barr, dismount | Lands on the back edge of the mat | find-bars-dismount-lands-off-mat.jpg | medium | Lead | Fixed |
-| I-510 | Uppvärmning, cheer | Her head goes behind the game card | find-warmup-cheer-head-behind-card.jpg | medium | Lead | Fixed |
-| I-520 | Uppvärmning, Hopp | No shadow under her | find-gymnast-no-shadow-warmup.jpg | medium | Lead | Fixed |
-| I-530 | Djur, Stil | Flat spots and a flat collar on painted fur | find-pets-flat-spots-collar-cut-rabbit-ears.jpg | medium | Astra | Fixed |
-| I-540 | Kanin | The tips of both ears are cut off | find-pets-flat-spots-collar-cut-rabbit-ears.jpg | medium | Astra | Fixed |
-| I-550 | Bokstavsjakt, start card | "…" alone on its own line | find-letters-intro-orphan-dots.jpg | medium | Lead | Fixed |
-| I-560 | Djur, Frisbee | Lands on the face, never caught | find-pet-frisbee-lands-on-face.jpg | low | Lead | Fixed |
-| I-570 | Djur, Kurragömma | "Tomt!" never goes away | find-pet-hide-tomt-stays.jpg | low | Lead | Fixed |
-| I-580 | Para ihop, 7 pairs | Last row touches the card edge, not centred | find-pairs-last-row-on-card-edge.jpg | low | Lead | Fixed |
-| I-590 | Djur, food and games | "Nja" is plain text over the picture | find-pets-nja-over-food.jpg | low | Lead | Fixed |
-| I-600 | Test script | The screen check never got past a start card, so the games in play were not checked |  | medium | Lead | Fixed |
-| I-610 | Garderob, after Smink | The Före picture is empty when she has changed what she wore at the start (found in review of T-466) |  | high | Lead | Fixed |
-| I-620 | Ansikte, Ögon with pigtails | Strips of hair beside the first tile, its face bigger than the others; the pink ring cut at its corners |  | medium | Lead | Fixed |
-| I-630 | Ansikte, side list | The small heads keep the old hairstyle after a new one is chosen |  | medium | Lead | Fixed |
-| I-640 | Ansikte, Före/Nu | A loose grey shadow at the left edge |  | medium | Lead | Fixed |
-| I-650 | Ansikte, after Smink without painting | An undo arrow that does nothing |  | medium | Lead | Fixed |
-| I-660 | Garderob, long names | Title still tiny, the check for it never ran; the chosen colour dot has no visible ring on pink |  | medium | Lead | Fixed |
-| I-670 | Mitt lag | A mostly downward drag changes her look |  | low | Lead | Fixed |
-| I-680 | Pynt, zoomed | With necklace and bracelet on, only the neck is in the picture |  | low | Lead | Fixed |
-| I-690 | Lucia dress in moves | The bow was cut in two at the waist, a scrap of the sleeve hung beside it |  | medium | Lead | Fixed |
-| I-700 | Seated on the bar in a skirt | The skirt swung off her hips and showed them behind it |  | medium | Lead | Fixed |
+| I-410 | Bom, dismount | Falls head down in front of the beam and lands on its foot | find-beam-dismount-through-beam-lands-on-leg.jpg | high | Lead | Live (Tindra) |
+| I-420 | Hopp, the vault | Flies high over the table without touching it, lands on the mat edge | find-vault-flies-over-table-behind-card-lands-at-edge.jpg | medium | Lead | Live (Tindra) |
+| I-430 | Djur, Balans | The plank lies in front of the pet | find-pet-balans-plank-in-front.jpg | medium | Lead | Live (Tindra) |
+| I-440 | Djur, Hopplek and Trick | "Kul!" lands on the "Hopp!" pill and on the arrows | find-pet-hopp-kul-overlap.jpg | medium | Lead | Live (Tindra) |
+| I-450 | Djur, Fånga musen | The mouse runs backwards | find-pet-mouse-runs-backwards.jpg | medium | Lead | Live (Tindra) |
+| I-460 | Djur, Boll, Frisbee, Hopplek | The shadow stays behind when the pet runs; the pet is cut by the edge | find-pet-ball-shadow-left-behind-cat-cropped.jpg | medium | Lead | Live (Tindra) |
+| I-470 | Färgminne, wrong answer | "Det var grön!" should be "grönt" | find-colours-det-var-gron.jpg | medium | Lead | Live (Tindra) |
+| I-480 | Clothes in moves | The jacket hem disappears; legs come through the long dress | find-clothes-rig-jacket-hem-pops-dress-legs-through.jpg | medium | Lead | Live (Tindra) |
+| I-490 | Bag in moves | A scrap of the bag floats beside her head | find-clothes-bag-becomes-scrap-by-head.jpg | medium | Lead | Live (Tindra) |
+| I-500 | Barr, dismount | Lands on the back edge of the mat | find-bars-dismount-lands-off-mat.jpg | medium | Lead | Live (Tindra) |
+| I-510 | Uppvärmning, cheer | Her head goes behind the game card | find-warmup-cheer-head-behind-card.jpg | medium | Lead | Live (Tindra) |
+| I-520 | Uppvärmning, Hopp | No shadow under her | find-gymnast-no-shadow-warmup.jpg | medium | Lead | Live (Tindra) |
+| I-530 | Djur, Stil | Flat spots and a flat collar on painted fur | find-pets-flat-spots-collar-cut-rabbit-ears.jpg | medium | Astra | Live (Tindra) |
+| I-540 | Kanin | The tips of both ears are cut off | find-pets-flat-spots-collar-cut-rabbit-ears.jpg | medium | Astra | Live (Tindra) |
+| I-550 | Bokstavsjakt, start card | "…" alone on its own line | find-letters-intro-orphan-dots.jpg | medium | Lead | Live (Tindra) |
+| I-560 | Djur, Frisbee | Lands on the face, never caught | find-pet-frisbee-lands-on-face.jpg | low | Lead | Live (Tindra) |
+| I-570 | Djur, Kurragömma | "Tomt!" never goes away | find-pet-hide-tomt-stays.jpg | low | Lead | Live (Tindra) |
+| I-580 | Para ihop, 7 pairs | Last row touches the card edge, not centred | find-pairs-last-row-on-card-edge.jpg | low | Lead | Live (Tindra) |
+| I-590 | Djur, food and games | "Nja" is plain text over the picture | find-pets-nja-over-food.jpg | low | Lead | Live (Tindra) |
+| I-600 | Test script | The screen check never got past a start card, so the games in play were not checked |  | medium | Lead | Live (Tindra) |
+| I-610 | Garderob, after Smink | The Före picture is empty when she has changed what she wore at the start (found in review of T-466) |  | high | Lead | Live (Tindra) |
+| I-620 | Ansikte, Ögon with pigtails | Strips of hair beside the first tile, its face bigger than the others; the pink ring cut at its corners |  | medium | Lead | Live (Tindra) |
+| I-630 | Ansikte, side list | The small heads keep the old hairstyle after a new one is chosen |  | medium | Lead | Live (Tindra) |
+| I-640 | Ansikte, Före/Nu | A loose grey shadow at the left edge |  | medium | Lead | Live (Tindra) |
+| I-650 | Ansikte, after Smink without painting | An undo arrow that does nothing |  | medium | Lead | Live (Tindra) |
+| I-660 | Garderob, long names | Title still tiny, the check for it never ran; the chosen colour dot has no visible ring on pink |  | medium | Lead | Live (Tindra) |
+| I-670 | Mitt lag | A mostly downward drag changes her look |  | low | Lead | Live (Tindra) |
+| I-680 | Pynt, zoomed | With necklace and bracelet on, only the neck is in the picture |  | low | Lead | Live (Tindra) |
+| I-690 | Lucia dress in moves | The bow was cut in two at the waist, a scrap of the sleeve hung beside it |  | medium | Lead | Live (Tindra) |
+| I-700 | Seated on the bar in a skirt | The skirt swung off her hips and showed them behind it |  | medium | Lead | Live (Tindra) |
 | I-710 | Kaninväska | A scrap of strap and a grey triangle behind the right ear |  | low | Astra | Ordered (T-472) |
 | I-720 | Lagrummet: Lagsoffa, Mintsoffa | Seen from the side in a frontal room; one foot lower, looks tipped, floats above its shadow | review-rooms-sofa-board-disco-bars.jpg | high | Astra | Ordered (T-472) |
 | I-730 | Lagrummet: Anslagstavla | Slanted, on two feet without a shadow | review-rooms-sofa-board-disco-bars.jpg | high | Lead, Astra | Ordered (T-472) |
@@ -89,30 +89,30 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-810 | Gymmet: Matta, Hopp; Mitt rum: Lampa | A little small; Matta and Djurkorg have no shadow |  | low | Lead | Fixed (in T-464) |
 | I-820 | Mitt rum: Gosedjur | Thin pale edge on teddy, bunny and cat |  | low | Astra | Ordered (T-472) |
 | I-830 | Test script check:rooms | Bought apparatus and the gymnast are not in the pictures |  | medium | Lead | Fixed (in T-464) |
-| I-840 | Winter jacket with arms up | Body turns into a vest with pointed shoulders, sleeves loose behind the head, grey undersleeve below the sleeve |  | high | Lead | Fixed |
-| I-850 | Lucia dress standing | Shoe shafts and ankle straps on top of the long hem |  | high | Lead | Fixed |
-| I-860 | Knee socks with leggings | Half bow beside each knee, loose ring of sock in moves |  | high | Lead | Fixed |
-| I-870 | Scarf over jacket in moves | The jacket collar cuts a line across the scarf |  | medium | Lead | Fixed |
-| I-880 | Lucia dress in moves | Red scrap of the sash on her sleeve |  | medium | Lead | Fixed |
-| I-890 | Necklace in moves | The chain is gone, only the heart is left |  | medium | Lead | Fixed |
-| I-900 | Sleeveless dress in moves | Loose dress-coloured scrap under the arm |  | medium | Lead | Fixed |
+| I-840 | Winter jacket with arms up | Body turns into a vest with pointed shoulders, sleeves loose behind the head, grey undersleeve below the sleeve |  | high | Lead | Live (Tindra) |
+| I-850 | Lucia dress standing | Shoe shafts and ankle straps on top of the long hem |  | high | Lead | Live (Tindra) |
+| I-860 | Knee socks with leggings | Half bow beside each knee, loose ring of sock in moves |  | high | Lead | Live (Tindra) |
+| I-870 | Scarf over jacket in moves | The jacket collar cuts a line across the scarf |  | medium | Lead | Live (Tindra) |
+| I-880 | Lucia dress in moves | Red scrap of the sash on her sleeve |  | medium | Lead | Live (Tindra) |
+| I-890 | Necklace in moves | The chain is gone, only the heart is left |  | medium | Lead | Live (Tindra) |
+| I-900 | Sleeveless dress in moves | Loose dress-coloured scrap under the arm |  | medium | Lead | Live (Tindra) |
 | I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Astra | Ordered (T-474) |
-| I-920 | Tutu under a jacket in tuck | The front almost disappears |  | medium | Lead | Fixed |
+| I-920 | Tutu under a jacket in tuck | The front almost disappears |  | medium | Lead | Live (Tindra) |
 | I-930 | Ponytail and pigtails with arms out | Hair tips stick out as loose scraps below the arm; braids cut flat where the sleeve crosses |  | medium | Lead | Open |
 | I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | medium | Lead | Open |
 | I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | medium | Lead | Open |
 | I-960 | Puffer jacket armpit; team jacket elbow in tuck | Hard right-angle cut; dark step at the elbow |  | medium | Lead | Open |
 | I-970 | Small bag over a jacket | Rear strap end is a loose spike; hole in the strap |  | medium | Astra | Ordered (T-474) |
 | I-980 | Dress in bar tuck | The hem ends in a sharp corner behind her |  | low | Lead | Open |
-| I-990 | Extra uppgift | 'Bra!' covers half the heading |  | medium | Lead | Fixed |
-| I-1000 | Frisbee | The throw flies over the text |  | medium | Lead | Fixed |
-| I-1010 | Garderob, name pill | The look's name disappears for ordinary names |  | medium | Lead | Fixed |
-| I-1020 | Garderob, Skor zoomed | Shadow too big and dark |  | low | Lead | Fixed |
+| I-990 | Extra uppgift | 'Bra!' covers half the heading |  | medium | Lead | Live (Tindra) |
+| I-1000 | Frisbee | The throw flies over the text |  | medium | Lead | Live (Tindra) |
+| I-1010 | Garderob, name pill | The look's name disappears for ordinary names |  | medium | Lead | Live (Tindra) |
+| I-1020 | Garderob, Skor zoomed | Shadow too big and dark |  | low | Lead | Live (Tindra) |
 | I-1030 | Hopp | At the top her hands never touch the table |  | medium | Motion | Ready to order (T-469) |
 | I-1040 | Studsmatta, Bom, Barr, Stjärnhopp | No shadow under her, while Hopp and Uppvärmning have one |  | low | Lead | Open |
-| I-1050 | Her raised arms, everywhere (Stefan) | They go behind her head; they belong beside it |  | high | Lead | Fixed |
+| I-1050 | Her raised arms, everywhere (Stefan) | They go behind her head; they belong beside it |  | high | Lead | Live (Tindra) |
 | I-1060 | Tutu in bar tuck | Lies like a plate and does not cover the lap |  | medium | Lead | Open |
-| I-1070 | Bracelet, arms up | Floats beside the wrist (caused by a repair the same evening) |  | high | Lead | Fixed |
+| I-1070 | Bracelet, arms up | Floats beside the wrist (caused by a repair the same evening) |  | high | Lead | Live (Tindra) |
 | I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers | review-frost-shoulders.jpg | high | Astra | Ordered (T-474) |
 | I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Open |
 | I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Astra | Ordered (T-474) |
@@ -120,4 +120,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | medium | Lead | Open |
 | I-1130 | Simple dress and puffer jacket, hands low | Square step at the elbow, forearms look laid on |  | medium | Lead | Open |
 | I-1140 | Legs spread | Small loose hooks at the crotch, frayed inner edge of shorts |  | low | Lead | Open |
-| I-1150 | Present | Error if the screen closes while a pose is made ready |  | medium | Lead | Fixed |
+| I-1150 | Present | Error if the screen closes while a pose is made ready |  | medium | Lead | Live (Tindra) |

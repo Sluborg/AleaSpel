@@ -78,12 +78,12 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-463 | Lead   | Test scripts in the repo: screens, touch, memory            | Done (#118)  | -            | `lead/T-463-checks` |
 | T-464 | Lead   | Menu with five places, Huset with two rooms, Gymmet with all | In progress  | -            | `lead/T-464-five-places` |
 | T-465 | Astra  | Socks, shoes, make-up, bunny ears, hair bow, a dressing room | Done (#119) | -          | `astra/T-465-clothes-art` |
-| T-466 | Lead   | Fixes from finding round 1: shop, Garderob, Mitt lag, gift  | In progress  | -            | `lead/T-466-round-1`     |
-| T-467 | Lead   | Fixes from finding round 1: apparatus games, Stjärnhopp, pet games | In review    | T-466        | `lead/T-467-games`       |
-| T-468 | Lead   | Clothes in moves, proof with 200 outfits                    | In progress  | T-465, T-467 | `lead/T-468-outfits`     |
+| T-466 | Lead   | Fixes from finding round 1: shop, Garderob, Mitt lag, gift  | Done, live   | -            | `lead/T-466-round-1`     |
+| T-467 | Lead   | Fixes from finding round 1: apparatus games, Stjärnhopp, pet games | Done, live   | T-466        | `lead/T-467-games`       |
+| T-468 | Lead   | Clothes in moves, proof with 200 outfits                    | Done, live   | T-465, T-467 | `lead/T-468-outfits`     |
 | T-469 | Motion | Arabesque, leg lift, pike and the vault run that look real  | Ready to start (Stefan pastes go) | T-468 | `motion/T-469-moves` |
 | T-470 | Astra  | Pet patterns and collars in fur style, rabbit ears whole    | Done (#120)   | -          | `astra/T-470-pet-looks`  |
-| T-471 | Lead   | Wire the painted pet looks; release of round 1               | In review    | T-468, T-470 | `lead/T-471-pet-looks` (#121) |
+| T-471 | Lead   | Wire the painted pet looks; release of round 1               | Done, live   | T-468, T-470 | `lead/T-471-pet-looks` (#121) |
 | T-472 | Astra  | Seven things that stand and hang right in the rooms          | In progress    | -          | `astra/T-472-room-things` |
 | T-474 | Astra  | Winter jacket shoulders, wristband, bag strap                 | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
