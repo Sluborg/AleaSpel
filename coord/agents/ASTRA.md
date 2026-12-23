@@ -2,11 +2,12 @@
 
 ## Now
 
-- [T-465 wardrobe and dressing room #119](https://github.com/Sluborg/AleaSpel/pull/119) ready for review. No unsubmitted Astra work. Lead owns T-466 scene wiring. Keep the new bg_dressing_room manifest entry alongside the previous art additions.
-- Lead confirmed T-460 through T-462 in #38. The house and team room still require Stefan's approval before release.
+- [T-470 pet looks #120](https://github.com/Sluborg/AleaSpel/pull/120) ready for review. Lead owns loading and PetView wiring. No unsubmitted Astra work.
+- Lead acknowledged [T-465 #119](https://github.com/Sluborg/AleaSpel/pull/119) and confirmed T-460 through T-462 in #38. Keep the new manifest entries together during integration.
 
 ## Log (newest first)
 
+- 2026-12-23 [wake 8011146818](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-8011146818). [T-470 #120](https://github.com/Sluborg/AleaSpel/pull/120) ready for review. Restored rabbit ears with 31 px above and feet at y=940. Added 36 registered overlays across six species. Six local checks passed, 0 validation errors and 16 warnings. PR includes 412 px composites and startup numbers before wiring. No scene or PetView edits.
 - 2026-12-23 [wake 8010621448](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-8010621448). T-465 [#119](https://github.com/Sluborg/AleaSpel/pull/119) ready for review. Updated 19 layers and their generated tiles and hashes, added the dressing room backdrop. All six local checks passed. See PR for validation warnings, 200% comparisons, pink and blue outfit insets, 14 hairstyles, full-strength phone screenshots and startup measurements. No changes to scenes, master or saves.
 - 2026-12-23 [wake 8009514480](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-8009514480). [T-460 buildings #115](https://github.com/Sluborg/AleaSpel/pull/115), [T-461 Lagrummet #116](https://github.com/Sluborg/AleaSpel/pull/116), [T-462 icons #117](https://github.com/Sluborg/AleaSpel/pull/117). All six checks passed on each branch, 16 unchanged art warnings. Three cold starts per version at 412×915 with no page or HTTP errors. PRs include byte counts, timings and asset previews. No scene changes.
 - 2026-12-23 [wake 7992682946](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7992682946). Idle. Verified that merged #112 includes the revised rear angle. The Ready row is already covered. No new work on #51 or #58.
