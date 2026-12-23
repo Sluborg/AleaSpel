@@ -185,10 +185,10 @@ function timingChallenge(ctx: ChallengeCtx): void {
 // --- colour memory ---------------------------------------------------------------------------
 
 export const PADS = [
-  { name: 'Röd', color: 0xff5a6e },
-  { name: 'Blå', color: 0x4f9bff },
-  { name: 'Grön', color: 0x5fd36b },
-  { name: 'Gul', color: 0xffd84d },
+  { was: 'rött', color: 0xff5a6e },
+  { was: 'blått', color: 0x4f9bff },
+  { was: 'grönt', color: 0x5fd36b },
+  { was: 'gult', color: 0xffd84d },
 ];
 const PAD = 230;
 const DIM = 0.45;
@@ -232,7 +232,7 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
         }
       } else {
         accepting = false;
-        info.setText(`Det var ${PADS[seq[pos]].name.toLowerCase()}!`);
+        info.setText(`Det var ${PADS[seq[pos]].was}!`);
         flash(scene, pads[seq[pos]], 3);
         scene.time.delayedCall(900, () => ctx.done(Math.floor((3 * pos) / seq.length)));
       }
@@ -279,15 +279,17 @@ function pairsChallenge(ctx: ChallengeCtx): void {
   layer.add(info);
   const gapX = 18;
   const startX = GAME_WIDTH / 2 - ((cols - 1) * (CARD_W + gapX)) / 2;
-  const areaH = ctx.bottom - ctx.top - 80;
+  const areaH = ctx.bottom - ctx.top - 100;
   const gapY = Math.min(24, (areaH - rows * CARD_H) / Math.max(1, rows - 1));
-  const startY = ctx.top + 80 + (areaH - (rows * CARD_H + (rows - 1) * gapY)) / 2 + CARD_H / 2;
+  const startY = ctx.top + 74 + (areaH - (rows * CARD_H + (rows - 1) * gapY)) / 2 + CARD_H / 2;
   let open: { icon: string; card: Phaser.GameObjects.Container }[] = [];
   let found = 0;
   let wrong = 0;
   let busy = true;
   const cards = deck.map((icon, i) => {
-    const x = startX + (i % cols) * (CARD_W + gapX);
+    // A last row with fewer cards lies in the middle.
+    const short = cols - Math.min(cols, deck.length - Math.floor(i / cols) * cols);
+    const x = startX + ((i % cols) + short / 2) * (CARD_W + gapX);
     const y = startY + Math.floor(i / cols) * (CARD_H + gapY);
     const c = scene.add.container(x, y);
     const back = scene.add.container(0, 0, [

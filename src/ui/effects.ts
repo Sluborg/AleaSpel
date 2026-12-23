@@ -99,8 +99,12 @@ export function confetti(
 }
 
 // What she got for a round ("⭐⭐ Bra!"): pops in on a light pill and floats away.
-export function scorePop(scene: Phaser.Scene, message: string): Phaser.GameObjects.Container {
-  const t = iconText(scene, GAME_WIDTH / 2, 640, message, {
+export function scorePop(
+  scene: Phaser.Scene,
+  message: string,
+  y = 640,
+): Phaser.GameObjects.Container {
+  const t = iconText(scene, GAME_WIDTH / 2, y, message, {
     size: 54,
     pill: true,
     maxWidth: GAME_WIDTH - 60,
@@ -109,7 +113,7 @@ export function scorePop(scene: Phaser.Scene, message: string): Phaser.GameObjec
   scene.tweens.add({ targets: t, scale: 1, duration: 220, ease: 'Back.out' });
   scene.tweens.add({
     targets: t,
-    y: 580,
+    y: y - 60,
     alpha: 0,
     duration: 500,
     delay: 950,

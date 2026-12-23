@@ -34,6 +34,8 @@ export interface IconTextOptions {
 export class IconText extends Phaser.GameObjects.Container {
   private readonly opt: Required<Omit<IconTextOptions, 'maxWidth'>> & { maxWidth?: number };
 
+  shrunk = 1; // how much smaller than asked, to fit maxWidth
+
   constructor(
     scene: Phaser.Scene,
     x: number,
@@ -51,7 +53,8 @@ export class IconText extends Phaser.GameObjects.Container {
   setText(text: string): this {
     const { size, maxWidth } = this.opt;
     this.layout(text, size);
-    if (maxWidth && this.width > maxWidth) this.layout(text, (size * maxWidth) / this.width);
+    this.shrunk = maxWidth && this.width > maxWidth ? maxWidth / this.width : 1;
+    if (this.shrunk < 1) this.layout(text, size * this.shrunk);
     return this;
   }
 

@@ -8,7 +8,6 @@ import { BaseScene } from './BaseScene';
 import { Sound } from '../services/Sound';
 
 const TOP = 400; // how high her middle comes
-const REACH = 110; // from her middle up to her raised hands
 const STARS = [310, 378, 436, 335, 474];
 
 // A star hangs in a gold ring over the trampoline. She jumps with her arms up: tap when her hands
@@ -28,7 +27,7 @@ export class SkyScene extends BaseScene {
     artImage(this, 360, 956, 'equip_trampoline', 520, 303);
     const ring = this.add.circle(360, STARS[0], 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
     const star = iconOrEmoji(this, 360, STARS[0], 'icon_star', '⭐', 104);
-    const hands = () => hero.y - REACH;
+    const hands = () => hero.y - hero.gripOffsetY();
     const inTarget = () => Math.abs(hands() - ring.y) <= ring.radius;
     const hero = new GymnastView(this, 360, 803, 286, SaveService.activeGymnast(), 'traning');
     const starScale = star.scale;
@@ -71,6 +70,7 @@ export class SkyScene extends BaseScene {
         s.skyBest = Math.max(score, best);
       });
       info.setText('Rekord  ' + Math.max(score, best) + ' / 5');
+      void hero.setGripMode(false);
       void hero.play('victory');
       Sound.play(score > best ? 'win' : 'done');
       resultCard(this, {
@@ -95,7 +95,8 @@ export class SkyScene extends BaseScene {
       this.time.delayedCall(500, () => {
         open = true;
         Sound.play('boing');
-        void hero.play('arms_up');
+        // Arms straight up all the way, so the ring can ask where her hands really are.
+        void hero.setGripMode(true);
         this.tweens.add({
           targets: hero,
           onUpdate: syncRing,

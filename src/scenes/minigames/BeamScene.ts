@@ -4,6 +4,7 @@ import { equipment } from '../../ui/apparatus';
 import { backdrop } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { Sound } from '../../services/Sound';
 
 const BEAM_Y = 900; // top of the beam
 const BEAM_LEFT = 70;
@@ -111,16 +112,18 @@ export class BeamScene extends PatternGameScene {
     const last = this.round === this.def.rounds;
     const done = () => this.roundDone();
     if (last) {
-      // Dismount: jump off the end of the beam onto the mat, flip if the pattern was good.
-      this.tweens.add({
+      // Dismount: up from the beam and down on the mat in front of it, a flip if the pattern was good.
+      this.tweens.add({ targets: this.view, x: GAME_WIDTH / 2 + 40, duration: 900 });
+      this.tweens.add({ targets: this.view, angle: got >= 2 ? 360 : 0, duration: 760, delay: 80 });
+      this.tweens.chain({
         targets: this.view,
-        x: this.view.x + 110,
-        y: this.standY() + 190,
-        angle: got >= 2 ? 360 : 0,
-        duration: 700,
-        ease: 'Quad.in',
+        tweens: [
+          { y: this.standY() - 130, duration: 350, ease: 'Quad.out' },
+          { y: BEAM_Y + 262 - GYMNAST_H / 2 + 8, duration: 550, ease: 'Quad.in' },
+        ],
         onComplete: () => {
           this.view.setAngle(0);
+          Sound.play('thud');
           done();
         },
       });

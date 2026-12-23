@@ -1,6 +1,6 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { equipment } from '../../ui/apparatus';
-import { backdrop } from '../../ui/art';
+import { backdrop, followShadow } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
 import { Sound } from '../../services/Sound';
@@ -9,10 +9,11 @@ const FLOOR_Y = 1010;
 const GYMNAST_H = 300;
 const STAND_Y = FLOOR_Y - GYMNAST_H / 2 + 8;
 const START_X = 110;
-const BOARD_X = 330;
-const TABLE_X = 470;
-const LAND_X = 640;
-const APEX_Y = 380;
+const BOARD_X = 262;
+const TABLE_X = 400;
+const LAND_X = 592;
+const LAND_Y = STAND_Y + 22; // the middle of the mat
+const APEX_Y = 545; // just over the table, and below the move card
 const RUN_MS = 1100;
 const FLIGHT_MS = 1600;
 const READ_MS = 500;
@@ -23,12 +24,14 @@ export class VaultScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'vault')!;
   protected readonly introText = `{name} springer mot hoppbordet.\nRita mönstret innan\nhon landar!`;
   private gotStars = 0;
+  private shadow?: Phaser.GameObjects.Image;
 
   constructor() {
     super('Vault');
   }
 
   protected drawWorld(): void {
+    this.shadow = undefined;
     const g = this.add.graphics();
     if (!backdrop(this, 'bg_gym_hall')) {
       g.fillStyle(0xf6e7d2, 1).fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
@@ -40,9 +43,9 @@ export class VaultScene extends PatternGameScene {
     if (this.textures.exists('equip_vault')) {
       g.fillStyle(0xffffff, 0.45).fillRoundedRect(-40, FLOOR_Y - 16, BOARD_X + 20, 56, 20);
       g.fillStyle(0xb48ae6, 0.9).fillRoundedRect(-40, FLOOR_Y - 10, BOARD_X + 14, 44, 16);
-      equipment(this, 'equip_mat', LAND_X, FLOOR_Y + 22, 290);
+      equipment(this, 'equip_mat', LAND_X, FLOOR_Y + 26, 250);
       // The painted board stands under BOARD_X, the table right behind it.
-      equipment(this, 'equip_vault', BOARD_X + 72, FLOOR_Y - 137, 486);
+      equipment(this, 'equip_vault', BOARD_X + 62, FLOOR_Y - 118, 420);
       return;
     }
     // Runway, springboard, vault table, landing mat.
@@ -67,6 +70,10 @@ export class VaultScene extends PatternGameScene {
   protected playRound(): void {
     this.gotStars = 0;
     this.view.setPosition(START_X, STAND_Y).setAngle(0);
+    if (!this.shadow) {
+      this.shadow = followShadow(this, this.view, 136, 130);
+      this.children.moveBelow(this.shadow, this.view);
+    }
     this.time.delayedCall(READ_MS, () => {
       this.openWindow();
       // Run-up with small bobs, hit the board, fly over the table, land.
@@ -91,18 +98,22 @@ export class VaultScene extends PatternGameScene {
     Sound.play('boing');
     const s = this.view.scaleX;
     this.tweens.add({ targets: this.view, x: LAND_X, duration: FLIGHT_MS, ease: 'Linear' });
-    this.tweens.add({
+    this.tweens.chain({
       targets: this.view,
-      y: APEX_Y,
-      duration: FLIGHT_MS / 2,
-      ease: 'Quad.out',
-      yoyo: true,
-      onYoyo: () => {
-        this.closeWindow();
-        this.pose();
-      },
+      tweens: [
+        {
+          y: APEX_Y,
+          duration: FLIGHT_MS / 2,
+          ease: 'Quad.out',
+          onComplete: () => {
+            this.closeWindow();
+            this.pose();
+          },
+        },
+        { y: LAND_Y, duration: FLIGHT_MS / 2, ease: 'Quad.in' },
+      ],
       onComplete: () => {
-        this.view.setScale(s).setAngle(0).setY(STAND_Y);
+        this.view.setScale(s).setAngle(0).setY(LAND_Y);
         this.land();
       },
     });

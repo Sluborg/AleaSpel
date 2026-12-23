@@ -1,0 +1,424 @@
+// Plays the built game with real presses and drags and checks the rules in docs/design-system.md.
+// `npm run check:touch -- [--only regex]`. One line per rule, FAIL when it is broken.
+import { mkdirSync } from 'node:fs';
+import {
+  arg,
+  inParallel,
+  inScene,
+  launch,
+  memory,
+  oldSave,
+  openGame,
+  ready,
+  serve,
+  toScene,
+} from './lib.mjs';
+
+const OUT = 'check-out/touch/';
+mkdirSync(OUT, { recursive: true });
+const only = new RegExp(arg('only', '.'));
+let failed = 0;
+const ok = (rule, passed, detail = '') => {
+  if (!passed) failed++;
+  console.log(passed ? 'ok  ' : 'FAIL', rule, detail);
+};
+const { url, stop } = await serve();
+const browser = await launch();
+const SCALE = 412 / 720; // screen pixels per design unit
+
+// A page with helpers in design units: tap, drag, the scene, the save.
+async function start(job, scene, data, change) {
+  const save = oldSave();
+  change?.(save);
+  const { page: p, context, problems } = await openGame(browser, url, { save });
+  job.close = async () => {
+    ok(`no page errors ${scene}`, !problems.length, problems.join(' | '));
+    await context.close();
+  };
+  await p.waitForTimeout(300);
+  let oy = 0;
+  p.settle = async (key) => {
+    await ready(p, key).catch(() => {});
+    await p.waitForTimeout(900);
+    oy = await p.x('return -x.cameras.main.scrollY');
+  };
+  p.go = async (key, d) => {
+    await toScene(p, key, d);
+    await p.settle(key);
+  };
+  Object.defineProperty(p, 'oy', {
+    get: () => oy,
+    set: (v) => {
+      oy = v;
+    },
+  });
+  p.at = (x, y) => [x * SCALE, (y + oy) * SCALE];
+  p.x = (js) => inScene(p, js);
+  p.scene = () =>
+    p.evaluate(() =>
+      window.__game.scene
+        .getScenes(true)
+        .map((s) => s.scene.key)
+        .join(),
+    );
+  p.save = () => p.evaluate(() => JSON.parse(localStorage['aleaspel.save']));
+  p.panels = () =>
+    p.x(`return x.children.list.filter((o) => o.depth === 60000 && o.type === 'Container').length`);
+  p.tap = async (x, y, wait = 700) => {
+    await p.mouse.move(...p.at(x, y));
+    await p.mouse.down();
+    await p.waitForTimeout(60);
+    await p.mouse.up();
+    await p.waitForTimeout(wait);
+  };
+  p.drag = async (x, y, x2, y2, hold = 0) => {
+    await p.mouse.move(...p.at(x, y));
+    await p.mouse.down();
+    for (let i = 1; i <= 12; i++) {
+      await p.mouse.move(...p.at(x + ((x2 - x) * i) / 12, y + ((y2 - y) * i) / 12));
+      await p.waitForTimeout(16);
+    }
+    if (hold) await p.waitForTimeout(hold);
+    await p.mouse.up();
+    await p.waitForTimeout(500);
+  };
+  if (scene === 'MainMenu') await p.settle(scene);
+  else await p.go(scene, data);
+  return p;
+}
+
+const TESTS = {
+  shop: async (open) => {
+    const p = await open('Shop');
+    const m = (await p.save()).medals;
+    await p.drag(134, 520, 134, 360);
+    ok(
+      'shop: scroll from a tile buys and opens nothing',
+      (await p.save()).medals === m && !(await p.panels()),
+    );
+    ok('shop: list scrolled', await p.x('return x.list.offset>50'));
+    const off = await p.x('return x.list.offset');
+    await p.drag(134, 1000, 134, 500);
+    await p.waitForTimeout(300);
+    ok('shop: flick rolls on', (await p.x('return x.list.offset')) > off + 500 * 0.9);
+    await p.x(`const t=x.list.content.list[0];x.list.offset=t.y+80`);
+    await p.tap(134, 270);
+    ok('shop: a tile under the tabs takes no tap', !(await p.panels()));
+    await p.x('x.list.offset=300');
+    const m0 = (await p.save()).medals;
+    await p.tap(360, 700);
+    ok('shop: tap opens the thing', (await p.panels()) === 1);
+    await p.drag(360, 900, 360, 600);
+    ok('shop: list behind stays still', await p.x('return Math.abs(x.list.offset-300)<1'));
+    await p.tap(360, 1095);
+    ok('shop: Köp spends medals', (await p.save()).medals < m0);
+    ok('shop: list kept its place', await p.x('return Math.abs(x.list.offset-300)<1'));
+    await p.tap(205, 1105, 1600);
+    const s = await p.scene();
+    ok('shop: Gå dit', s !== 'Shop', s);
+    p.oy = await p.x('return -x.cameras.main.scrollY');
+    await p.tap(75, 75, 1500);
+    ok('back returns to Butiken', (await p.scene()) === 'Shop', await p.scene());
+    await p.tap(75, 75, 1200);
+    ok('then to the menu', (await p.scene()) === 'MainMenu');
+  },
+  clubhouse: async (open) => {
+    const p = await open('Clubhouse');
+    await p.x('x.cameras.main.setScroll(662,x.cameras.main.scrollY)');
+    await p.drag(490, 420, 330, 420);
+    ok('clubhouse: pan that starts on the door stays', (await p.scene()) === 'Clubhouse');
+    ok('clubhouse: ...and pans', (await p.x('return x.cameras.main.scrollX')) >= 660);
+    await p.drag(480, 420, 640, 420);
+    ok('clubhouse: pans back from the door', (await p.x('return x.cameras.main.scrollX')) < 600);
+    await p.x('x.cameras.main.setScroll(662,x.cameras.main.scrollY)');
+    await p.tap(490, 420, 1500);
+    ok('clubhouse: tap on the door goes to the gym', (await p.scene()) === 'Gym', await p.scene());
+    await p.goBack().catch(() => {});
+    await p.waitForTimeout(1500);
+    ok('phone back returns to the clubhouse', (await p.scene()) === 'Clubhouse', await p.scene());
+    const g = await p.x(
+      `const o=x.items().find(o=>o.getData('id')==='pet:gymnast');return[o.x-x.cameras.main.scrollX,o.y]`,
+    );
+    await p.tap(...g);
+    ok(
+      'clubhouse: tap on her selects, no jump away',
+      (await p.scene()) === 'Clubhouse' && (await p.x('return !!x.selected')),
+    );
+    await p.tap(292, 1360, 1500);
+    ok('clubhouse: Klä om opens Mitt lag', (await p.scene()) === 'AvatarEditor', await p.scene());
+    await p.tap(75, 75, 1500);
+    ok('back returns to the clubhouse', (await p.scene()) === 'Clubhouse');
+  },
+  fest: async (open) => {
+    const p = await open('Clubhouse', 0, (s) => (s.team.trophies = []));
+    await p.tap(616, 204, 500);
+    ok('fest locked: message', await p.x(`return !!x.children.getByName('toast')`));
+    await p.screenshot({ path: OUT + 'fest.png' });
+  },
+  home: async (open) => {
+    const p = await open('Home');
+    const f = async () => (await p.save()).furniture.find((f) => f.def === 'plush_teddy');
+    const pos = await p.x(
+      `const o=x.items().find(o=>o.getData('def')==='plush_teddy');const r=o.getData('rect');return[o.x+(r.centerX-o.width/2)*0.64,o.y+(r.centerY-o.height/2)*0.64]`,
+    );
+    await p.tap(...pos);
+    ok('home: tap selects', (await p.x('return x.selected?.getData("def")')) === 'plush_teddy');
+    await p.screenshot({ path: OUT + 'edit.png' });
+    await p.tap(263, 1360, 400);
+    const z0 = (await f()).z;
+    ok('home: Bakåt goes one step back', z0 !== undefined, z0);
+    await p.tap(98, 1360, 300);
+    await p.tap(98, 1360, 300);
+    const y1 = (await f()).y,
+      z1 = (await f()).z;
+    await p.drag(pos[0], pos[1], pos[0] + 60, pos[1] - 150);
+    const g = await f();
+    ok(
+      'home: a chosen layer follows the drag',
+      g.y < y1 - 100 && Math.abs(g.z - z1 - (g.y - y1)) < 2,
+      `z ${z1}->${g.z} y ${y1}->${g.y}`,
+    );
+    for (let k = 0; k < 4; k++) await p.tap(98, 1360, 250);
+    await p.tap(640, 1360, 400);
+    ok('home: Klar lets go', !(await p.x('return !!x.selected')));
+    const q = await p.x(
+      `const o=x.items().find(o=>o.getData('def')==='plush_teddy');const r=o.getData('rect');return[o.x+(r.centerX-o.width/2)*0.64,o.y+(r.centerY-o.height/2)*0.64]`,
+    );
+    await p.drag(q[0], q[1], 620, 70, 200);
+    ok('home: dropped on Lådan is put away', (await f()).stored === true);
+    await p.tap(616, 79);
+    ok('home: Lådan opens', (await p.panels()) === 1);
+    await p.screenshot({ path: OUT + 'box.png' });
+    await p.goBack().catch(() => {});
+    await p.waitForTimeout(500);
+    ok(
+      'phone back closes the pop-up first',
+      (await p.panels()) === 0 && (await p.scene()) === 'Home',
+    );
+    await p.tap(616, 79);
+    await p.tap(360, 1240);
+    ok('tap outside closes', (await p.panels()) === 0);
+    await p.tap(616, 79);
+    await p.tap(622, 222);
+    ok('✕ closes', (await p.panels()) === 0);
+    const at = (d) =>
+      p.x(
+        `const o=x.items().find(o=>o.getData('def')==='${d}');const r=x.drawnRect(o);return[r.centerX,r.centerY,r.bottom,o.y]`,
+      );
+    let l = await at('lamp');
+    await p.drag(l[0], l[1], l[0] - 300, 1500);
+    l = await at('lamp');
+    ok('home: a piece stands right at the bottom of the screen', 1280 + p.oy - l[2] < 16, l[2]);
+    await p.screenshot({ path: OUT + 'low.png' });
+    const saved = (await p.save()).furniture.find((f) => f.def === 'lamp').y;
+    await p.tap(l[0], l[1]);
+    ok('home: its card is out of the way', (await p.x('return x.bar.list[0].y')) < 400);
+    await p.screenshot({ path: OUT + 'lowcard.png' });
+    await p.tap(640, 209, 400);
+    ok('home: Klar on the upper card', !(await p.x('return !!x.selected')));
+    await p.x('x.scene.restart()');
+    await p.settle('Home');
+    const l2 = await at('lamp');
+    ok('home: it stands there next time too', Math.abs(l2[3] - l[3]) < 2, saved);
+    await p.tap(75, 75, 1500);
+    ok('house: arrow goes to the menu', (await p.scene()) === 'MainMenu');
+  },
+  team: async (open) => {
+    const p = await open('AvatarEditor');
+    await p.tap(621, 75);
+    ok('name pop-up', (await p.panels()) === 1);
+    const r = await p.evaluate(() => {
+      const i = document.querySelector('input').getBoundingClientRect();
+      return [i.left, i.right, innerWidth];
+    });
+    ok('name field centred', Math.abs((r[0] + r[1]) / 2 - r[2] / 2) < 4, r.map(Math.round));
+    await p.tap(622, 422);
+    ok('✕ adds nobody', (await p.save()).gymnasts.length === 3 && (await p.panels()) === 0);
+    await p.tap(621, 75);
+    await p.keyboard.press('Control+A');
+    await p.keyboard.type('Doris');
+    await p.tap(360, 730);
+    ok(
+      'Klar adds her',
+      (await p.save()).gymnasts.at(-1).name === 'Doris',
+      JSON.stringify([
+        (await p.save()).gymnasts.map((g) => g.name),
+        await p.panels(),
+        await p.evaluate(() => document.querySelector('input')?.value),
+      ]),
+    );
+  },
+  pets: async (open) => {
+    const p = await open('Pets');
+    await p.tap(360, 1070);
+    await p.waitForTimeout(300);
+    await p.goBack().catch(() => {});
+    await p.waitForTimeout(500);
+    ok(
+      'pets: back from brushing stays with the pet',
+      (await p.scene()) === 'Pets' && (await p.x('return x.mode')) === 'idle',
+    );
+    await p.tap(130, 1070);
+    await p.tap(120, 410, 300);
+    for (let k = 0; k < 100 && (await p.x('return x.busy')); k++) await p.waitForTimeout(300);
+    ok(
+      'pets: feeding works',
+      (await p.save()).pets[0].needs.food > 45,
+      (await p.save()).pets[0].needs.food,
+    );
+    await p.screenshot({ path: OUT + 'pets.png' });
+  },
+  sky: async (open) => {
+    const p = await open('Sky');
+    await p.tap(360, 845, 400);
+    for (let i = 0; i < 5; i++) {
+      await p
+        .waitForFunction(
+          () => {
+            const s = window.__game.scene.getScene('Sky');
+            const r = s.children.list.find((o) => o.type === 'Arc');
+            const h = s.children.list.find((o) => o.type === 'Container' && o.play);
+            return r && h && Math.abs(h.y - 110 - r.y) < 40;
+          },
+          null,
+          { timeout: 9000 },
+        )
+        .catch(() => {});
+      await p.tap(360, 1150, 1500);
+    }
+    await p.waitForTimeout(3500);
+    await p.screenshot({ path: OUT + 'skyend.png' });
+    ok('stjärnhopp: result card', (await p.panels()) === 1);
+    await p.tap(515, 905, 1200);
+    ok('stjärnhopp: Klar goes back', (await p.scene()) === 'MainMenu', await p.scene());
+  },
+  hub: async (open) => {
+    const p = await open('MinigameHub');
+    await p.drag(250, 700, 250, 400);
+    ok('hub: scrolling starts no game', (await p.scene()) === 'MinigameHub');
+    await p.x('x.children.list');
+    await p.tap(250, 500, 1800);
+    const s = await p.scene();
+    ok('hub: the whole card starts a game', s !== 'MinigameHub', s);
+    await p.goBack().catch(() => {});
+    await p.waitForTimeout(1500);
+    ok('hub: phone back returns', (await p.scene()) === 'MinigameHub');
+  },
+  menu: async (open) => {
+    const p = await open('MainMenu');
+    await p.drag(157, 420, 360, 900);
+    ok('menu: sliding off a house opens nothing', (await p.scene()) === 'MainMenu');
+    await p.tap(157, 420, 1500);
+    ok('menu: tap opens', (await p.scene()) === 'Home');
+  },
+  makeup: async (open) => {
+    const p = await open('Makeup', { gymnastId: 'g1' });
+    await p.x(`x.apply(x.tool.layer,{...x.layers.get(x.tool.layer),amount:0.8})`);
+    await p.tap(75, 75, 1500);
+    const g = (await p.save()).gymnasts[0];
+    ok(
+      'makeup: the arrow keeps what she painted',
+      JSON.stringify(g).includes('"amount":0.8'),
+      await p.scene(),
+    );
+    await p.screenshot({ path: OUT + 'face.png' });
+  },
+  wardrobe: async (open) => {
+    const p = await open(
+      'Wardrobe',
+      { gymnastId: 'g1' },
+      (s) =>
+        (s.owned = [
+          'shoes_boots',
+          'bag_bunny',
+          'top_sailor',
+          'top_bow',
+          'top_sport',
+          'skirt_tutu',
+          'pants_denim',
+          'pants_jogger',
+          'shorts_ruffle',
+          'jacket_cloud',
+        ]),
+    );
+    const worn = async () => {
+      const g = (await p.save()).gymnasts[0];
+      return g.looks.vardag ?? g.outfit;
+    };
+    const row = (l) =>
+      p.x(
+        `const t=x.side.content.list[x.tabs().findIndex(t=>t.label==='${l}')];return x.side.content.y+t.y`,
+      );
+    const cell = (i) => p.x(`const t=x.list.content.list[${i}];return[t.x,x.list.content.y+t.y]`);
+    await p.tap(82, await row('Tröjor'));
+    ok('ward: side list opens Tröjor', (await p.x('return x.tab')) === 'Tröjor');
+    await p.tap(...(await cell(1)), 1200);
+    const w = await worn();
+    ok(
+      'ward: tap on a thing puts it on, no colour of its own',
+      !!w.tops && w.tops.tint === undefined,
+      JSON.stringify(w.tops),
+    );
+    ok(
+      'ward: drawn on her',
+      await p.x(`return x.view.layers.some(l=>l.layer==='tops'&&l.tint!==0xffffff)`),
+    );
+    await p.tap(618, 637);
+    ok('ward: Färg', await p.x('return x.palette'));
+    await p.tap(...(await cell(0)), 900);
+    const col = (await worn()).tops.tint;
+    ok('ward: colour saved', col > 0, col);
+    await p.tap(618, 637);
+    await p.tap(...(await cell(0)), 600);
+    ok('ward: ✕ takes it off', !(await worn()).tops);
+    await p.tap(...(await cell(1)), 900);
+    ok('ward: it keeps her colour when it comes back', (await worn()).tops?.tint === col);
+    await p.tap(642, 226, 900);
+    ok('ward: Före shows both', await p.x('return x.comparing&&!!x.beforeView'));
+    await p.tap(621, 75, 500);
+    ok('ward: Klar ends it', await p.x('return !x.comparing&&!x.beforeView'));
+    await p.tap(642, 405, 700);
+    ok('ward: undo', !(await worn()).tops);
+    await p.tap(642, 523, 700);
+    ok('ward: redo', (await worn()).tops?.tint === col);
+    await p.tap(82, await row('Skor'));
+    const s0 = await p.x('return x.side.offset');
+    await p.drag(440, 1000, 440, 820);
+    ok(
+      'ward: dragging the things leaves the side list',
+      (await p.x('return x.side.offset')) === s0,
+    );
+    for (const l of ['Byxor', 'Dräkter', 'Jackor', 'Hattar', 'Strumpor'])
+      for (let i = 1; i < 6; i++) {
+        if (await p.x(`return x.tab!=='${l}'`)) await p.tap(82, await row(l), 250);
+        if (await p.x(`return x.list.content.list.length>${i}`))
+          await p.tap(...(await cell(i)), 350);
+      }
+    await p.waitForTimeout(800);
+    const mb = await memory(p);
+    ok('ward: memory after trying on everything', mb < 230, mb + ' MB');
+    ok(
+      'ward: she wears all of it',
+      await p.x(`return Object.keys(x.look()).every(k=>x.view.layers.some(l=>l.layer===k))`),
+    );
+    await p.screenshot({ path: OUT + 'ward.png' });
+    await p.goBack().catch(() => {});
+    await p.waitForTimeout(1200);
+    ok('ward: back to Mitt lag', (await p.scene()) === 'AvatarEditor');
+  },
+};
+
+const jobs = Object.entries(TESTS).filter(([name]) => only.test(name));
+await inParallel(jobs, 4, async ([name, test]) => {
+  const job = {};
+  try {
+    await test((...a) => start(job, ...a));
+  } catch (e) {
+    ok('script ' + name, false, e.message.split('\n')[0]);
+  }
+  await job.close?.();
+});
+await browser.close();
+stop();
+console.log(failed ? failed + ' FAILED' : 'ALL OK');
+process.exitCode = failed ? 1 : 0;

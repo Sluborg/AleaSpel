@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { medalsFor, MINIGAMES, type MinigameDef } from '../../data/minigames';
 import { SaveService, type Gymnast } from '../../services/SaveService';
-import { backdrop } from '../../ui/art';
+import { FEET } from '../../data/wardrobe';
+import { backdrop, followShadow } from '../../ui/art';
 import { scorePop } from '../../ui/effects';
 import { iconText, type IconText } from '../../ui/IconText';
 import { introCard, resultCard } from '../../ui/gameCards';
@@ -62,6 +63,9 @@ export abstract class QuickGameScene extends BaseScene {
     this.progress = iconText(this, GAME_WIDTH - 30, 178, '', { size: 32, pill: true, originX: 1 });
     this.score = iconText(this, 30, 178, '⭐ 0', { size: 32, pill: true, originX: 0 });
     this.view = new GymnastView(this, 110, GAME_HEIGHT - 122, 226, this.gymnast, 'traning');
+    // In front of the round's card, so a jump for joy is seen whole.
+    this.view.setDepth(20);
+    followShadow(this, this.view, 226 * FEET, 100);
     void this.view.prepareRig();
     void this.view.play('idle');
     this.layer = this.add.container(0, 0);

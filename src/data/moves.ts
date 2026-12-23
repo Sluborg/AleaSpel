@@ -30,8 +30,11 @@ export interface MoveDef {
   pivot?: 'mid' | 'grip';
 }
 
-// Overhead grip on the high bar: arms straight up above the shoulders so palms sit at GRIP_Y.
-export const BAR_GRIP_POSE: RigPose = { upperArmL: 160, upperArmR: -160 };
+// Her head is wider than her shoulders, so arms straight up would go behind it: raised arms lean out
+// and bend at the elbow, beside her head.
+const ARMS_UP: RigPose = { upperArmL: 136, lowerArmL: 18, upperArmR: -136, lowerArmR: -18 };
+// Overhead grip on the high bar: straight arms, hands wider than her head, palms at GRIP_Y.
+export const BAR_GRIP_POSE: RigPose = { upperArmL: 149, upperArmR: -149 };
 
 const REST: MoveStep = {
   y: 0,
@@ -114,18 +117,18 @@ export const MOVES: MoveDef[] = [
     id: 'victory',
     steps: [
       {
-        pose: { upperArmL: 140, lowerArmL: 10, upperArmR: -140, lowerArmR: -10 },
+        pose: { upperArmL: 130, lowerArmL: 18, upperArmR: -130, lowerArmR: -18 },
         scaleY: 1.02,
         duration: 300,
         ease: 'Back.easeOut',
       },
       {
-        pose: { upperArmL: 148, lowerArmL: 4, upperArmR: -148, lowerArmR: -4 },
+        pose: ARMS_UP,
         y: 0.03,
         duration: 220,
       },
       { y: 0, duration: 200 },
-      { pose: { upperArmL: 140, lowerArmL: 10, upperArmR: -140, lowerArmR: -10 }, duration: 500 },
+      { pose: { upperArmL: 130, lowerArmL: 18, upperArmR: -130, lowerArmR: -18 }, duration: 500 },
       { ...REST, duration: 300 },
     ],
   },
@@ -140,7 +143,7 @@ export const MOVES: MoveDef[] = [
         ease: 'Sine.easeOut',
       },
       {
-        pose: { upperArmL: 165, upperArmR: -165 },
+        pose: ARMS_UP,
         y: 0.35,
         scaleY: 1.06,
         scaleX: 0.96,
@@ -194,7 +197,7 @@ export const MOVES: MoveDef[] = [
       },
       { duration: 250 },
       {
-        pose: { upperArmL: 140, upperArmR: -140 },
+        pose: ARMS_UP,
         scaleY: 1.02,
         scaleX: 1,
         duration: 320,
