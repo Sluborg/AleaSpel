@@ -27,7 +27,7 @@ import { SaveService, type Gymnast } from '../services/SaveService';
 
 import { putOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
-import { clothesPicture, groundShadow } from '../ui/art';
+import { backdrop, clothesPicture, groundShadow } from '../ui/art';
 import { iconText, type IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
 import { cross, panelText, PICTURE_BG, roundedFrame, tileShape } from '../ui/Panel';
@@ -88,7 +88,8 @@ export class WardrobeScene extends BaseScene {
     super('Wardrobe');
   }
   create(data: WardrobeData) {
-    this.cameras.main.setBackgroundColor(paint(theme.blush));
+    const room = backdrop(this, 'bg_dressing_room');
+    if (!room) this.cameras.main.setBackgroundColor(paint(theme.blush));
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();
@@ -121,7 +122,7 @@ export class WardrobeScene extends BaseScene {
       '';
     // Starts on the whole of her; Zooma shows the feet.
     this.zoom = this.mode === 'face';
-    this.add.ellipse(442, 489, 560, 724, 0xfffbfd);
+    if (!room) this.add.ellipse(442, 489, 560, 724, 0xfffbfd);
     this.shadows = [groundShadow(this, 0, 0, 100), groundShadow(this, 0, 0, 100)];
     this.view = new GymnastView(this, FIGURE_X, 394, 640, this.gymnast, this.occasion);
     const clip = this.make.graphics({}, false);

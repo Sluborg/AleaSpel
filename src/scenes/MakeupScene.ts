@@ -5,7 +5,7 @@ import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, lookTarget, outfitFor } from '../data/occasions';
 import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
-import { artCropped, visibleBox } from '../ui/art';
+import { artCropped, backdrop, visibleBox } from '../ui/art';
 import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
 import { createButton, paint } from '../ui/Button';
@@ -77,7 +77,7 @@ export class MakeupScene extends BaseScene {
 
   create(data: { gymnastId?: string; occasion?: string; visit?: WardrobeVisit }): void {
     this.visitor = data.visit;
-    this.cameras.main.setBackgroundColor(0xf6e1ea);
+    if (!backdrop(this, 'bg_dressing_room')) this.cameras.main.setBackgroundColor(0xf6e1ea);
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();

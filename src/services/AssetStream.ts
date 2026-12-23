@@ -160,9 +160,9 @@ const SCENE_ART: Record<string, Pick> = {
       return item.art ?? (def ? furnitureArt(def) : thumbId(item.id));
     }),
   ),
-  Wardrobe: join(ids('ui_tile', BALD_BASE_ID), CLOSET),
+  Wardrobe: join(ids('bg_dressing_room', 'ui_tile', BALD_BASE_ID), CLOSET),
   // Small pictures of every shape, and whole only the first of each kind (what she rubs on).
-  Makeup: join(ids('ui_tile'), (all) => {
+  Makeup: join(ids('bg_dressing_room', 'ui_tile'), (all) => {
     const paint = all.filter((a) => isLayer(a) && MAKEUP.has(a.category));
     const first = paint.filter((a) => paint.find((b) => b.category === a.category) === a);
     return [...paint.map((a) => thumbId(a.id)), ...first.map((a) => a.id)];
