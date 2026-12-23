@@ -30,6 +30,8 @@ import { Sound } from '../services/Sound';
 const PET_X = GAME_WIDTH / 2;
 const PET_Y = 540;
 const PET_SIZE = 460;
+const BRUSH_SIZE = 190;
+const BRUSH_TIPS = { x: -0.24, y: 0.22 }; // from the middle of its picture, in shares of its size
 const FLOOR_Y = 760;
 const PET_ROOM = 'bg_pet_room';
 const SHEET_TOP = 790;
@@ -287,6 +289,23 @@ export class PetsScene extends BaseScene {
     });
   }
 
+  // The brush with the tips of its bristles on the fur at (x, y). The picture shows it from behind,
+  // bristles down to the left and handle up to the right. It leans with the pet's shape, so the
+  // bristles point at the fur: down on her head, inwards along her sides, mirrored on the left.
+  // `ease`: how much of the turn it makes now, so it follows the finger softly.
+  private holdBrush(brush: Phaser.GameObjects.Image, x: number, y: number, ease = 1): void {
+    const side = Phaser.Math.Clamp((x - PET_X) / (PET_SIZE * 0.34), -1, 1);
+    // Changes hands only when it is clearly on the other side, not back and forth in the middle.
+    if (Math.abs(side) > 0.25 && brush.flipX !== side < 0)
+      brush.setFlipX(side < 0).setAngle(-brush.angle);
+    const hand = brush.flipX ? -1 : 1;
+    const lean = Phaser.Math.Linear(-24, 26, Phaser.Math.Clamp(side * hand, 0, 1));
+    brush.setAngle(Phaser.Math.Linear(brush.angle, lean * hand, ease));
+    const tips = new Phaser.Math.Vector2(BRUSH_TIPS.x * hand, BRUSH_TIPS.y);
+    tips.scale(BRUSH_SIZE).rotate(brush.rotation);
+    brush.setPosition(x - tips.x, y - tips.y);
+  }
+
   private startBrush(): void {
     const pet = this.current();
     if (!pet) return;
@@ -295,14 +314,17 @@ export class PetsScene extends BaseScene {
     this.heading.setText('Borsta');
     this.layer!.add(this.addPill(`Dra fingret över ${pet.name}`, GAME_WIDTH / 2, 215, 560));
     this.layer!.add(createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle()));
-    const brush = hasArt(this, 'pet_brush')
-      ? artImage(this, PET_X + 120, PET_Y - 60, 'pet_brush', 130, 130).setDepth(60)
+    const brush = hasArt(this, 'pet_brush_side')
+      ? artImage(this, 0, 0, 'pet_brush_side', BRUSH_SIZE, BRUSH_SIZE).setDepth(60)
       : null;
-    if (brush) this.layer!.add(brush);
+    if (brush) {
+      this.layer!.add(brush);
+      this.holdBrush(brush, PET_X + 95, PET_Y - 150);
+    }
     let last: Phaser.Math.Vector2 | null = null;
     let dist = 0;
     const move = (p: Phaser.Input.Pointer) => {
-      if (brush && p.isDown) brush.setPosition(p.x + 40, p.worldY - 30);
+      if (brush && p.isDown) this.holdBrush(brush, p.x, p.worldY, 0.3);
       if (!p.isDown) return (last = null);
       if (Phaser.Math.Distance.Between(p.x, p.worldY, PET_X, PET_Y) > PET_SIZE * 0.42) return;
       if (last) dist += Phaser.Math.Distance.Between(p.x, p.worldY, last.x, last.y);
