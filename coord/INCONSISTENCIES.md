@@ -96,13 +96,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-880 | Lucia dress in moves | Red scrap of the sash on her sleeve |  | medium | Lead | Fixed |
 | I-890 | Necklace in moves | The chain is gone, only the heart is left |  | medium | Lead | Fixed |
 | I-900 | Sleeveless dress in moves | Loose dress-coloured scrap under the arm |  | medium | Lead | Fixed |
-| I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Astra | Open |
+| I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Astra | Ordered (T-474) |
 | I-920 | Tutu under a jacket in tuck | The front almost disappears |  | medium | Lead | Fixed |
 | I-930 | Ponytail and pigtails with arms out | Hair tips stick out as loose scraps below the arm; braids cut flat where the sleeve crosses |  | medium | Lead | Open |
 | I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | medium | Lead | Open |
 | I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | medium | Lead | Open |
 | I-960 | Puffer jacket armpit; team jacket elbow in tuck | Hard right-angle cut; dark step at the elbow |  | medium | Lead | Open |
-| I-970 | Small bag over a jacket | Rear strap end is a loose spike; hole in the strap |  | medium | Astra | Open |
+| I-970 | Small bag over a jacket | Rear strap end is a loose spike; hole in the strap |  | medium | Astra | Ordered (T-474) |
 | I-980 | Dress in bar tuck | The hem ends in a sharp corner behind her |  | low | Lead | Open |
 | I-990 | Extra uppgift | 'Bra!' covers half the heading |  | medium | Lead | Fixed |
 | I-1000 | Frisbee | The throw flies over the text |  | medium | Lead | Fixed |
@@ -113,9 +113,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1050 | Her raised arms, everywhere (Stefan) | They go behind her head; they belong beside it |  | high | Lead | Fixed |
 | I-1060 | Tutu in bar tuck | Lies like a plate and does not cover the lap |  | medium | Lead | Open |
 | I-1070 | Bracelet, arms up | Floats beside the wrist (caused by a repair the same evening) |  | high | Lead | Fixed |
-| I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers |  | high | Astra | Open |
+| I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers | review-frost-shoulders.jpg | high | Astra | Ordered (T-474) |
 | I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Open |
-| I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Astra | Open |
+| I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Astra | Ordered (T-474) |
 | I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | medium | Lead | Open |
 | I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | medium | Lead | Open |
 | I-1130 | Simple dress and puffer jacket, hands low | Square step at the elbow, forearms look laid on |  | medium | Lead | Open |

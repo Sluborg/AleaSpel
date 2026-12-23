@@ -84,7 +84,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-469 | Motion | Arabesque, leg lift, pike and the vault run that look real  | Ready to start (Stefan pastes go) | T-468 | `motion/T-469-moves` |
 | T-470 | Astra  | Pet patterns and collars in fur style, rabbit ears whole    | Done (#120)   | -          | `astra/T-470-pet-looks`  |
 | T-471 | Lead   | Wire the painted pet looks; release of round 1               | In review    | T-468, T-470 | `lead/T-471-pet-looks` (#121) |
-| T-472 | Astra  | Seven things that stand and hang right in the rooms          | Ready to start | -          | `astra/T-472-room-things` |
+| T-472 | Astra  | Seven things that stand and hang right in the rooms          | In progress    | -          | `astra/T-472-room-things` |
+| T-474 | Astra  | Winter jacket shoulders, wristband, bag strap                 | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -359,6 +360,21 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 - **Out:** the master, data files, scenes.
 - **Acceptance:** `npm run validate:art` with 0 errors; in the PR a 200% before/after of every piece on her, and the shoes and
   socks each with two leotard colours. One PR to `integrate/alea2`; hand over what is done if something takes long.
+
+### T-474 Winter jacket shoulders, wristband, bag strap (Astra)
+
+**Goal:** the winter jacket follows her when she lifts her arms, like Pufferjacka does. Picture:
+`coord/img/find/review-frost-shoulders.jpg`. Rows: see T-474 in `INCONSISTENCIES.md`.
+
+1. `jacket_frost` (`public/assets/wardrobe/outerwear/`, tint variant too): same jacket, same collar, zip, star and hem, but the
+   shoulders as narrow as `jacket_cloud`'s: the armhole seam at most 98 px from the middle line (x = 512) at y = 460 (now 142), and
+   the sleeve begins right there, close to her arm. The star must end inside x = 600. No grey undersuit in the armpit.
+2. `wristbands`: wide enough to lie over a jacket cuff, no dark opening on the hand side.
+3. `bag_small`: the rear strap ends behind her body, no loose tip; no hole in the strap.
+
+Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
+`npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.
+When the jacket has landed Lead removes its special cut rule.
 
 ### T-472 Things that stand and hang right in the rooms (Astra)
 
