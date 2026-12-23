@@ -66,10 +66,12 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-442 | Astra  | jacket_frost: clear the grey wedge between sleeve and body  | Done (#104)  | -            | `astra/T-442-frost-jacket`   |
 | T-443 | Lead   | Frost jacket: sleeves start at the seam, the star stays whole | Done (#105)  | -            | `lead/T-443-armhole`         |
 | T-450 | Lead   | Rooms zoomed out, free floor, one button size, Stjärnhopp star, garden closed | Done (#107)  | -            | `lead/T-450-house-room`     |
-| T-451 | Lead   | Game thrown out by the phone: small clothes pictures, art let go | In progress  | -            | `lead/T-451-memory-colours`  |
-| T-452 | Lead   | Garderob with a side list, before picture, colours, + Ny, looks | In progress  | T-451        | `lead/T-452-wardrobe-side`   |
-| T-453 | Astra  | Buttons with character, one family for the whole game       | Ready        | -            | `astra/T-453-buttons`        |
-| T-454 | Lead   | House floor without stripes, soft shadows under things      | In progress  | -            | `lead/T-454-shadows`         |
+| T-451 | Lead   | Game thrown out by the phone: small clothes pictures, art let go | Done (#110)  | -            | `lead/T-451-memory-colours`  |
+| T-452 | Lead   | Garderob with a side list, before picture, colours, + Ny, looks | Done (#110)  | T-451        | `lead/T-452-wardrobe-side`   |
+| T-453 | Astra  | Buttons with character, one family for the whole game       | Done (#109)  | -            | `astra/T-453-buttons`        |
+| T-454 | Lead   | House floor without stripes, soft shadows under things      | Done (#110)  | -            | `lead/T-454-shadows`         |
+| T-455 | Astra  | The pet brush from the side, bristles towards the fur       | Ready        | -            | `astra/T-455-brush-side`     |
+| T-456 | Lead   | Brushing: the brush turns with the pet's shape              | In progress  | T-455        | `lead/T-456-brushing`        |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -273,6 +275,19 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
   emoji, one title pill, one kind of arrow, one selected frame, the same picture for a thing in
   every place.
 - **Acceptance:** contact sheet of all screens before and after; touch checks and smoke pass.
+
+### T-455 The pet brush from the side (Astra)
+
+- **Why:** Stefan, 23 Dec: the brush in Borsta was held the wrong way round (bristles towards us). My quick
+  repaint of its back did not look like a brush: "Redo med bättre vinklar".
+- **Scope:** one new picture, `pet_brush_side`, category `petstuff`, 512x512 with alpha, WebP. The same brush
+  as `assets/source/petstuff/pet_brush-raw.png` (coral shell, cream bristles, hole in the handle), same light
+  and finish, seen **straight from the side**: lying level, coral shell on top with its curved back, a full
+  row of cream bristles pointing straight **down**, clearly longer than on the old one (about a third of the
+  brush's height), handle to the **right**. It must read as a hairbrush at 130 px. No hand, no shadow, no fur.
+- **Out:** scenes. Lead turns and moves it in code and puts the old front view back for the button.
+- **Base:** `integrate/alea2`. Raw source in `assets/source/petstuff/`, manifest row with license and source.
+- **Acceptance:** shown at 130 px on the cat and on the dog, turned 0, 90 and -90 degrees; validate:art green.
 
 ### T-453 Buttons with character (Astra)
 
