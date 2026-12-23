@@ -75,8 +75,10 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-460 | Astra  | Three buildings for the meadow: house, gym, pet house       | Ready        | -            | `astra/T-460-buildings` |
 | T-461 | Astra  | Lagrummet: a room that belongs in the same house as Mitt rum | Ready        | T-460        | `astra/T-461-team-room` |
 | T-462 | Astra  | Icons for Garderob, Ansikte, Träna, Tävla, Uppvärmning      | Ready        | -            | `astra/T-462-icons` |
-| T-463 | Lead   | Test scripts in the repo: screens, touch, memory            | In progress  | -            | `lead/T-463-checks` |
+| T-463 | Lead   | Test scripts in the repo: screens, touch, memory            | Done (#118)  | -            | `lead/T-463-checks` |
 | T-464 | Lead   | Menu with five places, Huset with two rooms, Gymmet with all | In progress  | -            | `lead/T-464-five-places` |
+| T-465 | Astra  | Socks, shoes, make-up, bunny ears, hair bow, a dressing room | Ready to start | -          | `astra/T-465-clothes-art` |
+| T-466 | Lead   | Fixes from finding round 1: shop, Garderob, Mitt lag, gift  | In progress  | -            | `lead/T-466-round-1`     |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -323,6 +325,34 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
   `icon_train` (a mat or rings), `icon_compete` (medal ribbon or podium, not the medal used as money),
   `icon_warmup` (skipping rope or stopwatch), `icon_team_room` (pennant), `icon_my_room` (bed or pillow).
 - **Acceptance:** readable at 40 px on berry and on lavender buttons, shown in the PR; validate:art green.
+
+### T-465 Art faults from finding round 1 (Astra)
+
+- **Why:** a reviewer went through all 59 pieces in the running game. These are faults Alea sees. Rows are in
+  `coord/INCONSISTENCIES.md`, pictures in `coord/img/find/` on this branch.
+- **Scope, worst first.** Same ids and files, so nothing changes in saves. Wardrobe art stays 1024x1536, registered
+  to the master (`docs/asset-spec.md`); run `npm run art:thumbs` for every changed piece.
+  1. **`socks_frill`** (`find-frill-socks-hole.jpg`): a ragged skin-coloured hole down the front of both feet, and the
+     toes are drawn as bare toes. Goal: a whole, soft sock with a rounded toe.
+  2. **Shoes** (`find-toes-outside-shoes.jpg`): `shoes_ballet`, `shoes_boots`, `shoes_gym`, `shoes_strap`, `slippers_gym` (check the others too). Toes or skin show
+     beside and under the shoe. Goal: at 200% zoom no skin outside the shoe's outline; the open instep stays.
+  3. **`paint_freckles`** and **`shadow_soft`** (`find-makeup-does-nothing.jpg`): at full Styrka almost nothing shows.
+     Goal: clearly seen in the game at full strength at 412x915 (freckles over nose and both cheeks; the eye
+     shadow over the whole lid), and readable as a tile.
+  4. **`socks_ankle`, `socks_knee`** (`find-socks-toes.jpg`): painted feet with toes, and knee socks that stop at the
+     ankle. Goal: real socks that cover the foot, rounded toe.
+  5. **`bag_bunny`, `headband_bunny`** (`find-bunny-holes.jpg`): the inner ears are see-through. Goal: solid.
+  6. **`bow_hair`** (`find-bow-in-air.jpg`): beside the ear in the air with a bun, top bun or low ponytail. Goal: one place
+     where it sits in the hair for every hairstyle, for example on the side of the crown.
+  7. **`wristbands`** (`find-wristband-tile.jpg`): the tile looks like a green pillow. Goal: a band with an opening.
+  8. **`pants_denim`** (`find-jeans-grey-edge.jpg`): thin grey edge along the right leg.
+  9. **`bg_dressing_room`** (new, category as `bg_team_room`, 720x1280, WebP): the ground behind her in Garderob, Ansikte and
+     Sminkbordet, today a flat pink (`find-empty-garderob.jpg`). A calm corner of the same house as Mitt rum and
+     Lagrummet: same light, wall and wood floor, a mirror edge or a rail at the far sides only. She stands with
+     her feet at y 676, x 442, about 600 high, so the middle must be quiet and pale. Below y 703 a panel covers it.
+- **Out:** the master, data files, scenes.
+- **Acceptance:** `npm run validate:art` with 0 errors; in the PR a 200% before/after of every piece on her, and the shoes and
+  socks each with two leotard colours. One PR to `integrate/alea2`; hand over what is done if something takes long.
 
 ### T-455 The pet brush, seen from behind at an angle (Astra)
 
