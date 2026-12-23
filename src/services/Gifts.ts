@@ -1,5 +1,5 @@
 import type { AssetManifest } from '../data/assets';
-import { FURNITURE } from '../data/furniture';
+import { FURNITURE, isClosed } from '../data/furniture';
 import { isInSeason } from '../data/events';
 import { GIFT_CLOTHES, isReleased, shopItems, type ShopItem } from '../data/shop';
 import { SaveService, localDate, newUid } from './SaveService';
@@ -54,6 +54,7 @@ export function openGift(manifest: AssetManifest | undefined, now = new Date()):
   const surprises: ShopItem[] = FURNITURE.filter(
     (f) =>
       f.giftOnly &&
+      !isClosed(f) &&
       isReleased(f.release, localDate(now)) &&
       isInSeason(f.id, localDate(now)) &&
       !save.furniture.some((p) => p.def === f.id),

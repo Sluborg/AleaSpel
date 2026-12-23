@@ -126,8 +126,7 @@ export class MoveLabScene extends BaseScene {
       const label = ready ? (NAMES[id] ?? id) : `${NAMES[id] ?? id}\nsnart`;
       const b = createButton(this, x, y, label, () => this.play(id), {
         width: BTN_W,
-        height: BTN_H,
-        fontSize: !ready ? 22 : label.length > 9 ? 20 : 26,
+        size: 'tab',
         tone: ready ? 'main' : 'light',
       });
       if (!ready) b.disableInteractive().setAlpha(0.6);
@@ -151,7 +150,7 @@ export class MoveLabScene extends BaseScene {
         this.buildStage();
         this.buildGrid();
       },
-      { width: BTN_W, height: BTN_H, fontSize: 28, color: 0x6a4c93 },
+      { width: BTN_W, size: 'tab', color: 0x6a4c93 },
     );
     this.grid.add(toggle);
   }

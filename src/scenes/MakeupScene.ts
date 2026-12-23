@@ -128,7 +128,7 @@ export class MakeupScene extends BaseScene {
           button.destroy();
           toggle();
         },
-        { width: 170, fontSize: theme.type.action, tone: 'light' },
+        { width: 170, tone: 'light' },
       ).setDepth(30);
     };
     toggle();
@@ -236,8 +236,7 @@ export class MakeupScene extends BaseScene {
       ui.add(
         createButton(this, 20 + w * (i + 0.5), PANEL_TOP + 62, t.name, () => this.pick(t), {
           width: w - 10,
-          height: 110,
-          fontSize: 28,
+          size: 'tab',
           tone: t === this.tool ? 'main' : 'light',
         }),
       ),
@@ -304,27 +303,24 @@ export class MakeupScene extends BaseScene {
             this.colourPage = (this.colourPage + 1) % Math.ceil(COLOURS.length / swatches);
             this.drawUi();
           },
-          { width: theme.touch, fontSize: theme.type.tab, tone: 'light' },
+          { width: theme.touch, size: 'tab', tone: 'light' },
         ),
       );
     ui.add(
       createButton(this, 130, PANEL_TOP + 402, 'Ångra', () => this.doUndo(), {
         width: 220,
-        fontSize: 34,
         tone: 'light',
       }),
     );
     ui.add(
       createButton(this, 360, PANEL_TOP + 402, 'Sudda', () => this.clearTool(), {
         width: 200,
-        fontSize: 34,
         tone: 'light',
       }),
     );
     ui.add(
       createButton(this, 590, PANEL_TOP + 402, 'Klar', () => this.save(), {
         width: 220,
-        fontSize: 38,
       }),
     );
   }

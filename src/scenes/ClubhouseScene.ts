@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { SaveService, type Position } from '../services/SaveService';
-import { backdrop, hasArt, visibleBox } from '../ui/art';
+import { hasArt, roomPainting, visibleBox } from '../ui/art';
 import { createButton, paint } from '../ui/Button';
 import { CONFETTI, confettiBit } from '../ui/effects';
 import { iconText } from '../ui/IconText';
@@ -17,19 +17,15 @@ import { onTap } from '../ui/tap';
 import { toast } from '../ui/toast';
 import { SOUNDS, type SoundId } from '../data/sounds';
 import { Sound } from '../services/Sound';
-import { ROOM_WORLD_W, RoomScene, WHOLE_ROOM, type Placeable } from './RoomScene';
+import { ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
 
 const GYM_DOOR = 'ext_door_1';
-const DOOR_X_IN = 140; // door centre, from the room's right edge
+const DOOR_X = ROOM_WORLD_W - 360; // door centre, in the middle of the last wall
 const DOOR_H = 380; // visible door height: clearly taller than the gymnast (GYMNAST_H)
 
-const ROOM = {
-  left: 20,
-  top: 250,
-  right: ROOM_WORLD_W - 20,
-  bottom: GAME_HEIGHT - 20,
-};
-const FLOOR_Y = 700;
+const ROOM = { left: 20, top: 90, right: ROOM_WORLD_W - 20 };
+const FLOOR_Y = 655; // where the painted floor starts
+const ROW_2 = 204; // buttons under the title and Lådan: the floor stays free
 const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecies.roomSize)
 const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
 
@@ -48,30 +44,21 @@ export class ClubhouseScene extends RoomScene {
   }
 
   protected drawRoom(): void {
-    const g = this.add.graphics();
-    const w = ROOM.right - ROOM.left;
-    if (!backdrop(this, 'bg_clubhouse_room', WHOLE_ROOM)) {
-      g.fillStyle(0xf7d9c4, 1).fillRect(ROOM.left, ROOM.top, w, FLOOR_Y - ROOM.top);
-      // Bunting along the wall.
-      for (let i = 0; i < 9; i++) {
-        const x = ROOM.left + 40 + i * 80;
-        g.fillStyle([0xff6fae, 0xffd84d, 0x7ed957, 0x5aa9ff][i % 4], 1);
-        g.fillTriangle(x, ROOM.top + 20, x + 60, ROOM.top + 20, x + 30, ROOM.top + 70);
-      }
-      g.fillStyle(0xd9a27a, 1).fillRect(ROOM.left, FLOOR_Y, w, ROOM.bottom - FLOOR_Y);
-      g.fillStyle(0xa86b3c, 1).fillRect(ROOM.left, FLOOR_Y - 12, w, 12);
-    }
-    // Door to the gym on the right wall, over the backdrop: the house door art standing on the
-    // floor line, or a drawn door as the fallback.
+    if (!roomPainting(this, 'bg_clubhouse_room', FLOOR_Y, this.lens))
+      this.plainRoom(FLOOR_Y, 0xf7d9c4, 0xd9a27a);
+    // The door to the gym on the right wall: the house door art standing on the floor line, or a
+    // drawn door as the fallback.
+    const { scale } = this.lens;
+    const [x, y] = [this.drawnX(DOOR_X), this.drawnY(FLOOR_Y)];
     if (hasArt(this, GYM_DOOR)) {
       // Scale so the visible door (not the art's transparent margin) is DOOR_H tall.
       const box = visibleBox(this, GYM_DOOR);
-      const img = this.add.image(ROOM.right - DOOR_X_IN, FLOOR_Y, GYM_DOOR);
-      img.setScale(DOOR_H / ((box.bottom - box.top) * img.height)).setOrigin(0.5, box.bottom);
+      const img = this.add.image(x, y, GYM_DOOR).setOrigin(0.5, box.bottom);
+      img.setScale((DOOR_H * scale) / ((box.bottom - box.top) * img.height));
     } else {
-      const door = this.add.graphics();
-      door.fillStyle(0x8fd36b, 1).fillRoundedRect(ROOM.right - 150, FLOOR_Y - 250, 120, 250, 12);
-      door.fillStyle(0x4a7a2a, 1).fillCircle(ROOM.right - 60, FLOOR_Y - 120, 8);
+      const door = this.add.graphics({ x, y }).setScale(scale);
+      door.fillStyle(0x8fd36b, 1).fillRoundedRect(-60, -250, 120, 250, 12);
+      door.fillStyle(0x4a7a2a, 1).fillCircle(30, -120, 8);
     }
   }
 
@@ -85,40 +72,34 @@ export class ClubhouseScene extends RoomScene {
     const unlocked = SaveService.get().team.trophies.length > 0;
     const fest = createButton(
       this,
-      GAME_WIDTH - 115,
-      GAME_HEIGHT - 80,
+      GAME_WIDTH - 104,
+      ROW_2,
       'Fest',
       () =>
         unlocked
           ? this.toggleParty()
           : toast(this, 'Vinn en pokal på Tävlingsdag, så får laget ha fest! 🏆'),
-      { width: 200, fontSize: 34, tone: unlocked ? 'main' : 'light' },
+      { width: 184, tone: unlocked ? 'main' : 'light' },
     );
     this.festLabel = fest.getAt<Phaser.GameObjects.Text>(1);
     pin(fest).setDepth(40000);
 
     // A sign over the door, so it reads as the way to the gym.
-    iconText(this, ROOM.right - DOOR_X_IN, FLOOR_Y - DOOR_H - 40, 'Gymmet', {
-      size: 28,
-      pill: true,
-    });
+    const doorX = this.drawnX(DOOR_X);
+    const doorH = DOOR_H * this.lens.scale;
+    const floor = this.drawnY(FLOOR_Y);
+    iconText(this, doorX, floor - doorH - 30, 'Gymmet', { size: 28, pill: true });
     const door = this.add
-      .zone(ROOM.right - DOOR_X_IN, FLOOR_Y - DOOR_H / 2, 200, DOOR_H)
+      .zone(doorX, floor - doorH / 2, 170, doorH)
       .setInteractive({ useHandCursor: true });
     door.setData('door', true);
     onTap(door, () => this.visit('Gym'));
 
-    // No pet yet: a fixed button in the bottom bar (left of Fest), off the floor so furniture
-    // never covers it.
+    // No pet yet: a fixed button left of Fest.
     if (!SaveService.get().pets.length) {
-      const get = createButton(
-        this,
-        195,
-        GAME_HEIGHT - 80,
-        'Hämta ett djur',
-        () => this.visit('Pets'),
-        { width: 340, fontSize: 34 },
-      );
+      const get = createButton(this, 190, ROW_2, 'Hämta ett djur', () => this.visit('Pets'), {
+        width: 340,
+      });
       pin(get).setDepth(40000);
     }
   }
@@ -222,7 +203,12 @@ export class ClubhouseScene extends RoomScene {
     if (def.action !== 'trophies') return [];
     const count = SaveService.get().team.trophies.length;
     if (!count) return [];
-    return [iconText(this, def.width / 2 - 14, -60, String(count), { size: 26, pill: true })];
+    return [
+      iconText(this, def.width / 2 - 14, -60, String(count), {
+        size: 24 / this.lens.scale,
+        pill: true,
+      }),
+    ];
   }
 
   protected furnitureAction(def: FurnitureDef) {
@@ -270,7 +256,7 @@ export class ClubhouseScene extends RoomScene {
     const { clubhouse, pets } = SaveService.get();
     // The active gymnast hangs out here too: drag her, tap her to change her clothes.
     const gymnast = SaveService.activeGymnast();
-    const gPos = clubhouse.pets[GYMNAST_KEY] ?? { x: 130, y: FLOOR_Y + 60 };
+    const gPos = clubhouse.pets[GYMNAST_KEY] ?? { x: 230, y: FLOOR_Y + 130 };
     const gymnastItem: Placeable = {
       id: `pet:${GYMNAST_KEY}`,
       width: 150,
@@ -295,8 +281,8 @@ export class ClubhouseScene extends RoomScene {
     const petItems = pets.map((pet, i): Placeable => {
       const size = Math.round(GYMNAST_H * petSpecies(pet.species).roomSize);
       const pos = clubhouse.pets[pet.id] ?? {
-        x: 300 + (i % 3) * 140,
-        y: 900 + Math.floor(i / 3) * 120,
+        x: 480 + (i % 3) * 230,
+        y: 1000 + Math.floor(i / 3) * 210,
       };
       let view: PetView | undefined;
       return {
@@ -308,7 +294,10 @@ export class ClubhouseScene extends RoomScene {
         build: () => {
           view = new PetView(this, 0, 0, size, pet.species, pet.color, pet);
           this.children.remove(view); // the room container owns it
-          const name = iconText(this, 0, size * 0.45 + 18, pet.name, { size: 22, pill: true });
+          const name = iconText(this, 0, size * 0.45 + 18, pet.name, {
+            size: 24 / this.lens.scale,
+            pill: true,
+          });
           return [view, name];
         },
         foot: size * 0.47,

@@ -32,6 +32,11 @@ export interface FurnitureDef {
   release?: string; // YYYY-MM-DD: not in Butiken or gifts before (Veckans nyheter, shop.ts)
 }
 
+// Rooms that are put aside for now: nothing leads there, and their things are not in Butiken or in
+// Daglig present. What she already has stays in the save. Take a room out of the list to open it.
+const CLOSED_ROOMS: FurnitureDef['room'][] = ['garden'];
+export const isClosed = (f: FurnitureDef) => CLOSED_ROOMS.includes(f.room);
+
 export const FURNITURE: FurnitureDef[] = [
   {
     id: 'julgran',

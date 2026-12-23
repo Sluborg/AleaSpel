@@ -165,17 +165,15 @@ export class WardrobeScene extends BaseScene {
       x: number,
       y: number,
       w: number,
-      h: number,
       label: string,
       action: () => void,
       active = false,
       enabled = true,
+      size: 'normal' | 'tab' = 'normal',
     ) => {
       const hit = createButton(this, x, y, label, action, {
         width: w,
-        height: h,
-
-        fontSize: h > 90 ? theme.type.action : theme.type.tab,
+        size,
         tone: active ? 'main' : 'light',
       });
       ui.add(hit);
@@ -211,7 +209,7 @@ export class WardrobeScene extends BaseScene {
     this.view
       .setScale(this.zoom ? factor : 0.94)
       .setY(this.zoom ? middle - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : 407);
-    button(621, 75, 170, 110, this.zoom ? 'Hel figur' : 'Zooma', () => {
+    button(621, 75, 170, this.zoom ? 'Hel figur' : 'Zooma', () => {
       this.zoom = !this.zoom;
       this.renderPanel();
     });
@@ -219,7 +217,6 @@ export class WardrobeScene extends BaseScene {
       85,
       226,
       145,
-      98,
       'Ångra',
       () => this.restore(this.past, this.future),
       false,
@@ -229,13 +226,12 @@ export class WardrobeScene extends BaseScene {
       635,
       226,
       145,
-      98,
       'Gör om',
       () => this.restore(this.future, this.past),
       false,
       !!this.future.length,
     );
-    const compare = button(85, 625, 145, 98, 'Före', () => {});
+    const compare = button(85, 625, 145, 'Före', () => {});
     compare.on('pointerdown', () => this.view.refresh(this.startLook, this.occasion));
     const release = () => this.view.refresh(this.gymnast, this.occasion);
     compare.on('pointerup', release).on('pointerout', release);
@@ -249,7 +245,6 @@ export class WardrobeScene extends BaseScene {
         614,
         colorY,
         184,
-        theme.touch,
         !this.palette ? 'Färg' : hair ? 'Frisyr' : 'Plagg',
         () => {
           const index = palette.indexOf(worn!.tint ?? -1);
@@ -266,14 +261,14 @@ export class WardrobeScene extends BaseScene {
           this.add.circle(-51, 0, 23, worn!.tint ?? swatch).setStrokeStyle(4, paint(theme.plum)),
         );
       }
-    } else if (this.mode === 'face') button(635, 625, 145, 98, 'Smink', () => this.makeup(), true);
+    } else if (this.mode === 'face') button(635, 625, 145, 'Smink', () => this.makeup(), true);
     // Reaches past the design bottom on tall screens (config BLEED).
     box(360, 1011 + BLEED / 2, 720, 618 + BLEED, paint(theme.lavender), theme.panelRadius);
     if (this.palette && tintable) {
       const pageSize = shadesPerPage;
       const pages = Math.ceil(palette.length / pageSize);
       if (pages > 1)
-        button(360, 766, 360, 110, 'Fler färger  ' + (this.shadePage + 1) + ' / ' + pages, () => {
+        button(360, 766, 360, 'Fler färger  ' + (this.shadePage + 1) + ' / ' + pages, () => {
           this.shadePage = (this.shadePage + 1) % pages;
           this.renderPanel();
         });
@@ -302,7 +297,6 @@ export class WardrobeScene extends BaseScene {
         16 + ((i % cols) + 0.5) * step,
         712 + theme.touch / 2 + Math.floor(i / cols) * pitch,
         step - theme.space.gap,
-        78,
         t.label,
         () => {
           if (this.tab === t.label) return;
@@ -313,6 +307,8 @@ export class WardrobeScene extends BaseScene {
           this.renderPanel();
         },
         t.label === this.tab,
+        true,
+        'tab',
       );
     });
     const top = 712 + Math.ceil(tabs.length / cols) * pitch;

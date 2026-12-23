@@ -110,7 +110,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
       pad + MIN_TOUCH / 2,
       '',
       () => this.goBack(),
-      { width: MIN_TOUCH, height: MIN_TOUCH },
+      { width: MIN_TOUCH },
     );
     // A drawn arrow sits exactly in the middle (the ← glyph's font metrics put it off-centre).
     const arrow = this.add.graphics();
