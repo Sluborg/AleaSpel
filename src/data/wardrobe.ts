@@ -90,11 +90,8 @@ export interface ItemRule {
   excludes?: string[];
   excludesItem?: RegExp;
   front?: string;
-<<<<<<< HEAD
-=======
   // Worn together with an item that covers it: drawn at this order, or as this other item.
   under?: { with: RegExp; order?: number; as?: string };
->>>>>>> origin/integrate/alea2
   overLeotard?: number; // draw order with a leotard on: trousers go over it, but under a dress
 }
 export const ITEM_RULES: ItemRule[] = [
@@ -103,12 +100,9 @@ export const ITEM_RULES: ItemRule[] = [
   { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
   { match: /^skirt_tutu/, order: 55 },
   { match: /^pants_/, overLeotard: 52 },
-<<<<<<< HEAD
-=======
   // A dress to the floor covers the shoes, and long trousers the top of the knee socks.
   { match: /^shoes_/, under: { with: /^dress_lucia/, order: 48 } },
   { match: /^socks_knee/, under: { with: /^(leggings|pants)_/, as: 'socks_ankle' } },
->>>>>>> origin/integrate/alea2
   { match: /^hat_sun$/, order: 88.5, front: 'hat_sun_front' },
 ];
 
@@ -184,12 +178,6 @@ export function drawnLayers(
   if (has(body)) out.push({ key: body, layer: 'body', order: layerOrder('body') });
   for (const [layer, w] of Object.entries(outfit)) {
     if (layer === HAIR_LAYER || layer === 'hair_back' || !has(w.item)) continue;
-<<<<<<< HEAD
-    const { item: key, amount } = w;
-    const tint = colourOf(key, w.tint);
-    const over = outfit.onepiece?.item.startsWith('leotard_') && itemRule(key)?.overLeotard;
-    out.push({ key, layer, order: over || drawOrder(layer, key), tint, amount });
-=======
     const { amount } = w;
     const rule = itemRule(w.item)?.under;
     const covered =
@@ -204,7 +192,6 @@ export function drawnLayers(
       tint,
       amount,
     });
->>>>>>> origin/integrate/alea2
     const front = itemRule(key)?.front;
     if (front && has(front))
       out.push({ key: front, layer, order: layerOrder(layer), tint, amount });

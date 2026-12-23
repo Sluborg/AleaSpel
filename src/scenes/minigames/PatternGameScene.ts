@@ -355,11 +355,7 @@ export abstract class PatternGameScene extends BaseScene {
     this.lastPopup?.destroy();
     // In the move card's place, which has done its job: over her it would hide the move she drew.
     this.card.setVisible(false);
-<<<<<<< HEAD
-    this.lastPopup = scorePop(this, msg, 250);
-=======
     this.lastPopup = scorePop(this, msg, y);
->>>>>>> origin/integrate/alea2
   }
 
   // Ends the drawing window; evaluates what was drawn if the player has not lifted the finger.

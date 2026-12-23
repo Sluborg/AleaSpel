@@ -198,13 +198,10 @@ export interface RigLayerRule {
   // A red bow at the waist (left, top, right, bottom): stays whole on the body, however close the
   // sleeve is and wherever the skirt swings.
   redBow?: readonly [number, number, number, number];
-<<<<<<< HEAD
-=======
   // Turns with the head as one piece.
   onHead?: boolean;
   // A thin chain falls into small bits; they are not scraps to clean away.
   thin?: boolean;
->>>>>>> origin/integrate/alea2
   // Clothes keep a hard cut edge; a faded one would show the body as a thin pale line.
   hardEdge?: boolean;
 }
@@ -241,13 +238,10 @@ const RULE_SKIRT: RigLayerRule = { id: 'skirt', skip: [...ARMS, ...LEGS], skirtC
 // Hangs on the body: a bag by her hip must not follow the arm in front of it.
 const RULE_ON_BODY: RigLayerRule = { id: 'onBody', skip: ['skirt', ...ARMS, ...LEGS] };
 
-<<<<<<< HEAD
-=======
 // A scarf lies round the neck, over any collar: all of it turns with the head.
 const RULE_SCARF: RigLayerRule = { id: 'scarf', skip: [], onHead: true };
 const RULE_NECK: RigLayerRule = { ...RULE_ON_BODY, id: 'neck', thin: true };
 
->>>>>>> origin/integrate/alea2
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   {
     match: /^jacket_frost/,
@@ -255,11 +249,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   },
   { match: /^scarf_/, rule: RULE_SCARF },
   { match: /^leotard_/, rule: RULE_LEOTARD },
-<<<<<<< HEAD
-  { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [495, 560, 650, 682] } },
-=======
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },
->>>>>>> origin/integrate/alea2
   { match: /^dress_/, rule: RULE_DRESS },
   { match: /^skirt_/, rule: RULE_SKIRT },
 ];
@@ -271,11 +261,7 @@ export const LAYER_RIG_RULES: Record<string, RigLayerRule> = {
   tops: RULE_TOP,
   outerwear: RULE_TOP,
   acc_bag: RULE_ON_BODY,
-<<<<<<< HEAD
-  acc_neck: RULE_ON_BODY,
-=======
   acc_neck: RULE_NECK,
->>>>>>> origin/integrate/alea2
 };
 
 export function rigLayerRule(layer: string, itemId = ''): RigLayerRule {

@@ -196,11 +196,7 @@ export interface Whereabouts {
   scene: string;
 }
 export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
-<<<<<<< HEAD
   if (item.kind === 'gym') return { place: 'Gymmet', text: 'Står i Gymmet.', scene: 'Gym' };
-=======
-  if (item.kind === 'gym') return { place: 'Mitt gym', text: 'Står i Mitt gym.', scene: 'Gym' };
->>>>>>> origin/integrate/alea2
   if (item.kind === 'clothes')
     return {
       place: 'Garderob',
