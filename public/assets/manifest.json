@@ -2556,6 +2556,69 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-23, T-461, mirrored room backdrop based on bg_house_room, 720x1280"
+    },
+    {
+      "id": "icon_wardrobe",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_wardrobe.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_face",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_face.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_train",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_train.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_compete",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_compete.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_warmup",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_warmup.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_team_room",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_team_room.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_my_room",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_my_room.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
     }
   ]
 }
