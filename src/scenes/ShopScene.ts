@@ -74,7 +74,7 @@ export class ShopScene extends BaseScene {
     this.medalText = this.addMedals();
 
     SHOP_TABS.forEach((t, i) => {
-      const x = GAME_WIDTH / 2 + (i - (SHOP_TABS.length - 1) / 2) * 215;
+      const x = GAME_WIDTH / 2 + (i - (SHOP_TABS.length - 1) / 2) * 228;
       this.layer!.add(
         createButton(
           this,
@@ -87,8 +87,9 @@ export class ShopScene extends BaseScene {
             this.build();
           },
           {
-            width: 200,
+            width: 216,
             tone: t.kind === this.tab ? 'main' : 'light',
+            icon: t.icon,
           },
         ),
       );

@@ -631,9 +631,10 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private addStoreButton(): void {
-    this.storeButton = createButton(this, GAME_WIDTH - 104, 79, 'Lådan', () => this.openStore(), {
-      width: 184,
+    this.storeButton = createButton(this, GAME_WIDTH - 112, 79, 'Lådan', () => this.openStore(), {
+      width: 200,
       tone: 'light',
+      icon: 'icon_storage',
     });
     pin(this.storeButton).setDepth(STANDING * 4);
   }

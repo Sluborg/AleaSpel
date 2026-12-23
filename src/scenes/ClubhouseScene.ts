@@ -64,7 +64,7 @@ export class ClubhouseScene extends RoomScene {
 
   private gymnastView?: GymnastView;
   private party?: Phaser.GameObjects.Container;
-  private festLabel?: Phaser.GameObjects.Text;
+  private festButton?: Phaser.GameObjects.Container;
 
   protected afterBuild(): void {
     this.party = undefined;
@@ -72,16 +72,16 @@ export class ClubhouseScene extends RoomScene {
     const unlocked = SaveService.get().team.trophies.length > 0;
     const fest = createButton(
       this,
-      GAME_WIDTH - 104,
+      GAME_WIDTH - 112,
       ROW_2,
       'Fest',
       () =>
         unlocked
           ? this.toggleParty()
           : toast(this, 'Vinn en pokal på Tävlingsdag, så får laget ha fest! 🏆'),
-      { width: 184, tone: unlocked ? 'main' : 'light' },
+      { width: 200, tone: unlocked ? 'main' : 'light', icon: 'icon_party' },
     );
-    this.festLabel = fest.getAt<Phaser.GameObjects.Text>(1);
+    this.festButton = fest;
     pin(fest).setDepth(40000);
 
     // A sign over the door, so it reads as the way to the gym.
@@ -104,6 +104,14 @@ export class ClubhouseScene extends RoomScene {
     }
   }
 
+  // The button's word; its picture makes room for the longer one.
+  private festWord(word: 'Fest' | 'Stoppa'): void {
+    const text = this.festButton?.getAt<Phaser.GameObjects.Text>(1);
+    const icon = this.festButton?.list[2] as Phaser.GameObjects.Image | undefined;
+    text?.setText(word).setX(icon && word === 'Fest' ? (icon.displayWidth + 8) / 2 : 0);
+    icon?.setVisible(word === 'Fest');
+  }
+
   // Lagfest: lights down, disco spots, confetti, the gymnast in her Fest look dances and the pets
   // hop. The same button (Stoppa) ends it.
   private toggleParty(): void {
@@ -112,7 +120,7 @@ export class ClubhouseScene extends RoomScene {
     this.gymnastView?.refresh(gymnast, 'fest');
     const party = this.add.container(0, 0).setDepth(30000);
     this.party = party;
-    this.festLabel?.setText('Stoppa');
+    this.festWord('Stoppa');
     const dark = this.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.45)
       .setOrigin(0);
@@ -181,7 +189,7 @@ export class ClubhouseScene extends RoomScene {
   private endParty(): void {
     const party = this.party;
     this.party = undefined;
-    this.festLabel?.setText('Fest');
+    this.festWord('Fest');
     (party?.getData('confetti') as Phaser.Time.TimerEvent | undefined)?.remove();
     // Looping disco and confetti tweens outlive their targets unless killed first.
     if (party) this.tweens.killTweensOf(party.list);

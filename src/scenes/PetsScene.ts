@@ -164,10 +164,11 @@ export class PetsScene extends BaseScene {
       fn: () => void,
       width = 200,
       tone: 'main' | 'light' = 'main',
-    ) => this.layer!.add(createButton(this, x, y, label, fn, { width, tone }));
-    action(130, 1085, 'Mata', () => this.openFoods());
-    action(360, 1085, 'Borsta', () => this.startBrush());
-    action(590, 1085, 'Leka', () => this.openGames());
+      icon?: string,
+    ) => this.layer!.add(createButton(this, x, y, label, fn, { width, tone, icon }));
+    action(127, 1085, 'Mata', () => this.openFoods(), 224, 'main', 'pet_bowl');
+    action(360, 1085, 'Borsta', () => this.startBrush(), 224, 'main', 'pet_brush');
+    action(593, 1085, 'Leka', () => this.openGames(), 224, 'main', 'toy_ball');
     action(245, 1208, 'Stil', () => this.editLook(pet.species, pet), 200, 'light');
     action(475, 1208, 'Om mig', () => this.openAbout(), 200, 'light');
     // In the corner, like a new gymnast in Mitt lag: it is not about this pet.

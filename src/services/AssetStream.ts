@@ -5,7 +5,7 @@ import { GYM_EQUIPMENT, equipmentArtId } from '../data/gymEquipment';
 import { MENU_ENTRIES } from '../data/menu';
 import { PAIR_ART } from '../data/minigames';
 import { PET_SPECIES } from '../data/pets';
-import { shopItems } from '../data/shop';
+import { SHOP_TABS, shopItems } from '../data/shop';
 import { BALD_BASE_ID } from '../data/hair';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
 import { BASE_BODY_ID, itemArt } from '../data/wardrobe';
@@ -66,7 +66,15 @@ const furnitureArt = (f: FurnitureDef) => f.art ?? `furn_${f.id}`;
 const TROPHIES = ['trophy_gold', 'trophy_silver', 'trophy_bronze'];
 // Small pictures used all over (ui/IconText, ui/effects): part of the core.
 const SIGNS = ['icon_medal', 'icon_star', 'icon_heart', 'icon_pencil', 'icon_check', 'icon_party'];
-const ROOM_FUN = ['icon_menu_pets', 'food_cookie', 'food_apple', 'icon_hand', ...TROPHIES];
+const ROOM_FUN = [
+  'icon_storage',
+  'icon_party',
+  'icon_menu_pets',
+  'food_cookie',
+  'food_apple',
+  'icon_hand',
+  ...TROPHIES,
+];
 
 // Furniture of one room that the save owns (placed or stored).
 function ownedFurniture(room: NonNullable<FurnitureDef['room']>): string[] {
@@ -145,7 +153,7 @@ const SCENE_ART: Record<string, Pick> = {
     prefixed('icon_pet_'),
     () => petArt(),
   ),
-  Shop: join(ids('bg_shop'), (all) =>
+  Shop: join(ids('bg_shop', ...SHOP_TABS.map((t) => t.icon)), (all) =>
     shopItems({ version: 0, assets: all }).flatMap((item) => {
       const def = FURNITURE.find((f) => f.id === item.id);
       return item.art ?? (def ? furnitureArt(def) : thumbId(item.id));
@@ -156,7 +164,7 @@ const SCENE_ART: Record<string, Pick> = {
     all.filter((a) => isLayer(a) && MAKEUP.has(a.category)).map((a) => a.id),
   ),
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
-  MinigameHub: join(GYM_HALL, GAME_ICONS),
+  MinigameHub: join(GYM_HALL, GAME_ICONS, ids('trophy_gold')),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
   Trampoline: join(FIELD, PAIRS, ids('equip_trampoline')),

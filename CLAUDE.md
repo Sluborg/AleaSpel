@@ -44,7 +44,7 @@ src/
                      BaseScene (title, back button), PlaceholderScene (empty scenes)
   data/              game content as data (menu, furniture, wardrobe, pets, pet games/foods,
                      minigames: shapes, moves, games; competition rivals; gym equipment; shop;
-                     clothing occasions; music (tunes as notes), sounds (effects))
+                     clothing occasions; colours (palette, first colour per garment); music (tunes as notes), sounds (effects))
   services/          SaveService, PetCare, Gesture (finger-pattern recognizer), Difficulty (levels),
                      House (exterior choices), Gifts (Fredagspaket), Sound (music and effects,
                      made in code from data; use Sound.play(id), never audio files),
@@ -86,7 +86,9 @@ research/              interviews with Alea, reference-game research
   wardrobe layers ships as WebP (PNG was 10x larger).
 - **Loading (`src/services/AssetStream.ts`):** Preload waits only for the main menu and the
   gymnasts; each scene loads what it draws (`SCENE_ART`, derived from data), and the rest is
-  prefetched in the background once the menu is up. A new scene or a new texture key in a scene
+  prefetched in the background once the menu is up. Wardrobe layers are big in memory (6 MB each),
+  and a phone throws out an app that takes much: lists show `thumbs/` (`thumbId`, made with
+  `npm run art:thumbs`), whole layers are only for what is worn, and `letGoOfLayers` frees the rest. A new scene or a new texture key in a scene
   needs its row there; art a modal opens later goes through `ensureArt`.
 - **Controls.** One behaviour everywhere: `docs/design-system.md`, "One behaviour everywhere"
   (taps, pop-ups, back, words). Use the shared helpers, never a bare `pointerup` or a new pop-up.
