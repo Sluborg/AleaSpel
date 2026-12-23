@@ -1,5 +1,7 @@
 {
   "note": "Wardrobe layers, back to front. Used by the game, the preview page and scripts/art/validate.mjs. Region edges reference anchors in public/assets/base/anchors.json as '<point>.<x|y>' plus an optional offset, or a plain number. maxOutsideMask = how far (px) visible pixels may extend beyond the body silhouette. softEdges = the layer is feathered on purpose (face parts blend into the skin), so the soft-halo warning is skipped.",
+  "faceRegion": { "x": 392, "y": 168, "w": 240, "h": 210 },
+  "hairRegion": { "x": 327, "y": 46, "w": 370, "h": 400 },
   "layers": [
     {
       "id": "hair_back",

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
-import { missingAssets, queueAssets } from '../services/AssetStream';
+import { letGoOfLayers, missingAssets, queueAssets } from '../services/AssetStream';
 import { armBack, type CanGoBack } from '../services/Back';
 import { SaveService } from '../services/SaveService';
 import { Sound } from '../services/Sound';
@@ -21,6 +21,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   // Runs on every start, before preload and create: centre the design area on tall screens.
   init(): void {
     fitCamera(this);
+    letGoOfLayers(this); // the scene before is gone, and so are its clothes
     Sound.enter(this);
     this.back = undefined;
     this.input.on('gameobjectup', (p: Phaser.Input.Pointer) => isTap(p) && Sound.tap());

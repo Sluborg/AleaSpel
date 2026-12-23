@@ -25,12 +25,15 @@ export class ScrollList {
     private readonly top: number,
     private readonly bottom: number,
     private readonly barX = scene.scale.width - 10,
+    // Two lists side by side: each has its own part of the width.
+    left = 0,
+    right = scene.scale.width,
   ) {
     // The list only listens while its own pop-up is the top one.
     this.level = panelCount(scene);
     this.content = scene.add.container(0, top);
     this.maskShape = scene.make.graphics({}, false);
-    this.maskShape.fillStyle(paint(theme.white)).fillRect(0, top, scene.scale.width, bottom - top);
+    this.maskShape.fillStyle(paint(theme.white)).fillRect(left, top, right - left, bottom - top);
     this.content.setMask(this.maskShape.createGeometryMask());
     this.bar = scene.add.graphics();
 
@@ -39,7 +42,7 @@ export class ScrollList {
         'pointerdown',
         (p: Phaser.Input.Pointer) => {
           if (this.finger || panelCount(scene) !== this.level) return;
-          if (p.worldY < top || p.worldY > bottom) return;
+          if (p.worldY < top || p.worldY > bottom || p.worldX < left || p.worldX > right) return;
           if (Math.abs(this.speed) > 0.05) cancelTap(p); // this touch only stops the roll
           this.speed = 0;
           this.finger = { id: p.id, y: p.worldY, scroll: this.content.y, moved: false };

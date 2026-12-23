@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { BLEED, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
-import { DEFAULT_TINT } from '../data/wardrobe';
+import { colourOf } from '../data/colours';
+import { thumbId } from '../services/AssetStream';
+import { wornTint } from './wornTint';
 
 // Helpers for delivered art (manifest ids). Every caller falls back to its placeholder when the
 // texture is missing, so the game never depends on a specific delivery.
@@ -135,6 +136,30 @@ export function medalLabel(
   return c;
 }
 
+// The soft shadow of something `w` wide that stands at (x, y).
+export function groundShadow(scene: Phaser.Scene, x: number, y: number, w: number) {
+  const key = 'soft-shadow';
+  if (!scene.textures.exists(key)) {
+    const tex = scene.textures.createCanvas(key, 128, 128)!;
+    const g = tex.context.createRadialGradient(64, 64, 0, 64, 64, 64);
+    for (const [at, alpha] of [
+      [0, 1],
+      [0.45, 0.8],
+      [0.75, 0.3],
+      [1, 0],
+    ])
+      g.addColorStop(at, `rgba(74, 34, 52, ${alpha})`);
+    tex.context.fillStyle = g;
+    tex.context.fillRect(0, 0, 128, 128);
+    tex.refresh();
+  }
+  const h = Math.min(90, w * 0.3);
+  return scene.add
+    .image(x, y - h * 0.2, key)
+    .setDisplaySize(w, h)
+    .setAlpha(0.5);
+}
+
 // The visible (opaque) part of a texture as shares of its size (0..1). Art has transparent
 // margins; this is where it really starts and ends.
 export interface VisibleBox {
@@ -247,18 +272,18 @@ export function artCropped(
   return img.setPosition(x + (img.width / 2 - cx) * s, y + (img.height / 2 - cy) * s);
 }
 
-// A wardrobe item as a picture (shop tile, gift): cropped to the item, and tinted with the default
-// colour when the art is white for tinting.
+// A piece of clothing as a picture (shop tile, gift, Garderob), from its small picture.
 export function clothesPicture(
   scene: Phaser.Scene,
-  key: string,
+  id: string,
   w: number,
   h: number,
   x = 0,
   y = 0,
+  colour = colourOf(id),
 ): Phaser.GameObjects.Image {
-  const img = artCropped(scene, x, y, key, w, h);
-  const manifest = scene.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
-  if (manifest?.assets.find((a) => a.id === key)?.tintable) img.setTint(DEFAULT_TINT);
+  const img = scene.add.image(x, y, thumbId(id));
+  img.setScale(Math.min(w / img.width, h / img.height));
+  if (colour !== undefined) wornTint(img, colour);
   return img;
 }

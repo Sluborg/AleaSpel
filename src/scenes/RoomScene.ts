@@ -3,7 +3,7 @@ import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, view } from '../conf
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
-import { applyHue, artImage, iconOrEmoji, type VisibleBox } from '../ui/art';
+import { applyHue, artImage, groundShadow, iconOrEmoji, type VisibleBox } from '../ui/art';
 import { burst } from '../ui/effects';
 import theme from '../ui/theme.json';
 import { arrowButton, createButton } from '../ui/Button';
@@ -45,6 +45,7 @@ export interface Placeable {
   ground?: number; // its foot never comes above this (gym apparatus stay off the wall)
   lift?: number; // extra depth for small pieces (drawn in front of big ones nearby)
   def?: string; // furniture id, for pieces of furniture
+  shadow?: number; // width of its shadow on the floor; default a little wider than itself
   box?: VisibleBox; // visible part (shares of width/height) for taps and the outline; default all
 }
 
@@ -371,7 +372,13 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private place(item: Placeable): Phaser.GameObjects.Container {
+    const seen = this.visibleRect(item.width, item.height, item.box);
     const container = this.add.container(0, 0, item.build()).setScale(this.lens.scale);
+    if (!item.flat) {
+      const x = seen.centerX - item.width / 2;
+      const w = item.shadow ?? seen.width * 1.12;
+      container.addAt(groundShadow(this, x, item.foot ?? item.height / 2, w), 0);
+    }
     container.setSize(item.width, item.height);
     container.setData({
       id: item.id,
@@ -388,7 +395,7 @@ export abstract class RoomScene extends BaseScene {
     });
     this.clampInto(container, item.x, item.y);
     // Taps hit the visible part (at least MIN_TOUCH square on the screen), not the art's transparent margin.
-    const v = this.visibleRect(item.width, item.height, item.box);
+    const v = seen;
     container.setData('rect', v);
     const touch = MIN_TOUCH / this.lens.scale;
     const w = Math.max(touch, v.width),

@@ -264,6 +264,7 @@ export class ClubhouseScene extends RoomScene {
       x: gPos.x,
       y: gPos.y,
       foot: GYMNAST_H * 0.47,
+      shadow: 120,
       build: () => {
         const view = new GymnastView(this, 0, 0, GYMNAST_H, gymnast, 'chill');
         this.gymnastView = view;
@@ -294,7 +295,7 @@ export class ClubhouseScene extends RoomScene {
         build: () => {
           view = new PetView(this, 0, 0, size, pet.species, pet.color, pet);
           this.children.remove(view); // the room container owns it
-          const name = iconText(this, 0, size * 0.45 + 18, pet.name, {
+          const name = iconText(this, 0, size * 0.45 + 34, pet.name, {
             size: 24 / this.lens.scale,
             pill: true,
           });

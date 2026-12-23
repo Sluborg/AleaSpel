@@ -15,7 +15,7 @@ const LOOKS_Y = 1065;
 const BUTTONS_Y = 1190;
 
 // "Mitt lag": the team's selection screen. Choose a gymnast (the arrows beside her name), browse her looks (one per
-// occasion: Vardag, Träning, Tävling, Fest, Chill) by tapping a look or swiping her, and "Ändra"
+// occasion, data/occasions.ts) by tapping a look or swiping her, and "Ändra"
 // opens Garderob for that look. The shown gymnast is the active one (used in Tävlingar).
 export class AvatarEditorScene extends BaseScene {
   private layer?: Phaser.GameObjects.Container;
@@ -35,7 +35,7 @@ export class AvatarEditorScene extends BaseScene {
 
   create(): void {
     if (!backdrop(this, 'bg_welcome')) this.cameras.main.setBackgroundColor(COLORS.wall);
-    this.addTitle('Mitt lag');
+    this.addTitle('Mitt lag', 330, 300);
     this.addBackButton();
     this.build();
   }
@@ -112,11 +112,11 @@ export class AvatarEditorScene extends BaseScene {
     // Keep face and clothing actions separate.
     const edit = createButton(
       this,
-      147,
+      187,
       BUTTONS_Y,
       'Garderob',
       () => this.openWardrobe(gymnast.id, 'clothes'),
-      { width: 254 },
+      { width: 334 },
     );
     layer.add(edit);
     // A gymnast with no saved look yet: Garderob pulses so a new player sees where to dress her.
@@ -132,14 +132,15 @@ export class AvatarEditorScene extends BaseScene {
       edit.once('destroy', () => pulse.remove());
     }
     layer.add(
-      createButton(this, 404, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
-        width: 244,
+      createButton(this, 533, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
+        width: 334,
       }),
     );
+    // In the corner, apart from what changes the gymnast she sees.
     if (n < MAX_GYMNASTS) {
       layer.add(
-        createButton(this, 618, BUTTONS_Y, '+ Ny', () => this.addGymnast(), {
-          width: 164,
+        createButton(this, 621, 75, '+ Ny', () => this.addGymnast(), {
+          width: 170,
           tone: 'light',
         }),
       );
