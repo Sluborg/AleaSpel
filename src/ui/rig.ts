@@ -538,7 +538,8 @@ export function cutLayer(
   const rule = headOnly ? base : measuredRule(base, src, w, res);
   const { labels: map, caps, bleed, fade } = partMaps(res, rule);
   const bowed = rule.redBow ? withBow(map, src, w, res, rule.redBow) : map;
-  const labels = headOnly ? bowed : withoutArmScraps(bowed, src, res);
+  const cloth = layer === 'tops' || layer === 'onepiece';
+  const labels = cloth ? withoutArmScraps(bowed, src, res) : bowed;
   // A cap pixel needs a visible source; a source taken from the parent must lie at least INSET
   // pixels inside the layer, so the parent's outline never rides along and pokes out.
   const inset = Math.max(1, Math.round(INSET * res));
@@ -704,7 +705,7 @@ function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
 // Lifted shoulders: how much narrower she is across them, how far up they go (master px), and
 // where on the body that begins and ends.
 const SHOULDER_IN = 0.16;
-const SHOULDER_UP = 16;
+const SHOULDER_UP = 7;
 const CHEST_STRIP = 8; // height of the strips the chest is drawn in, master px
 const smooth = Phaser.Math.SmoothStep;
 const shoulderAt = (y: number) => smooth(y, 376, 432) * (1 - smooth(y, 480, 620));
