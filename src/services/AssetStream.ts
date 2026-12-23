@@ -148,7 +148,7 @@ const SCENE_ART: Record<string, Pick> = {
   ),
   Gym: join(ids('bg_gym_hall', 'icon_hand'), () => GYM_EQUIPMENT.map(equipmentArtId)),
   Pets: join(
-    ids('bg_pet_room', 'pet_bowl', 'pet_brush', 'icon_back', 'icon_menu_pets'),
+    ids('bg_pet_room', 'pet_bowl', 'pet_brush', 'pet_brush_side', 'icon_back', 'icon_menu_pets'),
     inFolder('food', 'toys'),
     prefixed('icon_pet_'),
     () => petArt(),
