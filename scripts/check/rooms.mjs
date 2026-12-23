@@ -26,10 +26,16 @@ const wrong = (what) => {
   console.log('FAIL', what);
 };
 const PER_PICTURE = 3;
+const GYMNAST_H = 258; // as drawn in Lagrummet; the walls of all rooms have the same scale
 
 // Every thing of a room, from the game's own data (the scenes know it).
 async function things(page, scene) {
   await toScene(page, scene);
+  // The apparatus from Butiken too.
+  await page.evaluate(() => {
+    const bought = ['mat_pink', 'mat_lilac', 'minitramp', 'beam_low', 'vault_gold'];
+    window.__save.update((d) => d.owned.push(...bought.map((id) => 'eq_' + id)));
+  });
   return inScene(
     page,
     scene === 'Gym'
@@ -139,6 +145,18 @@ async function check(size, scene, list, page) {
       );
       if (Math.hypot(moved.dx, moved.dy) < 10) wrong(`${name} does not follow the finger`);
       if (!moved.saved) wrong(`${name}: its new place is not saved`);
+    }
+    // Her beside them, as big as she stands in Lagrummet.
+    if (scene !== 'Clubhouse') {
+      await inScene(
+        page,
+        `const g = window.__save.get().gymnasts[0];
+         new window.__GymnastView(x, x.cameras.main.scrollX + 640, 760, HEIGHT, g, 'vardag').setDepth(9e6);`.replace(
+          'HEIGHT',
+          String(GYMNAST_H),
+        ),
+      );
+      await page.waitForTimeout(500);
     }
     await page.screenshot({
       path: `${OUT}${size}-${scene}-${String(i / PER_PICTURE).padStart(2, '0')}.png`,

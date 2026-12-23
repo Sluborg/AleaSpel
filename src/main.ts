@@ -25,6 +25,7 @@ import { TrampolineScene } from './scenes/minigames/TrampolineScene';
 import { VaultScene } from './scenes/minigames/VaultScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { TUNES } from './data/music';
+import { GymnastView } from './ui/GymnastView';
 import { SaveService } from './services/SaveService';
 import { renderTune, Sound } from './services/Sound';
 import { listenForBack } from './services/Back';
@@ -104,6 +105,7 @@ if (new URLSearchParams(location.search).has('debug')) {
   Object.assign(window, {
     __game: game,
     __save: SaveService,
+    __GymnastView: GymnastView, // for scale in check:rooms
     __sound: { Sound, renderTune, TUNES },
   });
 }

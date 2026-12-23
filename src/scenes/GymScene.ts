@@ -60,6 +60,7 @@ export class GymScene extends RoomScene {
         build: () => this.equipmentShape(def),
         onTap: def.minigame ? () => this.openGame(def) : undefined,
         flat: def.flat,
+        shadow: def.flat ? def.width : undefined, // thick mats
         ground: FLOOR_Y + 10,
         foot: key
           ? (def.minigame ? -15 : 0) +

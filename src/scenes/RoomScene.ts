@@ -40,6 +40,7 @@ export interface Placeable {
   onSelect?: () => void; // its own little reaction when it is picked (a pet, the gymnast)
   action?: PlaceAction; // what can be done with it, as a button in the bar
   flat?: boolean; // rugs, mats, wall items: always behind standing things
+  hangs?: boolean; // from the ceiling, in a cord
   z?: number; // manual layer (set with the layer buttons)
   foot?: number; // distance from the centre down to where it stands; default height / 2
   ground?: number; // its foot never comes above this (gym apparatus stay off the wall)
@@ -388,10 +389,21 @@ export abstract class RoomScene extends BaseScene {
   private place(item: Placeable): Phaser.GameObjects.Container {
     const seen = this.visibleRect(item.width, item.height, item.box);
     const container = this.add.container(0, 0, item.build()).setScale(this.lens.scale);
-    if (!item.flat) {
+    if (!item.flat || item.shadow) {
       const x = seen.centerX - item.width / 2;
       const w = item.shadow ?? seen.width * 1.12;
       container.addAt(groundShadow(this, x, item.foot ?? item.height / 2, w), 0);
+    }
+    if (item.hangs) {
+      // Its cord goes on up, past the top of any phone.
+      const cord = this.add.rectangle(
+        seen.centerX - item.width / 2,
+        seen.y - item.height / 2 + 4,
+        4,
+        1600,
+        0xb9a3a8,
+      );
+      container.addAt(cord.setOrigin(0.5, 1), 0);
     }
     container.setSize(item.width, item.height);
     container.setData({
@@ -591,6 +603,20 @@ export abstract class RoomScene extends BaseScene {
     return FURNITURE.filter((f) => (f.room ?? 'house') === this.furnitureRoom);
   }
 
+  // How a piece of furniture stands, lies or hangs. Big pieces stay on the floor; small ones may stand
+  // on a table or the window sill.
+  private standing(def: FurnitureDef, width: number) {
+    const lift = smallLift(this, def);
+    return {
+      flat: def.flat,
+      hangs: def.hangs,
+      foot: furnitureFoot(this, def),
+      lift,
+      ground: def.flat || lift ? undefined : this.floorRow,
+      shadow: def.thick ? width : undefined,
+    };
+  }
+
   private furniturePlaceables(): Placeable[] {
     if (!this.furnitureRoom) return [];
     const defs = new Map(this.roomDefs().map((d) => [d.id, d]));
@@ -606,9 +632,7 @@ export abstract class RoomScene extends BaseScene {
           x: f.x,
           y: f.y,
           z: f.z,
-          flat: def.flat,
-          foot: furnitureFoot(this, def),
-          lift: smallLift(this, def),
+          ...this.standing(def, width),
           def: def.id,
           box: furnitureBox(this, def),
           build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],
@@ -724,9 +748,7 @@ export abstract class RoomScene extends BaseScene {
       height,
       x,
       y,
-      flat: def.flat,
-      foot: furnitureFoot(this, def),
-      lift: smallLift(this, def),
+      ...this.standing(def, width),
       def: def.id,
       box: furnitureBox(this, def),
       build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],

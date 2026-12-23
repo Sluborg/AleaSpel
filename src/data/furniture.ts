@@ -25,6 +25,7 @@ export interface FurnitureDef {
   art?: string; // manifest id when it is not furn_<id>
   room?: 'house' | 'clubhouse' | 'garden'; // where it can stand; default house
   flat?: boolean; // lies on the floor or hangs on the wall: always behind standing furniture
+  thick?: boolean; // lies there but is high enough for a shadow (a basket)
   hangs?: boolean; // on the wall (with flat): comes out of Lådan at its default height, not on the floor
   action?: 'trophies'; // extra button when tapped (Prisskåp shows the team's cups)
   reaction?: Reaction; // floats up when the piece is tapped (Toca-style surprise)
@@ -133,8 +134,8 @@ export const FURNITURE: FurnitureDef[] = [
     reaction: 'star',
     name: 'Lampa',
     shape: 'rect',
-    width: 320,
-    height: 309,
+    width: 360,
+    height: 348,
     color: 0x9be08f,
     defaultX: 510,
     defaultY: 740,
@@ -203,7 +204,6 @@ export const FURNITURE: FurnitureDef[] = [
     defaultY: 420,
     price: 6,
     icon: '🪞',
-    flat: true,
   },
   {
     id: 'trophy_shelf',
@@ -290,11 +290,11 @@ export const FURNITURE: FurnitureDef[] = [
     reaction: 'heart',
     name: 'Leksakslåda',
     shape: 'ellipse',
-    width: 150,
-    height: 130,
+    width: 240,
+    height: 208,
     color: 0xffd1e8,
     defaultX: 520,
-    defaultY: 1080,
+    defaultY: 1040,
     price: 6,
     icon: '🧸',
     release: '2026-10-18',
@@ -386,6 +386,7 @@ export const FURNITURE: FurnitureDef[] = [
     room: 'clubhouse',
     art: 'pet_bed',
     flat: true,
+    thick: true,
   },
   {
     id: 'club_pethouse',
@@ -411,9 +412,8 @@ export const FURNITURE: FurnitureDef[] = [
     height: 241,
     color: 0xd9b48c,
     defaultX: 380,
-    defaultY: 400,
+    defaultY: 600,
     room: 'clubhouse',
-    flat: true,
   },
   {
     id: 'club_beanbag',
