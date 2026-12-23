@@ -65,6 +65,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-441 | Lead   | Knees and hips round in every move, trousers without seams  | Done (#103)  | -            | `lead/T-441-knees-frost`     |
 | T-442 | Astra  | jacket_frost: clear the grey wedge between sleeve and body  | Done (#104)  | -            | `astra/T-442-frost-jacket`   |
 | T-443 | Lead   | Frost jacket: sleeves start at the seam, the star stays whole | Done (#105)  | -            | `lead/T-443-armhole`         |
+| T-450 | Lead   | Rooms zoomed out, free floor, one button size, Stjärnhopp star, garden closed | Done (#107)  | -            | `lead/T-450-house-room`     |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
