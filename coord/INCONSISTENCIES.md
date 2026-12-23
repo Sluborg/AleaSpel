@@ -76,4 +76,16 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-680 | Pynt, zoomed | With necklace and bracelet on, only the neck is in the picture |  | low | Lead | Fixed |
 | I-690 | Lucia dress in moves | The bow was cut in two at the waist, a scrap of the sleeve hung beside it |  | medium | Lead | Fixed |
 | I-700 | Seated on the bar in a skirt | The skirt swung off her hips and showed them behind it |  | medium | Lead | Fixed |
-| I-710 | Kaninväska | A scrap of strap and a grey triangle behind the right ear |  | low | Astra | Open |
+| I-710 | Kaninväska | A scrap of strap and a grey triangle behind the right ear |  | low | Astra | Ordered (T-472) |
+| I-720 | Lagrummet: Lagsoffa, Mintsoffa | Seen from the side in a frontal room; one foot lower, looks tipped, floats above its shadow | review-rooms-sofa-board-disco-bars.jpg | high | Astra | Ordered (T-472) |
+| I-730 | Lagrummet: Anslagstavla | Slanted, on two feet without a shadow | review-rooms-sofa-board-disco-bars.jpg | high | Lead, Astra | Ordered (T-472) |
+| I-740 | Gymmet: Barr | Too small, the top bar at her chest | review-rooms-sofa-board-disco-bars.jpg | high | Lead | Open |
+| I-750 | Gymmet: Bom | Too short and slanted, one end floats | review-rooms-sofa-board-disco-bars.jpg | medium | Lead, Astra | Ordered (T-472) |
+| I-760 | Mitt rum: Spegel | Floor mirror without a shadow |  | medium | Lead | Open |
+| I-770 | Mitt rum: Leksakslåda | As wide as one soft toy but holds three |  | medium | Lead | Open |
+| I-780 | Lagrummet: Fikabord | Mugs wider than her face | review-rooms-sofa-board-disco-bars.jpg | medium | Astra | Ordered (T-472) |
+| I-790 | Lagrummet: Discokula; Mitt rum: Julstjärna | Hang from nothing | review-rooms-sofa-board-disco-bars.jpg | medium | Lead, Astra | Ordered (T-472) |
+| I-800 | Lagrummet: wallpaper | Stripes and bunting start at a hard line under the top edge of a tall phone | review-rooms-sofa-board-disco-bars.jpg | medium | Astra | Ordered (T-472) |
+| I-810 | Gymmet: Matta, Hopp; Mitt rum: Lampa | A little small; Matta and Djurkorg have no shadow |  | low | Lead | Open |
+| I-820 | Mitt rum: Gosedjur | Thin pale edge on teddy, bunny and cat |  | low | Astra | Ordered (T-472) |
+| I-830 | Test script check:rooms | Bought apparatus and the gymnast are not in the pictures |  | medium | Lead | Open |

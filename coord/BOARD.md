@@ -83,6 +83,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-468 | Lead   | Clothes in moves, proof with 200 outfits                    | In progress  | T-465, T-467 | `lead/T-468-outfits`     |
 | T-469 | Motion | Arabesque, leg lift, pike and the vault run that look real  | Ready to start (Stefan pastes go) | T-468 | `motion/T-469-moves` |
 | T-470 | Astra  | Pet patterns and collars in fur style, rabbit ears whole    | Done (#120)   | -          | `astra/T-470-pet-looks`  |
+| T-471 | Lead   | Wire the painted pet looks; release of round 1               | In review    | T-468, T-470 | `lead/T-471-pet-looks` (#121) |
+| T-472 | Astra  | Seven things that stand and hang right in the rooms          | Ready to start | -          | `astra/T-472-room-things` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -357,6 +359,26 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 - **Out:** the master, data files, scenes.
 - **Acceptance:** `npm run validate:art` with 0 errors; in the PR a 200% before/after of every piece on her, and the shoes and
   socks each with two leotard colours. One PR to `integrate/alea2`; hand over what is done if something takes long.
+
+### T-472 Things that stand and hang right in the rooms (Astra)
+
+- **Why:** an independent reviewer failed the rooms on these; rows I-710 to I-820 in `coord/INCONSISTENCIES.md`, picture
+  `coord/img/find/review-rooms-sofa-board-disco-bars.jpg` (sofa, board and disco in Lagrummet, bars and beam in Gymmet).
+- **Goal:** every piece is seen from the front with a little of its top showing, like `sofa` and `bookshelf` in Mitt rum. All feet
+  that touch the floor stand on one level line. Soft light from the upper left. No shadow in the file (the game draws it).
+- **Scope**, worst first, same ids and canvas so nothing needs new code:
+  1. `club_sofa`, `club_sofa_mint`: frontal, both front feet level. Same colours and character as today.
+  2. `club_board`: frontal, on a stand with two level feet.
+  3. `equip_beam`: frontal, longer (about 4.5 times as wide as it is high), both feet level. It is also the beam in the
+     competition (`src/scenes/minigames/BeamScene.ts`), so keep the top of the beam at the same share of the height.
+  4. `club_table`: mugs and bun plate at about 55 % of today's size, table unchanged.
+  5. `julstjarna`: hangs in a long thin cord that runs out through the top edge of the picture. `club_disco`: the same with its
+     chain, without the ceiling cup.
+  6. `bg_team_room`: carry the wallpaper stripes and light up to the very top row of pixels (tall phones stretch the top rows).
+  7. `plush_teddy`, `plush_bunny`, `plush_cat`: remove the thin pale edge. `bag_bunny_tint`: remove the scrap of strap and the
+     grey triangle behind the right ear.
+- **Branch:** from `astra/T-461-team-room` for 6, else from `integrate/alea2`. One PR for 1 to 5 and 7, a separate one for 6.
+- **Acceptance:** before/after at 412 px in the PR, validate:art 0 errors, `npm run art:webp` run.
 
 ### T-469 Moves that look real (Motion)
 
