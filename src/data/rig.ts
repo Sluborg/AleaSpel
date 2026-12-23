@@ -178,6 +178,9 @@ export interface RigLayerRule {
   // Keeps lowerArmL/R inside the tight elbow-to-wrist sleeve corridor so wide skirts and jacket
   // hems below the waist never get grabbed by the hands.
   sleeveClamp?: boolean;
+  // The whole item has sleeves: everything outside the sleeve line below the chest is sleeve, so a
+  // puffy cuff never leaves its edge behind on the body.
+  sleeves?: boolean;
 }
 
 const ARMS: RigPart[] = ['upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
@@ -185,7 +188,14 @@ const LEGS: RigPart[] = ['thighL', 'shinL', 'thighR', 'shinR'];
 
 const RULE_DEFAULT: RigLayerRule = { id: 'default', skip: ['skirt'] };
 const RULE_NO_ARMS: RigLayerRule = { id: 'noArms', skip: ['skirt', ...ARMS] };
-const RULE_TOP: RigLayerRule = { id: 'top', skip: ['skirt', ...LEGS], sleeveClamp: true };
+// A leotard ends above the legs: cut with them, its lower tip hung from the thighs in a straddle.
+const RULE_LEOTARD: RigLayerRule = { id: 'leotard', skip: ['skirt', ...LEGS] };
+const RULE_TOP: RigLayerRule = {
+  id: 'top',
+  skip: ['skirt', ...LEGS],
+  sleeveClamp: true,
+  sleeves: true,
+};
 const RULE_DRESS: RigLayerRule = {
   id: 'dress',
   skip: LEGS,
@@ -195,6 +205,7 @@ const RULE_DRESS: RigLayerRule = {
 const RULE_SKIRT: RigLayerRule = { id: 'skirt', skip: [...ARMS, ...LEGS], skirtCutY: 0 };
 
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
+  { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_/, rule: RULE_DRESS },
   { match: /^skirt_/, rule: RULE_SKIRT },
 ];
@@ -217,8 +228,12 @@ export function rigLayerRule(layer: string, itemId = ''): RigLayerRule {
 // and stay close to the forearm bone, clearly separated from flared skirts and jacket hems.
 const SLEEVE_MAX_Y = 785;
 const SLEEVE_RADIUS = 54;
-const SLEEVE_X_MAX_L = 392;
-const SLEEVE_X_MIN_R = 632;
+// The gap between a sleeve and the body, measured on the jackets and dresses with sleeves: how far
+// from the middle line (x = 512) the sleeve starts at height y.
+const SLEEVE_LINE_Y = 540;
+const pastSleeveLine = (mx: number, my: number) => Math.abs(mx - 512) >= 109 + (my - 620) * 0.3;
+// The bow of the sash on dress_lucia fills the gap at the elbow; it stays on the waist.
+const onSashBow = (mx: number, my: number) => mx > 512 && mx < 627.5 && my > 594 && my < 636;
 
 function distToSegment(
   mx: number,
@@ -250,8 +265,7 @@ export function rigLabelMap(
   const skirt = RIG_PARTS.findIndex((p) => p.id === 'skirt');
   const lowerArmL = RIG_PARTS.findIndex((p) => p.id === 'lowerArmL');
   const lowerArmR = RIG_PARTS.findIndex((p) => p.id === 'lowerArmR');
-  const upperArmL = RIG_PARTS.findIndex((p) => p.id === 'upperArmL');
-  const upperArmR = RIG_PARTS.findIndex((p) => p.id === 'upperArmR');
+  const arms = new Set(ARMS.map((id) => RIG_PARTS.findIndex((p) => p.id === id)));
   const skip = rule.skip;
   const bones = RIG_PARTS.map((p, i) => {
     const [ax, ay, bx, by] = p.bone;
@@ -277,13 +291,17 @@ export function rigLabelMap(
     };
   }).filter((b) => b.i !== head && b.i !== skirt && !skip.includes(RIG_PARTS[b.i].id));
 
+  const outsideSleeveLine = (mx: number, my: number) =>
+    pastSleeveLine(mx, my) && (!!rule.sleeves || !onSashBow(mx, my));
   const inSleeveL = (mx: number, my: number) =>
     my <= SLEEVE_MAX_Y &&
-    mx <= SLEEVE_X_MAX_L &&
+    mx < 512 &&
+    outsideSleeveLine(mx, my) &&
     distToSegment(mx, my, 362, 605, 294, 774) <= SLEEVE_RADIUS;
   const inSleeveR = (mx: number, my: number) =>
     my <= SLEEVE_MAX_Y &&
-    mx >= SLEEVE_X_MIN_R &&
+    mx > 512 &&
+    outsideSleeveLine(mx, my) &&
     distToSegment(mx, my, 662, 605, 729, 774) <= SLEEVE_RADIUS;
 
   const at = (x: number, y: number): number => {
@@ -304,10 +322,14 @@ export function rigLabelMap(
       if (b.fromJoint && t0 < 0) continue;
       if (mx > b.xMax || mx < b.xMin) continue;
       if (b.round && Math.hypot(mx - b.jx, my - b.jy) < b.round) continue;
-      if (rule.sleeveClamp) {
-        if (b.i === lowerArmL && !inSleeveL(mx, my)) continue;
-        if (b.i === lowerArmR && !inSleeveR(mx, my)) continue;
-        if ((b.i === upperArmL || b.i === upperArmR) && my > SKIRT_CUT_Y + 8) continue;
+      if (rule.sleeveClamp && my > SLEEVE_LINE_Y) {
+        const outside = outsideSleeveLine(mx, my);
+        if (arms.has(b.i) ? !outside : outside && rule.sleeves) continue;
+        if (!rule.sleeves) {
+          if (b.i === lowerArmL && !inSleeveL(mx, my)) continue;
+          if (b.i === lowerArmR && !inSleeveR(mx, my)) continue;
+          if (arms.has(b.i) && my > SKIRT_CUT_Y + 8) continue;
+        }
       }
       const t = t0 > 1 ? 1 : t0 < 0 ? 0 : t0;
       const ex = mx - b.ax - t * b.dx;

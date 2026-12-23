@@ -235,7 +235,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
       const own = len(p.id);
       rig.joints[p.id].setAngle(st[p.id] ?? 0).setScale(1, p.parent ? own / len(p.parent) : own);
     }
-    // One-piece skirt hanging from the waist: widens on straddle/star, shortens when legs tuck or
+    // One-piece skirt hanging from the waist: widens a little on straddle/star (more would show as a
+    // step at the waist), shortens when legs tuck or
     // pike, and swings gently when both legs kick to one side (bars tuck/kip).
     const tl = st.thighL ?? 0;
     const tr = st.thighR ?? 0;
@@ -251,7 +252,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const bendT = Math.min(1, kneeBend / 100);
     const lenFactor = 0.55 * thighLen + 0.45 * shinLen;
     const skirtAngle = Phaser.Math.Clamp(meanThigh * 0.36, -28, 28);
-    const skirtScaleX = 1 + spreadT * 0.46 + (1 - thighLen) * 0.14 + bendT * 0.1;
+    const skirtScaleX = 1 + spreadT * 0.16 + (1 - thighLen) * 0.06 + bendT * 0.04;
     const skirtScaleY = Math.max(
       0.52,
       (0.38 + 0.62 * lenFactor) * (1 - spreadT * 0.24 - sideT * 0.12 - bendT * 0.12),
