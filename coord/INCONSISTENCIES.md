@@ -97,7 +97,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-890 | Necklace in moves | The chain is gone, only the heart is left |  | medium | Lead | Fixed |
 | I-900 | Sleeveless dress in moves | Loose dress-coloured scrap under the arm |  | medium | Lead | Fixed |
 | I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Astra | Open |
-| I-920 | Tutu under a jacket in tuck; tutu in bar tuck | The front almost disappears; lies like a plate and does not cover the lap |  | medium | Lead | Open |
+| I-920 | Tutu under a jacket in tuck | The front almost disappears |  | medium | Lead | Fixed |
 | I-930 | Ponytail and pigtails with arms out | Hair tips stick out as loose scraps below the arm; braids cut flat where the sleeve crosses |  | medium | Lead | Open |
 | I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | medium | Lead | Open |
 | I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | medium | Lead | Open |
@@ -110,3 +110,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1020 | Garderob, Skor zoomed | Shadow too big and dark |  | low | Lead | Fixed |
 | I-1030 | Hopp | At the top her hands never touch the table |  | medium | Motion | Ready to order (T-469) |
 | I-1040 | Studsmatta, Bom, Barr, Stjärnhopp | No shadow under her, while Hopp and Uppvärmning have one |  | low | Lead | Open |
+| I-1050 | Her raised arms, everywhere (Stefan) | They go behind her head; they belong beside it |  | high | Lead | Fixed |
+| I-1060 | Tutu in bar tuck | Lies like a plate and does not cover the lap |  | medium | Lead | Open |
