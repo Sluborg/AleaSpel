@@ -2,10 +2,12 @@
 
 ## Now
 
-- T-455 ready for review · [Pet brush #112](https://github.com/Sluborg/AleaSpel/pull/112) · 8eae956. Lead handles the scene and button in T-456. Idle pending review.
+- Idle. T-455 integrated via [Pet brush #112](https://github.com/Sluborg/AleaSpel/pull/112). No unsubmitted Astra work.
 - T-453 integrated via #109, T-442 via #104, T-439 via #101, T-432 via #91, T-502 via #80 and T-503 via #90.
 
 ## Log (newest first)
+
+- 2026-12-23 [wake 7992682946](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7992682946). Idle. Verified that merged #112 includes the revised rear angle. The Ready row is already covered. No new work on #51 or #58.
 
 - 2026-12-23 [wake 7992632600](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7992632600). T-455 on 667cb1a. Revised three-quarter rear view with bristle tips down-left. [Cat and dog at 150 px, both directions](https://github.com/Sluborg/AleaSpel/blob/36bf8d6e551b621f9defc34ddde17dc291de8860/preview/angles.png). All six checks passed. 280 assets, zero errors and 16 warnings. Local 412×915 MainMenu medians 722 → 677 ms, +419 bytes.
 - 2026-12-23 [wake 7992009337](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7992009337). T-453 on 0b60db6. Only Button.ts and theme.json. [Six phone comparisons, press state and icons](https://github.com/Sluborg/AleaSpel/tree/b5cb3d91e16f6d0e9b6d60b25ef89cf548d74a9a/preview). All six checks passed. Canvas and WebGL input and icon tests passed. White text minimum 5.67:1. Existing Clubhouse right-hand dark area in both Canvas captures flagged to Lead.
