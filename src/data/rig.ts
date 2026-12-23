@@ -190,6 +190,9 @@ export interface RigLayerRule {
   // corners. Measured on each item when it is cut (ui/rig.ts); default: the part's own `round`.
   elbowRound?: number;
   kneeRound?: number;
+  // A red bow at the waist (left, top, right, bottom): stays whole on the body, however close the
+  // sleeve is and wherever the skirt swings.
+  redBow?: readonly [number, number, number, number];
   // Clothes keep a hard cut edge; a faded one would show the body as a thin pale line.
   hardEdge?: boolean;
 }
@@ -229,6 +232,7 @@ const RULE_ON_BODY: RigLayerRule = { id: 'onBody', skip: ['skirt', ...ARMS, ...L
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   { match: /^jacket_frost/, rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114] } },
   { match: /^leotard_/, rule: RULE_LEOTARD },
+  { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [495, 560, 650, 682] } },
   { match: /^dress_/, rule: RULE_DRESS },
   { match: /^skirt_/, rule: RULE_SKIRT },
 ];
@@ -257,8 +261,6 @@ const SLEEVE_RADIUS = 54;
 // from the middle line (x = 512) the sleeve starts at height y.
 const SLEEVE_LINE_Y = 540;
 const pastSleeveLine = (mx: number, my: number) => Math.abs(mx - 512) >= 109 + (my - 620) * 0.3;
-// The bow of the sash on dress_lucia fills the gap at the elbow; it stays on the waist.
-const onSashBow = (mx: number, my: number) => mx > 512 && mx < 627.5 && my > 594 && my < 636;
 
 // Between the thighs, where they meet: stays with the body, so no corner swings out in a straddle.
 export const inCrotch = (mx: number, my: number) => Math.abs(mx - 512) < 17 && my < 796;
@@ -333,9 +335,7 @@ export function rigLabelMap(
   const outsideArmhole = (mx: number, my: number) =>
     Math.abs(mx - 512) >= hole540 + ((540 - my) / 80) * (hole460 - hole540);
   const outsideSleeveLine = (mx: number, my: number) =>
-    pastSleeveLine(mx, my) &&
-    Math.abs(mx - 512) >= hole540 &&
-    (!!rule.sleeves || !onSashBow(mx, my));
+    pastSleeveLine(mx, my) && Math.abs(mx - 512) >= hole540;
   const inSleeveL = (mx: number, my: number) =>
     my <= SLEEVE_MAX_Y &&
     mx < 512 &&

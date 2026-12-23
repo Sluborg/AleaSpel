@@ -87,7 +87,12 @@ function ownedFurniture(room: NonNullable<FurnitureDef['room']>): string[] {
 export function petArt(species?: string[]): string[] {
   const pets = species ?? SaveService.get().pets.map((p) => p.species);
   const list = pets.length ? pets : PET_SPECIES.map((s) => s.id);
-  return list.flatMap((s) => [`pet_${s}_fur`, `pet_${s}_face`]);
+  const looks = species
+    ? []
+    : SaveService.get().pets.flatMap((p) =>
+        [p.pattern, p.accessory].flatMap((id) => (id ? [`pet_${p.species}_${id}`] : [])),
+      );
+  return [...list.flatMap((s) => [`pet_${s}_fur`, `pet_${s}_face`]), ...looks];
 }
 
 type Pick = (all: AssetEntry[]) => string[];

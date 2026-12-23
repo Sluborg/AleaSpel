@@ -125,8 +125,31 @@ export function tileShape(
   if (shadow)
     g.fillStyle(paint(theme.shadow), 0.17).fillRoundedRect(rect[0], rect[1] + 6, w, h, radius);
   g.fillStyle(paint(fill)).fillRoundedRect(...rect, radius);
-  if (selected) g.lineStyle(7, paint(theme.accent)).strokeRoundedRect(...rect, radius);
+  if (selected) ring(g, ...rect, radius);
   return g;
+}
+
+function ring(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  return g.lineStyle(7, paint(theme.accent)).strokeRoundedRect(x, y, w, h, r);
+}
+
+// The ring of a chosen tile on its own, for on top of its picture.
+export function tileRing(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius = 28,
+): Phaser.GameObjects.Graphics {
+  return ring(scene.add.graphics(), x - w / 2, y - h / 2, w, h, radius);
 }
 
 // Rounds the corners of a square picture: a frame in the tile's own colour, drawn over it.

@@ -546,6 +546,9 @@ export class PetsScene extends BaseScene {
   // until Klar.
   private editLook(species: string, pet?: Pet): void {
     const modal = openPanel(this, 'Välj stil');
+    // All her patterns and accessories at once, so a tab shows them without waiting.
+    const looks = [...PET_PATTERNS, ...PET_ACCESSORIES].map(({ id }) => `pet_${species}_${id}`);
+    ensureArt(this, looks, () => {});
     const glow = this.add.graphics();
     glow.fillStyle(0xffffff, 0.55).fillCircle(360, 442, 178);
     glow.fillStyle(paint(theme.line)).fillEllipse(360, 604, 250, 30);
