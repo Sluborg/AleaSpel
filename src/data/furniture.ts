@@ -25,6 +25,7 @@ export interface FurnitureDef {
   art?: string; // manifest id when it is not furn_<id>
   room?: 'house' | 'clubhouse' | 'garden'; // where it can stand; default house
   flat?: boolean; // lies on the floor or hangs on the wall: always behind standing furniture
+  hangs?: boolean; // on the wall (with flat): comes out of Lådan at its default height, not on the floor
   action?: 'trophies'; // extra button when tapped (Prisskåp shows the team's cups)
   reaction?: Reaction; // floats up when the piece is tapped (Toca-style surprise)
   hue?: number; // colour shift of the art in degrees (colour variants share one picture)
@@ -77,6 +78,7 @@ export const FURNITURE: FurnitureDef[] = [
     icon: '⭐',
     reaction: 'star',
     flat: true,
+    hangs: true,
   },
   {
     id: 'pepparkakshus',
@@ -432,11 +434,13 @@ export const FURNITURE: FurnitureDef[] = [
     reaction: 'star',
     name: 'Discokula',
     shape: 'ellipse',
-    width: 120,
-    height: 112,
+    width: 190,
+    height: 177,
     color: 0xcfe8ff,
-    defaultX: 360,
+    defaultX: 640,
     defaultY: 330,
+    flat: true,
+    hangs: true,
     room: 'clubhouse',
     price: 9,
     icon: '🪩',

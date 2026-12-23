@@ -33,6 +33,7 @@ const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
 // is where the team has its party.
 export class ClubhouseScene extends RoomScene {
   protected readonly title = '';
+  protected readonly floorRow = FLOOR_Y;
   protected readonly furnitureRoom = 'clubhouse' as const;
   protected readonly lens = THINGS;
 
@@ -74,7 +75,7 @@ export class ClubhouseScene extends RoomScene {
 
     // No pet yet: a fixed button left of Fest.
     if (!SaveService.get().pets.length) {
-      const get = createButton(this, 182, ROW_2 + 126, 'Hämta ett djur', () => this.visit('Pets'), {
+      const get = createButton(this, 182, ROW_2, 'Hämta ett djur', () => this.visit('Pets'), {
         width: 324,
       });
       pin(get).setDepth(40000);

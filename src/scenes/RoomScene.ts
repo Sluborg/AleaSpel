@@ -100,6 +100,7 @@ const CARD_TOP = 146; // under the title, when the piece stands where the card w
 // card says what she can do with it. Klar, or a tap on the floor, lets go of it.
 export abstract class RoomScene extends BaseScene {
   protected abstract readonly title: string; // empty in Huset: its tabs stand there
+  protected abstract readonly floorRow: number; // where the floor starts, in room units
   // Set in furniture rooms: pieces of that room come from the save and can be stored.
   protected readonly furnitureRoom?: FurnitureRoom;
   protected readonly lens: Lens = ROOM_LENS;
@@ -715,7 +716,7 @@ export abstract class RoomScene extends BaseScene {
       b.left + width / 2,
       b.right - width / 2,
     );
-    const y = this.unitY(900) - (def.flat ? 0 : height / 2 - 60);
+    const y = def.hangs ? def.defaultY : this.unitY(900) - (def.flat ? 0 : height / 2 - 60);
     this.saveFurniture(uid, (f) => Object.assign(f, { stored: false, x, y, z: undefined }));
     const obj = this.place({
       id: `furn:${uid}`,

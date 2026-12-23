@@ -29,6 +29,7 @@ const { wall: WALL, things: THINGS } = biggerThings(1.25, FLOOR_Y);
 // records untouched) or Tävla. Tävlingsdag and the Uppvärmning games are the buttons on top.
 export class GymScene extends RoomScene {
   protected readonly title = 'Gymmet';
+  protected readonly floorRow = FLOOR_Y;
   protected readonly lens = THINGS;
 
   constructor() {

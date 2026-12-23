@@ -11,6 +11,7 @@ const FLOOR_Y = 830; // where the painted floor starts
 // in for now, see CLOSED_ROOMS in data/furniture.ts.
 export class HomeScene extends RoomScene {
   protected readonly title = '';
+  protected readonly floorRow = FLOOR_Y;
   protected readonly furnitureRoom = 'house' as const;
 
   constructor() {

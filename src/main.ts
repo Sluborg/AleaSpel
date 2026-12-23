@@ -25,6 +25,7 @@ import { TrampolineScene } from './scenes/minigames/TrampolineScene';
 import { VaultScene } from './scenes/minigames/VaultScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { TUNES } from './data/music';
+import { SaveService } from './services/SaveService';
 import { renderTune, Sound } from './services/Sound';
 import { listenForBack } from './services/Back';
 import { fitCamera } from './ui/fit';
@@ -100,7 +101,11 @@ listenForBack(game);
 // Test hook: with ?debug in the URL the game object is reachable from the browser console and
 // from the headless test runner. Never used by game code.
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { __game: game, __sound: { Sound, renderTune, TUNES } });
+  Object.assign(window, {
+    __game: game,
+    __save: SaveService,
+    __sound: { Sound, renderTune, TUNES },
+  });
 }
 
 // Follow the screen: rotation, a split screen or the browser bar changing the height.

@@ -146,7 +146,7 @@ export async function toScene(page, key, data) {
   await page.evaluate(
     ([key, data]) => {
       const now = window.__game.scene.getScenes(true)[0];
-      if (now.scene.key !== key || data) now.scene.start(key, data);
+      if (now && (now.scene.key !== key || data)) now.scene.start(key, data);
     },
     [key, data || undefined],
   );
