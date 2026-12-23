@@ -99,9 +99,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Astra | Ordered (T-474) |
 | I-920 | Tutu under a jacket in tuck | The front almost disappears |  | medium | Lead | Live (Tindra) |
 | I-930 | Ponytail and pigtails with arms out | Hair tips stick out as loose scraps below the arm; braids cut flat where the sleeve crosses |  | medium | Lead | Open |
-| I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | medium | Lead | Open |
-| I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | medium | Lead | Open |
-| I-960 | Puffer jacket armpit; team jacket elbow in tuck | Hard right-angle cut; dark step at the elbow |  | medium | Lead | Open |
+| I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | low (seen at 500 % only) | Lead | Open |
+| I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | low (seen at 500 % only) | Lead | Open |
+| I-960 | Puffer jacket armpit; team jacket elbow in tuck | Hard right-angle cut; dark step at the elbow |  | low (seen at 500 % only) | Lead | Open |
 | I-970 | Small bag over a jacket | Rear strap end is a loose spike; hole in the strap |  | medium | Astra | Ordered (T-474) |
 | I-980 | Dress in bar tuck | The hem ends in a sharp corner behind her |  | low | Lead | Open |
 | I-990 | Extra uppgift | 'Bra!' covers half the heading |  | medium | Lead | Live (Tindra) |
@@ -109,7 +109,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1010 | Garderob, name pill | The look's name disappears for ordinary names |  | medium | Lead | Live (Tindra) |
 | I-1020 | Garderob, Skor zoomed | Shadow too big and dark |  | low | Lead | Live (Tindra) |
 | I-1030 | Hopp | At the top her hands never touch the table |  | medium | Motion | Ready to order (T-469) |
-| I-1040 | Studsmatta, Bom, Barr, Stjärnhopp | No shadow under her, while Hopp and Uppvärmning have one |  | low | Lead | Open |
+| I-1040 | Studsmatta, Bom, Barr, Stjärnhopp | No shadow under her, while Hopp and Uppvärmning have one |  | low | Lead | Fixed |
 | I-1050 | Her raised arms, everywhere (Stefan) | They go behind her head; they belong beside it |  | high | Lead | Live (Tindra) |
 | I-1060 | Tutu in bar tuck | Lies like a plate and does not cover the lap |  | medium | Lead | Open |
 | I-1070 | Bracelet, arms up | Floats beside the wrist (caused by a repair the same evening) |  | high | Lead | Live (Tindra) |
@@ -117,7 +117,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Open |
 | I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Astra | Ordered (T-474) |
 | I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | medium | Lead | Open |
-| I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | medium | Lead | Open |
-| I-1130 | Simple dress and puffer jacket, hands low | Square step at the elbow, forearms look laid on |  | medium | Lead | Open |
+| I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | low (seen at 500 % only) | Lead | Open |
+| I-1130 | Simple dress and puffer jacket, hands low | Square step at the elbow, forearms look laid on |  | low (seen at 500 % only) | Lead | Open |
 | I-1140 | Legs spread | Small loose hooks at the crotch, frayed inner edge of shorts |  | low | Lead | Open |
 | I-1150 | Present | Error if the screen closes while a pose is made ready |  | medium | Lead | Live (Tindra) |
