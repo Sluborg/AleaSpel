@@ -73,6 +73,8 @@ export const FACE_CATEGORIES = new Set([
 // Face crop in master pixels (tiles) and the head centre (zoom).
 export const FACE_REGION = wardrobe.faceRegion;
 export const HEAD_CENTRE_Y = 265;
+// Her soles below the middle of a GymnastView, as a share of its height.
+export const FEET = (1436 - 768) / 1536;
 // Hair tiles show the whole head and the hair down to the shoulders.
 export const HAIR_REGION = wardrobe.hairRegion;
 
@@ -88,12 +90,19 @@ export interface ItemRule {
   excludes?: string[];
   excludesItem?: RegExp;
   front?: string;
+  // Worn together with an item that covers it: drawn at this order, or as this other item.
+  under?: { with: RegExp; order?: number; as?: string };
+  overLeotard?: number; // draw order with a leotard on: trousers go over it, but under a dress
 }
 export const ITEM_RULES: ItemRule[] = [
   // A tutu draws above a leotard and would cut across the dress. Keep only this
   // skirt conflict, leaving shorts and leggings underneath the dress.
   { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
   { match: /^skirt_tutu/, order: 55 },
+  { match: /^pants_/, overLeotard: 52 },
+  // A dress to the floor covers the shoes, and long trousers the top of the knee socks.
+  { match: /^shoes_/, under: { with: /^dress_lucia/, order: 48 } },
+  { match: /^socks_knee/, under: { with: /^(leggings|pants)_/, as: 'socks_ankle' } },
   { match: /^hat_sun$/, order: 88.5, front: 'hat_sun_front' },
 ];
 
@@ -128,8 +137,8 @@ export function wardrobeItems(manifest: AssetManifest | undefined): AssetEntry[]
 // Every art file a worn item may need: the item, its front part, and for a hairstyle its back
 // part, the bald base and the style it turns into under a hat.
 export function itemArt(id: string): string[] {
-  const front = itemRule(id)?.front;
-  if (!id.startsWith('hair_')) return front ? [id, front] : [id];
+  const { front, under } = itemRule(id) ?? {};
+  if (!id.startsWith('hair_')) return [id, front, under?.as].filter((i) => i !== undefined);
   const styles = UNDER_HAT[id] ? [id, UNDER_HAT[id]] : [id];
   return [BALD_BASE_ID, ...styles.flatMap((s) => [s, hairBackId(s)])];
 }
@@ -169,9 +178,20 @@ export function drawnLayers(
   if (has(body)) out.push({ key: body, layer: 'body', order: layerOrder('body') });
   for (const [layer, w] of Object.entries(outfit)) {
     if (layer === HAIR_LAYER || layer === 'hair_back' || !has(w.item)) continue;
-    const { item: key, amount } = w;
-    const tint = colourOf(key, w.tint);
-    out.push({ key, layer, order: drawOrder(layer, key), tint, amount });
+    const { amount } = w;
+    const rule = itemRule(w.item)?.under;
+    const covered =
+      rule && Object.values(outfit).some((o) => rule.with.test(o.item) && has(o.item));
+    const key = covered && rule.as && has(rule.as) ? rule.as : w.item;
+    const tint = colourOf(w.item, w.tint);
+    const over = outfit.onepiece?.item.startsWith('leotard_') && itemRule(key)?.overLeotard;
+    out.push({
+      key,
+      layer,
+      order: (covered && rule.order) || over || drawOrder(layer, key),
+      tint,
+      amount,
+    });
     const front = itemRule(key)?.front;
     if (front && has(front))
       out.push({ key: front, layer, order: layerOrder(layer), tint, amount });

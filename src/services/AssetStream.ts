@@ -86,7 +86,12 @@ function ownedFurniture(room: NonNullable<FurnitureDef['room']>): string[] {
 export function petArt(species?: string[]): string[] {
   const pets = species ?? SaveService.get().pets.map((p) => p.species);
   const list = pets.length ? pets : PET_SPECIES.map((s) => s.id);
-  return list.flatMap((s) => [`pet_${s}_fur`, `pet_${s}_face`]);
+  const looks = species
+    ? []
+    : SaveService.get().pets.flatMap((p) =>
+        [p.pattern, p.accessory].flatMap((id) => (id ? [`pet_${p.species}_${id}`] : [])),
+      );
+  return [...list.flatMap((s) => [`pet_${s}_fur`, `pet_${s}_face`]), ...looks];
 }
 
 type Pick = (all: AssetEntry[]) => string[];
@@ -160,9 +165,12 @@ const SCENE_ART: Record<string, Pick> = {
     }),
   ),
   Wardrobe: join(ids('ui_tile', BALD_BASE_ID), CLOSET),
-  Makeup: join(ids('ui_tile'), (all) =>
-    all.filter((a) => isLayer(a) && MAKEUP.has(a.category)).map((a) => a.id),
-  ),
+  // Small pictures of every shape, and whole only the first of each kind (what she rubs on).
+  Makeup: join(ids('ui_tile'), (all) => {
+    const paint = all.filter((a) => isLayer(a) && MAKEUP.has(a.category));
+    const first = paint.filter((a) => paint.find((b) => b.category === a.category) === a);
+    return [...paint.map((a) => thumbId(a.id)), ...first.map((a) => a.id)];
+  }),
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
   MinigameHub: join(GYM_HALL, GAME_ICONS, ids('trophy_gold')),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),

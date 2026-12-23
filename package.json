@@ -17,6 +17,7 @@
     "test:saves": "node scripts/test-saves.mjs",
     "check:screens": "node scripts/check/screens.mjs",
     "check:touch": "node scripts/check/touch.mjs",
+    "check:outfits": "node scripts/check/outfits.mjs",
     "check:memory": "node scripts/check/memory.mjs"
   },
   "dependencies": {

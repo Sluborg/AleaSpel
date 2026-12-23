@@ -8,7 +8,7 @@ import { Sound } from '../../services/Sound';
 const MAT_Y = 1010;
 const GYMNAST_H = 360;
 const STAND_Y = MAT_Y - GYMNAST_H / 2 + 10;
-const APEX = 430;
+const APEX = 555; // her head stays below the move card
 const UP_MS = 1000;
 const PREP_MS = 900;
 const READ_MS = 400; // card is shown this long before the prep bounce

@@ -1,11 +1,12 @@
 import { COLORS, GAME_WIDTH } from '../config';
 import { SaveService, createGymnast } from '../services/SaveService';
-import { backdrop } from '../ui/art';
+import { backdrop, groundShadow } from '../ui/art';
 import { arrowButton, createButton } from '../ui/Button';
 import { GymnastView } from '../ui/GymnastView';
 import { nameTag } from '../ui/IconText';
 import { openNameInput } from '../ui/NameInput';
 import { DEFAULT_OCCASION, OCCASIONS } from '../data/occasions';
+import { FEET } from '../data/wardrobe';
 import { BaseScene } from './BaseScene';
 
 const MAX_GYMNASTS = 8;
@@ -70,17 +71,17 @@ export class AvatarEditorScene extends BaseScene {
     }
 
     // The gymnast, big, wearing the chosen look. Tap = Ändra; swipe = next/previous look.
-    const glow = this.add.ellipse(GAME_WIDTH / 2, VIEW_Y + VIEW_H / 2 - 24, 250, 40, 0x371b52, 0.2);
-    layer.add(glow);
+    layer.add(groundShadow(this, GAME_WIDTH / 2, VIEW_Y + VIEW_H * FEET + 8, 270));
     const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, this.shownOccasion);
     view.setSize(420, VIEW_H).setInteractive({ useHandCursor: true });
-    let downX: number | undefined;
-    view.on('pointerdown', (p: Phaser.Input.Pointer) => (downX = p.x));
+    let down: { x: number; y: number } | undefined;
+    view.on('pointerdown', (p: Phaser.Input.Pointer) => (down = { x: p.x, y: p.y }));
     view.on('pointerup', (p: Phaser.Input.Pointer) => {
-      const dx = downX === undefined ? 0 : p.x - downX;
-      downX = undefined;
-      if (Math.abs(dx) > 60) this.stepLook(dx < 0 ? 1 : -1);
-      else this.openWardrobe(gymnast.id, 'clothes');
+      const dx = down ? p.x - down.x : 0;
+      const dy = down ? p.y - down.y : 0;
+      down = undefined;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) this.stepLook(dx < 0 ? 1 : -1);
+      else if (p.getDistance() < 24) this.openWardrobe(gymnast.id, 'clothes');
     });
     // Keep the original continuous drawing in the studio, including the neck and shoulders.
     layer.add(view);

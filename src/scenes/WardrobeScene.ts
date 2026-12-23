@@ -13,23 +13,24 @@ import {
   HAIR_REGION,
   HEAD_CENTRE_Y,
   itemArt,
+  FEET,
   paletteFor,
   layerOfCategory,
   wardrobeItems,
 } from '../data/wardrobe';
 import { HAIR_DEFAULT, HAIR_DEFAULT_TINT, HAIR_LAYER } from '../data/hair';
-import { colourOf } from '../data/colours';
-import { gymnastArt, letGoOfLayers, thumbId } from '../services/AssetStream';
+import { colourOf, nearestColour } from '../data/colours';
+import { ensureArt, gymnastArt, letGoOfLayers, thumbId } from '../services/AssetStream';
 import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occasions';
 import { isLockedClothing } from '../data/shop';
 import { SaveService, type Gymnast } from '../services/SaveService';
 
 import { putOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
-import { clothesPicture } from '../ui/art';
-import { iconText } from '../ui/IconText';
+import { clothesPicture, groundShadow } from '../ui/art';
+import { iconText, type IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
-import { cross, panelText, PICTURE_BG, tileShape } from '../ui/Panel';
+import { cross, panelText, PICTURE_BG, roundedFrame, tileRing, tileShape } from '../ui/Panel';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
 import { BaseScene } from './BaseScene';
 
@@ -44,6 +45,19 @@ const BEFORE = [114, 150] as const;
 const WHITE = 0xffffff;
 const INK = theme.plum;
 export type WardrobeMode = 'clothes' | 'face' | 'all';
+// What she did before Sminkbordet, so Före and the bent arrow still know when she comes back.
+export interface WardrobeVisit {
+  start: Gymnast;
+  past: Gymnast[];
+}
+interface WardrobeData {
+  gymnastId?: string;
+  occasion?: string;
+  mode?: WardrobeMode;
+  visit?: WardrobeVisit;
+  wear?: string; // just bought in Butiken: comes on at once, and back leads to Butiken
+}
+
 const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Hår', 'Smink']);
 const snapshot = (g: Gymnast): Gymnast => JSON.parse(JSON.stringify(g));
 
@@ -62,6 +76,8 @@ export class WardrobeScene extends BaseScene {
   // Colours she gave things on this visit (and has on), so a thing keeps its colour when it comes back.
   private readonly chosen = new Map<string, number>();
   private comparing = false;
+  private sign?: IconText;
+  private shadows: Phaser.GameObjects.Image[] = [];
   private before?: Phaser.GameObjects.RenderTexture;
   private beforeView?: GymnastView;
   private list?: ScrollList;
@@ -71,15 +87,19 @@ export class WardrobeScene extends BaseScene {
   constructor() {
     super('Wardrobe');
   }
-  create(data: { gymnastId?: string; occasion?: string; mode?: WardrobeMode }) {
+  create(data: WardrobeData) {
     this.cameras.main.setBackgroundColor(paint(theme.blush));
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();
     this.occasion = OCCASIONS.find((o) => o.id === data.occasion)?.id ?? DEFAULT_OCCASION;
     this.mode = data.mode ?? 'clothes';
-    this.startLook = snapshot(this.gymnast);
-    this.past = [];
+    this.startLook = data.visit?.start ?? snapshot(this.gymnast);
+    this.past = data.visit?.past ?? [];
+    // The paint from Sminkbordet is one step back.
+    const last = this.past.at(-1);
+    const seen = (g: Gymnast) => JSON.stringify(Object.entries(outfitFor(g, this.occasion)).sort());
+    if (last && seen(last) === seen(this.gymnast)) this.past.pop();
     this.future = [];
     this.items = wardrobeItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest).filter(
       (i) =>
@@ -95,23 +115,36 @@ export class WardrobeScene extends BaseScene {
     for (const w of Object.values(this.look()))
       if (w.tint !== undefined) this.chosen.set(w.item, w.tint);
     const first = this.tabs()[0];
-    this.tab = first?.label ?? '';
+    const bought = this.items.find((i) => i.id === data.wear);
+    this.tab =
+      this.tabs().find((t) => bought && t.categories.includes(bought.category))?.label ??
+      first?.label ??
+      '';
     // Starts on the whole of her; Zooma shows the feet.
     this.zoom = this.mode === 'face';
     this.add.ellipse(442, 489, 560, 724, 0xfffbfd);
-    this.add.ellipse(FIGURE_X, 676, 229, 24, 0xd3a4ca, 0.36);
+    this.shadows = [groundShadow(this, 0, 0, 100), groundShadow(this, 0, 0, 100)];
     this.view = new GymnastView(this, FIGURE_X, 394, 640, this.gymnast, this.occasion);
     const clip = this.make.graphics({}, false);
     clip.fillStyle(0xffffff).fillRect(0, -BLEED, GAME_WIDTH, 703 + BLEED);
-    this.view.setMask(clip.createGeometryMask());
+    const mask = clip.createGeometryMask();
+    for (const o of [this.view, ...this.shadows]) o.setMask(mask);
     this.events.once('shutdown', () => clip.destroy());
     this.snapBefore();
     this.renderPanel();
+    if (bought && this.look()[layerOfCategory(bought.category) ?? '']?.item !== bought.id)
+      this.wear(bought);
     // Whose look this is, in one pill: a second one would lie over her head.
     const look = OCCASIONS.find((o) => o.id === this.occasion)?.name ?? '';
     const about = this.mode === 'face' ? 'Ansikte' : look;
-    this.addTitle(`${this.gymnast.name}  ·  ${about}`, 330, 300);
-    this.addBackButton('AvatarEditor');
+    this.sign = this.addTitle(`${this.gymnast.name}  ·  ${about}`, 330, 300);
+    // A long name stays readable: then it stands alone.
+    if (this.sign.shrunk < 0.5) {
+      this.sign.destroy();
+      this.sign = this.addTitle(this.gymnast.name, 330, 300);
+    }
+    this.placeTitle();
+    this.addBackButton(data.wear ? 'Shop' : 'AvatarEditor');
   }
   private tabs() {
     return CATEGORY_TABS.filter(
@@ -122,6 +155,10 @@ export class WardrobeScene extends BaseScene {
   }
   private currentTab() {
     return this.tabs().find((t) => t.label === this.tab);
+  }
+  // Close to her clothes the pill would lie over her eyes.
+  private placeTitle() {
+    this.sign?.setVisible(this.mode === 'face' || !this.zoom || this.comparing);
   }
   private look() {
     return outfitFor(this.gymnast, this.occasion);
@@ -147,15 +184,31 @@ export class WardrobeScene extends BaseScene {
     const face = this.mode === 'face';
     const height = face ? 420 : h + 14;
     const y = face ? h / 2 - ((HEAD_CENTRE_Y - 20) / MASTER_H - 0.5) * height : h / 2 + 2;
-    const small = new GymnastView(this, w / 2, y, height, this.startLook, this.occasion);
-    this.before = this.add.renderTexture(RIGHT_X, 226, w, h).draw(small);
-    small.destroy();
+    const picture = this.add.renderTexture(RIGHT_X, 226, w, h).setDepth(1);
+    this.before = picture;
+    // What she has taken off since then may need to be fetched again.
+    ensureArt(this, gymnastArt(this.startLook, this.occasion), () => {
+      const small = new GymnastView(this, w / 2, y, height, this.startLook, this.occasion);
+      picture.draw(small);
+      small.destroy();
+    });
   }
   private placeViews(factor: number, y: number) {
     this.beforeView?.destroy();
     this.beforeView = undefined;
+    this.placeTitle();
+    // Under her feet, however close we are.
+    const shadow = (i: number, x: number, middle: number, scale: number) => {
+      const w = 250 * Math.min(scale, 1.3);
+      this.shadows[i]
+        .setDisplaySize(w, w * 0.22)
+        .setPosition(x, middle + 640 * FEET * scale)
+        .setVisible(middle + 640 * FEET * scale < LIST_TOP);
+    };
+    this.shadows[1].setVisible(false);
     if (!this.comparing) {
       this.view.setPosition(FIGURE_X, y).setScale(factor);
+      shadow(0, FIGURE_X, y, factor);
       return;
     }
     const face = this.mode === 'face';
@@ -165,6 +218,8 @@ export class WardrobeScene extends BaseScene {
       .setScale(scale)
       .setMask(this.view.mask as Phaser.Display.Masks.GeometryMask);
     this.view.setPosition(581, at).setScale(scale);
+    shadow(0, 303, at, scale);
+    shadow(1, 581, at, scale);
   }
   private renderPanel() {
     this.panel?.destroy();
@@ -201,20 +256,35 @@ export class WardrobeScene extends BaseScene {
     const tintable = options.find((i) => i.id === worn?.item)?.tintable;
     const colour =
       worn && (hair ? (worn.tint ?? HAIR_DEFAULT_TINT) : (colourOf(worn.item, worn.tint) ?? WHITE));
-    const factor = this.zoom ? (this.mode === 'face' && !hair ? 3.4 : hair ? 2 : 2.45) : 0.94;
+    // Both hands in the picture, and her neck too when she wears something there.
+    const wrists = cat === 'accessories' && !!this.look().acc_wrist;
+    const both = wrists && !!this.look().acc_neck;
+    const factor = this.zoom
+      ? this.mode === 'face' && !hair
+        ? 3.4
+        : hair
+          ? 2
+          : wrists
+            ? 1.5
+            : 2.45
+      : 0.94;
     const focus = hair
       ? 330
       : cat === 'shoes' || cat === 'socks'
         ? 1380
         : cat === 'bottoms'
           ? 983
-          : cat === 'acc_neck'
-            ? 395
-            : cat === 'acc_bag'
-              ? 718
-              : this.mode === 'face' || cat === 'acc_head' || cat === 'acc_face'
-                ? HEAD_CENTRE_Y
-                : 603;
+          : wrists
+            ? both
+              ? 620
+              : 760
+            : cat === 'accessories'
+              ? 395
+              : cat === 'acc_bag'
+                ? 718
+                : this.mode === 'face' || cat === 'acc_head' || cat === 'acc_face'
+                  ? HEAD_CENTRE_Y
+                  : 603;
     // The whole figure stands clear of the title, high hair and hats too.
     const middle = this.mode === 'face' && !hair ? 408 : 391;
     this.placeViews(
@@ -281,10 +351,12 @@ export class WardrobeScene extends BaseScene {
     });
     if (this.palette && tintable) {
       const palette = paletteFor(this.focusLayer);
+      // A colour from the start of the game may lie between two dots: the closest one is hers.
+      const nearest = nearestColour(palette, colour);
       palette.forEach((c, i) => {
         const { x, y } = cell(i, 5, theme.touch);
         const dot = this.add.circle(x, y, 38, c).setStrokeStyle(4, 0xffffff);
-        if (colour === c) dot.setRadius(42).setStrokeStyle(8, paint(theme.accent));
+        if (nearest === c) this.list!.content.add(this.add.circle(x, y, 47, paint(theme.accent)));
         const hit = this.add.zone(x, y, theme.touch, theme.touch).setInteractive();
         this.list!.content.add([dot, onTap(hit, () => this.setTint(this.focusLayer, c))]);
       });
@@ -319,9 +391,17 @@ export class WardrobeScene extends BaseScene {
       const size = row - 48;
       const pic = this.add.container(0, -14);
       const paint = this.items.filter((x) => ['blush_heart', 'lips_gloss'].includes(x.id));
-      if (t.region) pic.add(this.head([], t.region, Math.min(size / t.region.h, 128 / t.region.w)));
-      else if (t.label === 'Smink') pic.add(this.head(paint, FACE_REGION, size / FACE_REGION.h));
-      else if (first) pic.add(this.itemPicture(first, size, 116));
+      const face = t.region ?? (t.label === 'Smink' ? FACE_REGION : undefined);
+      const own = face ?? (t.label === 'Hår' ? HAIR_REGION : undefined);
+      if (own) {
+        const s = Math.min(size / own.h, 124 / own.w);
+        const [w, h] = [own.w * s, own.h * s];
+        pic.add([
+          tileShape(this, 0, 0, w, h, { radius: 16, fill: PICTURE_BG }),
+          ...this.head(t.label === 'Smink' ? paint : [], own, s),
+          roundedFrame(this, 0, 0, w, h, 16),
+        ]);
+      } else if (first) pic.add(this.itemPicture(first, size, 116));
       c.add([pic, panelText(this, 0, row / 2 - 24, t.label, 23)]);
       c.setSize(SIDE_W, row).setInteractive({ useHandCursor: true });
       onTap(c, () => {
@@ -347,6 +427,7 @@ export class WardrobeScene extends BaseScene {
     this.scene.start('Makeup', {
       gymnastId: this.gymnast.id,
       occasion: this.occasion,
+      visit: { start: this.startLook, past: [...this.past, snapshot(this.gymnast)] },
     });
   }
   private restore(from: Gymnast[], to: Gymnast[]) {
@@ -373,6 +454,9 @@ export class WardrobeScene extends BaseScene {
     this.comparing = false;
     this.view.refresh(this.gymnast, this.occasion);
     this.renderPanel();
+    // The small heads down the side show what she wears now, as soon as it is here.
+    const now = gymnastArt(this.gymnast, this.occasion);
+    if (now.some((id) => !this.textures.exists(id))) ensureArt(this, now, () => this.renderPanel());
     // Some of what she tried stays in memory for a quick way back, the rest is let go.
     const worn = [this.gymnast, this.startLook].flatMap((g) => gymnastArt(g, this.occasion));
     letGoOfLayers(this, worn, 8);
@@ -387,9 +471,9 @@ export class WardrobeScene extends BaseScene {
     return this.head([item], r, s);
   }
   // Her own head in `r` (master pixels) with these parts on it, or as it is.
-  private head(items: AssetEntry[], r: typeof FACE_REGION, s: number) {
+  private head(items: AssetEntry[], r: typeof FACE_REGION, s: number, without = '') {
     const parts = Object.entries(this.look()).filter(
-      ([key]) => FACE_CATEGORIES.has(key) || key === HAIR_LAYER,
+      ([key]) => key !== without && (FACE_CATEGORIES.has(key) || key === HAIR_LAYER),
     );
     const look = {
       ...Object.fromEntries(parts),
@@ -430,8 +514,24 @@ export class WardrobeScene extends BaseScene {
       tileShape(this, 0, 0, TILE - 16, TILE - 16, { radius: 20, fill: PICTURE_BG }),
     ]);
     const whole = item && (FACE_CATEGORIES.has(item.category) || item.category === HAIR_LAYER);
+    // Her own eyes, brows or mouth, instead of a cross that says 'no eyes'.
+    const plain =
+      !item && this.currentTab()?.region
+        ? this.head(
+            [],
+            FACE_REGION,
+            (TILE - 18) / Math.max(FACE_REGION.w, FACE_REGION.h),
+            this.focusLayer,
+          )
+        : undefined;
     if (item) c.add(this.itemPicture(item, whole ? TILE - 18 : TILE - 30));
+    else if (plain) c.add(plain);
     else c.add(cross(this, 18, theme.secondaryKey));
+    if (whole || plain) {
+      c.add(roundedFrame(this, 0, 0, TILE - 18, TILE - 18, 20));
+      // The frame's corners lie over the ring of a chosen tile.
+      if (selected) c.add(tileRing(this, 0, 0, TILE, TILE));
+    }
     c.setSize(TILE, TILE).setInteractive({ useHandCursor: true });
     onTap(c, () => this.wear(item));
     return c;

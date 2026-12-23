@@ -6,7 +6,7 @@ import { whereIs, type ShopItem } from '../data/shop';
 import { ensureArt, thumbId } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
 import { Sound } from '../services/Sound';
-import { applyHue, artImage, backdrop, clothesPicture, hasArt } from '../ui/art';
+import { applyHue, artImage, backdrop, clothesPicture, hasArt, softGlow } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { confetti } from '../ui/effects';
 import { iconText } from '../ui/IconText';
@@ -54,7 +54,8 @@ export class GiftScene extends BaseScene {
     // Delivered art (ui_gift, swapped for ui_gift_open when it opens), else a drawn box.
     if (hasArt(this, 'ui_gift')) {
       this.boxArt = artImage(this, 0, 0, 'ui_gift', 380, 380);
-      if (!active) this.boxArt.setAlpha(0.55);
+      // Tomorrow's present: there, but asleep.
+      if (!active) this.boxArt.setTint(0xb9a8d6);
       this.lid = undefined;
       this.box = this.add.container(GAME_WIDTH / 2, BOX_Y, [this.boxArt]);
     } else {
@@ -152,12 +153,18 @@ export class GiftScene extends BaseScene {
     Sound.play('gift');
     confetti(this, 20, 40, { x: GAME_WIDTH / 2, y: BOX_Y - 60 });
     const c = this.add.container(GAME_WIDTH / 2, BOX_Y - 230).setDepth(10);
-    const glow = this.add.circle(0, 0, 170, 0xffffff, 0.35);
+    const glow = softGlow(this, 0, 0, 460);
     c.add(glow);
     c.add(this.rewardPicture(reward.item));
     c.setScale(0);
     this.tweens.add({ targets: c, scale: 1, duration: 500, delay: 250, ease: 'Back.out' });
-    this.tweens.add({ targets: glow, scale: 1.15, duration: 700, yoyo: true, repeat: -1 });
+    this.tweens.add({
+      targets: glow,
+      scale: glow.scale * 1.15,
+      duration: 700,
+      yoyo: true,
+      repeat: -1,
+    });
 
     const special = FURNITURE.find((f) => f.id === reward.item?.id)?.giftOnly;
     const name = reward.item

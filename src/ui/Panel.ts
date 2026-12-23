@@ -14,6 +14,7 @@ export interface PanelOptions {
   // false: no ✕, and neither a tap outside nor the phone's back button closes it (a game's start
   // and result cards, which have their own buttons).
   closable?: boolean;
+  outside?: boolean; // false: only ✕ and the back button close it, not a tap beside it
   shade?: boolean; // false: the scene behind stays bright and usable (the house builder)
   animate?: boolean;
   onClose?: () => void; // she closed it herself (✕, a tap outside, the phone's back button)
@@ -42,7 +43,14 @@ export function dismissTopPanel(scene: Phaser.Scene): boolean {
 // The one pop-up of the game: a light card with its title on top and a round ✕ in the upper right
 // corner. Tapping outside it closes it too. `title` may be empty (the house builder).
 export function openPanel(scene: Phaser.Scene, title: string, options: PanelOptions = {}): Panel {
-  const { top = 150, bottom = 1210, closable = true, shade = true, animate = true } = options;
+  const {
+    top = 150,
+    bottom = 1210,
+    closable = true,
+    outside = true,
+    shade = true,
+    animate = true,
+  } = options;
   const root = scene.add.container(0, 0).setDepth(PANEL_DEPTH);
   const w = GAME_WIDTH - 2 * LEFT;
   const stack = open.get(scene) ?? [];
@@ -68,7 +76,7 @@ export function openPanel(scene: Phaser.Scene, title: string, options: PanelOpti
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.55)
       .setOrigin(0)
       .setInteractive();
-    if (closable) onTap(dim, panel.dismiss);
+    if (closable && outside) onTap(dim, panel.dismiss);
     panel.add(dim);
   }
   // Taps on the card itself never reach what is behind it.
@@ -117,8 +125,59 @@ export function tileShape(
   if (shadow)
     g.fillStyle(paint(theme.shadow), 0.17).fillRoundedRect(rect[0], rect[1] + 6, w, h, radius);
   g.fillStyle(paint(fill)).fillRoundedRect(...rect, radius);
-  if (selected) g.lineStyle(7, paint(theme.accent)).strokeRoundedRect(...rect, radius);
+  if (selected) ring(g, ...rect, radius);
   return g;
+}
+
+function ring(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  return g.lineStyle(7, paint(theme.accent)).strokeRoundedRect(x, y, w, h, r);
+}
+
+// The ring of a chosen tile on its own, for on top of its picture.
+export function tileRing(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius = 28,
+): Phaser.GameObjects.Graphics {
+  return ring(scene.add.graphics(), x - w / 2, y - h / 2, w, h, radius);
+}
+
+// Rounds the corners of a square picture: a frame in the tile's own colour, drawn over it.
+export function roundedFrame(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  color: string = theme.paper,
+): Phaser.GameObjects.Image {
+  const key = `frame/${Math.round(w)}/${Math.round(h)}/${radius}/${color}`;
+  const edge = 4;
+  if (!scene.textures.exists(key)) {
+    const W = Math.round(w) + edge * 2;
+    const H = Math.round(h) + edge * 2;
+    const tex = scene.textures.createCanvas(key, W * 2, H * 2)!;
+    const c = tex.context;
+    c.scale(2, 2);
+    c.beginPath();
+    c.roundRect(0, 0, W, H, 10);
+    c.roundRect(edge + 1, edge + 1, W - edge * 2 - 2, H - edge * 2 - 2, radius);
+    c.fillStyle = color;
+    c.fill('evenodd');
+    tex.refresh();
+  }
+  return scene.add.image(x, y, key).setScale(0.5);
 }
 
 // Behind pictures of things: a little darker than paper, so white clothes show too.

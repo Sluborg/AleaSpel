@@ -9,14 +9,22 @@ import { HAIR_LAYER } from '../data/hair';
 import { HEAD_LAYERS } from '../data/rig';
 import { drawnLayers } from '../data/wardrobe';
 import type { Gymnast } from '../services/SaveService';
-import { buildRig, cleanBodyTexture, cutLayer, type Rig, type RigCut, type RigLayer } from './rig';
+import {
+  buildRig,
+  cleanBodyTexture,
+  vestTexture,
+  cutLayer,
+  type Rig,
+  type RigCut,
+  type RigLayer,
+} from './rig';
 
 // The master canvas is 1024x1536; every layer is drawn at the same position and scale.
 export const MASTER_W = 1024;
 export const MASTER_H = 1536;
 
 // Feet of the master (image pixels, measured bbox bottom), canvas centre, body middle, and
-// overhead bar grip height (palms when arms are raised to BAR_GRIP_POSE: ±160 deg).
+// overhead bar grip height (palms when arms are raised to BAR_GRIP_POSE).
 const FEET_Y = 1436;
 const CENTRE_Y = MASTER_H / 2;
 const BODY_MID_Y = (124 + 1436) / 2;
@@ -118,6 +126,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
 
   // Plays a move from data/moves.ts. Resolves when it ends (never for looping moves).
   play(moveId: string): Promise<void> {
+    // The pose was being made ready while the screen closed.
+    if (!this.scene) return Promise.resolve();
     const move = moveById(moveId);
     this.stopMove();
     const gen = ++this.playGen;
@@ -135,8 +145,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const h = this.viewHeight;
     const feetY = this.feet.y;
     const restPose: RigPose = this.gripMode ? BAR_GRIP_POSE : {};
-    const gripL = BAR_GRIP_POSE.upperArmL ?? 160;
-    const gripR = BAR_GRIP_POSE.upperArmR ?? -160;
+    const gripL = BAR_GRIP_POSE.upperArmL ?? 149;
+    const gripR = BAR_GRIP_POSE.upperArmR ?? -149;
     return new Promise((resolve) => {
       // Every value is tweened on one plain object and copied to the containers each frame:
       // Phaser wraps `angle` to -180..180, so a flip from -180 to -360 would take the wrong way.
@@ -258,12 +268,23 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const sideT = Math.min(1, Math.abs(meanThigh) / 80);
     const bendT = Math.min(1, kneeBend / 100);
     const lenFactor = 0.55 * thighLen + 0.45 * shinLen;
-    const skirtAngle = Phaser.Math.Clamp(meanThigh * 0.36, -28, 28);
-    const skirtScaleX = 1 + spreadT * 0.16 + (1 - thighLen) * 0.06 + bendT * 0.04;
-    const skirtScaleY = Math.max(
-      0.52,
-      (0.38 + 0.62 * lenFactor) * (1 - spreadT * 0.24 - sideT * 0.12 - bendT * 0.12),
+    const skirtAngle = Phaser.Math.Clamp(meanThigh * 0.55, -20, 20);
+    const skirtScaleX = 1 + spreadT * 0.04 + (1 - thighLen) * 0.06 + bendT * 0.04;
+    // Spread legs lift the skirt: its hem ends where they come out, and it widens over them.
+    const lifted = Math.min(1, 270 / Math.max(1, rig.skirtLength));
+    const skirtScaleY = Math.min(
+      1 - Math.max(spreadT, sideT * 0.8) * (1 - lifted),
+      Math.max(
+        // A short skirt still shows below a jacket when she tucks.
+        Phaser.Math.Clamp(230 / Math.max(1, rig.skirtLength), 0.52, 1),
+        (0.38 + 0.62 * lenFactor) * (1 - spreadT * 0.24 - sideT * 0.12 - bendT * 0.12),
+      ),
     );
+    // Both legs to one side: it swings a little and widens, so it still covers her hips.
+    rig.flareSkirt(Math.max(spreadT, sideT * 0.85));
+    // The shoulders follow the arms from a little above level.
+    const lift = (a: number) => Phaser.Math.SmoothStep(Math.abs(a), 60, 140);
+    rig.liftShoulders(lift(st.upperArmL ?? 0), lift(st.upperArmR ?? 0));
     rig.joints.skirt.setAngle(skirtAngle).setScale(skirtScaleX, skirtScaleY);
     rig.headBack.setAngle(st.head ?? 0);
     rig.headFront.setAngle(st.head ?? 0);
@@ -323,9 +344,15 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const has = (id: string) => known.has(id) && this.scene.textures.exists(id);
     // Hair and what sits on top of it (hats, glasses) lie over the shoulders and clothes.
     let overHair = false;
+    const jacket = !!outfit.outerwear && has(outfit.outerwear.item);
     for (const d of drawnLayers(outfit, has)) {
       const { layer, tint } = d;
-      const key = layer === 'body' ? cleanBodyTexture(this.scene, d.key) : d.key;
+      const key =
+        layer === 'body'
+          ? cleanBodyTexture(this.scene, d.key)
+          : jacket && (layer === 'tops' || layer === 'onepiece')
+            ? vestTexture(this.scene, d.key, layer)
+            : d.key;
       const img = this.scene.add.image(0, offY, key).setScale(scale);
       const alpha = d.amount === undefined ? undefined : Math.max(0, Math.min(1, d.amount));
       if (tint !== undefined) wornTint(img, tint);
