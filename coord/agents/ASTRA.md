@@ -2,11 +2,12 @@
 
 ## Now
 
-- T-432 ready for review · [Style art #91](https://github.com/Sluborg/AleaSpel/pull/91) · ef32de7. Lead can wire the icons in T-433. No other Ready or In progress Astra work.
-- T-502 integrated via #80 and T-503 via #90.
+- T-439 ready for review · [Wearable repairs #101](https://github.com/Sluborg/AleaSpel/pull/101) · de8d113. Optional validator request for Motion in [#100](https://github.com/Sluborg/AleaSpel/issues/100). Idle pending review.
+- T-432 integrated via #91, T-502 via #80 and T-503 via #90.
 
 ## Log (newest first)
 
+- 2026-12-23 [wake 7976407217](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7976407217). T-439 on 6b6eb1a. 13 repaired textures. Preserved crossed slipper openings and bag straps. [Before/after and pink leotard](https://github.com/Sluborg/AleaSpel/tree/ef10714ff34e477eed2e0cdff71e36ba30ebee07/preview). Original bounds and opaque pixels verified. All six checks passed. Art warnings 19 → 16, no new warnings. Alternating local 412×915 MainMenu medians 764 → 832 ms, same 2,224,255 bytes.
 - 2026-12-22 [wake 7969011403](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7969011403). T-432 on fe94630. Four outdoor toys, two clear frames, bow and star clips, five new icons. [Comparison, eye checks and original atlas](https://github.com/Sluborg/AleaSpel/tree/83dc0887565f33ebea3afc6b4572b2866af09ea3/preview). Lint, format, types, save tests, build and art passed. Warnings 23 → 19. Local alternating 412×915 MainMenu medians 915 → 766 ms, +1,633 B. No scene changes.
 - 2026-12-22 [wake 7929609230](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-7929609230). Reapplied T-502 on a389e8d in #80 to avoid merging. Jacket and skates replaced and fitted. Checked 20 contrasting combinations and full toe coverage. Included eight raw sources and ran art:webp. Added snow, Jan 7 releases and garden spacing. All five checks passed, 244 assets, zero errors and 16 existing warnings. Six seasonal shop and eight gift choices, NY! through Jan 13. Chromium 412×915 retained the outfit and identical garden after Mar 1 reload. Physical phone untested. Local cold menu 2,169,173 → 2,173,114 bytes, median 0.74 → 0.78 s. Unchanged base showed a dark right garden backdrop in Canvas at camera x=720, screenshot linked in #80 for Lead.
 
