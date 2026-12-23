@@ -60,8 +60,8 @@ Decided with Alea (2026-09-30):
   team's pets live there. Built: `scenes/ClubhouseScene.ts` on the shared `RoomScene` base
   (drag-and-drop, tap, depth, saved positions, also used by Mitt rum and Gymmet): club
   furniture rows (`room: 'clubhouse'` in `data/furniture.ts`, two of them for sale), the pets
-  sit in the room (drag them, tap to care), the active gymnast stands there (tap for Mitt lag),
-  and a door leads to the gym. Positions in `SaveData.clubhouse` (v9).
+  sit in the room (drag them, tap to care), and the active gymnast stands there (tap for Mitt lag).
+  Positions in `SaveData.clubhouse` (v9).
   **Lagfest** (built): a 🎉 Fest button, unlocked by the team's first cup from Tävlingsdag, turns
   the room into a party (lights down, disco spots, confetti); the gymnast switches to her Fest look
   and dances, the pets hop. Tap Fest again to stop.
@@ -77,8 +77,7 @@ Decided with Alea (2026-09-30):
   of pieces (`SaveData.furniture`, v12): several of a kind, each placed or stored. The 📦
   Lådan button lists stored pieces of that room; tap one to put it in the middle of the view.
   Furniture is sized to the painted room (T-406, Stefan: the window was huge next to the bed):
-  in Mitt rum a bed is nearly as wide as the window, in Lagrummet pieces match the gymnast and
-  the gym door is clearly taller than her. Taps and the selection outline use the visible part of
+  in Mitt rum a bed is nearly as wide as the window, in Lagrummet pieces match the gymnast. Taps and the selection outline use the visible part of
   the art, and a piece can stand right down to the edge of the screen.
   Rooms are drawn at 0.64 of their size (`Lens` in `RoomScene.ts`, T-450, Stefan: too zoomed in),
   painting and things alike. The save keeps room units, so the scale can change without a new save.
