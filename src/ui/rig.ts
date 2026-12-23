@@ -1,8 +1,8 @@
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import {
-  elbowEnd,
   HEAD_LAYERS,
+  jointRound,
   NECK_CUT_Y,
   RIG_PARTS,
   rigLabelMap,
@@ -252,15 +252,13 @@ const TORSO = RIG_PARTS.findIndex((p) => p.id === 'torso');
 const SKIRT = RIG_PARTS.findIndex((p) => p.id === 'skirt');
 const SKIRT_UNDERLAP = 36; // master px of dress cloth kept on torso behind the waist seam
 
-// The rule of a layer with its elbow measured: how far the sleeve reaches outwards from the elbow,
-// so its round end is exactly as wide as the cloth and a bent elbow has no corners.
-function measuredRule(rule: RigLayerRule, src: Uint8ClampedArray, w: number, res: number) {
-  if (rule.skip.includes('lowerArmL')) return rule;
+// How far a layer reaches outwards from a joint, the mean of left and right (master px).
+function reachAt(parts: RigPart[], src: Uint8ClampedArray, w: number, res: number): number {
   let sum = 0;
-  for (const id of ['lowerArmL', 'lowerArmR'] as const) {
+  parts.forEach((id, side) => {
     const [ax, ay, bx, by] = RIG_PARTS.find((p) => p.id === id)!.bone;
     const len = Math.hypot(bx - ax, by - ay);
-    const out = id === 'lowerArmL' ? 1 : -1;
+    const out = side === 0 ? 1 : -1;
     const nx = (-(by - ay) / len) * out;
     const ny = ((bx - ax) / len) * out;
     let d = 0;
@@ -271,11 +269,26 @@ function measuredRule(rule: RigLayerRule, src: Uint8ClampedArray, w: number, res
       d++;
     }
     sum += d;
-  }
-  // No cloth at the elbow (short sleeves): keep the arm's own round end.
-  if (sum < 24) return rule;
-  const elbowRound = Math.round(sum / 4) * 2;
-  return { ...rule, id: `${rule.id}-${elbowRound}`, elbowRound };
+  });
+  return Math.round(sum / 4) * 2;
+}
+
+// The rule of a layer with its elbows and knees measured, so their round ends are exactly as wide
+// as the cloth. No cloth at the joint (short sleeves, shorts): the part's own round end stays.
+function measuredRule(rule: RigLayerRule, src: Uint8ClampedArray, w: number, res: number) {
+  const at = (parts: RigPart[]) => {
+    const d = rule.skip.includes(parts[0]) ? 0 : reachAt(parts, src, w, res);
+    // The body's round end stays just inside the clothes', so no skin shows as a line around it.
+    return d >= 12 ? (rule.hardEdge ? d : d - 4) : undefined;
+  };
+  const elbowRound = at(['lowerArmL', 'lowerArmR']);
+  const kneeRound = at(['shinL', 'shinR']);
+  return {
+    ...rule,
+    id: `${rule.id}-${elbowRound ?? ''}-${kneeRound ?? ''}`,
+    elbowRound,
+    kneeRound,
+  };
 }
 
 function partMaps(res: number, rule: RigLayerRule): PartMaps {
@@ -285,12 +298,13 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
   const { w, h, labels } = rigLabelMap(res, rule);
   const caps = RIG_PARTS.map((p, k) => {
     const pairs: number[] = [];
-    if (!p.cap || !p.parent) return new Int32Array(0);
+    // A part this layer never reaches carries nothing along (a leotard has no thighs).
+    if (!p.cap || !p.parent || rule.skip.includes(p.id)) return new Int32Array(0);
     const parent = RIG_PARTS.findIndex((q) => q.id === p.parent);
-    const elbow = elbowEnd(rule, p.id);
-    const rc = (elbow ?? p.cap) * res;
+    const measured = jointRound(rule, p.id);
+    const rc = (measured ?? p.cap) * res;
     // The copy under the parent's round end reaches the whole round end.
-    const r = Math.max(elbow ?? p.cap, p.round ?? 0) * res;
+    const r = Math.max(measured ?? p.cap, p.round ?? 0) * res;
     const cx = p.joint[0] * res;
     const cy = p.joint[1] * res;
     const [ax, ay, bx, by] = p.bone;
@@ -304,6 +318,9 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
         const dy = y + 0.5 - cy;
         const d = Math.hypot(dx, dy);
         if (labels[i] === k || d > r) continue;
+        // The hip reaches further outwards than inwards; its inner side is the round end only.
+        const inner = (512 * res - cx) * dx > 0;
+        if (p.capFill && inner && d > (p.round ?? p.cap) * res) continue;
         if (p.front) {
           if (d > rc) continue;
           if (labels[i] === parent) pairs.push(i, i);

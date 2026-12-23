@@ -70,6 +70,7 @@ export const RIG_PARTS: RigPartDef[] = [
     radius: 55,
     cap: 66,
     capFill: true,
+    round: 42,
   },
   {
     id: 'shinL',
@@ -88,6 +89,7 @@ export const RIG_PARTS: RigPartDef[] = [
     radius: 55,
     cap: 66,
     capFill: true,
+    round: 42,
   },
   {
     id: 'shinR',
@@ -181,22 +183,25 @@ export interface RigLayerRule {
   // The whole item has sleeves: everything outside the sleeve line below the chest is sleeve, so a
   // puffy cuff never leaves its edge behind on the body.
   sleeves?: boolean;
-  // Round end of the sleeve at the elbow (master px): as wide as the cloth, so a bent elbow stays
-  // whole. Measured on each item when it is cut (ui/rig.ts); default: the arm's own `round`.
+  // Round end at the elbow and knee (master px): as wide as the cloth, so a bent joint has no
+  // corners. Measured on each item when it is cut (ui/rig.ts); default: the part's own `round`.
   elbowRound?: number;
+  kneeRound?: number;
   // Clothes keep a hard cut edge; a faded one would show the body as a thin pale line.
   hardEdge?: boolean;
 }
 
-export function elbowEnd(rule: RigLayerRule, part: RigPart): number | undefined {
-  return part === 'lowerArmL' || part === 'lowerArmR' ? rule.elbowRound : undefined;
+export function jointRound(rule: RigLayerRule, part: RigPart): number | undefined {
+  if (part === 'lowerArmL' || part === 'lowerArmR') return rule.elbowRound;
+  if (part === 'shinL' || part === 'shinR') return rule.kneeRound;
+  return undefined;
 }
 
 const ARMS: RigPart[] = ['upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
 const LEGS: RigPart[] = ['thighL', 'shinL', 'thighR', 'shinR'];
 
 const RULE_DEFAULT: RigLayerRule = { id: 'default', skip: ['skirt'] };
-const RULE_NO_ARMS: RigLayerRule = { id: 'noArms', skip: ['skirt', ...ARMS] };
+const RULE_NO_ARMS: RigLayerRule = { id: 'noArms', skip: ['skirt', ...ARMS], hardEdge: true };
 // A leotard ends above the legs: cut with them, its lower tip hung from the thighs in a straddle.
 const RULE_LEOTARD: RigLayerRule = { id: 'leotard', skip: ['skirt', ...LEGS], hardEdge: true };
 const RULE_TOP: RigLayerRule = {
@@ -246,6 +251,9 @@ const pastSleeveLine = (mx: number, my: number) => Math.abs(mx - 512) >= 109 + (
 // The bow of the sash on dress_lucia fills the gap at the elbow; it stays on the waist.
 const onSashBow = (mx: number, my: number) => mx > 512 && mx < 627.5 && my > 594 && my < 636;
 
+// Between the thighs, where they meet: stays with the body, so no corner swings out in a straddle.
+export const inCrotch = (mx: number, my: number) => Math.abs(mx - 512) < 17 && my < 796;
+
 function distToSegment(
   mx: number,
   my: number,
@@ -293,8 +301,11 @@ export function rigLabelMap(
       r: p.radius,
       // Limbs start at their joint, unless they carry what lies behind it.
       fromJoint: p.parent !== '' && !p.behindJoint,
-      // The parent keeps a round end around the joint (a limb's parent only).
-      round: parent?.parent ? (elbowEnd(rule, p.id) ?? p.round ?? 0) : 0,
+      // The parent keeps a round end around the joint.
+      // The body's hip stays inside the clothes', so it never shows below the hem of shorts.
+      round: parent
+        ? (jointRound(rule, p.id) ?? (p.round ?? 0) - (p.capFill && !rule.hardEdge ? 9 : 0))
+        : 0,
       jx: p.joint[0],
       jy: p.joint[1],
       xMax: p.xMax ?? Infinity,
@@ -305,7 +316,9 @@ export function rigLabelMap(
   // Past its elbow or knee a limb keeps only its round end; the corners beside it belong to the
   // next part, else they stick out as spikes when the joint bends.
   const next = bones.map((b) =>
-    bones.find((c) => c.round > 0 && RIG_PARTS[c.i].parent === RIG_PARTS[b.i].id),
+    RIG_PARTS[b.i].parent
+      ? bones.find((c) => c.round > 0 && RIG_PARTS[c.i].parent === RIG_PARTS[b.i].id)
+      : undefined,
   );
   const outsideSleeveLine = (mx: number, my: number) =>
     pastSleeveLine(mx, my) && (!!rule.sleeves || !onSashBow(mx, my));
@@ -339,6 +352,7 @@ export function rigLabelMap(
       if (b.fromJoint && t0 < 0) continue;
       if (mx > b.xMax || mx < b.xMin) continue;
       if (b.round && Math.hypot(mx - b.jx, my - b.jy) < b.round) continue;
+      if (RIG_PARTS[b.i].capFill && inCrotch(mx, my)) continue;
       const c = next[n];
       if (
         c &&
