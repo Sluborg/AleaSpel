@@ -2522,6 +2522,7 @@
       "source": "ChatGPT image generation 2026-12-23, T-455 (assets/source/petstuff/pet_brush_side-raw.png), three-quarter rear view of pet_brush, trimmed and centred on 512 px alpha canvas"
     },
     {
+<<<<<<< HEAD
       "id": "place_house",
       "category": "places",
       "layer": "ui",
@@ -2621,6 +2622,8 @@
       "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
     },
     {
+=======
+>>>>>>> origin/integrate/alea2
       "id": "bg_dressing_room",
       "category": "backdrops",
       "layer": "backdrop",

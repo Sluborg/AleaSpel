@@ -27,7 +27,11 @@ import { SaveService, type Gymnast } from '../services/SaveService';
 
 import { putOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
+<<<<<<< HEAD
 import { backdrop, clothesPicture, groundShadow } from '../ui/art';
+=======
+import { clothesPicture, groundShadow } from '../ui/art';
+>>>>>>> origin/integrate/alea2
 import { iconText, type IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
 import { cross, panelText, PICTURE_BG, roundedFrame, tileRing, tileShape } from '../ui/Panel';
@@ -88,8 +92,12 @@ export class WardrobeScene extends BaseScene {
     super('Wardrobe');
   }
   create(data: WardrobeData) {
+<<<<<<< HEAD
     const room = backdrop(this, 'bg_dressing_room');
     if (!room) this.cameras.main.setBackgroundColor(paint(theme.blush));
+=======
+    this.cameras.main.setBackgroundColor(paint(theme.blush));
+>>>>>>> origin/integrate/alea2
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();
@@ -123,7 +131,11 @@ export class WardrobeScene extends BaseScene {
       '';
     // Starts on the whole of her; Zooma shows the feet.
     this.zoom = this.mode === 'face';
+<<<<<<< HEAD
     if (!room) this.add.ellipse(442, 489, 560, 724, 0xfffbfd);
+=======
+    this.add.ellipse(442, 489, 560, 724, 0xfffbfd);
+>>>>>>> origin/integrate/alea2
     this.shadows = [groundShadow(this, 0, 0, 100), groundShadow(this, 0, 0, 100)];
     this.view = new GymnastView(this, FIGURE_X, 394, 640, this.gymnast, this.occasion);
     const clip = this.make.graphics({}, false);
@@ -140,7 +152,11 @@ export class WardrobeScene extends BaseScene {
     const about = this.mode === 'face' ? 'Ansikte' : look;
     this.sign = this.addTitle(`${this.gymnast.name}  ·  ${about}`, 330, 300);
     // A long name stays readable: then it stands alone.
+<<<<<<< HEAD
     if (this.sign.shrunk < 0.62) {
+=======
+    if (this.sign.shrunk < 0.5) {
+>>>>>>> origin/integrate/alea2
       this.sign.destroy();
       this.sign = this.addTitle(this.gymnast.name, 330, 300);
     }
@@ -200,7 +216,11 @@ export class WardrobeScene extends BaseScene {
     this.placeTitle();
     // Under her feet, however close we are.
     const shadow = (i: number, x: number, middle: number, scale: number) => {
+<<<<<<< HEAD
       const w = 250 * scale;
+=======
+      const w = 250 * Math.min(scale, 1.3);
+>>>>>>> origin/integrate/alea2
       this.shadows[i]
         .setDisplaySize(w, w * 0.22)
         .setPosition(x, middle + 640 * FEET * scale)

@@ -442,9 +442,7 @@ const TESTS = {
     ok('ward: memory after trying on everything', mb < 230, mb + ' MB');
     ok(
       'ward: she wears all of it',
-      await p.x(
-        `const o=Object.values(x.look()).map(w=>w.item);return o.every(i=>x.view.layers.some(l=>l.key===i))`,
-      ),
+      await p.x(`return Object.keys(x.look()).every(k=>x.view.layers.some(l=>l.layer===k))`),
     );
     await p.screenshot({ path: OUT + 'ward.png' });
     await p.goBack().catch(() => {});

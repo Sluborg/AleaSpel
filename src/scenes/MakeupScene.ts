@@ -77,7 +77,11 @@ export class MakeupScene extends BaseScene {
 
   create(data: { gymnastId?: string; occasion?: string; visit?: WardrobeVisit }): void {
     this.visitor = data.visit;
+<<<<<<< HEAD
     if (!backdrop(this, 'bg_dressing_room')) this.cameras.main.setBackgroundColor(0xf6e1ea);
+=======
+    this.cameras.main.setBackgroundColor(0xf6e1ea);
+>>>>>>> origin/integrate/alea2
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();
