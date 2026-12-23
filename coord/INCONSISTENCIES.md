@@ -116,7 +116,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers | review-frost-shoulders.jpg | high | Astra | Ordered (T-474) |
 | I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Open |
 | I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Astra | Ordered (T-474) |
-| I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | medium | Lead | Open |
+| I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | low (whole in every other move; two tries were worse, taken back) | Lead | Open |
 | I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | low (seen at 500 % only) | Lead | Open |
 | I-1130 | Simple dress and puffer jacket, hands low | Square step at the elbow, forearms look laid on |  | low (seen at 500 % only) | Lead | Open |
 | I-1140 | Legs spread | Small loose hooks at the crotch, frayed inner edge of shorts |  | low | Lead | Open |
