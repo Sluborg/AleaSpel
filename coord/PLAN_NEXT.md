@@ -35,9 +35,13 @@ och en vuxen godkänner varje ny vän.
 Plan, waits for his choice of cloud (I recommend Cloudflare Workers + D1, then Firebase, then Supabase):
 - The phone saves as today and sends a copy. The game works without a connection. The server keeps the last ten copies.
 - A secret code that a parent keeps brings everything back on a new phone. It is not the friend code.
-- Friend code (KANIN-4821), a parent approves each friend, look but not change, about ten fixed emojis, no text.
+- Friend code (KANIN-4821), the friend answers yes or no (no parent step, Stefan 24 December), look but not change, about ten fixed emojis, no text.
 - Names of gymnasts and pets are free text and friends see them.
 - Stefan makes the account and puts the key in GitHub's secrets, never in the chat.
+
+- Moderation (Stefan 24 December): he does not want to look himself. Lead checks new names once a day, renames or shuts off what is bad, and writes to him only when something was wrong. A word filter takes the rest at once.
+- Admin page with each player's names and secret code, so that Stefan can give a child the code again.
+- Stored: the save and the codes. Never e-mail or surname. A player who has been away for a year is deleted.
 
 ## Tävlingar som egen del (Stefan, 24 december: harder competitions and a ranking, so they get better at the games)
 
