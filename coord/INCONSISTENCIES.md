@@ -265,7 +265,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Astra | Ordered (T-474) |
-| I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | In review (T-485) |
+| I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Fixed (T-485) |
 | I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Open |
 | I-2620 | Festklänning, Luciaklänning in moves | Proof 2: bow tails and sash cut where the skirt begins |  | low | Lead | Open |
 | I-2630 | Volangshorts under Rosenklänning; high shoes over frill socks | Proof 2: small bits show beside the skirt and at the ankle |  | low | Lead | Open |
@@ -276,3 +276,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Open |
 | I-2690 | Dresses with knees to one side | Review T-484: a pale strip of leg outside the skirt, a small corner at the waist |  | low | Lead | Open |
 | I-2700 | Hopp | A double tap on the last step counted as a perfect jump (two stars) |  | low | Lead | Live (Ylva) |
+| I-2710 | Fräknar, Hjärtan (ansiktsmålning) in moves | Proof 2, round 4: the paint disappears as soon as she moves |  | medium | Lead | Fixed (T-485) |
+| I-2720 | Stickade vantar on the bar | Proof 2, round 4: bare fists drawn on top of the mittens |  | medium | Lead | Fixed (T-485) |
+| I-2730 | Kaninväska | Proof 2, round 4: a dot in the bag's colour on her mouth (stray pixels in the picture, 25 px cleared, nothing painted) |  | medium | Lead | Fixed (T-485) |
+| I-2740 | Hjärthalsband | Proof 2, round 4: the chain is broken into dashes | T-474-necklace.jpg | medium | Astra | Ordered (T-474) |
+| I-2750 | Shoulders, arms a little out | Review T-485: a dot of 2x2 px shows what is under, seen only zoomed in |  | low | Lead | Open |
+| I-2760 | Molnjacka with a scarf, tuck | Proof 2, round 4: a slit through the hood |  | low | Lead | Open |
+| I-2770 | Side braid with a scarf | Proof 2, round 4: the braid is cut straight with a white wedge |  | low | Lead | Open |
+| I-2780 | Elbows, arms up | Proof 2, round 4: small notches in the sleeve |  | low | Lead | Open |
+| I-2790 | Socks with leggings | Proof 2, round 4: the sock stands out beside the leg at the ankle |  | low | Lead | Open |
+| I-2800 | Sit and bar pike in dresses and tutu | Proof 2, round 4: a sliver of shorts or tights beside the skirt |  | low | Lead | Open |

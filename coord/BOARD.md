@@ -382,6 +382,8 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 3. `bag_small`: the rear strap ends behind her body, no loose tip; no hole in the strap.
 4. `furn_plush_toybox` (same size and key): straight from the front like the bed, front edge level, both ends on the floor.
 5. Lip colour for the open mouths (Mun tile 3 and other open ones): today's lip layers are drawn for a closed mouth and fill the tongue too. One lip layer per open mouth, only the lips, hole in the middle; same ids with the mouth's name after.
+6. `necklace_heart` (`public/assets/wardrobe/acc_neck/`): the chain is broken into dashes, clearest in a dark colour (picture
+   `coord/img/find/T-474-necklace.jpg`). Same heart and place, one whole thin chain up to the neck on both sides.
 
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.
