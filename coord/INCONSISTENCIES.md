@@ -227,13 +227,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2190 | Färgminne | Jagged white inner line on the pads |  | low | Lead | Live (Xena) |
 | I-2200 | Pricka rätt | It is unclear which line is "strecket" |  | low | Lead | Live (Xena) |
 | I-2210 | Bom | The mat shows through the faded arrow button; she glides |  | low | Lead | Open |
-| I-2220 | Lagrummet, new player | Sofa hides her feet; her selection frame is much larger than she is |  | low | Lead | Open |
+| I-2220 | Lagrummet, new player | Sofa hides her feet; her selection frame is much larger than she is |  | low | Lead | Fixed (T-487) |
 | I-2230 | Rooms | A toast stays bright on top of the veil of a pop-up |  | low | Lead | Open |
 | I-2240 | Lagrummet, Fest | Veil and lights lie over her and the pets; the frame and the bar stay |  | low | Lead | Open |
 | I-2250 | Rooms, floors | Lone V and mirrored planks; a light cone without a lamp |  | low | Astra | Open |
 | I-2260 | Rooms, scrolled right | Empty |  | low | Lead | Won't fix: room for her own furniture |
-| I-2270 | Present | The box hovers without a shadow |  | low | Lead | Open |
-| I-2280 | Gymmet, double tap on an apparatus | Goes through the pop-up into a choice (once) |  | low | Lead | Open |
+| I-2270 | Present | The box hovers without a shadow |  | low | Lead | Fixed (T-487) |
+| I-2280 | Gymmet, double tap on an apparatus | Goes through the pop-up into a choice (once) |  | low | Lead | Fixed (T-487) |
 | I-2290 | Bokstavsjakt, Sifferhopp | Bottom tiles almost on the edge of the card |  | low | Lead | Live (Xena) |
 | I-2300 | Fristående, slow phone | Suspected: a very quick V may give 0 stars |  | low | Lead | Open |
 | I-2310 | Garderob, shorts | The leotard lies over them like briefs | r3-leotard-over-shorts.jpg | medium | Lead | Live (Xena) |
@@ -313,6 +313,18 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3050 | Loading | Finding round 5: "Laddar... 63%" at the start, "Laddar… 67 %" between places |  | low | Lead | Live (Astrid) |
 | I-3060 | Gymmet, Mitt rum, Lagrummet: the finger | Review T-486 (also live in Zelda): a tap on the piece the finger is moving leaves it up to 150 units to the side |  | medium | Lead | Live (Astrid) |
 | I-3070 | Tävlingsdag | Review T-486: reload on the result card, before Klar, and that routine is lost |  | medium | Lead | Live (Astrid) |
-| I-3080 | Lagrummet, new player | Review T-486: the gymnast stands behind the sofa, her feet are hidden |  | low | Lead | Open |
+| I-3080 | Lagrummet, new player | Review T-486: the gymnast stands behind the sofa, her feet are hidden |  | low | Lead | Fixed (T-487) |
 | I-3090 | Lagrummet at 360x640 | Review T-486: a pony on the front row covers part of the pet basket behind it |  | low | Lead | Open |
 | I-3100 | Rooms, the finger | Review T-486: a real drag that starts mid-demo and ends where it began saves the mid-demo spot |  | low | Lead | Open |
+| I-3110 | Garderob, Färg | Round 6: A new colour in one look also changed another look, saved too |  | high | Lead | Fixed (T-487) |
+| I-3120 | Smink | Round 6: Lost on a reload before Klar or back |  | medium | Lead | Fixed (T-487) |
+| I-3130 | Smink | Round 6: Belongs to one look, but nothing said so |  | medium | Lead | Fixed (T-487) |
+| I-3140 | Menu, double tap | Round 6: The second tap hits what lies under the finger in the next place (present closed again, Garderob) |  | medium | Lead | Fixed (T-487) |
+| I-3150 | Ansikte, Ögon and Bryn | Round 6: Tiles are tiny whole faces, almost alike |  | medium | Lead, Astra | Fixed (T-487) |
+| I-3160 | Mitt lag | Round 6: A gymnast can not be removed; at 8, + Ny is gone without a word |  | low | Lead, Stefan | Open |
+| I-3170 | Prisskåpet, more than 16 cups | Round 6: "+ 2 till" can not be opened |  | low | Lead | Open |
+| I-3180 | Smink | Round 6: Pink hearts on pink rouge turn purple |  | low | Astra | Open |
+| I-3190 | Mössa, Frostmössa | Round 6: Specks of hair colour show through the knitting |  | low | Astra | Open |
+| I-3200 | Lagrummet | Round 6: The second pet starts half outside the right edge |  | low | Lead | Fixed (T-487) |
+| I-3210 | Garderob, very slow network | Round 6: The tile is chosen but nothing shows that it is loading |  | low | Lead | Open |
+| I-3220 | Present | Round 6: A reload right after the third tap: it is hers, but she never sees what it was |  | low | Lead | Open |
