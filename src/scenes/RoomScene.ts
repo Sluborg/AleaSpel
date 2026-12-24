@@ -156,7 +156,8 @@ export abstract class RoomScene extends BaseScene {
     return this.unitY(GAME_HEIGHT + view.bleed - 12);
   }
 
-  create(): void {
+  // `show`: the piece to open the room at (just bought in Butiken).
+  create(data?: { show?: string }): void {
     this.cameras.main.setBackgroundColor(COLORS.background);
     this.cameras.main.setBounds(0, 0, this.drawnX(this.lens.width), GAME_HEIGHT);
     this.cameras.main.setScroll(0, 0);
@@ -171,7 +172,7 @@ export abstract class RoomScene extends BaseScene {
     this.drawRoom();
     for (const obj of this.children.list) (obj as Phaser.GameObjects.Image).setDepth?.(-100000);
     if (this.title) this.addTitle(this.title, 330, 340);
-    this.addBackButton();
+    this.addBackButton().setDepth(39000);
     for (const item of [...this.furniturePlaceables(), ...this.placeables()]) this.place(item);
     this.sortByDepth();
     this.outline = this.add.graphics().setDepth(STANDING * 3);
@@ -184,6 +185,9 @@ export abstract class RoomScene extends BaseScene {
       return pin(t).setDepth(39000);
     });
     this.setupInput();
+    const shown = data?.show && this.items().find((o) => o.getData('id') === data.show);
+    if (shown)
+      this.cameras.main.scrollX = Phaser.Math.Clamp(shown.x - GAME_WIDTH / 2, 0, this.maxScroll());
   }
 
   update(_time: number, delta: number): void {
@@ -331,9 +335,13 @@ export abstract class RoomScene extends BaseScene {
     const b = this.bounds();
     const foot = obj.getData('foot') as number;
     const highest = Math.max(b.top + obj.height / 2, (obj.getData('ground') as number) - foot);
+    // What hangs from the ceiling stays above the floor.
+    const lowest = obj.getData('hangs')
+      ? this.floorRow - obj.height / 2 - 20
+      : this.floorEnd() - foot;
     obj.setPosition(
       this.drawnX(Phaser.Math.Clamp(x, b.left + obj.width / 2, b.right - obj.width / 2)),
-      this.drawnY(Phaser.Math.Clamp(y, highest, Math.max(highest, this.floorEnd() - foot))),
+      this.drawnY(Phaser.Math.Clamp(y, highest, Math.max(highest, lowest))),
     );
   }
 
@@ -410,6 +418,7 @@ export abstract class RoomScene extends BaseScene {
       id: item.id,
       onTap: item.onTap,
       flat: item.flat ?? false,
+      hangs: item.hangs ?? false,
       z: item.z,
       foot: item.foot ?? item.height / 2,
       ground: item.ground ?? -Infinity,
@@ -625,12 +634,13 @@ export abstract class RoomScene extends BaseScene {
       .map((f) => {
         const def = defs.get(f.def)!;
         const { width, height } = furnitureSize(this, def);
+        const unmoved = def.oldDefault?.[0] === f.x && def.oldDefault[1] === f.y;
         return {
           id: `furn:${f.uid}`,
           width,
           height,
-          x: f.x,
-          y: f.y,
+          x: unmoved ? def.defaultX : f.x,
+          y: unmoved ? def.defaultY : f.y,
           z: f.z,
           ...this.standing(def, width),
           def: def.id,

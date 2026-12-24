@@ -66,7 +66,7 @@ export class ClubhouseScene extends RoomScene {
       () =>
         unlocked
           ? this.toggleParty()
-          : toast(this, 'Vinn en pokal på Tävlingsdag, så får laget ha fest! 🏆'),
+          : toast(this, 'Vinn en pokal på Tävlingsdag i Gymmet, så får laget ha fest! 🏆'),
       { width: 200, tone: unlocked ? 'main' : 'light', icon: 'icon_party' },
     );
     this.festButton = fest;

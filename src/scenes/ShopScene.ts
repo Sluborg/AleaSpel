@@ -275,7 +275,7 @@ export class ShopScene extends BaseScene {
     const { scene } = whereIs(item);
     if (scene === 'Wardrobe')
       this.scene.start(scene, { gymnastId: SaveService.activeGymnast().id, wear: item.id });
-    else this.visit(scene);
+    else this.visit(scene, { show: item.id });
   }
 
   private buy(item: ShopItem): void {

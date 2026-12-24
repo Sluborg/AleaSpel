@@ -82,7 +82,7 @@ export abstract class QuickGameScene extends BaseScene {
     introCard(this, {
       title: this.def.name,
       how: this.def.intro ?? '',
-      status: `Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
+      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
       go: () => this.nextRound(),
     });
   }

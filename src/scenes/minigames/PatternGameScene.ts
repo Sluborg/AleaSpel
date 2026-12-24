@@ -181,7 +181,7 @@ export abstract class PatternGameScene extends BaseScene {
       title: this.def.name,
       how: this.introText.replace('{name}', this.gymnast.name),
       note: this.def.mix?.some((k) => k !== 'pattern') ? 'Ibland kommer en extra uppgift!' : '',
-      status: `Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
+      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
       go: () => this.time.delayedCall(300, () => this.nextRound()),
     });
   }

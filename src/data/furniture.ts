@@ -20,6 +20,8 @@ export interface FurnitureDef {
   // Default position in room coordinates (design resolution).
   defaultX: number;
   defaultY: number;
+  // Where it stood by default before: a piece still there, never moved, stands at the new spot.
+  oldDefault?: readonly [number, number];
   price?: number; // medals in Butiken; no price = free from the start
   icon?: string; // shop tile icon (placeholder until art arrives)
   art?: string; // manifest id when it is not furn_<id>
@@ -411,8 +413,9 @@ export const FURNITURE: FurnitureDef[] = [
     width: 260,
     height: 241,
     color: 0xd9b48c,
-    defaultX: 380,
+    defaultX: 715,
     defaultY: 600,
+    oldDefault: [380, 400],
     room: 'clubhouse',
   },
   {
