@@ -77,7 +77,7 @@ export class ClubhouseScene extends RoomScene {
       () =>
         unlocked
           ? this.toggleParty()
-          : toast(this, 'Vinn en pokal på Tävlingsdag i Gymmet, så får laget ha fest! 🏆'),
+          : toast(this, 'Vinn en pokal på Tävlingsdag i gymmet, så får laget ha fest! 🏆'),
       { width: 200, tone: unlocked ? 'main' : 'light', icon: 'icon_party' },
     );
     this.festButton = fest;
@@ -222,7 +222,7 @@ export class ClubhouseScene extends RoomScene {
     const trophies = [...SaveService.get().team.trophies]
       .reverse()
       .sort((a, b) => a.place - b.place);
-    const panel = openPanel(this, 'Prisskåpet', {
+    const panel = openPanel(this, 'Prisskåp', {
       bottom:
         trophies.length > 16 ? 1210 : 700 + Math.max(0, Math.ceil(trophies.length / 4) - 2) * 190,
     });

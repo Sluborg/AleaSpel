@@ -332,7 +332,7 @@ export class GiftScene extends BaseScene {
     const places = [
       ...new Set(
         reward.items.map(
-          (item) => (item.kind === 'furniture' ? 'Lådan i ' : '') + whereIs(item).place,
+          (item) => (item.kind === 'furniture' ? 'Låda i ' : '') + whereIs(item).place,
         ),
       ),
     ];

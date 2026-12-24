@@ -30,7 +30,7 @@ const { wall: WALL, things: THINGS } = biggerThings(1.25, FLOOR_Y);
 // Gymmet: everything gymnastics. Drag the apparatus around; tap one to choose Träna (no medals,
 // records untouched) or Tävla. Tävlingsdag and the Uppvärmning games are the buttons on top.
 export class GymScene extends RoomScene {
-  protected readonly title = 'Gymmet';
+  protected readonly title = 'Gym';
   protected readonly floorRow = FLOOR_Y;
   protected readonly lens = THINGS;
 

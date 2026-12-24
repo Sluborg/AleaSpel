@@ -685,6 +685,12 @@ const TESTS = {
       await p.tap(x, y, 0);
       await p.waitForFunction((k) => window.__game.scene.isActive(k), key, { polling: 'raf' });
       await p.tap(x, y, 1200);
+      // On a slow machine the next place may still be loading.
+      await p.waitForFunction(
+        () => window.__game.scene.getScenes(true).some((s) => s.children?.list.length > 3),
+        null,
+        { polling: 'raf' },
+      );
       ok(
         'twice: one tap too many leaves her in ' + key,
         (await p.scene()) === key,

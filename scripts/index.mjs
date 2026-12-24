@@ -36,21 +36,21 @@ const names = {
   Preload: ['Laddning', 'Teknik', 'Startbilder och förlopp'],
   MainMenu: ['Kartan', 'Start', 'Platser · gåvor · dagliga stjärnor · medaljer'],
   Sky: ['Stjärnhopp', 'Spel', 'Kartan → studsmattan · fem hopp · resultat'],
-  Home: ['Mina hus', 'Rum', 'Kartan → huset · möblera · lager · Lådan · Ute'],
-  Garden: ['Trädgården', 'Rum', 'Mina hus → Ute · Bygg · In · Lådan'],
-  Clubhouse: ['Klubbstugan', 'Rum', 'Kartan → klubbstugan · fest · prisskåp · Lådan'],
+  Home: ['Mitt rum', 'Rum', 'Kartan → huset · möblera · lager · Lådan · Ute'],
+  Garden: ['Trädgård', 'Rum', 'Mina hus → Ute · Bygg · In · Lådan'],
+  Clubhouse: ['Lagrum', 'Rum', 'Kartan → klubbstugan · fest · prisskåp · Lådan'],
   Gym: ['Mitt gym', 'Rum', 'Kartan → Mitt gym · utrustning · träna'],
   Gift: ['Daglig present', 'Start', 'Menyn → paketet · öppna · belöning'],
-  Shop: ['Butiken', 'Start', 'Möbler · gym · kläder · köp'],
-  AvatarEditor: ['Laget', 'Studio', 'Kartan → Laget · byt gymnast · namn · tillfällen'],
+  Shop: ['Butik', 'Start', 'Möbler · gym · kläder · köp'],
+  AvatarEditor: ['Lag', 'Studio', 'Menyn → Lag · byt gymnast · namn · tillfällen'],
   Wardrobe: [
     'Garderob och ansikte',
     'Studio',
-    'Laget → Garderob eller Ansikte · zoom · färg · före · ångra',
+    'Lag → Garderob eller Ansikte · zoom · färg · före · ångra',
   ],
   Makeup: ['Sminkbordet', 'Studio', 'Ansikte → Smink · rouge · ögon · läppar · ansikte'],
   Pets: [
-    'Lagets djur',
+    'Djur',
     'Djur',
     'Välj djur · skötsel · mat · lek · ' +
       [

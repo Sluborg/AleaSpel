@@ -11,12 +11,12 @@ export interface MenuPlace {
 
 // Farthest away first: a building further down stands in front.
 export const MEADOW_PLACES: MenuPlace[] = [
-  { scene: 'Home', art: 'place_house', label: 'Huset', x: 190, y: 560, width: 330 },
-  { scene: 'Gym', art: 'place_gym', label: 'Gymmet', x: 530, y: 735, width: 350 },
-  { scene: 'Pets', art: 'place_pets', label: 'Djuren', x: 185, y: 960, width: 320 },
+  { scene: 'Home', art: 'place_house', label: 'Hus', x: 190, y: 560, width: 330 },
+  { scene: 'Gym', art: 'place_gym', label: 'Gym', x: 530, y: 735, width: 350 },
+  { scene: 'Pets', art: 'place_pets', label: 'Djur', x: 185, y: 960, width: 320 },
 ];
 
 export const MENU_ROW: MenuPlace[] = [
-  { scene: 'AvatarEditor', art: 'icon_menu_team', label: 'Laget', x: 220, y: 1212, width: 116 },
-  { scene: 'Shop', art: 'icon_menu_shop', label: 'Butiken', x: 500, y: 1212, width: 116 },
+  { scene: 'AvatarEditor', art: 'icon_menu_team', label: 'Lag', x: 220, y: 1212, width: 116 },
+  { scene: 'Shop', art: 'icon_menu_shop', label: 'Butik', x: 500, y: 1212, width: 116 },
 ];

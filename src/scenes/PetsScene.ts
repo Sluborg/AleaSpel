@@ -83,7 +83,7 @@ export class PetsScene extends BaseScene {
     backdrop(this, PET_ROOM);
     this.mode = 'idle';
     this.adopting = false;
-    this.heading = this.addTitle('Djuren');
+    this.heading = this.addTitle('Djur');
     this.addBackButton();
     const pets = SaveService.get().pets;
     SaveService.update(() => pets.forEach((p) => applyDecay(p)));
@@ -121,7 +121,7 @@ export class PetsScene extends BaseScene {
     this.layer = this.add.container(0, 0);
     this.bars = [];
     this.busy = false;
-    if (this.mode === 'idle') this.heading.setText('Djuren');
+    if (this.mode === 'idle') this.heading.setText('Djur');
     const pet = this.current();
 
     if (!pet) {

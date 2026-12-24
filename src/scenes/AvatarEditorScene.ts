@@ -16,7 +16,7 @@ const VIEW_H = 700;
 const LOOKS_Y = 1065;
 const BUTTONS_Y = 1190;
 
-// "Laget": the team's selection screen. Choose a gymnast (the arrows beside her name), browse her looks (one per
+// "Lag": the team's selection screen. Choose a gymnast (the arrows beside her name), browse her looks (one per
 // occasion, data/occasions.ts) by tapping a look or swiping her, and "Ändra"
 // opens Garderob for that look. The shown gymnast is the active one (used in Tävlingar).
 export class AvatarEditorScene extends BaseScene {
@@ -37,7 +37,7 @@ export class AvatarEditorScene extends BaseScene {
 
   create(): void {
     if (!backdrop(this, 'bg_welcome')) this.cameras.main.setBackgroundColor(COLORS.wall);
-    this.addTitle('Laget', 330, 300);
+    this.addTitle('Lag', 330, 300);
     this.addBackButton();
     this.build();
   }
