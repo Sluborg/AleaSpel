@@ -29,6 +29,9 @@ export interface FurnitureDef {
   // What lies on what (see RoomScene): 'under' carries things (a bed, a table), 'floor' only stands
   // on the floor (a floor lamp, a tree). Everything else is small and can lie on what carries.
   stands?: 'under' | 'floor';
+  // How far down its picture the seat or the mattress begins (share of its height). What stands higher
+  // up than that is behind it, not on it. Default 0: a table, a shelf.
+  seat?: number;
   flat?: boolean; // lies on the floor or hangs on the wall: always behind standing furniture
   thick?: boolean; // lies there but is high enough for a shadow (a basket)
   hangs?: boolean; // on the wall (with flat): comes out of Lådan at its default height, not on the floor
@@ -116,6 +119,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'bed',
     stands: 'under',
+    seat: 0.3,
     reaction: 'heart',
     name: 'Säng',
     shape: 'rect',
@@ -192,6 +196,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'sofa',
     stands: 'under',
+    seat: 0.45,
     reaction: 'heart',
     name: 'Soffa',
     shape: 'rect',
@@ -352,6 +357,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'club_sofa',
     stands: 'under',
+    seat: 0.45,
     reaction: 'heart',
     name: 'Lagsoffa',
     shape: 'rect',
@@ -383,8 +389,9 @@ export const FURNITURE: FurnitureDef[] = [
     width: 260,
     height: 203,
     color: 0xffd84d,
-    defaultX: 440,
+    defaultX: 345,
     defaultY: 590,
+    oldDefault: [440, 590],
     room: 'clubhouse',
     art: 'furn_trophy_shelf',
     action: 'trophies',
@@ -428,7 +435,7 @@ export const FURNITURE: FurnitureDef[] = [
     width: 260,
     height: 241,
     color: 0xd9b48c,
-    defaultX: 715,
+    defaultX: 612,
     defaultY: 600,
     oldDefault: [380, 400],
     room: 'clubhouse',
@@ -436,6 +443,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'club_beanbag',
     stands: 'under',
+    seat: 0.35,
     reaction: 'heart',
     name: 'Saccosäck',
     shape: 'ellipse',

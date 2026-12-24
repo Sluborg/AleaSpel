@@ -288,6 +288,7 @@ export class ClubhouseScene extends RoomScene {
           return [view, name];
         },
         foot: size * 0.47,
+        sign: 60 / this.lens.scale,
         onSelect: () => {
           Sound.play(pet.species in SOUNDS ? (pet.species as SoundId) : 'sparkle');
           void view?.reactToCare('pet');

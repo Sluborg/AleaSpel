@@ -116,7 +116,7 @@ async function check(size, scene, list, page) {
          return { x: r.centerX, y: r.centerY - x.cameras.main.scrollY, ox: o.x, oy: o.y };`,
       );
       const screen = (px, py) => [px * scale + (width - 720 * scale) / 2, py * scale];
-      if (thing.flat || scene !== 'Gym') {
+      if (scene !== 'Gym') {
         await page.mouse.move(...screen(put.x, put.y));
         await page.mouse.down();
         await page.waitForTimeout(60);
@@ -126,7 +126,7 @@ async function check(size, scene, list, page) {
           page,
           `const id = x.selected?.getData('id'); x.deselect(); return id`,
         );
-        if (scene !== 'Gym' && picked !== key) wrong(`${name} is not picked by a tap (${picked})`);
+        if (picked !== key) wrong(`${name} is not picked by a tap (${picked})`);
       }
       await page.mouse.move(...screen(put.x, put.y));
       await page.mouse.down();

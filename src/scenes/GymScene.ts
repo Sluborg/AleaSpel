@@ -60,6 +60,7 @@ export class GymScene extends RoomScene {
         build: () => this.equipmentShape(def),
         onTap: def.minigame ? () => this.openGame(def) : undefined,
         flat: def.flat,
+        sign: def.minigame ? 56 / this.lens.scale : 0,
         shadow: def.flat ? def.width : undefined, // thick mats
         ground: FLOOR_Y + 10,
         feet: key ? this.feet(key, def) : undefined,
@@ -147,7 +148,7 @@ export class GymScene extends RoomScene {
     ];
     const top = 230;
     const first = top + 510;
-    const panel = openPanel(this, game.name, { top, bottom: first + choices.length * 176 - 44 });
+    const panel = openPanel(this, def.name, { top, bottom: first + choices.length * 176 - 44 });
     const key = this.artKey(def);
     if (key) panel.add(applyHue(artImage(this, GAME_WIDTH / 2, top + 260, key, 330, 230), def.hue));
     panel.add(
