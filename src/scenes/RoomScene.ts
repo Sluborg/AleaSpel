@@ -193,10 +193,13 @@ export abstract class RoomScene extends BaseScene {
   }
 
   // Scrolls the room so this piece is in the middle.
-  protected lookAt(id: string): void {
+  protected lookAt(id: string, duration = 0): void {
     const shown = this.items().find((o) => o.getData('id') === id);
-    if (shown)
-      this.cameras.main.scrollX = Phaser.Math.Clamp(shown.x - GAME_WIDTH / 2, 0, this.maxScroll());
+    if (!shown) return;
+    const to = Phaser.Math.Clamp(shown.x - GAME_WIDTH / 2, 0, this.maxScroll());
+    const cam = this.cameras.main;
+    if (duration) this.tweens.add({ targets: cam, scrollX: to, duration, ease: 'Sine.inOut' });
+    else cam.scrollX = to;
   }
 
   update(_time: number, delta: number): void {
@@ -414,6 +417,8 @@ export abstract class RoomScene extends BaseScene {
       .setOrigin(0.6, 0.05)
       .setDepth(STANDING * 6)
       .setAlpha(0);
+    // From the side where a name stands under the piece, so she can read it.
+    if (target.getData('sign')) hand.setAngle(-60);
     const big = hand.scale;
     const both = [hand, target];
     // Where a tap opens something (Gymmet) the finger taps first: the piece gives a little jump.

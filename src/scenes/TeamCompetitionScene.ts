@@ -31,13 +31,24 @@ interface TeamDay {
   finished: boolean;
 }
 
+// The day under way is kept on the phone, beside the save: the phone may throw the app out between two
+// routines. It is worth nothing in itself, so it needs no place in the save format.
 const REGISTRY_KEY = 'teamDay';
+const DAY_KEY = 'aleaspel.teamday';
+function storedDay(): TeamDay | undefined {
+  try {
+    const day = JSON.parse(localStorage.getItem(DAY_KEY) ?? 'null') as TeamDay | null;
+    return Array.isArray(day?.results) ? day : undefined;
+  } catch {
+    return undefined;
+  }
+}
 const ROW_Y = 330;
 const ROW_H = 96;
 
 // Tävlingsdag: every gymnast in the team performs one routine (apparatus rotate), the stars are
 // added up and compared with three rival clubs. Placement gives medals. State lives in the
-// Phaser registry while the routines run in the minigame scenes.
+// Phaser registry (and storedDay) while the routines run in the minigame scenes.
 export class TeamCompetitionScene extends BaseScene {
   constructor() {
     super('TeamCompetition');
@@ -48,7 +59,7 @@ export class TeamCompetitionScene extends BaseScene {
     this.addTitle('Tävlingsdag');
     this.addBackButton('Gym');
 
-    let day = this.registry.get(REGISTRY_KEY) as TeamDay | undefined;
+    let day = (this.registry.get(REGISTRY_KEY) as TeamDay | undefined) ?? storedDay();
     // A day she left halfway goes on where it was; a finished one starts over.
     if (data.fresh || !day || (day.finished && !data.result))
       day = { results: [], finished: false };
@@ -56,7 +67,7 @@ export class TeamCompetitionScene extends BaseScene {
       day.results = day.results.filter((r) => r.gymnastId !== data.result!.gymnastId);
       day.results.push(data.result);
     }
-    this.registry.set(REGISTRY_KEY, day);
+    this.keep(day);
 
     const gymnasts = SaveService.get().gymnasts;
     const lineup = gymnasts.map((g, i) => ({
@@ -67,7 +78,7 @@ export class TeamCompetitionScene extends BaseScene {
 
     if (!next && !day.finished) {
       day.finished = true;
-      this.registry.set(REGISTRY_KEY, day);
+      this.keep(day);
       this.showResults(day);
       return;
     }
@@ -113,6 +124,15 @@ export class TeamCompetitionScene extends BaseScene {
           returnTo: 'TeamCompetition',
         }),
       );
+    }
+  }
+
+  private keep(day: TeamDay): void {
+    this.registry.set(REGISTRY_KEY, day);
+    try {
+      localStorage.setItem(DAY_KEY, JSON.stringify(day));
+    } catch {
+      // No storage: the day lives as long as the app.
     }
   }
 

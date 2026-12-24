@@ -386,6 +386,20 @@ const TESTS = {
       ]),
     );
   },
+  // The phone may throw the app out between two routines: the day goes on where it was.
+  teamday: async (open) => {
+    const p = await open('MainMenu');
+    await p.go('TeamCompetition', {
+      result: { gymnastId: 'g1', gameId: 'floor', stars: 12, max: 15 },
+    });
+    await p.reload();
+    await p.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
+      timeout: 60000,
+    });
+    await p.go('TeamCompetition', {});
+    const done = await p.x(`const r=x.registry.get('teamDay').results;return r.map(o=>o.stars)`);
+    ok('tävlingsdag: a reload keeps what is done', String(done) === '12', String(done));
+  },
   pets: async (open) => {
     const p = await open('Pets');
     await p.tap(360, 1070);

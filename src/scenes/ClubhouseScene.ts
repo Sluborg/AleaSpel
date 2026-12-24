@@ -26,6 +26,16 @@ const FLOOR_Y = 655; // the floor in room units (spots in the save)
 const PAINTED_FLOOR = 830;
 const { wall: WALL, things: THINGS } = biggerThings(290 / 230, FLOOR_Y, PAINTED_FLOOR);
 const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecies.roomSize)
+// Where the pets sit until she moves them: the floor under each one's feet. Clear of the first
+// furniture, and the front ones far enough down that a pony's ears stay under the names behind it.
+const PET_SPOTS = [
+  [400, 1430],
+  [850, 1050],
+  [640, 1450],
+  [160, 1450],
+  [1100, 1060],
+  [975, 1450],
+];
 const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
 
 // Huset, Lagrummet: the team's room, next door to Mitt rum. The team's pets live here (drag them
@@ -99,6 +109,7 @@ export class ClubhouseScene extends RoomScene {
     const party = this.add.container(0, 0).setDepth(30000);
     this.party = party;
     this.festWord('Stoppa');
+    this.lookAt(`pet:${GYMNAST_KEY}`, 450);
     const dark = this.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.45)
       .setOrigin(0);
@@ -269,9 +280,10 @@ export class ClubhouseScene extends RoomScene {
     };
     const petItems = pets.map((pet, i): Placeable => {
       const size = Math.round(GYMNAST_H * petSpecies(pet.species).roomSize);
+      const [spotX, spotY] = PET_SPOTS[i % PET_SPOTS.length];
       const pos = clubhouse.pets[pet.id] ?? {
-        x: 480 + (i % 3) * 230,
-        y: 1000 + Math.floor(i / 3) * 210,
+        x: spotX + Math.floor(i / PET_SPOTS.length) * 1000,
+        y: spotY - size * 0.47,
       };
       let view: PetView | undefined;
       return {
