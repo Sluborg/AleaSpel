@@ -364,3 +364,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3560 | Garderob, Butiken | Review T-488: a square bit of grey tights at the top of Glitterboots, Snökängor and Finskor |  | low | Lead | Open |
 | I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Open |
 | I-3580 | Garderob | Review T-488: console error "Texture key already in use" when leaving in the middle of loading and coming back |  | low | Lead | Open |
+| I-3590 | Presenter, Huset | Review T-488: Röd julstjärna was orange, Isblå julgran dark green, Rosa klappar purple and lime |  | medium | Lead | Fixed (T-488) |
+| I-3600 | Djuren | Review T-488: the food did not count if she changed pet, brushed or left while the pet was eating |  | medium | Lead | Fixed (T-488) |
+| I-3610 | Gymmet | Review T-488: mats dragged to the top lay over the wall panel |  | low | Lead | Fixed (T-488) |
