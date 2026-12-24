@@ -5,12 +5,21 @@ import type Phaser from 'phaser';
 // lets go. ScrollList and RoomScene call `cancelTap`; buttons and `onTap` ask `isTap`.
 const cancelled = new WeakMap<Phaser.Input.Pointer, number>();
 
+// A pop-up or a place has just opened: a press in the next moment was meant for what was there
+// before (a quick double tap), not for what is there now.
+const SETTLE_MS = 350;
+let settled = 0;
+
+export function settleTaps(): void {
+  settled = performance.now() + SETTLE_MS;
+}
+
 export function cancelTap(p: Phaser.Input.Pointer): void {
   cancelled.set(p, p.downTime);
 }
 
 export function isTap(p: Phaser.Input.Pointer): boolean {
-  return cancelled.get(p) !== p.downTime;
+  return cancelled.get(p) !== p.downTime && p.downTime >= settled;
 }
 
 // Runs `run` on a real tap on an interactive object.

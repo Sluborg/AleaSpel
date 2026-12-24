@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BLEED, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { colourOf } from '../data/colours';
+import type { Tone } from '../data/gymEquipment';
 import { thumbId } from '../services/AssetStream';
 import { wornTint } from './wornTint';
 
@@ -272,8 +273,18 @@ export function visibleBottom(scene: Phaser.Scene, key: string): number {
 
 // Shift the colours of an image around the colour wheel (degrees), for colour variants of art that
 // is already coloured (a multiplying tint can only darken). WebGL only; Canvas keeps the colours.
-export function applyHue<T extends Phaser.GameObjects.Image>(img: T, degrees?: number): T {
-  if (degrees) img.preFX?.addColorMatrix().hue(degrees);
+export function applyHue<T extends Phaser.GameObjects.Image>(img: T, hue?: number | Tone): T {
+  if (!hue) return img;
+  const matrix = img.preFX?.addColorMatrix();
+  if (typeof hue === 'number') matrix?.hue(hue);
+  else {
+    // Everything towards one colour: its light and shade stay, its own colours go (`keep` of them).
+    const row = (c: number) => {
+      const own = [0.3, 0.55, 0.15].map((l, i) => l * (1 - hue.keep) + (i === c ? hue.keep : 0));
+      return [...own.map((v) => v * hue.rgb[c]), 0, 0];
+    };
+    matrix?.set([...row(0), ...row(1), ...row(2), 0, 0, 0, 1, 0]);
+  }
   return img;
 }
 

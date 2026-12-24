@@ -141,7 +141,7 @@ const tapfast: Runner = (ctx) => {
   const end = () => {
     if (done) return;
     done = true;
-    counter.setText(taps >= 6 ? 'Hopp!' : 'Hoppsan!');
+    if (taps >= 6) counter.setText('Hopp!');
     spin(ctx, ctx.finish);
   };
   ctx.pet.on('pointerdown', onTap);

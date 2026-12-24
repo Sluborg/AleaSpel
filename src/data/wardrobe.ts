@@ -34,12 +34,23 @@ export interface WardrobeTab {
   label: string;
   categories: string[];
   region?: { x: number; y: number; w: number; h: number }; // her own face, this close, as its picture
+  near?: { x: number; y: number; w: number; h: number }; // how close its things are shown, else her whole face
   picture?: string; // the item on the tab, when the first one does not say what is in it
 }
 export const CATEGORY_TABS: WardrobeTab[] = [
-  { label: 'Ögon', categories: ['eyes'], region: { x: 428, y: 232, w: 172, h: 86 } },
+  {
+    label: 'Ögon',
+    categories: ['eyes'],
+    region: { x: 428, y: 232, w: 172, h: 86 },
+    near: { x: 428, y: 189, w: 172, h: 172 },
+  },
   // With the whole eye under the brow, so nothing is cut.
-  { label: 'Bryn', categories: ['brows'], region: { x: 424, y: 206, w: 176, h: 106 } },
+  {
+    label: 'Bryn',
+    categories: ['brows'],
+    region: { x: 424, y: 206, w: 176, h: 106 },
+    near: { x: 424, y: 171, w: 176, h: 176 },
+  },
   { label: 'Mun', categories: ['mouth'], region: { x: 462, y: 307, w: 112, h: 65 } },
   { label: 'Hår', categories: ['hair_front'] },
   { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },

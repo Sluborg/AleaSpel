@@ -51,6 +51,7 @@ export function lookTarget(gymnast: Gymnast, occasion: string, layer: string) {
   if (isSharedLayer(layer)) return gymnast.outfit;
   const id = shown(occasion);
   gymnast.looks ??= {};
-  gymnast.looks[id] ??= { ...lookOf(gymnast, id) };
+  // Copies of the things too: a colour changed in one look stays there.
+  gymnast.looks[id] ??= structuredClone(lookOf(gymnast, id));
   return gymnast.looks[id];
 }

@@ -10,7 +10,7 @@ import { fitCamera } from '../ui/fit';
 import { iconText, type IconText } from '../ui/IconText';
 import { dismissTopPanel } from '../ui/Panel';
 import { soundToggle } from '../ui/soundToggle';
-import { isTap } from '../ui/tap';
+import { isTap, settleTaps } from '../ui/tap';
 
 // Registry key: the place she came from when she entered a scene from somewhere else than the menu.
 const cameFrom = (key: string) => `from.${key}`;
@@ -24,6 +24,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     letGoOfLayers(this); // the scene before is gone, and so are its clothes
     Sound.enter(this);
     this.back = undefined;
+    this.events.once(Phaser.Scenes.Events.CREATE, settleTaps);
     this.input.on('gameobjectup', (p: Phaser.Input.Pointer) => isTap(p) && Sound.tap());
     if (this.scene.key === 'MainMenu') {
       for (const key of Object.keys(this.registry.getAll()))
