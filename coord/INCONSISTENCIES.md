@@ -260,12 +260,12 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Open |
 | I-2530 | Studsmatta, last level, one good tap | The arms snap down on landing |  | low | Lead | Open |
 | I-2540 | Vinterjacka, arms out or up | Proof 2: the sleeves leave from the collar, empty shoulders below them (T-474 orders new shoulders) | proof2-round3.jpg | high | Lead, Astra | Open |
-| I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Fixed (T-484) |
-| I-2560 | Shorts, knees up | Proof 2: they split into patches with bare tights between | proof2-round3.jpg | medium | Lead | Fixed (T-484) |
-| I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Fixed (T-484) |
-| I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Fixed (T-484) |
+| I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Live (Ylva) |
+| I-2560 | Shorts, knees up | Proof 2: they split into patches with bare tights between | proof2-round3.jpg | medium | Lead | Live (Ylva) |
+| I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Live (Ylva) |
+| I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Astra | Ordered (T-474) |
-| I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Open |
+| I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | In review (T-485) |
 | I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Open |
 | I-2620 | Festklänning, Luciaklänning in moves | Proof 2: bow tails and sash cut where the skirt begins |  | low | Lead | Open |
 | I-2630 | Volangshorts under Rosenklänning; high shoes over frill socks | Proof 2: small bits show beside the skirt and at the ankle |  | low | Lead | Open |
@@ -275,3 +275,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2670 | Volangshorts, knees up | Review T-484: the ruffle stops halfway, the hip is covered with plain cloth |  | low | Lead | Open |
 | I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Open |
 | I-2690 | Dresses with knees to one side | Review T-484: a pale strip of leg outside the skirt, a small corner at the waist |  | low | Lead | Open |
+| I-2700 | Hopp | A double tap on the last step counted as a perfect jump (two stars) |  | low | Lead | Live (Ylva) |
