@@ -213,7 +213,6 @@ export class ShopScene extends BaseScene {
     return c;
   }
 
-  // A small coloured tag on a tile's picture.
   // The big picture: clothes on the active gymnast, everything else as it looks in the room.
   private picture(item: ShopItem, y: number, h: number): Phaser.GameObjects.GameObject[] {
     const def = FURNITURE.find((f) => f.id === item.id);

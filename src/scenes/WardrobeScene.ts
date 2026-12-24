@@ -1,4 +1,4 @@
-import { ribbon } from '../ui/ribbon';
+import { newDot, ribbon } from '../ui/ribbon';
 import { News } from '../services/News';
 import { createButton, paint } from '../ui/Button';
 import theme from '../ui/theme.json';
@@ -425,7 +425,7 @@ export class WardrobeScene extends BaseScene {
       } else if (first) pic.add(this.itemPicture(first, size, 116));
       c.add([pic, panelText(this, 0, row / 2 - 24, t.label, 23)]);
       if (this.items.some((x) => t.categories.includes(x.category) && News.has(x.id)))
-        c.add(ribbon(this, SIDE_W / 2 - 12, 26 - row / 2, 'NY!', 1));
+        c.add(newDot(this, SIDE_W / 2 - 20, 16 - row / 2));
       c.setSize(SIDE_W, row).setInteractive({ useHandCursor: true });
       onTap(c, () => {
         if (t.label === 'Smink') return this.makeup();
@@ -577,7 +577,8 @@ export class WardrobeScene extends BaseScene {
       // The frame's corners lie over the ring of a chosen tile.
       if (selected) c.add(tileRing(this, 0, 0, TILE, TILE));
     }
-    if (item && News.has(item.id)) c.add(ribbon(this, 6 - TILE / 2, 22 - TILE / 2, 'NY!', 0));
+    if (item && News.has(item.id))
+      c.add(ribbon(this, -2 - TILE / 2, 12 - TILE / 2, 'NY!', 0).setScale(0.85));
     c.setSize(TILE, TILE).setInteractive({ useHandCursor: true });
     onTap(c, () => this.wear(item));
     return c;

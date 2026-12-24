@@ -1,3 +1,4 @@
+import { isTap } from '../ui/tap';
 import { COLORS, GAME_WIDTH } from '../config';
 import { SaveService, createGymnast } from '../services/SaveService';
 import { backdrop, groundShadow } from '../ui/art';
@@ -81,6 +82,7 @@ export class AvatarEditorScene extends BaseScene {
       const dx = down ? p.x - down.x : 0;
       const dy = down ? p.y - down.y : 0;
       down = undefined;
+      if (!isTap(p)) return;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) this.stepLook(dx < 0 ? 1 : -1);
       else if (p.getDistance() < 24) this.openWardrobe(gymnast.id, 'clothes');
     });

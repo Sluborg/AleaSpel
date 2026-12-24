@@ -66,6 +66,7 @@ const WAY: Record<GiftKind, GiftKind[]> = {
   gold: ['plain', 'silver', 'gold'],
 };
 // The sound climbs this scale, tap by tap.
+const CALM_MS = 900; // this long without a tap, and she has stopped drumming
 const CLIMB = [-5, -3, -1, 0, 2, 4, 5, 7, 9, 11, 14];
 
 // Daglig present: tap the box a few times, it opens with confetti and shows what was inside.
@@ -310,6 +311,13 @@ export class GiftScene extends BaseScene {
     const c = this.add.container(GAME_WIDTH / 2, BOX_Y - 230).setDepth(10);
     const glow = softGlow(this, 0, 0, 460);
     c.add(glow);
+    // Not while she still drums on the present: first she sees what she got.
+    let last = this.time.now;
+    let pause = 0;
+    this.input.on('pointerdown', () => {
+      pause = this.time.now - last;
+      last = this.time.now;
+    });
     const n = reward.items.length;
     if (!n) c.add(artImage(this, 0, 0, 'icon_medal', 240, 240));
     reward.items.forEach((item, i) => {
@@ -317,8 +325,9 @@ export class GiftScene extends BaseScene {
       const at = this.add.container((i - (n - 1) / 2) * (size + 15), 0, [this.rewardPicture(item)]);
       c.add(at.setScale(size / 280));
       // A tap on the thing leads to it.
-      onTap(at.setSize(280, 280).setInteractive({ useHandCursor: true }), () =>
-        this.visitThing(item),
+      onTap(
+        at.setSize(280, 280).setInteractive({ useHandCursor: true }),
+        () => pause > CALM_MS && this.visitThing(item),
       );
     });
     c.setScale(0);

@@ -121,10 +121,19 @@ export class MainMenuScene extends BaseScene {
     const hero = new GymnastView(this, heroAt.x, heroAt.y, heroH, SaveService.activeGymnast());
     void hero.play('idle');
     // She is who one wants to tap: to her clothes, hair and face.
-    const her = this.add.zone(hero.x, hero.y, 130, heroH).setInteractive({ useHandCursor: true });
-    onTap(her, () => this.scene.start('AvatarEditor'));
+    // Under the places, over the grass. She walks to the finger, so the next tap there only pleases her.
+    let arrived = -Infinity;
+    const her = this.add
+      .zone(hero.x, hero.y, 96, heroH)
+      .setDepth(-0.5)
+      .setInteractive({ useHandCursor: true });
+    onTap(her, () => {
+      if (this.time.now - arrived > 1500) return void this.scene.start('AvatarEditor');
+      void hero.play('happy').then(() => hero.play('idle'));
+    });
     const move = (x: number, y: number) => {
       this.tweens.killTweensOf(hero);
+      arrived = Infinity;
       const duration = Math.min(670, Math.hypot(x - hero.x, y - hero.y) * 1.6 + 120);
       this.tweens.add({
         targets: hero,
@@ -139,6 +148,7 @@ export class MainMenuScene extends BaseScene {
         },
         onComplete: () => {
           hero.angle = 0;
+          arrived = this.time.now;
         },
       });
     };

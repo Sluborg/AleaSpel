@@ -18,3 +18,10 @@ export function ribbon(
   g.fillStyle(paint(theme[tone])).fillRoundedRect(-w / 2, -18, w, 36, 18);
   return scene.add.container(x + w * (0.5 - originX), y, [g, text]);
 }
+
+// The same news where a word has no room: a dot on the kind that holds something new.
+export function newDot(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics().setPosition(x, y);
+  g.fillStyle(0xffffff).fillCircle(0, 0, 15);
+  return g.fillStyle(paint(theme.berry)).fillCircle(0, 0, 11);
+}

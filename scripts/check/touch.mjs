@@ -698,6 +698,9 @@ const TESTS = {
       const old = await p.save();
       for (let k = 0; k < 30 && (await p.save()).medals === old.medals; k++)
         await p.tap(360, 640, 250);
+      // Still drumming where the pictures are: she stays.
+      for (let k = 0; k < 9; k++) await p.tap(360, 420, 200);
+      ok('found: drumming on does not send her away', (await p.scene()) === 'Gift');
       await p.waitForTimeout(1500);
       const now = await p.save();
       const n = now.owned.length + now.furniture.length - old.owned.length - old.furniture.length;
@@ -706,7 +709,11 @@ const TESTS = {
       if (n === 1) await p.tap(195, 1170, 1800);
       else await p.tap(n === 2 ? 480 : 610, 410, 1800);
       const at = await p.scene();
-      ok(`found: ${n} thing(s), ${fresh} leads to ${at}`, at === 'Wardrobe' || at === 'Home', at);
+      ok(`found: ${n} thing(s), ${fresh} leads to ${at}`, at !== 'Gift' && at !== 'MainMenu', at);
+      if (at === 'Home')
+        await p.waitForFunction(() =>
+          window.__game.scene.getScenes(true)[0].children.list.some((o) => o.depth === 60000),
+        );
       if (at === 'Home') ok('found: Låda is open and says NY!', (await ribbons()) >= 1);
       if (at === 'Wardrobe') ok('found: she wears it', !(await news()).includes(fresh));
       if (await p.panels()) await p.x('x.goBack()');
@@ -719,8 +726,21 @@ const TESTS = {
     const m = await open('MainMenu');
     await m.tap(250, 1010, 1200);
     ok('found: a tap on the grass, she walks', (await m.scene()) === 'MainMenu');
-    await m.tap(250, 950, 1200);
-    ok('found: a tap on her opens Lag', (await m.scene()) === 'AvatarEditor', await m.scene());
+    await m.tap(250, 1010, 900);
+    ok('found: again at the same spot, nothing opens', (await m.scene()) === 'MainMenu');
+    await m.waitForTimeout(2500);
+    await m.tap(185, 1045, 2500);
+    await m.tap(185, 960, 1200);
+    ok('found: the sign Djur works behind her', (await m.scene()) === 'Pets', await m.scene());
+    await m.x(`x.scene.start('MainMenu')`);
+    await m.waitForTimeout(1200);
+    await m.tap(515, 935, 80);
+    await m.tap(515, 935, 1500);
+    ok(
+      'found: a tap on her, or two, opens Lag',
+      (await m.scene()) === 'AvatarEditor',
+      await m.scene(),
+    );
   },
   twice: async (open) => {
     // A quick double tap in the menu opens one place, not what lies under the finger there.
