@@ -129,7 +129,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1210 | Fest: back arrow dark; locked text does not say where |  |  | low | Lead | Live (Wilma). Fixed (in T-464) |
 | I-1220 | Träna and Tävla | The start card is the same |  | low | Lead | Live (Wilma). Fixed (in T-464) |
 | I-1230 | Soffa, Minitramp, Pepparkakshus | Sizes a little off beside her |  | low | Lead | Open |
-| I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Open |
+| I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Fixed (T-487), Rosa matta as before |
 | I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Open |
 | I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Open |
 | I-1270 | Ansikte, Garderob | Many changes in a hurry on a slow network: the game stops for good |  | high | Lead | Live (Vilda) |
@@ -263,7 +263,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2560 | Shorts, knees up | Proof 2: they split into patches with bare tights between | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Live (Ylva) |
-| I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva) |
+| I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva), again Fixed (T-487); a red corner of the Lucia bow is left, low |
 | I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Astra | Ordered (T-474) |
 | I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Live (Zelda) |
 | I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Open |
@@ -306,7 +306,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2980 | First start, slow network | Finding round 5: an empty dark screen for about 8 s before "Laddar" | round5-start.jpg | medium | Lead | Live (Astrid) |
 | I-2990 | Lagrummet, six pets | Finding round 5: the pony covers a name, the cat stands in the table | round5-lagrummet.jpg | medium | Lead | Live (Astrid) |
 | I-3000 | Lagrummet, Fest | Finding round 5: started far to the right, the dancers are out of sight |  | low | Lead | Live (Astrid) |
-| I-3010 | Gymmet, new player | Finding round 5: the finger covers the name Studsmatta |  | low | Lead | Live (Astrid) |
+| I-3010 | Gymmet, new player | Finding round 5: the finger covers the name Studsmatta |  | low | Lead | Fixed (T-487) |
 | I-3020 | Butiken, bought mat | Finding round 5: "Står i Gymmet", but a mat lies |  | low | Lead | Live (Astrid) |
 | I-3030 | Djuren, Kurragömma | Finding round 5: "Tomt!" stays over the pet she just found |  | low | Lead | Live (Astrid) |
 | I-3040 | Butiken, Pokalhylla | Finding round 5: the same picture as the free Prisskåpet |  | low | Astra | Ordered (T-474) |
@@ -328,3 +328,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3200 | Lagrummet | Round 6: The second pet starts half outside the right edge |  | low | Lead | Fixed (T-487) |
 | I-3210 | Garderob, very slow network | Round 6: The tile is chosen but nothing shows that it is loading |  | low | Lead | Open |
 | I-3220 | Present | Round 6: A reload right after the third tap: it is hers, but she never sees what it was |  | low | Lead | Open |
+| I-3230 | Studsmatta, Bom, Fristående | Round 6: The next round starts while she is still in a somersault |  | medium | Lead | Fixed (T-487) |
+| I-3240 | Fristående | Round 6: Perfekt! for a pattern drawn after the top of the jump, but she does not do the move |  | medium | Lead | Fixed (T-487) |
+| I-3250 | Tävlingsdag, last gymnast | Round 6: The card says Laget väntar på dig when nobody is left |  | low | Lead | Fixed (T-487) |
+| I-3260 | Hopplek, too few taps | Round 6: Hoppsan! and Kul! together |  | low | Lead | Fixed (T-487) |
+| I-3270 | Djuren, Välj stil, Ponny | Round 6: The ears touch the title |  | low | Lead | Fixed (T-487) |
+| I-3280 | Djuren, Vad heter djuret? | Round 6: The title close to the cross |  | low | Astra | Closed (measured: it is centred) |
