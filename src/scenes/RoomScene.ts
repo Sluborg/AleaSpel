@@ -1,3 +1,7 @@
+import { iconText } from '../ui/IconText';
+import { openTrophies } from '../ui/trophyShelf';
+import { ribbon } from '../ui/ribbon';
+import { News } from '../services/News';
 import Phaser from 'phaser';
 import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, view } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
@@ -133,15 +137,27 @@ export abstract class RoomScene extends BaseScene {
   }
   // Extra scene setup after the items exist (buttons, hints).
   protected afterBuild(): void {}
-  // Extra things drawn on a piece of furniture (for example the cup count on the Prisskåp).
-  protected furnitureExtras(def: FurnitureDef): Phaser.GameObjects.GameObject[] {
-    void def;
-    return [];
+  // A shelf with the team's cups shows how many there are, and opens them.
+  private furnitureExtras(def: FurnitureDef): Phaser.GameObjects.GameObject[] {
+    const count = def.action === 'trophies' ? SaveService.get().team.trophies.length : 0;
+    if (!count) return [];
+    return [
+      iconText(this, def.width / 2 - 14, -60, String(count), {
+        size: 24 / this.lens.scale,
+        pill: true,
+      }),
+    ];
   }
   // An extra action shown above the layer buttons when a piece is tapped.
-  protected furnitureAction(def: FurnitureDef): PlaceAction | undefined {
-    void def;
-    return undefined;
+  private furnitureAction(def: FurnitureDef): PlaceAction | undefined {
+    if (def.action !== 'trophies') return undefined;
+    return {
+      label: 'Visa pokaler',
+      run: () => {
+        this.select(undefined);
+        openTrophies(this);
+      },
+    };
   }
 
   // From room units to where it is drawn, and back.
@@ -876,7 +892,7 @@ export abstract class RoomScene extends BaseScene {
     this.select(undefined);
     const defs = new Map(this.roomDefs().map((d) => [d.id, d]));
     const stored = SaveService.get().furniture.filter((f) => f.stored && defs.has(f.def));
-    const order = [...new Set(stored.map((f) => f.def))].sort(
+    const order = News.first([...new Set(stored.map((f) => f.def))], (d) => d).sort(
       (a, b) => Number(b === first) - Number(a === first),
     );
     const groups = order.map((def) => ({
@@ -918,6 +934,7 @@ export abstract class RoomScene extends BaseScene {
           : this.add.rectangle(0, -30, 140, 90, g.def.color).setStrokeStyle(4, 0x6b4a55),
         panelText(this, 0, tileH / 2 - 40, `${g.def.name}${count}`, 28),
       ]);
+      if (News.has(g.def.id)) c.add(ribbon(this, -tileW / 2 + 12, -tileH / 2 + 28, 'NY!', 0));
       c.setSize(tileW, tileH).setInteractive({ useHandCursor: true });
       onTap(c, () => {
         panel.close();
@@ -931,6 +948,7 @@ export abstract class RoomScene extends BaseScene {
   // Take a piece out of the Förråd and put it on the floor in the middle of the view.
   private unstore(uid: string, def: FurnitureDef): void {
     Sound.play('lift');
+    News.seen(def.id);
     const b = this.bounds();
     const { width, height } = furnitureSize(this, def);
     const x = Phaser.Math.Clamp(

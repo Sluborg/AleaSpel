@@ -52,6 +52,15 @@ assert.deepEqual(
 assert.equal(waiting('2027-03-05 09:00'), 7);
 ok('one comes at 8 and one at 16, and they wait');
 
+for (const time of ['05:00', '09:00', '17:00']) {
+  g = await fresh('');
+  const now = at(`2027-03-02 ${time}`);
+  assert.equal(g.waitingGifts(now), time === '17:00' ? 2 : 1);
+  assert.equal(openAll(g, now).length, time === '17:00' ? 2 : 1);
+}
+ok('a new player gets as many as the menu says');
+
+g = await fresh('2027-03-01');
 assert.equal(openAll(g, at('2027-03-02 09:00')).length, 1);
 g = await start();
 assert.equal(waiting('2027-03-02 10:00'), 0);

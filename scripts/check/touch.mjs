@@ -54,13 +54,8 @@ async function start(job, scene, data, change) {
   });
   p.at = (x, y) => [x * SCALE, (y + oy) * SCALE];
   p.x = (js) => inScene(p, js);
-  p.scene = () =>
-    p.evaluate(() =>
-      window.__game.scene
-        .getScenes(true)
-        .map((s) => s.scene.key)
-        .join(),
-    );
+  // The place she is in, once it has loaded.
+  p.scene = () => p.x(`return x.game.scene.getScenes(true).map((s) => s.scene.key).join()`);
   p.save = () => p.evaluate(() => JSON.parse(localStorage['aleaspel.save']));
   p.panels = () =>
     p.x(`return x.children.list.filter((o) => o.depth === 60000 && o.type === 'Container').length`);
@@ -606,7 +601,7 @@ const TESTS = {
     ok('full: + Ny says the team is full', await p.x(`return !!x.children.getByName('toast')`));
     ok('full: ...and adds nobody', (await p.save()).gymnasts.length === 8);
     const q = await open('Clubhouse', {}, fill);
-    await q.x('x.openTrophies()');
+    await q.x(`x.furnitureAction({ action: 'trophies' }).run()`);
     await q.waitForTimeout(400);
     const cups = `x.children.list.find(o=>o.type==='Container'&&o.mask&&o.list.length===44)`;
     ok('full: every cup is in the cabinet', await q.x(`return !!${cups}`));
@@ -673,6 +668,96 @@ const TESTS = {
     for (let k = 0; k < 3; k++) await p.tap(360, 640, 250);
     const all = async () => (await p.save()).furniture.length + (await p.save()).owned.length;
     ok('presents: then no more today', (await all()) === got.length);
+  },
+  found: async (open) => {
+    // From a present to the thing: it lies first with NY!, and back leads to the next present.
+    const start = async (heap, change) => {
+      const p = await open('MainMenu', {}, change);
+      await p.evaluate((h) => localStorage.setItem('aleaspel.presents', JSON.stringify(h)), heap);
+      return p;
+    };
+    const p = await start([], (s) => {
+      s.gifts = { claimed: '' };
+      s.owned = [];
+      s.furniture = [];
+    });
+    const news = () => p.evaluate(() => JSON.parse(localStorage.getItem('aleaspel.new') ?? '[]'));
+    const ribbons = () =>
+      p.x(
+        `const f=(l)=>l.flatMap(o=>[o,...f(o.list||[])]);return f(x.children.list).filter(o=>o.text==='NY!').length`,
+      );
+    // On a slow machine the next place may still be loading.
+    const settled = async (page) => {
+      await page.waitForFunction(
+        () => window.__game.scene.getScenes(true)[0]?.children.list.length > 3,
+        null,
+        { polling: 'raf' },
+      );
+      await page.waitForTimeout(500);
+      return page.scene();
+    };
+    let went = {};
+    for (let i = 0; i < 9 && !(went.Wardrobe && went.Home); i++) {
+      await p.x(`x.scene.start('Gift')`);
+      await p.waitForTimeout(300);
+      await settled(p);
+      const old = await p.save();
+      for (let k = 0; k < 30 && (await p.save()).medals === old.medals; k++)
+        await p.tap(360, 640, 250);
+      // Still drumming where the pictures are: she stays.
+      await p.evaluate(() => {
+        window.beats = [performance.now()];
+        window.addEventListener('mousedown', (e) => window.beats.push(e.timeStamp), true);
+      });
+      for (let k = 0; k < 9; k++) await p.tap(360, 420, 100);
+      const beats = await p.evaluate(() => window.beats);
+      const slowest = Math.max(...beats.slice(1).map((b, k) => b - beats[k]));
+      // A test machine that pauses that long between two taps is not drumming.
+      if (slowest < 850)
+        ok('found: drumming on does not send her away', (await p.scene()) === 'Gift', slowest);
+      else await p.x(`x.scene.start('Gift')`);
+      if (slowest >= 850) continue;
+      await p.waitForTimeout(1500);
+      const now = await p.save();
+      const n = now.owned.length + now.furniture.length - old.owned.length - old.furniture.length;
+      const fresh = (await news())[0];
+      // One thing has a button; of several the middle or the last picture leads there.
+      if (n === 1) await p.tap(195, 1170, 1800);
+      else await p.tap(n === 2 ? 480 : 610, 410, 1800);
+      const at = await settled(p);
+      ok(`found: ${n} thing(s), ${fresh} leads to ${at}`, at !== 'Gift' && at !== 'MainMenu', at);
+      if (at === 'Home')
+        await p.waitForFunction(() =>
+          window.__game.scene.getScenes(true)[0].children.list.some((o) => o.depth === 60000),
+        );
+      if (at === 'Home') ok('found: Låda is open and says NY!', (await ribbons()) >= 1);
+      if (at === 'Wardrobe') ok('found: she wears it', !(await news()).includes(fresh));
+      if (await p.panels()) await p.x('x.goBack()');
+      await p.x('x.goBack()');
+      await p.waitForTimeout(400);
+      const back = await settled(p);
+      ok('found: back leads to the presents', back === 'Gift', back);
+      went[at] = true;
+    }
+    // The girl on the meadow is a door to her clothes, the grass is not.
+    const m = await open('MainMenu');
+    await m.tap(250, 1010, 1200);
+    ok('found: a tap on the grass, she walks', (await m.scene()) === 'MainMenu');
+    await m.tap(250, 1010, 900);
+    ok('found: again at the same spot, nothing opens', (await m.scene()) === 'MainMenu');
+    await m.waitForTimeout(2500);
+    await m.tap(185, 1045, 2500);
+    await m.tap(185, 960, 1200);
+    ok('found: the sign Djur works behind her', (await settled(m)) === 'Pets', await m.scene());
+    await m.x(`x.scene.start('MainMenu')`);
+    await m.waitForTimeout(1200);
+    await m.tap(515, 935, 80);
+    await m.tap(515, 935, 1500);
+    ok(
+      'found: a tap on her, or two, opens Lag',
+      (await settled(m)) === 'AvatarEditor',
+      await m.scene(),
+    );
   },
   twice: async (open) => {
     // A quick double tap in the menu opens one place, not what lies under the finger there.

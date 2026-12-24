@@ -29,7 +29,7 @@ import { createButton } from '../ui/Button';
 import { burst, confetti, CONFETTI, lightBeams, ring } from '../ui/effects';
 import { iconText } from '../ui/IconText';
 import { furnitureArtKey } from '../ui/furnitureView';
-import { isTap } from '../ui/tap';
+import { isTap, onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
 
 const BOX_Y = 640;
@@ -66,6 +66,7 @@ const WAY: Record<GiftKind, GiftKind[]> = {
   gold: ['plain', 'silver', 'gold'],
 };
 // The sound climbs this scale, tap by tap.
+const CALM_MS = 900; // this long without a tap, and she has stopped drumming
 const CLIMB = [-5, -3, -1, 0, 2, 4, 5, 7, 9, 11, 14];
 
 // Daglig present: tap the box a few times, it opens with confetti and shows what was inside.
@@ -310,12 +311,25 @@ export class GiftScene extends BaseScene {
     const c = this.add.container(GAME_WIDTH / 2, BOX_Y - 230).setDepth(10);
     const glow = softGlow(this, 0, 0, 460);
     c.add(glow);
+    // Not while she still drums on the present: first she sees what she got.
+    // By the finger's own clock: the game's stands still while a slow phone works.
+    let last = performance.now();
+    let pause = 0;
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      pause = p.downTime - last;
+      last = p.downTime;
+    });
     const n = reward.items.length;
     if (!n) c.add(artImage(this, 0, 0, 'icon_medal', 240, 240));
     reward.items.forEach((item, i) => {
       const size = [280, 280, 230, 205][n];
       const at = this.add.container((i - (n - 1) / 2) * (size + 15), 0, [this.rewardPicture(item)]);
       c.add(at.setScale(size / 280));
+      // A tap on the thing leads to it.
+      onTap(
+        at.setSize(280, 280).setInteractive({ useHandCursor: true }),
+        () => pause > CALM_MS && this.visitThing(item),
+      );
     });
     c.setScale(0);
     this.tweens.add({ targets: c, scale: 1, duration: 500, delay: 250, ease: 'Back.out' });
@@ -329,13 +343,6 @@ export class GiftScene extends BaseScene {
 
     const names = reward.items.map((item) => item.name);
     const special = n === 1 && FURNITURE.find((f) => f.id === reward.items[0].id)?.giftOnly;
-    const places = [
-      ...new Set(
-        reward.items.map(
-          (item) => (item.kind === 'furniture' ? 'Låda i ' : '') + whereIs(item).place,
-        ),
-      ),
-    ];
     const lines =
       n > 1
         ? [
@@ -343,7 +350,7 @@ export class GiftScene extends BaseScene {
             `${n > 2 ? '' : 'och '}${names.slice(1).join(' och ')}!`,
           ]
         : [n ? `${special ? '⭐ ' : ''}Du fick: ${names[0]}!` : 'Du fick medaljer!'];
-    if (n) lines.push(n > 1 ? `Finns i: ${places.join(', ')}` : whereIs(reward.items[0]).text);
+    if (n) lines.push(n > 1 ? 'Tryck på en sak så går vi dit!' : whereIs(reward.items[0]).text);
     lines.push(`+${reward.medals} 🏅`);
     iconText(this, GAME_WIDTH / 2, 985, lines.join('\n'), {
       size: 36,
@@ -351,9 +358,25 @@ export class GiftScene extends BaseScene {
       maxWidth: GAME_WIDTH - 40,
     }).setDepth(30);
     const more = waitingGifts() > 0;
-    createButton(this, GAME_WIDTH / 2, 1170, more ? 'Öppna nästa' : 'Klar', () =>
-      this.scene.start(more ? 'Gift' : 'MainMenu'),
+    // One thing has its own button, as in Butik. With several she taps the one she wants.
+    const width = n === 1 ? 310 : undefined;
+    createButton(
+      this,
+      GAME_WIDTH / 2 + (n === 1 ? 165 : 0),
+      1170,
+      more ? 'Öppna nästa' : 'Klar',
+      () => this.scene.start(more ? 'Gift' : 'MainMenu'),
+      { width },
     );
+    if (n === 1)
+      createButton(
+        this,
+        GAME_WIDTH / 2 - 165,
+        1170,
+        reward.items[0].kind === 'clothes' ? 'Ta på' : 'Gå dit',
+        () => this.visitThing(reward.items[0]),
+        { width, tone: 'light' },
+      );
   }
 
   private rewardPicture(item: ShopItem): Phaser.GameObjects.GameObject {

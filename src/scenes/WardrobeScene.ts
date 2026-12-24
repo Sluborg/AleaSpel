@@ -1,3 +1,5 @@
+import { newDot, ribbon } from '../ui/ribbon';
+import { News } from '../services/News';
 import { createButton, paint } from '../ui/Button';
 import theme from '../ui/theme.json';
 import { wornTint } from '../ui/wornTint';
@@ -111,6 +113,8 @@ export class WardrobeScene extends BaseScene {
       (i) =>
         this.textures.exists(thumbId(i.id)) && !isLockedClothing(i.id, SaveService.get().owned),
     );
+    // What she just got lies first, also after she has tried it on.
+    this.items = News.first(this.items, (i) => i.id);
     this.panel = undefined;
     this.list = undefined;
     this.side = undefined;
@@ -150,7 +154,7 @@ export class WardrobeScene extends BaseScene {
       this.sign = this.addTitle(this.gymnast.name, 330, 300);
     }
     this.placeTitle();
-    this.addBackButton(data.wear ? 'Shop' : 'AvatarEditor');
+    this.addBackButton(data.wear ? undefined : 'AvatarEditor');
   }
   private tabs() {
     return CATEGORY_TABS.filter(
@@ -420,6 +424,8 @@ export class WardrobeScene extends BaseScene {
         ]);
       } else if (first) pic.add(this.itemPicture(first, size, 116));
       c.add([pic, panelText(this, 0, row / 2 - 24, t.label, 23)]);
+      if (this.items.some((x) => t.categories.includes(x.category) && News.has(x.id)))
+        c.add(newDot(this, SIDE_W / 2 - 20, 16 - row / 2));
       c.setSize(SIDE_W, row).setInteractive({ useHandCursor: true });
       onTap(c, () => {
         if (t.label === 'Smink') return this.makeup();
@@ -571,6 +577,8 @@ export class WardrobeScene extends BaseScene {
       // The frame's corners lie over the ring of a chosen tile.
       if (selected) c.add(tileRing(this, 0, 0, TILE, TILE));
     }
+    if (item && News.has(item.id))
+      c.add(ribbon(this, -2 - TILE / 2, 12 - TILE / 2, 'NY!', 0).setScale(0.85));
     c.setSize(TILE, TILE).setInteractive({ useHandCursor: true });
     onTap(c, () => this.wear(item));
     return c;
@@ -579,6 +587,7 @@ export class WardrobeScene extends BaseScene {
   private wear(item: AssetEntry | null): void {
     const tab = this.currentTab();
     if (!tab) return;
+    if (item) News.seen(item.id);
     const layers = tab.categories.map((c) => layerOfCategory(c) ?? c);
     const multi = layers.length > 1;
     this.save((g) => {

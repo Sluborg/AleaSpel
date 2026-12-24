@@ -175,7 +175,7 @@ right" at an arrow. No swipes in these games.
   per routine). The total meets three rival clubs (`src/data/competition.ts`, random share of the
   same maximum), placement gives 12/8/5/2 medals. Wins and podiums are saved (`team`).
   Every top-three place adds a cup (gold, silver, bronze) to `team.trophies` (save v14); the
-  Prisskåp in Lagrummet shows the count and, when tapped, "🏆 Visa pokaler" opens the shelf.
+  Prisskåp in Lagrummet shows the count and, when tapped, "Visa pokaler" opens the shelf. So do Pokalhylla in Mitt rum and the result board of Tävlingsdag.
   A day under way is kept beside the save (`aleaspel.teamday` in localStorage), so it goes on after
   a restart. Later: pets as mascots.
 
@@ -250,6 +250,9 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
   Half of the gifts are **gift-only surprises** while any are left: colour variants of furniture
   (`giftOnly` + `hue` rows in `furniture.ts`, e.g. Mintsäng, Blå soffa, Rosa träd) that Butiken
   never sells.
+- **NY!** (built): what she just got or bought comes first with NY! in Låda and Garderob until she uses it
+  (`src/services/News.ts`, beside the save). A present leads there like Butik does: Gå dit, Ta på, or a
+  tap on one of several things.
 - **Seasonal sets** by date: Halloween, Lucia och jul, påsk, midsommar, sommarlov. Items are kept
   forever once received.
 - **Hidden secrets**: tap an object three times, move a mat, and find a sticker, rare leotard pattern

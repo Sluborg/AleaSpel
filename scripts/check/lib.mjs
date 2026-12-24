@@ -161,8 +161,12 @@ export const ready = (page, key) =>
 // Runs `js` in the page with `x` = the scene.
 export const inScene = (page, js, key) =>
   page.evaluate(
-    ([js, key]) => {
+    async ([js, key]) => {
       const { scene } = window.__game;
+      // Between two places there is none while the next one loads.
+      const late = performance.now() + 30000;
+      while (!key && !scene.getScenes(true).length && performance.now() < late)
+        await new Promise((go) => requestAnimationFrame(go));
       return new Function('x', js)(key ? scene.getScene(key) : scene.getScenes(true)[0]);
     },
     [js, key],
