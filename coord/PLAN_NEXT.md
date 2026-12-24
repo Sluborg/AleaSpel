@@ -30,6 +30,15 @@ Spelet ligger i dag på en sida utan server, och allt sparas bara i telefonen. T
 Regler jag vill hålla för barn, oavsett väg: ingen chatt, inga riktiga namn eller bilder, bara titta och inte ändra,
 och en vuxen godkänner varje ny vän.
 
+**Stefan 24 december: no snapshots (vänkort is out), cloud save is needed, and friends can leave each other ready-made emojis.**
+
+Plan, waits for his choice of cloud (I recommend Cloudflare Workers + D1, then Firebase, then Supabase):
+- The phone saves as today and sends a copy. The game works without a connection. The server keeps the last ten copies.
+- A secret code that a parent keeps brings everything back on a new phone. It is not the friend code.
+- Friend code (KANIN-4821), a parent approves each friend, look but not change, about ten fixed emojis, no text.
+- Names of gymnasts and pets are free text and friends see them.
+- Stefan makes the account and puts the key in GitHub's secrets, never in the chat.
+
 ## Tävlingar som egen del (Stefan, 24 december: harder competitions and a ranking, so they get better at the games)
 
 Proposal, waits for his yes:
