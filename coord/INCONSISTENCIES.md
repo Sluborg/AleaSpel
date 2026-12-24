@@ -265,7 +265,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Astra | Ordered (T-474) |
-| I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Fixed (T-485) |
+| I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Live (Zelda) |
 | I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Open |
 | I-2620 | Festklänning, Luciaklänning in moves | Proof 2: bow tails and sash cut where the skirt begins |  | low | Lead | Open |
 | I-2630 | Volangshorts under Rosenklänning; high shoes over frill socks | Proof 2: small bits show beside the skirt and at the ankle |  | low | Lead | Open |
@@ -276,9 +276,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Open |
 | I-2690 | Dresses with knees to one side | Review T-484: a pale strip of leg outside the skirt, a small corner at the waist |  | low | Lead | Open |
 | I-2700 | Hopp | A double tap on the last step counted as a perfect jump (two stars) |  | low | Lead | Live (Ylva) |
-| I-2710 | Fräknar, Hjärtan (ansiktsmålning) in moves | Proof 2, round 4: the paint disappears as soon as she moves |  | medium | Lead | Fixed (T-485) |
-| I-2720 | Stickade vantar on the bar | Proof 2, round 4: bare fists drawn on top of the mittens |  | medium | Lead | Fixed (T-485) |
-| I-2730 | Kaninväska | Proof 2, round 4: a dot in the bag's colour on her mouth (stray pixels in the picture, 25 px cleared, nothing painted) |  | medium | Lead | Fixed (T-485) |
+| I-2710 | Fräknar, Hjärtan (ansiktsmålning) in moves | Proof 2, round 4: the paint disappears as soon as she moves |  | medium | Lead | Live (Zelda) |
+| I-2720 | Stickade vantar on the bar | Proof 2, round 4: bare fists drawn on top of the mittens |  | medium | Lead | Live (Zelda) |
+| I-2730 | Kaninväska | Proof 2, round 4: a dot in the bag's colour on her mouth (stray pixels in the picture, 25 px cleared, nothing painted) |  | medium | Lead | Live (Zelda) |
 | I-2740 | Hjärthalsband | Proof 2, round 4: the chain is broken into dashes | T-474-necklace.jpg | medium | Astra | Ordered (T-474) |
 | I-2750 | Shoulders, arms a little out | Review T-485: a dot of 2x2 px shows what is under, seen only zoomed in |  | low | Lead | Open |
 | I-2760 | Molnjacka with a scarf, tuck | Proof 2, round 4: a slit through the hood |  | low | Lead | Open |
@@ -286,18 +286,18 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2780 | Elbows, arms up | Proof 2, round 4: small notches in the sleeve |  | low | Lead | Open |
 | I-2790 | Socks with leggings | Proof 2, round 4: the sock stands out beside the leg at the ankle |  | low | Lead | Open |
 | I-2800 | Sit and bar pike in dresses and tutu | Proof 2, round 4: a sliver of shorts or tights beside the skirt |  | low | Lead | Open |
-| I-2810 | Gymmet, bought apparatus | Finding round 4: Guldbock, Mintbom and Rosa matta open the game with the ordinary ones | round4-bought.jpg | medium | Lead | Fixed (T-485) |
-| I-2820 | Djuren, Garderob, Ansikte, Smink on a tall phone | Finding round 4: the wall above is a mirrored copy, plants and hangers upside down | round4-mirror.jpg | medium | Lead | Fixed (T-485) |
-| I-2830 | Stjärnhopp | Finding round 4: gripping fists instead of hands when she reaches for the star |  | medium | Lead | Fixed (T-485) |
-| I-2840 | Studsmatta | Finding round 4: played on a lawn while the other apparatus are in the hall |  | low | Lead | Fixed (T-485) |
-| I-2850 | Djuren, Balans | Finding round 4: the progress ring lies on the shelf, not by the pet |  | low | Lead | Fixed (T-485) |
-| I-2860 | Djuren, Bubblor | Finding round 4: flat grey circles, the tile shows shiny pink and blue ones |  | low | Lead | Fixed (T-485) |
+| I-2810 | Gymmet, bought apparatus | Finding round 4: Guldbock, Mintbom and Rosa matta open the game with the ordinary ones | round4-bought.jpg | medium | Lead | Live (Zelda) |
+| I-2820 | Djuren, Garderob, Ansikte, Smink on a tall phone | Finding round 4: the wall above is a mirrored copy, plants and hangers upside down | round4-mirror.jpg | medium | Lead | Live (Zelda) |
+| I-2830 | Stjärnhopp | Finding round 4: gripping fists instead of hands when she reaches for the star |  | medium | Lead | Live (Zelda) |
+| I-2840 | Studsmatta | Finding round 4: played on a lawn while the other apparatus are in the hall |  | low | Lead | Live (Zelda) |
+| I-2850 | Djuren, Balans | Finding round 4: the progress ring lies on the shelf, not by the pet |  | low | Lead | Live (Zelda) |
+| I-2860 | Djuren, Bubblor | Finding round 4: flat grey circles, the tile shows shiny pink and blue ones |  | low | Lead | Live (Zelda) |
 | I-2870 | Smink with glasses on | Finding round 4: the frame hides much of the eye shadow and paint |  | low | Lead | Open |
-| I-2880 | Result card at full score | Finding round 4: "Fler ⭐ ger fler 🏅!" also when there are no more to get |  | low | Lead | Fixed (T-485) |
+| I-2880 | Result card at full score | Finding round 4: "Fler ⭐ ger fler 🏅!" also when there are no more to get |  | low | Lead | Live (Zelda) |
 | I-2890 | Gymmet, new player | Finding round 4: the finger only shows dragging, never that a tap starts a game |  | low | Lead | Open |
 | I-2900 | Gymmet, Bom | Finding round 4: the tap area reaches about 50 px up on the wall |  | low | Lead | Open |
-| I-2910 | Gymmet, back from a game | Finding round 4: the room starts at the left again, the apparatus she used is out of sight |  | low | Lead | Fixed (T-485) |
+| I-2910 | Gymmet, back from a game | Finding round 4: the room starts at the left again, the apparatus she used is out of sight |  | low | Lead | Live (Zelda) |
 | I-2920 | Butiken, Armband | Finding round 4: at tile size it still looks like a roll (see I-260) |  | low | Astra | Ordered (T-474) |
 | I-2930 | Djuren on a tall phone | Review T-485: a thin line where the painting starts, and a plain streaky band above it |  | low | Astra | Open |
-| I-2940 | Gymmet, Stjärnhopp and back | Review T-485: the room opened far to the left |  | low | Lead | Fixed (T-485) |
+| I-2940 | Gymmet, Stjärnhopp and back | Review T-485: the room opened far to the left |  | low | Lead | Live (Zelda) |
 | I-2950 | Gripping mittens | Review T-485: a 1-2 px thumb tip beside the fist, seen only enlarged |  | low | Lead | Open |
