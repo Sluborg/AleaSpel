@@ -88,3 +88,7 @@ and name the file.
 Two presents a day, at 8 and 16, that wait when she is away. 10 % gold (three things), 25 % silver (two).
 In the Christmas event every present has a Christmas thing the team lacks. Lead's own choices: at most
 about twenty wait, a pile of ten extra at Christmas, 5 medals in the first present of a day, 2 in the others.
+
+## D-119 Places have their base form (Accepted 2026-12-24, Stefan)
+
+Hus, Gym, Djur, Lag, Butik, Lagrum, Låda, on signs, titles and buttons. It also translates well later.

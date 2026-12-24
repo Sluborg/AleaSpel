@@ -7,6 +7,7 @@ Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
 - **Presenter:** två om dagen, klockan 8 och 16. Missade väntar på henne, upp till ungefär tjugo.
 - **Julklappar:** en hög med tio extra som ligger kvar till och med 6 januari. Varje paket har en julsak hon saknar, så länge det finns någon.
+- **Korta namn:** Hus, Gym, Djur, Lag och Butik i menyn. Lagrummet heter Lagrum och Lådan heter Låda.
 - **Paket som förvandlas:** alla ser lika ut först. Efter tre tryck öppnas paketet eller blir silver (två saker), och efter tre till kanske guld (tre saker, fem tryck till). Det sprakar, växer och låter mer för varje tryck.
 - **Nio nya julsaker:** rosa, isblå och grön gran (den gröna till Lagrummet), rosa klappar, rosa och röd stjärna, rosa pepparkakshus, lila ljusstake och julnalle.
 - **Djurens matskål** stod kvar när hon bytte djur eller började borsta. Nu försvinner den.
