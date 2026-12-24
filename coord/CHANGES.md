@@ -3,7 +3,7 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
-## På gång, inte släppt
+## Cleo, 24 december
 
 - **Presenter:** två om dagen, klockan 8 och 16. Missade väntar på henne, upp till ungefär tjugo.
 - **Julklappar:** en hög med tio extra som ligger kvar till och med 6 januari. Varje paket har en julsak hon saknar, så länge det finns någon.
@@ -12,6 +12,7 @@ Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 - **Nio nya julsaker:** rosa, isblå och grön gran (den gröna till Lagrummet), rosa klappar, rosa och röd stjärna, rosa pepparkakshus, lila ljusstake och julnalle.
 - **Djurens matskål** stod kvar när hon bytte djur eller började borsta. Nu försvinner den.
 - **Fånga musen** visar hur många hon har fångat, och musen är lättare att träffa.
+- **Mattorna** kan inte heller ligga på väggen, och maten räknas även om hon går medan djuret äter.
 - **Minitramp** har fått egen färg, lila och turkos.
 - **Bollen** rullar åt det håll hon släpper den.
 - **Bommen** kan inte längre stå med bakbenen på väggen i Gymmet.

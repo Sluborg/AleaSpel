@@ -322,11 +322,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3140 | Menu, double tap | Round 6: The second tap hits what lies under the finger in the next place (present closed again, Garderob) |  | medium | Lead | Live (Bella) |
 | I-3150 | Ansikte, Ögon and Bryn | Round 6: Tiles are tiny whole faces, almost alike |  | medium | Lead, Astra | Live (Bella) |
 | I-3160 | Mitt lag | Round 6: A gymnast can not be removed; at 8, + Ny is gone without a word |  | low | Lead, Stefan | Open; at 8 the button now says that the team is full (T-488), removing needs Stefan's yes |
-| I-3170 | Prisskåpet, more than 16 cups | Round 6: "+ 2 till" can not be opened |  | low | Lead | Fixed (T-488) |
+| I-3170 | Prisskåpet, more than 16 cups | Round 6: "+ 2 till" can not be opened |  | low | Lead | Live (Cleo) |
 | I-3180 | Smink | Round 6: Pink hearts on pink rouge turn purple |  | low | Astra | Open |
 | I-3190 | Mössa, Frostmössa | Round 6: Specks of hair colour show through the knitting |  | low | Astra | Open |
 | I-3200 | Lagrummet | Round 6: The second pet starts half outside the right edge |  | low | Lead | Live (Bella) |
-| I-3210 | Garderob, very slow network | Round 6: The tile is chosen but nothing shows that it is loading |  | low | Lead | Fixed (T-488) |
+| I-3210 | Garderob, very slow network | Round 6: The tile is chosen but nothing shows that it is loading |  | low | Lead | Live (Cleo) |
 | I-3220 | Present | Round 6: A reload right after the third tap: it is hers, but she never sees what it was |  | low | Lead | Open |
 | I-3230 | Studsmatta, Bom, Fristående | Round 6: The next round starts while she is still in a somersault |  | medium | Lead | Live (Bella) |
 | I-3240 | Fristående | Round 6: Perfekt! for a pattern drawn after the top of the jump, but she does not do the move |  | medium | Lead | Live (Bella) |
@@ -338,24 +338,24 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3300 | Sjömanströja under a jacket | Review T-487: square corners at the waist (new in T-487) |  | low | Lead | Live (Bella) |
 | I-3310 | Fristående | Review T-487: finger still down at the landing gave stars but no move |  | low | Lead | Live (Bella) |
 | I-3320 | Looks | Review T-487: Vardag changes also show in Träning and Fest until she changes those herself |  | low | Lead | Closed (meant so, in the design) |
-| I-3330 | Smink, Ögon | Round 7: with other eyes than the first ones the eye shadow is hidden by the skin in the eye picture; the wing was cut ragged |  | high | Lead | Fixed (T-488) |
-| I-3340 | Smink, Ansikte | Round 7: the rainbow lies over her eye |  | medium | Lead | Fixed (T-488) |
-| I-3350 | Garderob, Butiken | Round 7: small pictures of open shoes look like handbags, Solhatt has a hole |  | medium | Lead | Fixed (T-488) |
+| I-3330 | Smink, Ögon | Round 7: with other eyes than the first ones the eye shadow is hidden by the skin in the eye picture; the wing was cut ragged |  | high | Lead | Live (Cleo) |
+| I-3340 | Smink, Ansikte | Round 7: the rainbow lies over her eye |  | medium | Lead | Live (Cleo) |
+| I-3350 | Garderob, Butiken | Round 7: small pictures of open shoes look like handbags, Solhatt has a hole |  | medium | Lead | Live (Cleo) |
 | I-3360 | Garderob | Round 7: a tutu on a dress takes the dress off without a word (undo brings it back) |  | low | Lead | Open |
 | I-3370 | Ansikte, Bryn | Round 7: glasses stay on and hide the brows; Smink takes them off |  | low | Lead | Open |
 | I-3380 | Ansikte, Mun | Round 7: the tiles are whole faces with small mouths |  | low | Lead | Open |
 | I-3390 | Loading | Round 7: dark purple at the start and starry night between places in a pastel game |  | low | Astra | Open |
 | I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Open |
 | I-3410 | Present | Round 7: says where the thing is, but has no "Gå dit" as Butiken has |  | low | Lead | Open |
-| I-3420 | Djuren, Fånga musen | Round 7: no counter, no reaction to a miss, hard to hit; the speed is unchanged |  | medium | Lead | Fixed (T-488), speed is a question for Stefan |
-| I-3430 | Djuren | Round 7: the bowl stays when she changes pet or brushes |  | medium | Lead | Fixed (T-488) |
-| I-3440 | Minitramp | Round 7: looks the same as the free Studsmatta |  | medium | Lead | Fixed (T-488) |
-| I-3450 | Djuren, Boll | Round 7: dropped right of the pet it rolls back left |  | low | Lead | Fixed (T-488) |
-| I-3460 | Djuren, Hopplek | Round 7: says 2 / 6 while the pet jumps |  | low | Lead | Fixed (T-488) |
-| I-3470 | Djuren | Round 7: hearts for a game it does not like |  | low | Lead | Fixed (T-488) |
+| I-3420 | Djuren, Fånga musen | Round 7: no counter, no reaction to a miss, hard to hit; the speed is unchanged |  | medium | Lead | Live (Cleo), speed is a question for Stefan |
+| I-3430 | Djuren | Round 7: the bowl stays when she changes pet or brushes |  | medium | Lead | Live (Cleo) |
+| I-3440 | Minitramp | Round 7: looks the same as the free Studsmatta |  | medium | Lead | Live (Cleo) |
+| I-3450 | Djuren, Boll | Round 7: dropped right of the pet it rolls back left |  | low | Lead | Live (Cleo) |
+| I-3460 | Djuren, Hopplek | Round 7: says 2 / 6 while the pet jumps |  | low | Lead | Live (Cleo) |
+| I-3470 | Djuren | Round 7: hearts for a game it does not like |  | low | Lead | Live (Cleo) |
 | I-3480 | Barr, dismount | Round 7: jumps 60 aside and the arms snap down |  | low | Lead, Motion | Jump fixed (T-488), arms open |
-| I-3490 | Gymmet | Round 7: rear leg of a beam on the wall padding |  | low | Lead | Fixed (T-488) |
-| I-3500 | Gymmet | Round 7: first place of Guldbock covers Lila matta |  | low | Lead | Fixed (T-488) |
+| I-3490 | Gymmet | Round 7: rear leg of a beam on the wall padding |  | low | Lead | Live (Cleo) |
+| I-3500 | Gymmet | Round 7: first place of Guldbock covers Lila matta |  | low | Lead | Live (Cleo) |
 | I-3510 | Gymmet, new player | Round 7: the arrow leads to an empty half |  | low | Lead | Open |
 | I-3520 | Tävlingsdag | Round 7: a win pays the same for a team of 1 and 8 |  | low | Stefan | Open |
 | I-3530 | Smink | Review T-488: eye shadow floats above a bare lid with sleepy and winking eyes |  | low | Astra | Open |
@@ -364,15 +364,15 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3560 | Garderob, Butiken | Review T-488: a square bit of grey tights at the top of Glitterboots, Snökängor and Finskor |  | low | Lead | Open |
 | I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Open |
 | I-3580 | Garderob | Review T-488: console error "Texture key already in use" when leaving in the middle of loading and coming back |  | low | Lead | Open |
-| I-3590 | Presenter, Huset | Review T-488: Röd julstjärna was orange, Isblå julgran dark green, Rosa klappar purple and lime |  | medium | Lead | Fixed (T-488) |
-| I-3600 | Djuren | Review T-488: the food did not count if she changed pet, brushed or left while the pet was eating |  | medium | Lead | Fixed (T-488) |
-| I-3610 | Gymmet | Review T-488: mats dragged to the top lay over the wall panel |  | low | Lead | Fixed (T-488) |
-| I-3620 | Presenter | Review T-488: Two thumbs drumming on a present did not count |  | high | Lead | Fixed (T-488) |
-| I-3630 | Presenter | Review T-488: A new player who opened the first present before 8 got none at 8, though the text said so |  | medium | Lead | Fixed (T-488) |
-| I-3640 | Presenter | Review T-488: A present opened across midnight on the event's last day gave nothing |  | medium | Lead | Fixed (T-488) |
-| I-3650 | Presenter | Review T-488: The glow got weaker each time the present turned |  | medium | Lead | Fixed (T-488) |
-| I-3660 | Presenter | Review T-488: Taps while the present turned did nothing |  | medium | Lead | Fixed (T-488) |
-| I-3670 | Presenter | Review T-488: On a full phone the present was used up but its things were not saved |  | medium | Lead | Fixed (T-488) |
-| I-3680 | Presenter | Review T-488: Thin dark strip at the edge when the camera shakes, gold stars on gold, confetti over the text, the same thing twice in one present, Lådan not named |  | low | Lead | Fixed (T-488) |
+| I-3590 | Presenter, Huset | Review T-488: Röd julstjärna was orange, Isblå julgran dark green, Rosa klappar purple and lime |  | medium | Lead | Live (Cleo) |
+| I-3600 | Djuren | Review T-488: the food did not count if she changed pet, brushed or left while the pet was eating |  | medium | Lead | Live (Cleo) |
+| I-3610 | Gymmet | Review T-488: mats dragged to the top lay over the wall panel |  | low | Lead | Live (Cleo) |
+| I-3620 | Presenter | Review T-488: Two thumbs drumming on a present did not count |  | high | Lead | Live (Cleo) |
+| I-3630 | Presenter | Review T-488: A new player who opened the first present before 8 got none at 8, though the text said so |  | medium | Lead | Live (Cleo) |
+| I-3640 | Presenter | Review T-488: A present opened across midnight on the event's last day gave nothing |  | medium | Lead | Live (Cleo) |
+| I-3650 | Presenter | Review T-488: The glow got weaker each time the present turned |  | medium | Lead | Live (Cleo) |
+| I-3660 | Presenter | Review T-488: Taps while the present turned did nothing |  | medium | Lead | Live (Cleo) |
+| I-3670 | Presenter | Review T-488: On a full phone the present was used up but its things were not saved |  | medium | Lead | Live (Cleo) |
+| I-3680 | Presenter | Review T-488: Thin dark strip at the edge when the camera shakes, gold stars on gold, confetti over the text, the same thing twice in one present, Lådan not named |  | low | Lead | Live (Cleo) |
 | I-3690 | Presenter | Review T-488: Leaving right after the last tap: the things are saved, but she does not see what she got |  | low | Lead | Open |
 | I-3700 | Presenter | Review T-488: Long rows of plain presents (27 in a simulated year): the kinds follow the date and are the same for every player |  | low | Lead | Open |
