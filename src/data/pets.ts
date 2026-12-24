@@ -114,7 +114,7 @@ export const PET_PATTERNS = [
 export const PET_ACCESSORIES = [
   { id: 'bow', name: 'Rosett' },
   { id: 'collar', name: 'Halsband' },
-  { id: 'blanket', name: 'Täcke' },
+  { id: 'blanket', name: 'Mantel' },
 ] as const;
 
 export interface PetLook {

@@ -182,7 +182,7 @@ export class TeamCompetitionScene extends BaseScene {
       this,
       GAME_WIDTH / 2,
       205,
-      `${PLACEMENT_ICONS[place] ?? ''} ${place + 1}:a plats!`.trim(),
+      `${PLACEMENT_ICONS[place] ?? ''} ${place + 1}:${place < 2 ? 'a' : 'e'} plats!`.trim(),
       {
         size: 54,
         pill: true,

@@ -64,6 +64,16 @@ export class BarsScene extends PatternGameScene {
     void this.view.setGripMode(true);
   }
 
+  protected override letGo(): void {
+    this.tweens.killTweensOf(this.pivot);
+    this.pivot.setAngle(0);
+    void this.view.setGripMode(false);
+  }
+
+  protected override takeHold(): void {
+    void this.view.setGripMode(true);
+  }
+
   protected override rigPose(): void {
     const pose = this.move?.pose;
     if (pose === 'tuck') void this.view.play('bar_tuck');

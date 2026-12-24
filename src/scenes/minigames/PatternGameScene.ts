@@ -249,23 +249,32 @@ export abstract class PatternGameScene extends BaseScene {
     const maxDiff = this.level <= 1 ? 1 : this.level <= 3 ? 2 : 3;
     let pool = all.filter((m) => m.difficulty <= maxDiff);
     if (this.level >= 5) pool = pool.filter((m) => m.difficulty >= 2);
+    // The way down from the beam comes last.
+    if (this.round < this.def.rounds) pool = pool.filter((m) => m.id !== 'dismount');
     if (!pool.length) pool = all;
     return pool[Phaser.Math.Between(0, pool.length - 1)];
   }
+
+  // Before she steps aside for a challenge, and when she is back (the bar: hands off, hands on).
+  protected letGo(): void {}
+  protected takeHold(): void {}
 
   // During a challenge the gymnast steps aside: small, in the bottom corner below the panel, so
   // she stays in the picture and cheers. Returns a function that brings her back, then calls on.
   private gymnastAside(): (then: () => void) => void {
     const v = this.view;
+    this.letGo();
     const home = { x: v.x, y: v.y, scale: v.scale, depth: v.depth };
     const b = v.getBounds();
     const s = (230 / b.height) * home.scale;
     const k = s / home.scale;
-    v.setDepth(160);
+    // Hanging from the bar she is placed from the bar, not from the corner of the screen.
+    const from = v.parentContainer ?? { x: 0, y: 0 };
+    v.setDepth(160).setData('aside', true);
     this.tweens.add({
       targets: v,
-      x: 110 + (v.x - b.centerX) * k,
-      y: 1250 - (b.bottom - v.y) * k,
+      x: 110 + (from.x + v.x - b.centerX) * k - from.x,
+      y: 1250 - (b.bottom - from.y - v.y) * k - from.y,
       scale: s,
       duration: 300,
       ease: 'Sine.inOut',
@@ -279,7 +288,8 @@ export abstract class PatternGameScene extends BaseScene {
         duration: 300,
         ease: 'Sine.inOut',
         onComplete: () => {
-          v.setDepth(home.depth);
+          v.setDepth(home.depth).setData('aside', false);
+          this.takeHold();
           then();
         },
       });
@@ -449,7 +459,7 @@ export abstract class PatternGameScene extends BaseScene {
             : acc >= 0.4
               ? 'Bra!'
               : 'Okej!';
-    this.popup(`${'⭐'.repeat(got)} ${label} ${pct}%`.trim());
+    this.popup(got ? `${'⭐'.repeat(got)} ${label} ${pct}%` : label);
     this.onPattern(got);
   }
 

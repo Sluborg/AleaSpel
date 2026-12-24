@@ -160,7 +160,7 @@ export function followShadow(
     shadow
       .setPosition(m.tx, y)
       .setScale(scaleX * k, scaleY * k)
-      .setVisible(who.visible);
+      .setVisible(who.visible && !who.getData('aside')); // small in the corner during a challenge
   };
   scene.events.on('postupdate', follow);
   shadow.once('destroy', () => scene.events.off('postupdate', follow));

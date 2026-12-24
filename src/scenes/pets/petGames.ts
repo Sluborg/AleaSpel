@@ -400,8 +400,8 @@ const frisbee: Runner = (ctx) => {
     if (flying) return;
     flying = true;
     const tx = inside(ctx, Phaser.Math.Between(ctx.width / 2, ctx.width - 120));
-    // It meets the pet's mouth at the top of the hop and comes down in it.
-    const mouth = ctx.home.y + 28;
+    // It meets the pet at the top of the hop and comes down with its edge in the mouth.
+    const mouth = ctx.home.y + 62;
     ctx.scene.tweens.add({ targets: f, angle: 720, duration: 820 });
     ctx.scene.tweens.add({ targets: f, x: tx, duration: 820, ease: 'Sine.out' });
     ctx.scene.tweens.chain({

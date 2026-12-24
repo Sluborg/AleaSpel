@@ -101,7 +101,7 @@ export const ITEM_RULES: ItemRule[] = [
   { match: /^skirt_tutu/, order: 55 },
   { match: /^pants_/, overLeotard: 52 },
   // A dress to the floor covers the shoes, and long trousers the top of the knee socks.
-  { match: /^shoes_/, under: { with: /^dress_lucia/, order: 48 } },
+  { match: /^(shoes|skates)_/, under: { with: /^dress_lucia/, order: 48 } },
   { match: /^socks_knee/, under: { with: /^(leggings|pants)_/, as: 'socks_ankle' } },
   { match: /^hat_sun$/, order: 88.5, front: 'hat_sun_front' },
 ];

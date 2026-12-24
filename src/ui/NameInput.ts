@@ -65,6 +65,12 @@ export function openNameInput(
   panel.add(createButton(scene, GAME_WIDTH / 2, 730, 'Klar', confirm));
   // In the same moment as her tap, so the keyboard opens at once and no letter is lost; once more
   // for browsers that move focus back to the canvas after the tap.
+  // The name is marked, so what she types takes its place.
   input.focus();
-  setTimeout(() => input.isConnected && input.focus(), 50);
+  input.select();
+  setTimeout(() => {
+    if (!input.isConnected || document.activeElement === input) return;
+    input.focus();
+    input.select();
+  }, 50);
 }
