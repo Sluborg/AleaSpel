@@ -370,7 +370,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         layer === 'body'
           ? cleanBodyTexture(this.scene, d.key)
           : jacket && (layer === 'tops' || layer === 'onepiece')
-            ? vestTexture(this.scene, d.key, layer)
+            ? vestTexture(this.scene, d.key, layer, outfit.outerwear!.item)
             : d.key;
       const small = smallTexture(this.scene, key, scale);
       const img = this.scene.add

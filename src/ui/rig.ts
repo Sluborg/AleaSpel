@@ -768,9 +768,14 @@ function turn(deg: number, x: number, y: number): [number, number] {
 }
 
 // A top or a dress as it is worn under a jacket (`<key>@vest`): without sleeves, so a puffy or flared
-// one does not stick out behind the jacket's shoulders.
-export function vestTexture(scene: Phaser.Scene, key: string, layer: string): string {
-  const vest = `${key}@vest`;
+// one does not stick out behind the jacket's shoulders, and no wider than the jacket down to its hem.
+export function vestTexture(
+  scene: Phaser.Scene,
+  key: string,
+  layer: string,
+  jacket: string,
+): string {
+  const vest = `${key}@vest-${jacket}`;
   if (scene.textures.exists(vest)) return vest;
   const source = scene.textures.get(key).getSourceImage() as HTMLImageElement;
   const tex = scene.textures.createCanvas(vest, source.width, source.height);
@@ -788,6 +793,31 @@ export function vestTexture(scene: Phaser.Scene, key: string, layer: string): st
       const outside = Math.abs((x + 0.5) * cell - 512) > from && my > 376 && my < 640;
       if (arms.has(labels[y * w + x]) || outside) ctx.clearRect(x * cell, y * cell, cell, cell);
     }
+  const over = document.createElement('canvas');
+  over.width = w;
+  over.height = h;
+  const look = over.getContext('2d', { willReadFrequently: true });
+  if (look) {
+    look.drawImage(scene.textures.get(jacket).getSourceImage() as HTMLImageElement, 0, 0, w, h);
+    const { data } = look.getImageData(0, 0, w, h);
+    const covers = (x: number, y: number) => data[(y * w + x) * 4 + 3] > 200;
+    // A skirt is wide on purpose, and a long top comes out little by little towards the hem.
+    let hem = h - 1;
+    while (hem > 0 && !covers(w / 2, hem)) hem--;
+    const end = layer === 'onepiece' ? Math.round(SKIRT_CUT_Y / cell) : hem;
+    for (let y = Math.round(h * 0.3); y < end; y++) {
+      if (!covers(w / 2, y)) continue; // the neckline
+      let left = w / 2;
+      let right = w / 2;
+      while (left > 0 && covers(left - 1, y)) left--;
+      while (right < w - 1 && covers(right + 1, y)) right++;
+      const more = Math.max(0, 40 - (hem - y) * 0.35 * cell) / cell;
+      left = Math.max(0, left - more);
+      right = Math.min(w, right + 1 + more);
+      ctx.clearRect(0, y * cell, left * cell, cell);
+      ctx.clearRect(right * cell, y * cell, (w - right) * cell, cell);
+    }
+  }
   tex.refresh();
   return vest;
 }
