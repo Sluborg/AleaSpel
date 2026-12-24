@@ -115,6 +115,7 @@ export class PetsScene extends BaseScene {
 
   // Rebuilds everything below the title.
   private build(): void {
+    this.meal?.();
     this.cleanup?.();
     this.cleanup = undefined;
     this.layer?.destroy();

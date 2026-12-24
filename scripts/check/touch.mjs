@@ -682,9 +682,25 @@ const TESTS = {
       [500, 655, 'Gym'],
     ]) {
       const p = await open('MainMenu');
+      // The second tap comes from inside the game, in the frame after the new place has opened.
+      await p.evaluate(
+        ([key, cx, cy]) => {
+          const { __game: game } = window;
+          const second = () => {
+            if (!game.scene.isActive(key)) return;
+            game.events.off('poststep', second);
+            const o = { bubbles: true, button: 0, clientX: cx, clientY: cy };
+            game.canvas.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
+            game.canvas.dispatchEvent(new MouseEvent('mouseup', { ...o, buttons: 0 }));
+            window.tappedTwice = true;
+          };
+          game.events.on('poststep', second);
+        },
+        [key, ...p.at(x, y)],
+      );
       await p.tap(x, y, 0);
-      await p.waitForFunction((k) => window.__game.scene.isActive(k), key, { polling: 'raf' });
-      await p.tap(x, y, 1200);
+      await p.waitForFunction(() => window.tappedTwice, null, { polling: 'raf' });
+      await p.waitForTimeout(1200);
       // On a slow machine the next place may still be loading.
       await p.waitForFunction(
         () => window.__game.scene.getScenes(true).some((s) => s.children?.list.length > 3),
