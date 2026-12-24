@@ -26,6 +26,8 @@ export type RigPart =
   | 'lowerArmR'
   | 'sideL'
   | 'sideR'
+  | 'hipL'
+  | 'hipR'
   | 'head';
 
 export interface RigPartDef {
@@ -161,6 +163,23 @@ export const RIG_PARTS: RigPartDef[] = [
     radius: 0,
     cap: 0,
   },
+  // The same at the side of each hip: gone when the leg goes out, where it was a corner over the thigh.
+  {
+    id: 'hipL',
+    parent: 'torso',
+    joint: [396, 770],
+    bone: [396, 770, 396, 771],
+    radius: 0,
+    cap: 0,
+  },
+  {
+    id: 'hipR',
+    parent: 'torso',
+    joint: [628, 770],
+    bone: [628, 770, 628, 771],
+    radius: 0,
+    cap: 0,
+  },
   {
     id: 'head',
     parent: 'torso',
@@ -218,6 +237,9 @@ export interface RigLayerRule {
   // How much of the shoulder (radius, master px) the sleeve carries along behind the body, so there is
   // a round shoulder when the arm lifts.
   shoulder?: number;
+  // Long legs: the round end at the hip is as wide as the thigh, so no loose bits hang beside it. On
+  // shorts it stays small, so most of the cloth goes with the thigh.
+  hipRound?: number;
   // Round end at the elbow and knee (master px): as wide as the cloth, so a bent joint has no
   // corners. Measured on each item when it is cut (ui/rig.ts); default: the part's own `round`.
   elbowRound?: number;
@@ -235,11 +257,12 @@ export interface RigLayerRule {
 
 export function jointRound(rule: RigLayerRule, part: RigPart): number | undefined {
   if (part === 'lowerArmL' || part === 'lowerArmR') return rule.elbowRound;
+  if (part === 'thighL' || part === 'thighR') return rule.hipRound;
   if (part === 'shinL' || part === 'shinR') return rule.kneeRound;
   return undefined;
 }
 
-export const SIDES = new Set<RigPart>(['sideL', 'sideR']);
+export const SIDES = new Set<RigPart>(['sideL', 'sideR', 'hipL', 'hipR']);
 const ARMS: RigPart[] = ['upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
 const LEGS: RigPart[] = ['thighL', 'shinL', 'thighR', 'shinR'];
 
@@ -335,6 +358,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     },
   },
   { match: /^scarf_/, rule: RULE_SCARF },
+  { match: /^pants_/, rule: { ...RULE_NO_ARMS, id: 'pants', hipRound: 58 } },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },
   { match: /^dress_/, rule: RULE_DRESS },
@@ -383,8 +407,19 @@ const inWedge = (line: Crease, mx: number, my: number) => {
   return Math.abs(mx - 512) < d0 + ((my - y0) / (y1 - y0)) * (d1 - d0);
 };
 
-// Between the thighs, where they meet: stays with the body, so no corner swings out in a straddle.
-export const inCrotch = (mx: number, my: number) => Math.abs(mx - 512) < 17 && my < 796;
+// Towards the other leg the round end of the hip is as wide as the thigh, so no loose bit of it hangs
+// down when the legs part.
+const HIP_INNER = 16;
+export const hipExtra = (jx: number, mx: number, d: number, round: number) =>
+  round > 50 ? 0 : Math.max(0, ((mx - jx) * Math.sign(512 - jx)) / (d || 1)) * HIP_INNER;
+
+// Outside the round end of the hip, from the top of the thigh and a little up (parts hipL and hipR).
+const HIP_SLOPE = 0.4;
+const onHip = (mx: number, my: number, round: number) => {
+  const out = Math.abs(mx - 512) - 60;
+  const up = 770 - my;
+  return up > 0 && up < out * HIP_SLOPE && Math.hypot(out, up) >= round;
+};
 
 function distToSegment(
   mx: number,
@@ -418,6 +453,11 @@ export function rigLabelMap(
   const lowerArmR = RIG_PARTS.findIndex((p) => p.id === 'lowerArmR');
   const sideL = RIG_PARTS.findIndex((p) => p.id === 'sideL');
   const sideR = RIG_PARTS.findIndex((p) => p.id === 'sideR');
+  const hipL = RIG_PARTS.findIndex((p) => p.id === 'hipL');
+  const hipR = RIG_PARTS.findIndex((p) => p.id === 'hipR');
+  // Only what has legs of its own.
+  const thigh = RIG_PARTS.find((p) => p.id === 'thighL')!;
+  const hips = rule.skip.includes('thighL') ? 0 : (rule.hipRound ?? thigh.round ?? 0);
   const arms = new Set(ARMS.map((id) => RIG_PARTS.findIndex((p) => p.id === id)));
   const skip = rule.skip;
   const bones = RIG_PARTS.map((p, i) => {
@@ -498,8 +538,10 @@ export function rigLabelMap(
       const t0 = ((mx - b.ax) * b.dx + (my - b.ay) * b.dy) / b.len2;
       if (b.fromJoint && t0 < 0) continue;
       if (mx > b.xMax || mx < b.xMin) continue;
-      if (b.round && Math.hypot(mx - b.jx, my - b.jy) < b.round) continue;
-      if (RIG_PARTS[b.i].capFill && inCrotch(mx, my)) continue;
+      if (b.round) {
+        const d = Math.hypot(mx - b.jx, my - b.jy);
+        if (d < b.round + (RIG_PARTS[b.i].capFill ? hipExtra(b.jx, mx, d, b.round) : 0)) continue;
+      }
       const c = next[n];
       if (
         c &&
@@ -529,6 +571,8 @@ export function rigLabelMap(
     }
     if (!rule.armhole && arms.has(best) && inWedge(rule.armpit ?? CREASE, mx, my))
       return mx < 512 ? sideL : sideR;
+    if (hips && RIG_PARTS[best].id === 'torso' && onHip(mx, my, hips))
+      return mx < 512 ? hipL : hipR;
     return best;
   };
   const B = 4;

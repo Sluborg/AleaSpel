@@ -235,7 +235,12 @@ export function letGoOfLayers(scene: Phaser.Scene, keep?: Iterable<string>, spar
   const keys = Object.keys(scene.textures.list);
   const loose = keys.filter((k) => layers.has(k) && !stay.has(k));
   const gone = new Set(loose.slice(0, Math.max(0, loose.length - spare)));
-  for (const k of keys) if (gone.has(k.split('@')[0])) scene.textures.remove(k);
+  // What was worn under a jacket is a copy of its own for each jacket (`vestTexture`): only for those worn.
+  const vestOf = (k: string) => /@vest-([^@]+)/.exec(k)?.[1];
+  for (const k of keys) {
+    const jacket = vestOf(k);
+    if (gone.has(k.split('@')[0]) || (jacket && !stay.has(jacket))) scene.textures.remove(k);
+  }
 }
 
 // Files fetched ahead (manifest id -> object URL); the scene loaders read them from memory.
