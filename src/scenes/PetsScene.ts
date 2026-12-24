@@ -327,6 +327,7 @@ export class PetsScene extends BaseScene {
     }
     let last: Phaser.Math.Vector2 | null = null;
     let dist = 0;
+    let strokes = 0; // even a clean one likes a few
     const move = (p: Phaser.Input.Pointer) => {
       if (brush && p.isDown) this.holdBrush(brush, p.x, p.worldY, 0.3);
       if (!p.isDown) return (last = null);
@@ -335,11 +336,13 @@ export class PetsScene extends BaseScene {
       last = new Phaser.Math.Vector2(p.x, p.worldY);
       if (dist > 60) {
         dist = 0;
+        strokes++;
         Sound.play('brush');
         this.sparkle(p.x, p.worldY, 'star', 1);
         void this.pet?.reactToCare('brush', { interrupt: false });
         SaveService.update(() => care(pet, 'clean', 4));
-        if (pet.needs.clean >= 100) {
+        if (pet.needs.clean >= 100 && strokes >= 8) {
+          this.input.off('pointermove', move); // done once
           void this.pet?.reactToCare('pet');
           this.sparkle(PET_X, PET_Y - 120, 'heart', 5);
           this.say('Så fin!');

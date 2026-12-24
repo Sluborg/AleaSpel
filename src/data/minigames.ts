@@ -243,7 +243,7 @@ export const MINIGAMES: MinigameDef[] = [
     rounds: 5,
     available: true,
     kind: 'warmup',
-    intro: 'Pilen åker fram och tillbaka.\nTryck STOPP när den är på strecket!',
+    intro: 'Pilen åker fram och tillbaka.\nTryck STOPP när den är på det gröna!',
   },
   {
     id: 'colors',

@@ -16,7 +16,8 @@ import { Sound } from '../../services/Sound';
 export const PLAY_TOP = 250; // the round's play area, between the header and the gymnast
 export const PLAY_BOTTOM = 1030;
 
-const STAR_TEXT = ['Oj!', 'Bra!', 'Jättebra!', 'Perfekt!'];
+const POP_Y = 955; // low on the card, where no game has anything
+const STAR_TEXT = ['Nästan!', 'Bra!', 'Jättebra!', 'Perfekt!'];
 // Whole-body move per star count (data/moves.ts).
 const REACTION = ['wobble', 'happy', 'arms_up', 'victory'];
 
@@ -102,7 +103,7 @@ export abstract class QuickGameScene extends BaseScene {
     this.total += got;
     this.score.setText(`⭐ ${this.total}`);
     Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[got]);
-    scorePop(this, `${'⭐'.repeat(got)} ${STAR_TEXT[got]}`.trim());
+    scorePop(this, `${'⭐'.repeat(got)} ${STAR_TEXT[got]}`.trim(), POP_Y);
     // The gymnast reacts with a whole-body move (bigger for more stars), then breathes again.
     void this.view.play(REACTION[got]).then(() => {
       if (!this.finished) void this.view.play('idle');
