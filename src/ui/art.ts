@@ -143,15 +143,22 @@ export function followShadow(
   who: Phaser.GameObjects.Container,
   foot: number,
   w: number,
+  floorAt?: () => number, // when the floor under her changes (a sloping beam, the mat in front of it)
 ): Phaser.GameObjects.Image {
-  const floor = who.y + foot;
+  const start = who.y + foot;
+  const floor = floorAt?.() ?? start;
   const shadow = groundShadow(scene, who.x, floor, w);
   const { scaleX, scaleY } = shadow;
+  // Where she is in the scene, also when she hangs in something that turns.
+  const m = new Phaser.GameObjects.Components.TransformMatrix();
+  const parent = new Phaser.GameObjects.Components.TransformMatrix();
   const follow = () => {
-    const up = Math.max(0, floor - foot - who.y);
+    const y = floorAt?.() ?? start;
+    who.getWorldTransformMatrix(m, parent);
+    const up = Math.max(0, y - foot - m.ty);
     const k = Phaser.Math.Clamp(1 - up / 500, 0.45, 1);
     shadow
-      .setX(who.x)
+      .setPosition(m.tx, y)
       .setScale(scaleX * k, scaleY * k)
       .setVisible(who.visible);
   };

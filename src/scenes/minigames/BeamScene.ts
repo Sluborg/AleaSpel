@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { equipment } from '../../ui/apparatus';
-import { backdrop } from '../../ui/art';
+import { backdrop, followShadow } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
 import { Sound } from '../../services/Sound';
@@ -49,6 +49,16 @@ export class BeamScene extends PatternGameScene {
     g.fillRect(BEAM_LEFT + 30, BEAM_Y, 22, 150).fillRect(BEAM_RIGHT - 52, BEAM_Y, 22, 150);
     g.fillStyle(0xd9b48c, 1).fillRoundedRect(BEAM_LEFT, BEAM_Y, BEAM_RIGHT - BEAM_LEFT, 36, 10);
     g.fillStyle(0xb98b5e, 1).fillRect(BEAM_LEFT, BEAM_Y + 26, BEAM_RIGHT - BEAM_LEFT, 10);
+  }
+
+  private landing = false; // on her way down to the mat
+
+  create(data: { gymnastId?: string }): void {
+    super.create(data);
+    this.landing = false;
+    const foot = GYMNAST_H / 2 - 8;
+    const floor = () => (this.landing ? BEAM_Y + 262 : this.standY() + foot);
+    this.children.moveBelow(followShadow(this, this.view, foot, 110, floor), this.view);
   }
 
   protected gymnastStart() {
@@ -113,6 +123,7 @@ export class BeamScene extends PatternGameScene {
     const done = () => this.roundDone();
     if (last) {
       // Dismount: up from the beam and down on the mat in front of it, a flip if the pattern was good.
+      this.landing = true;
       this.tweens.add({ targets: this.view, x: GAME_WIDTH / 2 + 40, duration: 900 });
       this.tweens.add({ targets: this.view, angle: got >= 2 ? 360 : 0, duration: 760, delay: 80 });
       this.tweens.chain({

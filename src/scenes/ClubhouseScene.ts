@@ -128,7 +128,7 @@ export class ClubhouseScene extends RoomScene {
     const dance = ['happy', 'arms_up', 'star', 'jump'];
     let step = 0;
     const next = (): void => {
-      if (!this.party || !this.gymnastView) return;
+      if (this.party !== party || !this.gymnastView?.scene) return;
       void this.gymnastView.play(dance[step++ % dance.length]).then(next);
     };
     next();

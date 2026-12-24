@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { bars, equipment } from '../../ui/apparatus';
-import { backdrop } from '../../ui/art';
+import { backdrop, followShadow } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
 import { Sound } from '../../services/Sound';
@@ -59,6 +59,8 @@ export class BarsScene extends PatternGameScene {
     this.pivot = this.add.container(BAR_X, BAR_Y);
     this.pivot.add(this.view);
     this.view.setPosition(0, this.hangY);
+    const shadow = followShadow(this, this.view, GYMNAST_H / 2 - 8, 130, () => 1070);
+    this.children.moveBelow(shadow, this.pivot);
     void this.view.setGripMode(true);
   }
 

@@ -1,6 +1,6 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { equipment } from '../../ui/apparatus';
-import { backdrop } from '../../ui/art';
+import { backdrop, followShadow } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
 import { Sound } from '../../services/Sound';
@@ -53,6 +53,12 @@ export class TrampolineScene extends PatternGameScene {
 
   protected gymnastStart() {
     return { x: GAME_WIDTH / 2, y: STAND_Y, height: GYMNAST_H };
+  }
+
+  create(data: { gymnastId?: string }): void {
+    super.create(data);
+    const shadow = followShadow(this, this.view, GYMNAST_H / 2 - 10, 170);
+    this.children.moveBelow(shadow, this.view);
   }
 
   protected playRound(): void {
