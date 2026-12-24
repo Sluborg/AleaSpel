@@ -2,6 +2,7 @@ import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import {
   HEAD_LAYERS,
+  hipExtra,
   jointRound,
   NECK_CUT_Y,
   RIG_PARTS,
@@ -302,6 +303,7 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
   const caps = RIG_PARTS.map((p, k) => {
     const pairs: number[] = [];
     // The wedge fills the top of her shoulder too, where a gap opens when her hands meet in front.
+    if (p.id === 'hipL' || p.id === 'hipR') return new Int32Array(0);
     if (SIDES.has(p.id)) {
       const arm = RIG_PARTS.findIndex(
         (q) => q.id === (p.id === 'sideL' ? 'upperArmL' : 'upperArmR'),
@@ -321,7 +323,7 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
     if (!p.cap || !p.parent || rule.skip.includes(p.id)) return new Int32Array(0);
     const parent = RIG_PARTS.findIndex((q) => q.id === p.parent);
     const ball = p.behindJoint ? rule.shoulder : undefined;
-    const measured = ball ?? jointRound(rule, p.id);
+    const measured = ball ?? (p.capFill ? undefined : jointRound(rule, p.id));
     const rc = (measured ?? p.cap) * res;
     // The copy under the parent's round end reaches the whole round end.
     const r = Math.max(measured ?? p.cap, p.round ?? 0) * res;
@@ -340,7 +342,9 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
         if (labels[i] === k || d > r) continue;
         // The hip reaches further outwards than inwards; its inner side is the round end only.
         const inner = (512 * res - cx) * dx > 0;
-        if (p.capFill && inner && d > (p.round ?? p.cap) * res) continue;
+        const hip = rule.hipRound ?? p.round ?? p.cap;
+        const widest = hip + hipExtra(p.joint[0], (x + 0.5) / res, d / res, hip);
+        if (p.capFill && inner && d > widest * res) continue;
         if (p.front) {
           if (d > rc) continue;
           if (labels[i] === parent) pairs.push(i, i);
@@ -671,7 +675,7 @@ export interface Rig {
   // lifted arm.
   tails: Phaser.GameObjects.Container[];
   // How far each arm is lifted (degrees): which tails and armpit wedges show.
-  setLift: (left: number, right: number) => void;
+  setLift: (left: number, right: number, legL: number, legR: number) => void;
   // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
   // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
   setGripHands: (gripping: boolean) => void;
@@ -1131,7 +1135,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     if (gripping) updateGrip();
   };
 
-  const setLift = (left: number, right: number) => {
+  const setLift = (left: number, right: number, legL: number, legR: number) => {
     tails.forEach(({ side, c }) => c.setVisible((side < 0 ? left : right) > 50));
     // On the way up they go in under her body, so nothing jumps.
     for (const [side, lift] of [
@@ -1139,6 +1143,11 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       [joints.sideR, right],
     ] as const)
       side.setScale(Phaser.Math.Clamp((36 - lift) / 20, 0.01, 1), 1).setVisible(lift < 36);
+    for (const [hip, out] of [
+      [joints.hipL, legL],
+      [joints.hipR, legR],
+    ] as const)
+      hip.setScale(Phaser.Math.Clamp((24 - out) / 18, 0.01, 1), 1).setVisible(out < 24);
   };
 
   return {
