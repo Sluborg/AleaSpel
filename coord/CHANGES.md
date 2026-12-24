@@ -3,6 +3,15 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Dixi, 24 december
+
+- Från en present kommer man direkt till saken: "Gå dit" eller "Ta på". Är det flera saker trycker man på den man vill till.
+- Nya saker ligger först med NY! i Låda och Garderob. En prick visar vilken sort som har något nytt.
+- Pokalerna går att se från hyllan i Mitt rum och efter en vunnen Tävlingsdag, inte bara i Lagrum.
+- Ett tryck på flickan i menyn öppnar Lag. Trycker man på gräset går hon dit som förut.
+- Ett snabbt dubbeltryck på Lag hoppar inte vidare in i Garderob.
+- En ny spelare ser rätt antal presenter efter klockan 16.
+
 ## Cleo, 24 december
 
 - **Presenter:** två om dagen, klockan 8 och 16. Missade väntar på henne, upp till ungefär tjugo.

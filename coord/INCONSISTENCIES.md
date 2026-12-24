@@ -376,15 +376,19 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3680 | Presenter | Review T-488: Thin dark strip at the edge when the camera shakes, gold stars on gold, confetti over the text, the same thing twice in one present, Lådan not named |  | low | Lead | Live (Cleo) |
 | I-3690 | Presenter | Review T-488: Leaving right after the last tap: the things are saved, but she does not see what she got |  | low | Lead | Open |
 | I-3700 | Presenter | Review T-488: Long rows of plain presents (27 in a simulated year): the kinds follow the date and are the same for every player |  | low | Lead | Open |
-| I-3710 | Presenter | Navigation review: A present leads nowhere: no way to the thing, no NY! in Garderob or Låda |  | high | Lead | Open |
-| I-3720 | Gym, Hus | Navigation review: Competing is split over three places: Tävla on each apparatus, Tävlingsdag, the cups in Hus. No screen shows her records together |  | high | Lead | Open |
-| I-3730 | Meny | Navigation review: Tapping the girl on the meadow does nothing useful; clothes are behind the word Lag |  | high | Lead | Open |
-| I-3740 | Gym | Navigation review: She cannot choose who trains or competes there |  | medium | Lead | Open |
-| I-3750 | Hus | Navigation review: Pokalhylla looks like Prisskåp but does not show her cups |  | medium | Lead | Open |
-| I-3760 | Garderob | Navigation review: Order and names of the tabs: Skor and Väskor first, dresses under Dräkter, tutu under Byxor, tabs with one thing |  | medium | Lead | Open |
-| I-3770 | Ansikte, Smink | Navigation review: The same word means different things: Ansikte, Ögon, Mun and Läppar |  | medium | Lead | Open |
-| I-3780 | Butik | Navigation review: Kinds do not match Garderob: Plagg holds what Garderob has in five tabs |  | medium | Lead | Open |
-| I-3790 | Butik | Navigation review: Möbler is one long price list |  | low | Lead | Open |
-| I-3800 | Ansikte | Navigation review: Hår is fourth, though it has most to choose from |  | low | Lead | Open |
+| I-3710 | Presenter | Navigation review: A present leads nowhere: no way to the thing, no NY! in Garderob or Låda |  | high | Lead | Live (Dixi) |
+| I-3720 | Gym, Hus | Navigation review: Competing is split over three places: Tävla on each apparatus, Tävlingsdag, the cups in Hus. No screen shows her records together |  | high | Stefan | Open, proposal waits for his yes |
+| I-3730 | Meny | Navigation review: Tapping the girl on the meadow does nothing useful; clothes are behind the word Lag |  | high | Lead | Live (Dixi) |
+| I-3740 | Gym | Navigation review: She cannot choose who trains or competes there |  | medium | Stefan | Open, proposal waits for his yes |
+| I-3750 | Hus | Navigation review: Pokalhylla looks like Prisskåp but does not show her cups |  | medium | Lead | Live (Dixi) |
+| I-3760 | Garderob | Navigation review: Order and names of the tabs: Skor and Väskor first, dresses under Dräkter, tutu under Byxor, tabs with one thing |  | medium | Stefan | Open, proposal waits for his yes |
+| I-3770 | Ansikte, Smink | Navigation review: The same word means different things: Ansikte, Ögon, Mun and Läppar |  | medium | Stefan | Open, proposal waits for his yes |
+| I-3780 | Butik | Navigation review: Kinds do not match Garderob: Plagg holds what Garderob has in five tabs |  | medium | Stefan | Open, proposal waits for his yes |
+| I-3790 | Butik | Navigation review: Möbler is one long price list |  | low | Stefan | Open, proposal waits for his yes |
+| I-3800 | Ansikte | Navigation review: Hår is fourth, though it has most to choose from |  | low | Stefan | Open, proposal waits for his yes |
 | I-3810 | Lag | Navigation review: Nothing says where Vardag, Träning and Fest are used |  | low | Lead | Open |
 | I-3820 | Djur | Navigation review: The button Om mig opens a card called Om Morris |  | low | Lead | Open |
+| I-3830 | Presenter | Drumming on a present whose things can be tapped threw her out before she saw them (found in review, never live) |  | high | Lead | Live (Dixi) |
+| I-3840 | Meny | The girl's zone took taps meant for a place (found in review, never live) |  | medium | Lead | Live (Dixi) |
+| I-3850 | Lag | A double tap on the way in went on into Garderob |  | medium | Lead | Live (Dixi) |
+| I-3860 | Presenter | After 16 a new player had twelve presents but the menu said eleven |  | low | Lead | Live (Dixi) |
