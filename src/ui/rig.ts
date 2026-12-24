@@ -7,6 +7,7 @@ import {
   RIG_PARTS,
   rigLabelMap,
   rigLayerRule,
+  SIDES,
   type RigLayerRule,
   SKIRT_CUT_Y,
   type RigPart,
@@ -240,6 +241,7 @@ const maps = new Map<string, PartMaps>();
 const BLEED = 2;
 const FADE = 2;
 const INSET = 5;
+const SHOULDER_FILL = 42; // up to the top of her shoulder
 
 // True when part b is drawn behind part a and meets it at a joint.
 function behind(a: number, b: number): boolean {
@@ -298,6 +300,22 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
   const { w, h, labels } = rigLabelMap(res, rule);
   const caps = RIG_PARTS.map((p, k) => {
     const pairs: number[] = [];
+    // The wedge fills the top of her shoulder too, where a gap opens when her hands meet in front.
+    if (SIDES.has(p.id)) {
+      const arm = RIG_PARTS.findIndex(
+        (q) => q.id === (p.id === 'sideL' ? 'upperArmL' : 'upperArmR'),
+      );
+      const [cx, cy] = RIG_PARTS[arm].joint.map((v) => v * res);
+      const r = SHOULDER_FILL * res;
+      for (let y = Math.floor(cy - r); y < cy + r; y++)
+        for (let x = Math.floor(cx - r); x < cx + r; x++)
+          if (
+            [arm, TORSO].includes(labels[y * w + x]) &&
+            Math.hypot(x + 0.5 - cx, y + 0.5 - cy) < r
+          )
+            pairs.push(y * w + x, y * w + x);
+      return Int32Array.from(pairs);
+    }
     // A part this layer never reaches carries nothing along (a leotard has no thighs).
     if (!p.cap || !p.parent || rule.skip.includes(p.id)) return new Int32Array(0);
     const parent = RIG_PARTS.findIndex((q) => q.id === p.parent);
@@ -385,6 +403,8 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
           const l = labels[ny * w + nx];
           if (seen & (1 << l)) continue;
           seen |= 1 << l;
+          // A part in front needs none: the one behind it goes on under its edge.
+          if (behind(l, labels[i])) continue;
           bleed[l].push(i, ny * w + nx);
         }
       }
@@ -547,7 +567,7 @@ export function cutLayer(
   const moved = (i: number) => labels[i] !== map[i] && /Arm[LR]$/.test(RIG_PARTS[map[i]].id);
   const capOk = (k: number, j: number) => {
     if (!src[j * 4 + 3] || moved(j)) return false;
-    if (labels[j] === k) return true;
+    if (labels[j] === k || SIDES.has(RIG_PARTS[k].id)) return true;
     const x = j % w;
     const y = (j - x) / w;
     if (x < inset || y < inset || x >= w - inset || y >= h - inset) return false;
@@ -616,7 +636,7 @@ export function cutLayer(
         if (capOk(k, pairs[n + 1])) copy(pairs[n], pairs[n + 1]);
       }
     }
-    if (!rule.thin) dropIslands(img.data, bw, bh, res);
+    if (!rule.thin && !SIDES.has(p.id)) dropIslands(img.data, bw, bh, res);
     tex.context.putImageData(img, 0, 0);
     tex.refresh();
     const piece = { key: tag(p.id), x: x0 / res, y: y0 / res };
@@ -649,7 +669,8 @@ export interface Rig {
   // Hair beside the neck once more, over the arms (turns with the head); shown on the side of a
   // lifted arm.
   tails: Phaser.GameObjects.Container[];
-  showTails: (left: boolean, right: boolean) => void;
+  // How far each arm is lifted (degrees): which tails and armpit wedges show.
+  setLift: (left: number, right: number) => void;
   // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
   // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
   setGripHands: (gripping: boolean) => void;
@@ -706,7 +727,8 @@ function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
   return g;
 }
 
-// Hair farther out than this from the middle line, and above this row, hangs beside her neck.
+// Below her neck, hair farther out than this from the middle line, and above this row, hangs beside
+// her and not behind her back.
 const TAIL_X = 80;
 const TAIL_Y = 470;
 
@@ -753,6 +775,32 @@ export function vestTexture(scene: Phaser.Scene, key: string, layer: string): st
   return vest;
 }
 
+// The layer at about the size it is shown. Shrunk to a third by the graphics card alone, only some
+// of its pixels are looked at and thin arms and lines get jagged. Let go together with the layer.
+export function smallTexture(scene: Phaser.Scene, key: string, scale: number): string {
+  const size = scale <= 0.25 ? 0.25 : scale <= 0.5 ? 0.5 : 1;
+  const small = `${key}@${size}`;
+  if (size === 1 || scene.textures.exists(small)) return size === 1 ? key : small;
+  let from = scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+  const full = from.width;
+  // Half at a time, so every pixel counts.
+  for (let at = 0.5; at >= size; at /= 2) {
+    const last = at === size;
+    const w = Math.round(full * at);
+    const h = Math.round((from.height / from.width) * w);
+    const tex = last ? scene.textures.createCanvas(small, w, h) : undefined;
+    const canvas =
+      tex?.canvas ?? Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return key;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(from, 0, 0, w, h);
+    tex?.refresh();
+    from = canvas;
+  }
+  return small;
+}
+
 export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   const root = scene.add.container(0, 0);
   const joints = {} as Record<RigPart, Phaser.GameObjects.Container>;
@@ -790,7 +838,9 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   const strips: { img: Phaser.GameObjects.Image; x: number; t: number }[] = [];
   let skirtLength = 0;
   // A jacket's sleeves cover her own upper arms; under them only slivers would show.
-  const jacket = cut.some((c) => c.l.layer === 'outerwear');
+  const jacket = cut.some(
+    ({ l }) => l.layer === 'outerwear' || rigLayerRule(l.layer, l.key).coversArm,
+  );
   const gripCrops: Array<{ img: Phaser.GameObjects.Image; w: number; cropH: number }> = [];
   // The chest in strips, a left and a right half each, so either shoulder can go in; the rest whole.
   const chest: { img: Phaser.GameObjects.Image; x: number; side: number; k: number }[] = [];
@@ -877,16 +927,25 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       const front = l.front || rigLayerRule(l.layer, l.key).onHead;
       if (l.layer === 'hair_back')
         for (const { side, c: tail } of tails) {
-          const left = Math.max(0, side < 0 ? 0 : (512 + TAIL_X - piece.x) * res);
-          const right = side < 0 ? (512 - TAIL_X - piece.x) * res : img.width;
-          if (right <= left) continue;
-          const copy = scene.add
-            .image(img.x, img.y, piece.key)
-            .setOrigin(0)
-            .setScale(1 / res)
-            .setCrop(left, 0, right - left, (TAIL_Y - piece.y) * res);
-          if (l.tint !== undefined) wornTint(copy, l.tint);
-          tail.add(copy);
+          // Above her shoulders all of it: her head and neck are drawn over it.
+          const neck = (NECK_CUT_Y - piece.y) * res;
+          for (const [from, to, out] of [
+            [0, neck, 0],
+            [neck, (TAIL_Y - piece.y) * res, TAIL_X],
+          ]) {
+            const top = Math.max(0, from);
+            const bottom = Math.min(img.height, to);
+            const left = Math.max(0, side < 0 ? 0 : (512 + out - piece.x) * res);
+            const right = Math.min(img.width, side < 0 ? (512 - out - piece.x) * res : img.width);
+            if (right <= left || bottom <= top) continue;
+            const copy = scene.add
+              .image(img.x, img.y, piece.key)
+              .setOrigin(0)
+              .setScale(1 / res)
+              .setCrop(left, top, right - left, bottom - top);
+            if (l.tint !== undefined) wornTint(copy, l.tint);
+            tail.add(copy);
+          }
         }
       (l.layer === 'hair_back' ? headBack : front ? headFront : c).add(img);
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
@@ -1047,14 +1106,17 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     if (gripping) updateGrip();
   };
 
-  const showTails = (left: boolean, right: boolean) =>
-    tails.forEach(({ side, c }) => c.setVisible(side < 0 ? left : right));
+  const setLift = (left: number, right: number) => {
+    tails.forEach(({ side, c }) => c.setVisible((side < 0 ? left : right) > 50));
+    joints.sideL.setVisible(left < 25);
+    joints.sideR.setVisible(right < 25);
+  };
 
   return {
     root,
     joints,
     tails: tails.map((t) => t.c),
-    showTails,
+    setLift,
     headBack,
     headFront,
     setGripHands,

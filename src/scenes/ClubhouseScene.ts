@@ -220,7 +220,7 @@ export class ClubhouseScene extends RoomScene {
           this,
           GAME_WIDTH / 2,
           460,
-          'Inga pokaler än.\n\nVinn en plats på pallen\npå Tävlingsdag!',
+          'De här pokalerna vann\nlaget för länge sedan.\n\nVinn er första egna\npå Tävlingsdag!',
           36,
         ),
       );

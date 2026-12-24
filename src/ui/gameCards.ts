@@ -68,10 +68,11 @@ export function resultCard(scene: Phaser.Scene, r: Result): void {
     star.setAngle(i * 10);
     const full = star.scale;
     panel.add(star);
+    // Gone until its turn comes, or it would blink.
     if (on)
       scene.tweens.add({
-        targets: star,
-        scale: { from: 0, to: full },
+        targets: star.setScale(0),
+        scale: full,
         duration: 350,
         delay: 200 + (i + 1) * 180,
         ease: 'Back.out',

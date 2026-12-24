@@ -177,7 +177,10 @@ export abstract class RoomScene extends BaseScene {
     this.outline = this.add.graphics().setDepth(STANDING * 3);
     this.afterBuild();
     if (this.furnitureRoom) this.addStoreButton();
-    this.showFinger();
+    // Just bought: it lies in the box, so the box opens with it first.
+    const fresh = SaveService.get().furniture.some((f) => f.stored && f.def === data?.show);
+    if (fresh) this.time.delayedCall(450, () => this.openStore(data?.show));
+    else this.showFinger();
     // Arrows at the edges: tap to slide most of a screen that way (dragging the floor works too).
     this.arrows = ([-1, 1] as const).map((dir) => {
       const t = arrowButton(this, dir < 0 ? 65 : GAME_WIDTH - 65, 520, dir, () => this.slide(dir));
@@ -839,11 +842,14 @@ export abstract class RoomScene extends BaseScene {
     pin(this.storeButton).setDepth(STANDING * 4);
   }
 
-  private openStore(): void {
+  private openStore(first?: string): void {
     this.select(undefined);
     const defs = new Map(this.roomDefs().map((d) => [d.id, d]));
     const stored = SaveService.get().furniture.filter((f) => f.stored && defs.has(f.def));
-    const groups = [...new Set(stored.map((f) => f.def))].map((def) => ({
+    const order = [...new Set(stored.map((f) => f.def))].sort(
+      (a, b) => Number(b === first) - Number(a === first),
+    );
+    const groups = order.map((def) => ({
       def: defs.get(def)!,
       uids: stored.filter((f) => f.def === def).map((f) => f.uid),
     }));

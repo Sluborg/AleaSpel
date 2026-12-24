@@ -91,15 +91,7 @@ export class FloorScene extends PatternGameScene {
   // The pose plays at the apex if the pattern was already drawn.
   private performPose(): void {
     if (!this.move || !this.patternDone || this.gotStars === 0) return;
-    const t = (props: object) =>
-      this.tweens.add({ targets: this.view, duration: 300, yoyo: true, ...props });
     switch (this.move.pose) {
-      // Real body poses from the cut-out rig.
-      case 'tuck':
-      case 'pike':
-      case 'straddle':
-        this.rigPose();
-        break;
       case 'flip':
         this.tweens.add({
           targets: this.view,
@@ -108,8 +100,9 @@ export class FloorScene extends PatternGameScene {
           onComplete: () => this.view.setAngle(0),
         });
         break;
+      // Real body poses from the cut-out rig.
       default:
-        t({ angle: 8 });
+        this.rigPose();
     }
   }
 }

@@ -49,7 +49,9 @@ export class TeamCompetitionScene extends BaseScene {
     this.addBackButton('Gym');
 
     let day = this.registry.get(REGISTRY_KEY) as TeamDay | undefined;
-    if (data.fresh || !day) day = { results: [], finished: false };
+    // A day she left halfway goes on where it was; a finished one starts over.
+    if (data.fresh || !day || (day.finished && !data.result))
+      day = { results: [], finished: false };
     if (data.result && !day.finished) {
       day.results = day.results.filter((r) => r.gymnastId !== data.result!.gymnastId);
       day.results.push(data.result);

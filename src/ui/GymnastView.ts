@@ -12,6 +12,7 @@ import type { Gymnast } from '../services/SaveService';
 import {
   buildRig,
   cleanBodyTexture,
+  smallTexture,
   vestTexture,
   cutLayer,
   type Rig,
@@ -300,7 +301,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     rig.headBack.setAngle(st.head ?? 0);
     rig.headFront.setAngle(st.head ?? 0);
     for (const c of rig.tails) c.setAngle(st.head ?? 0);
-    rig.showTails(Math.abs(st.upperArmL ?? 0) > 50, Math.abs(st.upperArmR ?? 0) > 50);
+    rig.setLift(Math.abs(st.upperArmL ?? 0), Math.abs(st.upperArmR ?? 0));
   }
 
   // Builds the jointed rig in the background, one layer per frame, then swaps it in for the
@@ -366,7 +367,10 @@ export class GymnastView extends Phaser.GameObjects.Container {
           : jacket && (layer === 'tops' || layer === 'onepiece')
             ? vestTexture(this.scene, d.key, layer)
             : d.key;
-      const img = this.scene.add.image(0, offY, key).setScale(scale);
+      const small = smallTexture(this.scene, key, scale);
+      const img = this.scene.add
+        .image(0, offY, small)
+        .setScale((scale * MASTER_H) / this.scene.textures.getFrame(small).height);
       const alpha = d.amount === undefined ? undefined : Math.max(0, Math.min(1, d.amount));
       if (tint !== undefined) wornTint(img, tint);
       if (alpha !== undefined) img.setAlpha(alpha);

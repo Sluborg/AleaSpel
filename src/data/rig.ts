@@ -24,6 +24,8 @@ export type RigPart =
   | 'lowerArmL'
   | 'upperArmR'
   | 'lowerArmR'
+  | 'sideL'
+  | 'sideR'
   | 'head';
 
 export interface RigPartDef {
@@ -140,6 +142,25 @@ export const RIG_PARTS: RigPartDef[] = [
     xMin: 600,
     round: 26,
   },
+  // The wedge of cloth or skin in each armpit: whole when her arm hangs, and gone when it is lifted.
+  // On the arm it stuck out as a spike, on the body as a flap. It is cut out of the upper arm
+  // (`armpit`), never by its bone.
+  {
+    id: 'sideL',
+    parent: 'torso',
+    joint: [512, 600],
+    bone: [512, 600, 512, 601],
+    radius: 0,
+    cap: 0,
+  },
+  {
+    id: 'sideR',
+    parent: 'torso',
+    joint: [512, 600],
+    bone: [512, 600, 512, 601],
+    radius: 0,
+    cap: 0,
+  },
   {
     id: 'head',
     parent: 'torso',
@@ -173,6 +194,8 @@ export const HEAD_LAYERS = new Set([
 
 // Data-driven cut rules per item id or wardrobe layer. Adding a new dress_* or skirt_* item
 // needs no code change; leotards, trousers and base body keep the default split.
+type Crease = readonly (readonly [number, number])[];
+
 export interface RigLayerRule {
   id: string;
   skip: readonly RigPart[];
@@ -188,9 +211,10 @@ export interface RigLayerRule {
   // For a wide jacket: where its armhole seam runs, as the distance from the middle line at y = 460
   // and at y = 540, so its side and a print by the seam stay on the body when she lifts her arm.
   armhole?: readonly [number, number];
-  // Where the line in the armpit ends (distance from the middle, height) on wide cloth: it lies
-  // farther out than her own.
-  armpit?: readonly [number, number];
+  // Wide cloth has its crease in the armpit farther out than her own (CREASE).
+  armpit?: Crease;
+  // The sleeve covers her upper arm, which is not drawn: only slivers of it would show.
+  coversArm?: boolean;
   // How much of the shoulder (radius, master px) the sleeve carries along behind the body, so there is
   // a round shoulder when the arm lifts.
   shoulder?: number;
@@ -215,6 +239,7 @@ export function jointRound(rule: RigLayerRule, part: RigPart): number | undefine
   return undefined;
 }
 
+export const SIDES = new Set<RigPart>(['sideL', 'sideR']);
 const ARMS: RigPart[] = ['upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
 const LEGS: RigPart[] = ['thighL', 'shinL', 'thighR', 'shinR'];
 
@@ -250,7 +275,62 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     match: /^jacket_frost/,
     rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114], shoulder: 54 },
   },
-  { match: /^top_jul/, rule: { ...RULE_TOP, id: 'topKnit', armpit: [96, 536] } },
+  {
+    match: /^top_jul/,
+    rule: {
+      ...RULE_TOP,
+      id: 'topKnit',
+      coversArm: true,
+      armpit: [
+        [470, 107],
+        [490, 101],
+        [510, 99],
+        [540, 95],
+        [565, 93],
+      ],
+    },
+  },
+  {
+    match: /^top_sailor/,
+    rule: {
+      ...RULE_TOP,
+      id: 'topSailor',
+      armpit: [
+        [470, 108],
+        [500, 106],
+        [520, 104],
+        [540, 101],
+        [565, 97],
+      ],
+    },
+  },
+  {
+    match: /^jacket_cloud/,
+    rule: {
+      ...RULE_TOP,
+      id: 'topCloud',
+      armpit: [
+        [470, 112],
+        [490, 109],
+        [510, 104],
+        [540, 101],
+        [565, 96],
+      ],
+    },
+  },
+  {
+    match: /^jacket_varsity/,
+    rule: {
+      ...RULE_TOP,
+      id: 'topVarsity',
+      armpit: [
+        [470, 107],
+        [490, 102],
+        [510, 99],
+        [565, 99],
+      ],
+    },
+  },
   { match: /^scarf_/, rule: RULE_SCARF },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },
@@ -283,14 +363,22 @@ const SLEEVE_RADIUS = 54;
 const SLEEVE_LINE_Y = 540;
 const pastSleeveLine = (mx: number, my: number) => Math.abs(mx - 512) >= 109 + (my - 620) * 0.3;
 
-// The line in her armpit where the arm meets the body, as the distance from the middle line. What is
-// nearer than that is her side: lifted with the arm it would stick out as a spike.
-const armpit = (my: number, [x, y]: readonly [number, number]) =>
-  my < 446 ? 0 : 88 + Math.min(1, Math.max(0, (my - 480) / (y - 480))) * (x - 88);
-const ARMPIT = [91.5, 515] as const;
-const UPPER_ARMS = new Set(
-  (['upperArmL', 'upperArmR'] as const).map((id) => RIG_PARTS.findIndex((p) => p.id === id)),
-);
+// The crease in her armpit where the arm meets the body, as [height, distance from the middle line].
+// Between the body's straight side and this line lies a small wedge (parts sideL and sideR).
+const CREASE: Crease = [
+  [470, 99],
+  [490, 95],
+  [510, 92],
+  [530, 88],
+];
+const inWedge = (line: Crease, mx: number, my: number) => {
+  // From the shoulder it curves out to the crease.
+  const n = line.findIndex(([y]) => y > my);
+  if (n < 0 || my < 446) return false;
+  const [y0, d0] = line[n - 1] ?? [446, 88];
+  const [y1, d1] = line[n];
+  return Math.abs(mx - 512) < d0 + ((my - y0) / (y1 - y0)) * (d1 - d0);
+};
 
 // Between the thighs, where they meet: stays with the body, so no corner swings out in a straddle.
 export const inCrotch = (mx: number, my: number) => Math.abs(mx - 512) < 17 && my < 796;
@@ -325,6 +413,8 @@ export function rigLabelMap(
   const skirt = RIG_PARTS.findIndex((p) => p.id === 'skirt');
   const lowerArmL = RIG_PARTS.findIndex((p) => p.id === 'lowerArmL');
   const lowerArmR = RIG_PARTS.findIndex((p) => p.id === 'lowerArmR');
+  const sideL = RIG_PARTS.findIndex((p) => p.id === 'sideL');
+  const sideR = RIG_PARTS.findIndex((p) => p.id === 'sideR');
   const arms = new Set(ARMS.map((id) => RIG_PARTS.findIndex((p) => p.id === id)));
   const skip = rule.skip;
   const bones = RIG_PARTS.map((p, i) => {
@@ -352,7 +442,13 @@ export function rigLabelMap(
       xMax: p.xMax ?? Infinity,
       xMin: p.xMin ?? -Infinity,
     };
-  }).filter((b) => b.i !== head && b.i !== skirt && !skip.includes(RIG_PARTS[b.i].id));
+  }).filter(
+    (b) =>
+      b.i !== head &&
+      b.i !== skirt &&
+      !SIDES.has(RIG_PARTS[b.i].id) &&
+      !skip.includes(RIG_PARTS[b.i].id),
+  );
 
   // Past its elbow or knee a limb keeps only its round end; the corners beside it belong to the
   // next part, else they stick out as spikes when the joint bends.
@@ -399,7 +495,6 @@ export function rigLabelMap(
       const t0 = ((mx - b.ax) * b.dx + (my - b.ay) * b.dy) / b.len2;
       if (b.fromJoint && t0 < 0) continue;
       if (mx > b.xMax || mx < b.xMin) continue;
-      if (UPPER_ARMS.has(b.i) && Math.abs(mx - 512) < armpit(my, rule.armpit ?? ARMPIT)) continue;
       if (b.round && Math.hypot(mx - b.jx, my - b.jy) < b.round) continue;
       if (RIG_PARTS[b.i].capFill && inCrotch(mx, my)) continue;
       const c = next[n];
@@ -429,6 +524,8 @@ export function rigLabelMap(
         best = b.i;
       }
     }
+    if (!rule.armhole && arms.has(best) && inWedge(rule.armpit ?? CREASE, mx, my))
+      return mx < 512 ? sideL : sideR;
     return best;
   };
   const B = 4;
