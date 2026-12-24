@@ -235,7 +235,7 @@ export class BarsScene extends PatternGameScene {
           void this.view.setGripMode(false);
           this.pivot.remove(this.view);
           this.add.existing(this.view);
-          this.view.setPosition(BAR_X + 60, BAR_Y + this.hangY).setAngle(0);
+          this.view.setPosition(BAR_X, BAR_Y + this.hangY).setAngle(0);
           this.tweens.add({
             targets: this.view,
             // On the mat, in front of the bars.

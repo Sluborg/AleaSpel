@@ -864,7 +864,7 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private addStoreButton(): void {
-    this.storeButton = createButton(this, GAME_WIDTH - 112, 79, 'Lådan', () => this.openStore(), {
+    this.storeButton = createButton(this, GAME_WIDTH - 112, 79, 'Låda', () => this.openStore(), {
       width: 200,
       tone: 'light',
       icon: 'icon_storage',
@@ -888,14 +888,14 @@ export abstract class RoomScene extends BaseScene {
     const rows = Math.ceil(groups.length / 2);
     // Just as tall as what is in the box, up to the whole screen.
     const listH = Math.min(900, rows * (tileH + 24) + 10);
-    const panel = openPanel(this, 'Lådan', { bottom: groups.length ? 310 + listH : 900 });
+    const panel = openPanel(this, 'Låda', { bottom: groups.length ? 310 + listH : 900 });
     if (!groups.length) {
       panel.add(
         panelText(
           this,
           GAME_WIDTH / 2,
           560,
-          'Lådan är tom.\n\nDra en sak hit upp till Lådan\nnär du vill lägga undan den.\n\nNya saker finns i Butiken!',
+          'Lådan är tom.\n\nDra en sak hit upp till lådan\nnär du vill lägga undan den.\n\nNya saker finns i butiken!',
           34,
         ),
       );

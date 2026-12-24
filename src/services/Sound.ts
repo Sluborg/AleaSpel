@@ -228,11 +228,19 @@ class SoundService {
     void this.follow();
   }
 
-  play(id: SoundId): void {
+  // `pitch` 2 is an octave up.
+  play(id: SoundId, pitch = 1): void {
     const { ctx, effects, puff } = this;
     if (!this.on || !ctx || !effects || !puff || ctx.state !== 'running') return;
     this.lastEffect = ctx.currentTime;
-    for (const t of SOUNDS[id]) tone(ctx, effects, puff, t, ctx.currentTime + 0.005);
+    for (const t of SOUNDS[id] as Tone[])
+      tone(
+        ctx,
+        effects,
+        puff,
+        { ...t, hz: t.hz && t.hz * pitch, to: t.to && t.to * pitch },
+        ctx.currentTime + 0.005,
+      );
   }
 
   // The plain button sound, unless what was tapped already made a sound of its own.

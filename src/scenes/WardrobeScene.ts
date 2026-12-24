@@ -467,16 +467,34 @@ export class WardrobeScene extends BaseScene {
     this.future = [];
     this.changed();
   }
+  private waiting?: Phaser.Time.TimerEvent;
+  private waitSign?: Phaser.GameObjects.Container;
   private changed() {
     this.comparing = false;
     this.view.refresh(this.gymnast, this.occasion);
     this.renderPanel();
     // The small heads down the side show what she wears now, as soon as it is here.
     const now = gymnastArt(this.gymnast, this.occasion);
-    if (now.some((id) => !this.textures.exists(id))) ensureArt(this, now, () => this.renderPanel());
+    if (now.some((id) => !this.textures.exists(id))) {
+      this.wait(true);
+      ensureArt(this, now, () => {
+        this.wait(false);
+        this.renderPanel();
+      });
+    } else this.wait(false);
     // Some of what she tried stays in memory for a quick way back, the rest is let go.
     const worn = [this.gymnast, this.startLook].flatMap((g) => gymnastArt(g, this.occasion));
     letGoOfLayers(this, worn, 8);
+  }
+  // A sign by her while something she put on is still on its way (a slow network).
+  private wait(on: boolean) {
+    this.waiting?.remove();
+    this.waitSign?.destroy();
+    this.waiting = this.waitSign = undefined;
+    if (!on) return;
+    this.waiting = this.time.delayedCall(400, () => {
+      this.waitSign = this.addPill('Laddar…', FIGURE_X, 640, 260, 32);
+    });
   }
   // A thing as a picture around (0, 0). Parts of the face and hair are drawn on her own head.
   private itemPicture(item: AssetEntry, h: number, w = h): Phaser.GameObjects.GameObject[] {

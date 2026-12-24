@@ -21,7 +21,7 @@ Inputs: `research/interview-alea-2026-09-30.md`, `research/avatar-world.md`,
 | Order | Scene (code)    | Swedish name | Purpose                                                |
 | ----- | --------------- | ------------ | ------------------------------------------------------ |
 | 10    | MainMenu        | Start        | Entry, version, (later) a street/map view              |
-| 20    | AvatarEditor    | Mitt lag     | Team roster plus the gymnast editor                    |
+| 20    | AvatarEditor    | Laget        | Team roster plus the gymnast editor                    |
 | 30    | Home, Clubhouse | Huset        | Two rooms with tabs: Mitt rum and Lagrummet            |
 | 40    | Gym             | Gymmet       | All gymnastics: tap an apparatus, Träna or Tävla       |
 | 60    | Pets            | Djuren       | Pet roster plus the pet editor, pet care and pet games |
@@ -30,9 +30,9 @@ Inputs: `research/interview-alea-2026-09-30.md`, `research/avatar-world.md`,
 Shared UI: a **bench bar** at the bottom of Home and Gym holding all gymnasts and pets. Drag one
 out to place it in the scene, drag it back to put it away (Toca Boca's character bar pattern).
 
-## 3. Gymnastics team (Mitt lag)
+## 3. Gymnastics team (Laget)
 
-- A list of gymnasts (built: up to 8, "+ Ny gymnast" in Mitt lag, browse with arrows; the shown
+- A list of gymnasts (built: up to 8, "+ Ny gymnast" in Laget, browse with arrows; the shown
   gymnast is the active one, `SaveData.activeGymnastId` v7, used in Gymmet).
 - Each gymnast: name, look, personal bests per move, unlocked moves.
 - **Gymnast editor** with icon tabs: Kropp, Ansikte, Hår, Dräkt (leotard), Tillbehör, Skor.
@@ -45,7 +45,7 @@ out to place it in the scene, drag it back to put it away (Toca Boca's character
   (`src/data/occasions.ts`). Face and hair are shared; clothes, shoes, make-up and accessories
   are one look per occasion (`Gymnast.looks`, save v11, the old outfit became Vardag). Chips in
   Garderob pick which look is dressed; a new look starts as a copy of Vardag. Scenes choose the
-  look: Lagrummet, Mitt lag and Mitt rum = Vardag, everything in the gym = Träning, Fest is for
+  look: Lagrummet, Laget and Mitt rum = Vardag, everything in the gym = Träning, Fest is for
   events. Tävling and Chill are put aside (Stefan 2026-12-23, too many to choose from); what was
   saved in them stays in the save.
 - **Garderob** (Stefan 2026-12-23): the kinds of clothes down the left side, the things to the right,
@@ -60,7 +60,7 @@ Decided with Alea (2026-09-30):
   team's pets live there. Built: `scenes/ClubhouseScene.ts` on the shared `RoomScene` base
   (drag-and-drop, tap, depth, saved positions, also used by Mitt rum and Gymmet): club
   furniture rows (`room: 'clubhouse'` in `data/furniture.ts`, two of them for sale), the pets
-  sit in the room (drag them, tap to care), and the active gymnast stands there (tap for Mitt lag).
+  sit in the room (drag them, tap to care), and the active gymnast stands there (tap for Laget).
   Positions in `SaveData.clubhouse` (v9).
   **Lagfest** (built): a 🎉 Fest button, unlocked by the team's first cup from Tävlingsdag, turns
   the room into a party (lights down, disco spots, confetti); the gymnast switches to her Fest look
@@ -238,10 +238,15 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
 
 ## 9. Retention without pressure
 
-- **Daglig present** (built, save v15; was Fredagspaket): every day (local calendar) a gift waits;
-  the 🎁 button in the main menu wiggles with a count. Tap the box three times, it opens with confetti and gives
-  one random thing from Butiken (clothes and apparatus only if not owned) plus 5 medals. The first
-  gift waits from the start. Up to 3 unopened gifts stack (`gifts.claimed` = last opened day).
+- **Daglig present** (built, save v15; was Fredagspaket; D-118): two a day, at 8 and 16 (the phone's
+  clock). Unopened ones wait, up to about twenty; the first waits from the start, and an event can add
+  a pile (`gifts` in `events.ts`: ten at Christmas). The 🎁 button in the main menu shows how many.
+  Every present looks the same at first. After three taps it opens, or turns into silver (25 %, two
+  things, three more taps) and then perhaps gold (10 %, three things, five more). Each tap is bigger,
+  brighter and higher in pitch. Things come from Butiken (clothes and apparatus only if not owned);
+  during an event the first is one of the event's that the team lacks. 5 medals in the day's first
+  present, 2 in the others. Which kind it is comes from the present itself, so leaving the scene
+  changes nothing. `gifts.claimed` = last day fully opened; the rest is counted in `GiftCount.ts`.
   Half of the gifts are **gift-only surprises** while any are left: colour variants of furniture
   (`giftOnly` + `hue` rows in `furniture.ts`, e.g. Mintsäng, Blå soffa, Rosa träd) that Butiken
   never sells.

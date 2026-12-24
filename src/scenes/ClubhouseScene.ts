@@ -11,8 +11,9 @@ import { PetView } from '../ui/PetView';
 import { petSpecies } from '../data/pets';
 import type { FurnitureDef } from '../data/furniture';
 import { trophyView } from '../ui/trophy';
-import { openPanel, panelText } from '../ui/Panel';
+import { openPanel, PANEL_DEPTH, panelText } from '../ui/Panel';
 import { pin } from '../ui/pin';
+import { ScrollList } from '../ui/ScrollList';
 import { roomTabs, ROW_2 } from '../ui/roomTabs';
 import { toast } from '../ui/toast';
 import { SOUNDS, type SoundId } from '../data/sounds';
@@ -76,7 +77,7 @@ export class ClubhouseScene extends RoomScene {
       () =>
         unlocked
           ? this.toggleParty()
-          : toast(this, 'Vinn en pokal på Tävlingsdag i Gymmet, så får laget ha fest! 🏆'),
+          : toast(this, 'Vinn en pokal på Tävlingsdag i gymmet, så får laget ha fest! 🏆'),
       { width: 200, tone: unlocked ? 'main' : 'light', icon: 'icon_party' },
     );
     this.festButton = fest;
@@ -221,7 +222,7 @@ export class ClubhouseScene extends RoomScene {
     const trophies = [...SaveService.get().team.trophies]
       .reverse()
       .sort((a, b) => a.place - b.place);
-    const panel = openPanel(this, 'Prisskåpet', {
+    const panel = openPanel(this, 'Prisskåp', {
       bottom:
         trophies.length > 16 ? 1210 : 700 + Math.max(0, Math.ceil(trophies.length / 4) - 2) * 190,
     });
@@ -238,17 +239,27 @@ export class ClubhouseScene extends RoomScene {
     }
     const perRow = 4;
     const cell = (GAME_WIDTH - 120) / perRow;
-    trophies.slice(0, 16).forEach((t, i) => {
+    // More than four rows scroll, like Lådan.
+    const list =
+      trophies.length > 16
+        ? new ScrollList(this, 290, 1180, GAME_WIDTH - 42)
+            .setScrollFactor(0)
+            .setDepth(PANEL_DEPTH + 1)
+        : undefined;
+    if (list) panel.onDestroy(() => list.destroy());
+    const top = list ? 90 : 380;
+    trophies.forEach((t, i) => {
       const x = 60 + cell * ((i % perRow) + 0.5);
-      const y = 380 + Math.floor(i / perRow) * 190;
+      const y = top + Math.floor(i / perRow) * 190;
       const [, month, day] = t.date.split('-').map(Number);
-      panel.add(
+      const cup = [
         trophyView(this, x, y, 135, t.place),
         panelText(this, x, y + 88, `${day}/${month}`, 26),
-      );
+      ];
+      if (list) list.content.add(cup.map((o) => pin(o)));
+      else panel.add(...cup);
     });
-    if (trophies.length > 16)
-      panel.add(panelText(this, GAME_WIDTH / 2, 1150, `+ ${trophies.length - 16} till`, 30));
+    list?.setContentHeight(Math.ceil(trophies.length / perRow) * 190 + 20);
   }
 
   protected placeables(): Placeable[] {

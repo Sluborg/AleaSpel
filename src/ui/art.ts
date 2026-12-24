@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { BLEED, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { colourOf } from '../data/colours';
+import { BALD_BASE_ID } from '../data/hair';
+import PICTURE_BOXES from '../data/pictureBoxes.json';
+import { BASE_BODY_ID } from '../data/wardrobe';
 import type { Tone } from '../data/gymEquipment';
 import { thumbId } from '../services/AssetStream';
 import { wornTint } from './wornTint';
@@ -338,7 +341,8 @@ export function artCropped(
   return img.setPosition(x + (img.width / 2 - cx) * s, y + (img.height / 2 - cy) * s);
 }
 
-// A piece of clothing as a picture (shop tile, gift, Garderob), from its small picture.
+// A piece of clothing as a picture (shop tile, gift, Garderob), from its small picture. An open shoe
+// is shown with her foot in it and the sun hat with its inside, or they look like bags and rings.
 export function clothesPicture(
   scene: Phaser.Scene,
   id: string,
@@ -347,9 +351,19 @@ export function clothesPicture(
   x = 0,
   y = 0,
   colour = colourOf(id),
-): Phaser.GameObjects.Image {
+): Phaser.GameObjects.Image | Phaser.GameObjects.Container {
   const img = scene.add.image(x, y, thumbId(id));
   img.setScale(Math.min(w / img.width, h / img.height));
   if (colour !== undefined) wornTint(img, colour);
-  return img;
+  const box = (PICTURE_BOXES as Record<string, number[]>)[id];
+  const body = [BASE_BODY_ID, BALD_BASE_ID].find((k) => scene.textures.exists(k));
+  const hat = id.startsWith('hat_');
+  if (!box || !body || (hat && scene.game.renderer.type !== Phaser.WEBGL)) return img;
+  const [bx, by, bw, bh] = box;
+  const s = img.displayWidth / bw;
+  const inside = scene.add.image(0, 0, body).setScale(s).setCrop(bx, by, bw, bh);
+  inside.setPosition((inside.width / 2 - bx - bw / 2) * s, (inside.height / 2 - by - bh / 2) * s);
+  if (hat)
+    inside.setTintFill(Phaser.Display.Color.ValueToColor(colour ?? 0xffffff).darken(35).color);
+  return scene.add.container(x, y, [inside, img.setPosition(0, 0)]);
 }

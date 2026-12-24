@@ -58,7 +58,7 @@ export class ShopScene extends BaseScene {
 
   create(): void {
     if (!backdrop(this, 'bg_shop')) this.cameras.main.setBackgroundColor(COLORS.wall);
-    this.addTitle('Butiken', 330, 340);
+    this.addTitle('Butik', 330, 340);
     this.addBackButton();
     this.build();
   }
@@ -242,7 +242,7 @@ export class ShopScene extends BaseScene {
       tile,
       clothesPicture(this, key, 160, 150, 555, y),
     ];
-    if (entry?.tintable) close.push(panelText(this, 555, y + 145, 'Fler färger\ni Garderoben', 24));
+    if (entry?.tintable) close.push(panelText(this, 555, y + 145, 'Fler färger\ni garderoben', 24));
     return [view, ...close];
   }
 

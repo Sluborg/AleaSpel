@@ -6,7 +6,7 @@ const W = 480;
 const HORIZON = 0.22; // the hills in the meadow painting, as a share of its height
 
 // The main menu's meadow in the evening: the backdrop of every scene that has no painting of its
-// own (Tävlingar, Butiken, Mitt lag, ...). Baked once from the meadow already in memory, so it
+// own (Tävlingar, Butiken, Laget, ...). Baked once from the meadow already in memory, so it
 // costs no download, and dark enough for the white text and cards on top of it.
 function bake(scene: Phaser.Scene): boolean {
   if (scene.textures.exists(KEY)) return true;

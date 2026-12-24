@@ -56,9 +56,10 @@ export function confettiBit(
   scene: Phaser.Scene,
   depth: number,
   from?: { x: number; y: number },
+  colours = CONFETTI,
 ): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics().setDepth(depth);
-  g.fillStyle(Phaser.Utils.Array.GetRandom(CONFETTI));
+  g.fillStyle(Phaser.Utils.Array.GetRandom(colours));
   if (Math.random() < 0.3) g.fillCircle(0, 0, 9);
   else g.fillRoundedRect(-8, -13, 16, 26, 6);
   g.setAngle(Phaser.Math.Between(0, 180));
@@ -93,9 +94,54 @@ export function confetti(
   depth: number,
   count = 30,
   from?: { x: number; y: number },
+  colours = CONFETTI,
 ): void {
   for (let i = 0; i < count; i++)
-    scene.time.delayedCall(from ? 0 : i * 50, () => confettiBit(scene, depth, from));
+    scene.time.delayedCall(from ? 0 : i * 50, () => confettiBit(scene, depth, from, colours));
+}
+
+// Beams of light that turn slowly behind something good.
+export function lightBeams(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  r: number,
+  colour: number,
+): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics({ x, y });
+  const n = 12;
+  for (const [reach, alpha] of [
+    [1, 0.22],
+    [0.8, 0.22],
+    [0.6, 0.22],
+  ]) {
+    g.fillStyle(colour, alpha);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const [p, q] = [a - 0.12, a + 0.12].map((b) => [
+        Math.cos(b) * r * reach,
+        Math.sin(b) * r * reach,
+      ]);
+      g.fillTriangle(0, 0, p[0], p[1], q[0], q[1]);
+    }
+  }
+  scene.tweens.add({ targets: g, angle: 360, duration: 24000, repeat: -1 });
+  return g;
+}
+
+// A ring of light that grows and fades.
+export function ring(scene: Phaser.Scene, x: number, y: number, r: number, colour: number): void {
+  const g = scene.add.graphics({ x, y }).setDepth(9);
+  g.lineStyle(16, colour, 1).strokeCircle(0, 0, r);
+  g.setScale(0.3);
+  scene.tweens.add({
+    targets: g,
+    scale: 1.3,
+    alpha: 0,
+    duration: 550,
+    ease: 'Cubic.out',
+    onComplete: () => g.destroy(),
+  });
 }
 
 // What she got for a round ("⭐⭐ Bra!"): pops in on a light pill and floats away.

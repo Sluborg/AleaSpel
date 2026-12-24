@@ -50,6 +50,10 @@ if (mr.haloPixels > 0 || mr.components !== 1 || mr.borderPixels > 0) {
   err('base_body', `master alpha not clean ${JSON.stringify(mr)}`);
 }
 
+// The eye pictures carry the skin around the eye: eye shadow below them can not be seen.
+const orderOf = (id) => wardrobe.layers.find((l) => l.id === id).order;
+if (orderOf('eyeshadow') <= orderOf('eyes')) err('eyeshadow', 'must be drawn above the eyes');
+
 // The small pictures (scripts/art/thumbs.mjs) must be made from today's layers.
 const thumbs = JSON.parse(readFileSync('assets/source/thumbs.json', 'utf-8'));
 

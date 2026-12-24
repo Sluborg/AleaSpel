@@ -97,7 +97,7 @@ export interface SaveData {
   pets: Pet[];
   medals: number; // currency won in Tävlingar, spent in Butiken
   owned: string[]; // clothes ids bought in Butiken (furniture is counted in `furniture`)
-  activeGymnastId: string; // the gymnast shown in Mitt lag and used in Tävlingar
+  activeGymnastId: string; // the gymnast shown in Laget and used in Tävlingar
   gym: {
     equipment: Record<string, Position>; // placed apparatus in Mitt gym
   };
@@ -318,10 +318,15 @@ class SaveServiceImpl {
     return createDefault();
   }
 
+  // The phone did not take the last change (full or closed storage): it lasts until the page closes.
+  refused = false;
+
   private persist(): void {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      this.refused = false;
     } catch (err) {
+      this.refused = true;
       console.warn('SaveService: could not write save', err);
     }
   }

@@ -53,7 +53,7 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
 - **Scenes:** each one stands in front of a painting (`backdrop`), never on a dark or empty ground.
   Its name is on a light pill at the top (`addTitle`; the wardrobe shows whose look it is), her medals in the right corner
   (`addMedals`), and the buttons of a big scene lie on a `bottomSheet`.
-- **Rooms:** nothing lies over the floor. Buttons stand at the top (Lådan, under it Fest); the card
+- **Rooms:** nothing lies over the floor. Buttons stand at the top (Låda, under it Fest); the card
   for a picked thing lies at the bottom, or at the top when the thing stands there.
 - **Tiles:** `tileShape` (`ui/Panel.ts`), light, with the pink frame on the chosen one. Pictures of
   clothes lie on `PICTURE_BG`, so white things show too.
@@ -69,6 +69,8 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
   from inside another with `visit`, then back returns there; from the menu it returns to the menu.
   Leaving an editor keeps the work.
 - **Words:** Klar (finished here), Igen (once more), Kör! (start), Gå ut / Gå in / Gå dit (go
-  somewhere), Lägg undan and Lådan (the box), Köp. Never Stäng, Avbryt, Sluta or Förråd.
+  somewhere), Lägg undan and Låda (the box), Köp. Never Stäng, Avbryt, Sluta or Förråd.
+  Places have their base form on signs, titles and buttons: Hus, Gym, Djur, Lag, Butik, Mitt rum,
+  Lagrum, Garderob, Låda. A sentence says it as she would: "Ligger i lådan i mitt rum."
 - **Lists:** `ScrollList` rolls on after a flick, shows a slim bar when there is more, and limits
   taps to its visible part. Call `setContentHeight` after filling it.

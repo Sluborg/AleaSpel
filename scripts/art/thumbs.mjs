@@ -37,6 +37,8 @@ function visible(png) {
 const manifest = JSON.parse(readFileSync(`${ROOT}/manifest.json`, 'utf-8'));
 mkdirSync(`${ROOT}/thumbs`, { recursive: true });
 const made = {};
+// Where on her a shoe or the sun hat was cut out, to show the foot in it or its inside (ui/art.ts).
+const worn = {};
 for (const a of manifest.assets.filter((x) => x.file.startsWith('wardrobe/'))) {
   const src = `${ROOT}/${a.file}`;
   const r = a.category.startsWith('hair_')
@@ -44,6 +46,7 @@ for (const a of manifest.assets.filter((x) => x.file.startsWith('wardrobe/'))) {
     : FACE.has(a.category)
       ? faceRegion
       : visible(readPng(src));
+  if (a.category === 'shoes' || a.id === 'hat_sun') worn[a.id] = [r.x, r.y, r.w, r.h];
   const whole = r === hairRegion || r === faceRegion;
   const args = [src, '-crop', `${r.w}x${r.h}+${r.x}+${r.y}`, '+repage'];
   if (!whole) args.push('-resize', `${SIZE}x${SIZE}>`);
@@ -53,4 +56,5 @@ for (const a of manifest.assets.filter((x) => x.file.startsWith('wardrobe/'))) {
   made[a.id] = createHash('sha1').update(readFileSync(src)).digest('hex').slice(0, 12);
 }
 writeFileSync('assets/source/thumbs.json', JSON.stringify(made, null, 2) + '\n');
+writeFileSync('src/data/pictureBoxes.json', JSON.stringify(worn, null, 2) + '\n');
 console.log(`${Object.keys(made).length} small pictures`);

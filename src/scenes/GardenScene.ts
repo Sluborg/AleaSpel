@@ -31,7 +31,7 @@ const TILE = 120;
 // go inside (Mina hus). Closed for now (CLOSED_ROOMS in data/furniture.ts): nothing leads here. It
 // is still drawn full size, without the lens of the indoor rooms.
 export class GardenScene extends RoomScene {
-  protected readonly title = 'Trädgården';
+  protected readonly title = 'Trädgård';
   protected readonly floorRow = 800;
   protected readonly furnitureRoom = 'garden' as const;
   protected readonly lens = { scale: 1, top: 0, width: ROOM_WORLD_W };

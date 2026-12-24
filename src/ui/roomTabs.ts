@@ -9,7 +9,7 @@ import theme from './theme.json';
 // their title: the chosen tab says where she is.
 const ROOMS = [
   { scene: 'Home', label: 'Mitt rum', icon: 'icon_my_room', x: 226 },
-  { scene: 'Clubhouse', label: 'Lagrummet', icon: 'icon_team_room', x: 410 },
+  { scene: 'Clubhouse', label: 'Lagrum', icon: 'icon_team_room', x: 410 },
 ];
 const WIDTH = 176;
 export const ROW_2 = 204; // buttons under the first row: the floor stays free
