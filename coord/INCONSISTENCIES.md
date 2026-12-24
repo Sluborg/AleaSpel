@@ -137,7 +137,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1290 | Tävlingsdag, result | '4:a plats' (should be 4:e, 3:e) |  | medium | Lead | Live (Wilma). Fixed (T-475) |
 | I-1300 | Bom, Knäböj | No squat: she hangs above the beam |  | medium | Lead | Live (Wilma). Fixed (T-475) |
 | I-1310 | Barr, extra task, small phone | She is cut off by the bottom edge |  | medium | Lead | Live (Wilma). Fixed (T-475) |
-| I-1320 | Smink, Läppar on an open mouth | The colour fills the whole mouth, tongue too |  | medium | Astra | Open |
+| I-1320 | Smink, Läppar on an open mouth | The colour fills the whole mouth, tongue too |  | medium | Astra | Ordered (T-474) |
 | I-1330 | Lucia dress with skates | Skates lie on top of the hem (I-850 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1340 | Djur, Frisbee | The caught frisbee covers nose and mouth (I-560 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1350 | Extra task, all apparatus | Her old shadow stays on the mat; the small one has none |  | low | Lead | Live (Wilma). Old shadow fixed (T-475); small one open |
@@ -292,26 +292,27 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2840 | Studsmatta | Finding round 4: played on a lawn while the other apparatus are in the hall |  | low | Lead | Live (Zelda) |
 | I-2850 | Djuren, Balans | Finding round 4: the progress ring lies on the shelf, not by the pet |  | low | Lead | Live (Zelda) |
 | I-2860 | Djuren, Bubblor | Finding round 4: flat grey circles, the tile shows shiny pink and blue ones |  | low | Lead | Live (Zelda) |
-| I-2870 | Smink with glasses on | Finding round 4: the frame hides much of the eye shadow and paint |  | low | Lead | Fixed (T-486) |
+| I-2870 | Smink with glasses on | Finding round 4: the frame hides much of the eye shadow and paint |  | low | Lead | Live (Astrid) |
 | I-2880 | Result card at full score | Finding round 4: "Fler ⭐ ger fler 🏅!" also when there are no more to get |  | low | Lead | Live (Zelda) |
-| I-2890 | Gymmet, new player | Finding round 4: the finger only shows dragging, never that a tap starts a game |  | low | Lead | Fixed (T-486) |
-| I-2900 | Gymmet, Bom | Finding round 4: the tap area reaches about 50 px up on the wall |  | low | Lead | Fixed (T-486) |
+| I-2890 | Gymmet, new player | Finding round 4: the finger only shows dragging, never that a tap starts a game |  | low | Lead | Live (Astrid) |
+| I-2900 | Gymmet, Bom | Finding round 4: the tap area reaches about 50 px up on the wall |  | low | Lead | Live (Astrid) |
 | I-2910 | Gymmet, back from a game | Finding round 4: the room starts at the left again, the apparatus she used is out of sight |  | low | Lead | Live (Zelda) |
 | I-2920 | Butiken, Armband | Finding round 4: at tile size it still looks like a roll (see I-260) |  | low | Astra | Ordered (T-474) |
 | I-2930 | Djuren on a tall phone | Review T-485: a thin line where the painting starts, and a plain streaky band above it |  | low | Astra | Open |
 | I-2940 | Gymmet, Stjärnhopp and back | Review T-485: the room opened far to the left |  | low | Lead | Live (Zelda) |
 | I-2950 | Gripping mittens | Review T-485: a 1-2 px thumb tip beside the fist, seen only enlarged |  | low | Lead | Open |
-| I-2960 | Tävlingsdag | Finding round 5: routines already done are gone when the phone throws the app out or she reloads (rest of I-2040) | round5-teamday.jpg | high | Lead | Fixed (T-486) |
-| I-2970 | Smink, Rouge | Finding round 5: "Gnid på kinderna!", but a long rub gives one step only, she has to lift her finger |  | medium | Lead | Fixed (T-486) |
-| I-2980 | First start, slow network | Finding round 5: an empty dark screen for about 8 s before "Laddar" | round5-start.jpg | medium | Lead | Fixed (T-486) |
-| I-2990 | Lagrummet, six pets | Finding round 5: the pony covers a name, the cat stands in the table | round5-lagrummet.jpg | medium | Lead | Fixed (T-486) |
-| I-3000 | Lagrummet, Fest | Finding round 5: started far to the right, the dancers are out of sight |  | low | Lead | Fixed (T-486) |
-| I-3010 | Gymmet, new player | Finding round 5: the finger covers the name Studsmatta |  | low | Lead | Fixed (T-486) |
-| I-3020 | Butiken, bought mat | Finding round 5: "Står i Gymmet", but a mat lies |  | low | Lead | Fixed (T-486) |
-| I-3030 | Djuren, Kurragömma | Finding round 5: "Tomt!" stays over the pet she just found |  | low | Lead | Fixed (T-486) |
+| I-2960 | Tävlingsdag | Finding round 5: routines already done are gone when the phone throws the app out or she reloads (rest of I-2040) | round5-teamday.jpg | high | Lead | Live (Astrid) |
+| I-2970 | Smink, Rouge | Finding round 5: "Gnid på kinderna!", but a long rub gives one step only, she has to lift her finger |  | medium | Lead | Live (Astrid) |
+| I-2980 | First start, slow network | Finding round 5: an empty dark screen for about 8 s before "Laddar" | round5-start.jpg | medium | Lead | Live (Astrid) |
+| I-2990 | Lagrummet, six pets | Finding round 5: the pony covers a name, the cat stands in the table | round5-lagrummet.jpg | medium | Lead | Live (Astrid) |
+| I-3000 | Lagrummet, Fest | Finding round 5: started far to the right, the dancers are out of sight |  | low | Lead | Live (Astrid) |
+| I-3010 | Gymmet, new player | Finding round 5: the finger covers the name Studsmatta |  | low | Lead | Live (Astrid) |
+| I-3020 | Butiken, bought mat | Finding round 5: "Står i Gymmet", but a mat lies |  | low | Lead | Live (Astrid) |
+| I-3030 | Djuren, Kurragömma | Finding round 5: "Tomt!" stays over the pet she just found |  | low | Lead | Live (Astrid) |
 | I-3040 | Butiken, Pokalhylla | Finding round 5: the same picture as the free Prisskåpet |  | low | Astra | Ordered (T-474) |
-| I-3050 | Loading | Finding round 5: "Laddar... 63%" at the start, "Laddar… 67 %" between places |  | low | Lead | Fixed (T-486) |
-| I-3060 | Gymmet, Mitt rum, Lagrummet: the finger | Review T-486 (also live in Zelda): a tap on the piece the finger is moving leaves it up to 150 units to the side |  | medium | Lead | Fixed (T-486) |
-| I-3070 | Tävlingsdag | Review T-486: reload on the result card, before Klar, and that routine is lost |  | medium | Lead | Fixed (T-486) |
+| I-3050 | Loading | Finding round 5: "Laddar... 63%" at the start, "Laddar… 67 %" between places |  | low | Lead | Live (Astrid) |
+| I-3060 | Gymmet, Mitt rum, Lagrummet: the finger | Review T-486 (also live in Zelda): a tap on the piece the finger is moving leaves it up to 150 units to the side |  | medium | Lead | Live (Astrid) |
+| I-3070 | Tävlingsdag | Review T-486: reload on the result card, before Klar, and that routine is lost |  | medium | Lead | Live (Astrid) |
 | I-3080 | Lagrummet, new player | Review T-486: the gymnast stands behind the sofa, her feet are hidden |  | low | Lead | Open |
 | I-3090 | Lagrummet at 360x640 | Review T-486: a pony on the front row covers part of the pet basket behind it |  | low | Lead | Open |
+| I-3100 | Rooms, the finger | Review T-486: a real drag that starts mid-demo and ends where it began saves the mid-demo spot |  | low | Lead | Open |
