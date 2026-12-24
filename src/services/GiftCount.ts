@@ -25,13 +25,15 @@ function counts(): Counts {
 export const GiftCount = {
   get: (heap: string): number => counts().find(([h]) => h === heap)?.[1] ?? 0,
 
-  set(heap: string, opened: number): void {
+  // `keep` false: what was in the present did not get saved, so the count is not either.
+  set(heap: string, opened: number, keep = true): void {
     const isDay = ([h]: Counts[number]) => /^\d{4}-/.test(h);
     const all: Counts = [[heap, opened], ...counts().filter(([h]) => h !== heap)];
     memory = [...all.filter(isDay).slice(0, DAYS), ...all.filter((c) => !isDay(c))];
+    refused = !keep;
+    if (!keep) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(memory));
-      refused = false;
     } catch {
       refused = true;
     }

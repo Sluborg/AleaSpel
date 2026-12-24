@@ -119,13 +119,14 @@ function eventThings(manifest: AssetManifest | undefined, now: Date): ShopItem[]
 const any = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
 
 // One thing for a present: one of the event's own first, else something from Butiken or a surprise.
-function pick(manifest: AssetManifest | undefined, now: Date, eventFirst: boolean) {
+function pick(manifest: AssetManifest | undefined, now: Date, eventFirst: boolean, not: string[]) {
   const save = SaveService.get();
   const day = localDate(now);
+  // `not`: already in this present.
   const things = eventFirst ? eventThings(manifest, now) : [];
   if (things.length) return any(things);
   const choices = shopItems(manifest, day).filter(
-    (i) => i.kind === 'furniture' || !save.owned.includes(i.id),
+    (i) => !not.includes(i.id) && (i.kind === 'furniture' || !save.owned.includes(i.id)),
   );
   // Gift-only surprises the team does not have yet come first, half of the time.
   const surprises: ShopItem[] = FURNITURE.filter(
@@ -160,7 +161,12 @@ export function openGift(manifest: AssetManifest | undefined, now = new Date()):
   const day = daily(now);
   const items: ShopItem[] = [];
   for (let i = 0; i < THINGS[next.kind]; i++) {
-    const item = pick(manifest, now, i === 0);
+    const item = pick(
+      manifest,
+      now,
+      i === 0,
+      items.map((x) => x.id),
+    );
     if (!item) break;
     items.push(item);
     SaveService.update((d) => {
@@ -171,15 +177,16 @@ export function openGift(manifest: AssetManifest | undefined, now = new Date()):
   }
   const each = !extra && !day.opened ? GIFT_MEDALS : MORE_MEDALS;
   const medals = items.length ? each : each * 2;
-  // The very first one counts as the first of its day.
+  // The very first one is the first of its day, unless it is too early for that one.
   const start = day.first ? undefined : addDays(localDate(now), -1);
-  const last = !extra && day.opened + 1 >= HOURS.length;
+  const opened = start && now.getHours() < HOURS[0] ? 0 : day.opened + 1;
+  const last = !extra && opened >= HOURS.length;
   SaveService.update((d) => {
     d.medals += medals;
     if (!extra && start) d.gifts.claimed = start;
     else if (last) d.gifts.claimed = day.first;
   });
-  if (heap?.waiting) GiftCount.set(heap.id, heap.opened + 1);
-  else GiftCount.set(day.first || localDate(now), day.opened + 1);
+  if (heap?.waiting) GiftCount.set(heap.id, heap.opened + 1, !SaveService.refused);
+  else GiftCount.set(day.first || localDate(now), opened, !SaveService.refused);
   return { items, medals };
 }

@@ -29,7 +29,7 @@ import { createButton } from '../ui/Button';
 import { burst, confetti, CONFETTI, lightBeams, ring } from '../ui/effects';
 import { iconText } from '../ui/IconText';
 import { furnitureArtKey } from '../ui/furnitureView';
-import { onTap } from '../ui/tap';
+import { isTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
 
 const BOX_Y = 640;
@@ -66,7 +66,7 @@ const WAY: Record<GiftKind, GiftKind[]> = {
   gold: ['plain', 'silver', 'gold'],
 };
 // The sound climbs this scale, tap by tap.
-const CLIMB = [0, 2, 4, 5, 7, 9, 10, 12, 14, 16, 19];
+const CLIMB = [-5, -3, -1, 0, 2, 4, 5, 7, 9, 11, 14];
 
 // Daglig present: tap the box a few times, it opens with confetti and shows what was inside.
 export class GiftScene extends BaseScene {
@@ -78,23 +78,32 @@ export class GiftScene extends BaseScene {
   private left = 0; // taps until something happens
   private taps = 0; // all of them
   private busy = false; // turning, or opened
+  private now = new Date(); // which present it is does not change while she taps
 
   constructor() {
     super('Gift');
   }
 
   create(): void {
-    if (!backdrop(this, 'bg_welcome')) this.cameras.main.setBackgroundColor(COLORS.wall);
-    this.addTitle(giftEvent(localDate()) ? 'Julklappar' : 'Daglig present');
+    this.cameras.main.setBackgroundColor(COLORS.wall); // seen at the edge when it shakes
+    backdrop(this, 'bg_welcome');
+    this.now = new Date();
+    this.addTitle(giftEvent(localDate(this.now)) ? 'Julklappar' : 'Daglig present');
     this.addBackButton();
-    const waiting = waitingGifts();
-    this.way = [...WAY[nextGift()?.kind ?? 'plain']];
+    const waiting = waitingGifts(this.now);
+    this.way = [...WAY[nextGift(this.now)?.kind ?? 'plain']];
     this.left = STAGES.plain.taps;
     this.taps = 0;
     this.busy = false;
     this.drawBox(waiting > 0);
     if (!waiting) {
-      this.say(`Nästa present kommer\n${nextGiftAt()}!`);
+      this.say(`Nästa present kommer\n${nextGiftAt(this.now)}!`);
+      // It comes while she waits.
+      this.time.addEvent({
+        delay: 10000,
+        loop: true,
+        callback: () => waitingGifts() > 0 && this.scene.restart(),
+      });
       return;
     }
     this.say(waiting > 1 ? `${waiting} presenter väntar!\nTryck på paketet!` : 'Tryck på paketet!');
@@ -106,7 +115,9 @@ export class GiftScene extends BaseScene {
 
   private say(text: string): Phaser.GameObjects.Container {
     this.children.getByName('say')?.destroy();
-    return iconText(this, GAME_WIDTH / 2, 990, text, { size: 40, pill: true }).setName('say');
+    return iconText(this, GAME_WIDTH / 2, 990, text, { size: 40, pill: true })
+      .setName('say')
+      .setDepth(30);
   }
 
   private drawBox(active: boolean): void {
@@ -134,7 +145,8 @@ export class GiftScene extends BaseScene {
       repeat: -1,
       ease: 'Sine.inOut',
     });
-    onTap(this.box!, () => this.tapBox());
+    // On the press, so that two thumbs can drum on it.
+    this.box!.on('pointerdown', (p: Phaser.Input.Pointer) => isTap(p) && this.tapBox());
   }
 
   private drawnBox(active: boolean): void {
@@ -153,10 +165,11 @@ export class GiftScene extends BaseScene {
   }
 
   private tapBox(): void {
-    if (!this.box || this.busy) return;
+    if (!this.box) return;
+    if (this.busy) return this.spark();
     this.taps++;
     this.left--;
-    Sound.play('spark', 2 ** (CLIMB[Math.min(this.taps, CLIMB.length) - 1] / 12));
+    this.spark();
     // It grows, shakes, glows and sparks more for every tap.
     const swing = Math.min(8 + this.taps * 2, 22);
     this.box.setScale(1 + this.taps * 0.03);
@@ -168,13 +181,21 @@ export class GiftScene extends BaseScene {
       repeat: 1,
       onComplete: () => this.box?.setAngle(0),
     });
-    this.glow?.setTint(this.stage.light).setAlpha(1 - this.left / (this.stage.taps + 1));
-    burst(this, GAME_WIDTH / 2, BOX_Y - 40, 'star', 2 + this.taps, { spread: 190, rise: 330 });
-    confetti(this, 20, 3 + this.taps, { x: GAME_WIDTH / 2, y: BOX_Y - 60 }, this.stage.bits);
+    this.glow?.setTint(this.stage.light).setAlpha(Math.min(1, 0.3 + this.taps * 0.07));
+    // Hearts on gold: a gold star does not show there.
+    const kind = this.way[0] === 'gold' ? 'heart' : 'star';
+    burst(this, GAME_WIDTH / 2, BOX_Y - 40, kind, 2 + this.taps, { spread: 190, rise: 330 });
     if (this.left > 0) return;
     this.busy = true;
     if (this.way.length > 1) this.turn();
     else this.open();
+  }
+
+  // What every tap gives, also one that comes while the box is turning or opening.
+  private spark(): void {
+    const n = Math.min(Math.max(this.taps, 1), CLIMB.length);
+    Sound.play('spark', 2 ** (CLIMB[n - 1] / 12));
+    confetti(this, 20, 3 + n, { x: GAME_WIDTH / 2, y: BOX_Y - 60 }, this.stage.bits);
   }
 
   // Into silver, or from silver into gold.
@@ -198,7 +219,7 @@ export class GiftScene extends BaseScene {
         if (gold) ring(this, GAME_WIDTH / 2, BOX_Y, 470, light);
         confetti(this, 20, gold ? 45 : 25, { x: GAME_WIDTH / 2, y: BOX_Y - 60 }, bits);
         this.cameras.main.shake(gold ? 220 : 140, gold ? 0.006 : 0.004);
-        this.glow?.setTint(light).setAlpha(0.6);
+        this.glow?.setTint(light);
         this.children.getByName('beams')?.destroy();
         const beams = lightBeams(this, GAME_WIDTH / 2, BOX_Y, gold ? 520 : 400, light);
         this.children.moveBelow(beams.setName('beams'), this.glow!);
@@ -218,9 +239,11 @@ export class GiftScene extends BaseScene {
   private open(): void {
     if (!this.box) return;
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
-    const reward = openGift(manifest);
-    if (!reward) return;
-    this.box.disableInteractive();
+    const reward = openGift(manifest, this.now);
+    if (!reward) {
+      this.scene.restart();
+      return;
+    }
     this.tweens.killTweensOf(this.box);
     this.box.setAngle(0).setY(BOX_Y);
     this.tweens.add({ targets: this.box, scale: 1, duration: 200 });
@@ -234,6 +257,7 @@ export class GiftScene extends BaseScene {
       waited = true;
       go();
     });
+    this.time.delayedCall(900, () => !loaded && this.say('Vad kan det vara?'));
     ensureArt(
       this,
       reward.items.flatMap((i) => this.rewardArt(i)),
@@ -250,6 +274,7 @@ export class GiftScene extends BaseScene {
   }
 
   private reveal(reward: GiftReward): void {
+    this.box?.disableInteractive();
     this.children.getByName('say')?.destroy();
     if (this.boxArt && hasArt(this, 'ui_gift_open')) {
       // Same centre; the open box is a little wider (the lid sits to the right).
@@ -304,11 +329,17 @@ export class GiftScene extends BaseScene {
 
     const names = reward.items.map((item) => item.name);
     const special = n === 1 && FURNITURE.find((f) => f.id === reward.items[0].id)?.giftOnly;
-    const places = [...new Set(reward.items.map((item) => whereIs(item).place))];
+    const places = [
+      ...new Set(
+        reward.items.map(
+          (item) => (item.kind === 'furniture' ? 'Lådan i ' : '') + whereIs(item).place,
+        ),
+      ),
+    ];
     const lines =
       n > 1
         ? [
-            `Du fick ${names[0]}${n > 2 ? ',' : ''}`,
+            `Du fick: ${names[0]}${n > 2 ? ',' : ''}`,
             `${n > 2 ? '' : 'och '}${names.slice(1).join(' och ')}!`,
           ]
         : [n ? `${special ? '⭐ ' : ''}Du fick: ${names[0]}!` : 'Du fick medaljer!'];
@@ -318,7 +349,7 @@ export class GiftScene extends BaseScene {
       size: 36,
       pill: true,
       maxWidth: GAME_WIDTH - 40,
-    });
+    }).setDepth(30);
     const more = waitingGifts() > 0;
     createButton(this, GAME_WIDTH / 2, 1170, more ? 'Öppna nästa' : 'Klar', () =>
       this.scene.start(more ? 'Gift' : 'MainMenu'),

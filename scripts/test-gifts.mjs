@@ -75,6 +75,11 @@ g = await fresh('');
 assert.equal(waiting('2027-03-01 09:00'), 1);
 assert.equal(openAll(g, at('2027-03-01 09:00')).length, 1);
 assert.equal(waiting('2027-03-01 16:00'), 1);
+g = await fresh('');
+assert.equal(openAll(g, at('2027-03-01 07:00')).length, 1);
+assert.equal(g.nextGiftAt(at('2027-03-01 07:01')), 'klockan 8');
+assert.equal(waiting('2027-03-01 08:00'), 1);
+assert.equal(waiting('2027-03-01 16:00'), 2);
 ok('a new player has one at once');
 
 g = await fresh('2026-12-23');
@@ -128,4 +133,7 @@ full = true;
 console.error = console.warn = () => {}; // the service says so each time
 assert.equal(openAll(g, at('2027-03-03 17:00')).length, 4);
 ok('a phone that keeps nothing gives no endless presents');
+g = await start();
+assert.equal(waiting('2027-03-03 17:00'), 4);
+ok('...and what was not saved is there again after a reload');
 rmSync(out, { recursive: true });
