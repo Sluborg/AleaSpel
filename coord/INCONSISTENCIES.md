@@ -296,5 +296,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2880 | Result card at full score | Finding round 4: "Fler ⭐ ger fler 🏅!" also when there are no more to get |  | low | Lead | Fixed (T-485) |
 | I-2890 | Gymmet, new player | Finding round 4: the finger only shows dragging, never that a tap starts a game |  | low | Lead | Open |
 | I-2900 | Gymmet, Bom | Finding round 4: the tap area reaches about 50 px up on the wall |  | low | Lead | Open |
-| I-2910 | Gymmet, back from a game | Finding round 4: the room starts at the left again, the apparatus she used is out of sight |  | low | Lead | Open |
+| I-2910 | Gymmet, back from a game | Finding round 4: the room starts at the left again, the apparatus she used is out of sight |  | low | Lead | Fixed (T-485) |
 | I-2920 | Butiken, Armband | Finding round 4: at tile size it still looks like a roll (see I-260) |  | low | Astra | Ordered (T-474) |
+| I-2930 | Djuren on a tall phone | Review T-485: a thin line where the painting starts, and a plain streaky band above it |  | low | Astra | Open |
+| I-2940 | Gymmet, Stjärnhopp and back | Review T-485: the room opened far to the left |  | low | Lead | Fixed (T-485) |
+| I-2950 | Gripping mittens | Review T-485: a 1-2 px thumb tip beside the fist, seen only enlarged |  | low | Lead | Open |
