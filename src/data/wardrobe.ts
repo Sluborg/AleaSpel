@@ -38,7 +38,8 @@ export interface WardrobeTab {
 }
 export const CATEGORY_TABS: WardrobeTab[] = [
   { label: 'Ögon', categories: ['eyes'], region: { x: 428, y: 232, w: 172, h: 86 } },
-  { label: 'Bryn', categories: ['brows'], region: { x: 442, y: 184, w: 144, h: 66 } },
+  // With the whole eye under the brow, so nothing is cut.
+  { label: 'Bryn', categories: ['brows'], region: { x: 424, y: 206, w: 176, h: 106 } },
   { label: 'Mun', categories: ['mouth'], region: { x: 462, y: 307, w: 112, h: 65 } },
   { label: 'Hår', categories: ['hair_front'] },
   { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },

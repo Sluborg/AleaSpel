@@ -6,7 +6,7 @@ import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
 import { Sound } from '../../services/Sound';
 import { burst } from '../../ui/effects';
-import { drawCue, GOOD_MS } from '../../ui/cues';
+import { drawCue, goodMs } from '../../ui/cues';
 
 const MAT_Y = 1010;
 const GYMNAST_H = 360;
@@ -24,6 +24,7 @@ export class TrampolineScene extends PatternGameScene {
   private clock = 0; // ms into the round, on the game's own clock
   private landAt?: number; // the landing she should tap at now
   private boost = 0; // extra height for the bounce under way
+  private good = 0; // ms from the landing that count
   private cue!: Phaser.GameObjects.Graphics;
 
   private bed?: Phaser.GameObjects.Image;
@@ -68,6 +69,7 @@ export class TrampolineScene extends PatternGameScene {
     this.children.moveBelow(shadow, this.view);
     this.cue = this.add.graphics().setDepth(90);
     this.landAt = undefined;
+    this.good = goodMs(this.level);
     this.input.on('pointerdown', () => this.tap());
   }
 
@@ -83,7 +85,7 @@ export class TrampolineScene extends PatternGameScene {
     const last = no > TAPS;
     if (last) {
       this.say();
-      this.time.delayedCall(GOOD_MS, () => this.hits && this.performPose());
+      this.time.delayedCall(this.good, () => this.hits && this.performPose());
     }
     this.bounceUp(LOW + HIGHER * this.hits, !last, () => {
       if (!last) return this.hop(no + 1);
@@ -132,20 +134,20 @@ export class TrampolineScene extends PatternGameScene {
   private showCue(): void {
     if (this.landAt === undefined) return void this.cue.clear();
     const left = this.landAt - this.clock;
-    if (left < -GOOD_MS) {
+    if (left < -this.good) {
       this.landAt = undefined; // missed
       return void this.cue.clear();
     }
-    drawCue(this.cue, GAME_WIDTH / 2, MAT_Y + 6, left);
+    drawCue(this.cue, GAME_WIDTH / 2, MAT_Y + 6, left, 74, this.good);
   }
 
   private tap(): void {
     if (this.landAt === undefined) return;
     const left = this.landAt - this.clock;
-    if (left > GOOD_MS * 2.2) return; // far too early: she can still get this one
+    if (left > this.good * 2.2) return; // far too early: she can still get this one
     this.landAt = undefined;
     this.cue.clear();
-    if (Math.abs(left) > GOOD_MS) return void Sound.play('almost');
+    if (Math.abs(left) > this.good) return void Sound.play('almost');
     this.hits++;
     this.boost = left < 0 ? HIGHER : 0; // the next bounce has begun already
     Sound.play('star1');

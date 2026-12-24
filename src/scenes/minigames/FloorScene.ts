@@ -11,7 +11,7 @@ const STAND_Y = MAT_Y - GYMNAST_H / 2 + 10;
 const APEX = 555; // her head stays below the move card
 const UP_MS = 1000;
 const PREP_MS = 900;
-const READ_MS = 400; // card is shown this long before the prep bounce
+const READ_MS = 900; // card is shown this long before the prep bounce
 
 // Fristående: her floor routine. Draw the pattern on the card while she takes off, and she does
 // the move. All the patterns are here, a new one each round.

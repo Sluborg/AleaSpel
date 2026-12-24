@@ -12,19 +12,20 @@ const BAR_X = GAME_WIDTH / 2;
 // move card (y = 140..360) while hanging feet remain above the blue landing mat (y = 960).
 const BAR_Y = 655;
 const GYMNAST_H = 290;
-const TIME_MS = 8000; // to spin her three times around
+const TIME_MS = [9000, 7600, 6400, 5500, 4900]; // to spin her three times around, by level
 const LAPS = 3;
 const TOP_SPEED = 620; // degrees per second: how fast she can follow the finger
 const RING = 250; // the path to draw around the bar
 
 // Barr: she hangs from the high bar. Draw circles around the bar with a finger and she swings
-// along; three laps the way the arrows go before the time is up.
+// along; three laps, whichever way she likes, before the time is up.
 export class BarsScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'bars')!;
   protected readonly introText = `Snurra runt stången\nmed fingret, så snurrar {name}!\nTre varv ger tre stjärnor.`;
   private pivot!: Phaser.GameObjects.Container;
   private spinning = false;
-  private side: 1 | -1 = 1; // the way to go: 1 is clockwise
+  private side: 1 | -1 = 1; // the way she goes: 1 is clockwise
+  private limit = 0; // ms she has
   private wanted = 0; // where the finger has turned her to, in degrees since the start
   private turned = 0; // where she is
   private left = 0; // ms
@@ -102,10 +103,10 @@ export class BarsScene extends PatternGameScene {
     this.pivot.setAngle(0);
     this.view.setPosition(0, this.hangY);
     void this.view.setGripMode(true);
-    // Both ways from level 2.
-    this.side = this.level > 1 && Phaser.Math.RND.frac() < 0.5 ? -1 : 1;
+    this.side = 1;
+    this.limit = TIME_MS[this.level - 1];
     this.wanted = this.turned = 0;
-    this.left = TIME_MS;
+    this.left = this.limit;
     this.finger = undefined;
     this.touched = false;
     this.spinning = true;
@@ -147,6 +148,7 @@ export class BarsScene extends PatternGameScene {
     }
     const most = (TOP_SPEED * ms) / 1000;
     this.turned += Phaser.Math.Clamp(this.wanted - this.turned, -most, most);
+    if (Math.abs(this.turned) > 5) this.side = this.turned > 0 ? 1 : -1;
     this.pivot.setAngle(this.turned);
     const laps = this.laps();
     if (laps > before) {
@@ -163,7 +165,7 @@ export class BarsScene extends PatternGameScene {
     g.lineStyle(16, 0xffffff, 0.55).strokeCircle(BAR_X, BAR_Y, RING);
     g.fillStyle(0xff4f9a, 1);
     for (const at of [0, 120, 240]) {
-      const a = Phaser.Math.DegToRad(at + 30 + ((TIME_MS - this.left) / 14) * this.side * 0.4);
+      const a = Phaser.Math.DegToRad(at + 30 + ((this.limit - this.left) / 14) * this.side * 0.4);
       const [x, y] = [BAR_X + Math.cos(a) * RING, BAR_Y + Math.sin(a) * RING];
       const [tx, ty] = [-Math.sin(a) * this.side, Math.cos(a) * this.side];
       g.fillTriangle(
@@ -181,7 +183,7 @@ export class BarsScene extends PatternGameScene {
       g.fillStyle(i < laps ? 0xffbc28 : 0xe3d9f2, 1).fillCircle(x, 1130, 20);
     }
     g.fillStyle(0xffffff, 1).fillRoundedRect(190, 1180, 340, 30, 15);
-    const w = Math.max(20, 328 * (this.left / TIME_MS));
+    const w = Math.max(20, 328 * (this.left / this.limit));
     g.fillStyle(0x7be0a8, 1).fillRoundedRect(196, 1186, w, 18, 9);
     // Until she tries: a hand that shows how.
     this.hand.setVisible(!this.touched);

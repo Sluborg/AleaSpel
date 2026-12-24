@@ -12,6 +12,8 @@ const GREEN = 0x17865e;
 // Milliseconds from the right moment that still count.
 export const PERFECT_MS = 110;
 export const GOOD_MS = 230;
+// Tighter on the higher levels (1-5).
+export const goodMs = (level: number) => GOOD_MS * [1.1, 1, 0.88, 0.76, 0.65][level - 1];
 
 // Two rings at (x, y): the still one, and one that is `left` ms from closing in on it.
 export function drawCue(
@@ -20,9 +22,10 @@ export function drawCue(
   y: number,
   left: number,
   r = 74,
+  good = GOOD_MS,
 ): void {
   g.clear();
-  const near = Math.abs(left) <= GOOD_MS;
+  const near = Math.abs(left) <= good;
   g.fillStyle(near ? 0x7be0a8 : 0xffef88, 0.35).fillCircle(x, y, r);
   g.lineStyle(10, near ? GREEN : GOLD, 1).strokeCircle(x, y, r);
   if (left > 0)
@@ -43,8 +46,9 @@ export class SidePads {
   private readonly held = new Map<number, Side>();
 
   constructor(scene: Phaser.Scene) {
+    const sideOf = (p: Phaser.Input.Pointer): Side => (p.x < GAME_WIDTH / 2 ? -1 : 1);
     const down = (p: Phaser.Input.Pointer) => {
-      const side = p.x < GAME_WIDTH / 2 ? -1 : 1;
+      const side = sideOf(p);
       this.held.set(p.id, side);
       this.onPress?.(side);
     };
@@ -66,6 +70,10 @@ export class SidePads {
       arrow.y = -theme.buttons.depth / 2;
       pad.add(arrow);
       return pad.on('pointerdown', down).setDepth(150).setVisible(false);
+    });
+    // A thumb that slides over to the other side presses there.
+    scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (this.held.has(p.id)) this.held.set(p.id, sideOf(p));
     });
     const up = (p: Phaser.Input.Pointer) => this.held.delete(p.id);
     scene.input.on('pointerup', up).on('pointerupoutside', up);

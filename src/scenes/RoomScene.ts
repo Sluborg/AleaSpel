@@ -265,7 +265,8 @@ export abstract class RoomScene extends BaseScene {
       this.dragging = obj;
       // What lies on it comes along.
       this.riders = this.items()
-        .filter((o) => this.carrier(o) === obj)
+        .filter((o) => this.isOn(o, obj))
+        .sort((a, b) => a.depth - b.depth)
         .map((o) => ({ obj: o, x: o.x - obj.x, y: o.y - obj.y }));
       obj.setScale(this.lens.scale);
     });
@@ -332,7 +333,7 @@ export abstract class RoomScene extends BaseScene {
       if (this.selected !== obj) this.select(undefined);
       this.bar?.setVisible(false); // nothing in the way while she moves it
       obj.setDepth(STANDING * 2);
-      for (const r of this.riders) r.obj.setDepth(STANDING * 2 + 1 + this.footOf(r.obj) / 10000);
+      this.riders.forEach((r, i) => r.obj.setDepth(STANDING * 2 + 1 + i));
     }
     this.clampInto(obj, this.unitX(x), this.unitY(y));
     for (const r of this.riders) r.obj.setPosition(obj.x + r.x, obj.y + r.y);
@@ -372,7 +373,8 @@ export abstract class RoomScene extends BaseScene {
         o instanceof Phaser.GameObjects.Container &&
         typeof o.getData('id') === 'string' &&
         o.input?.draggable === true &&
-        Math.abs(o.x - cam.scrollX - GAME_WIDTH / 2) < GAME_WIDTH / 2 - 140,
+        Math.abs(o.x - cam.scrollX - GAME_WIDTH / 2) < GAME_WIDTH / 2 - 140 &&
+        !this.items().some((on) => this.carrier(on) === o), // what lies on it would stay in the air
     );
     if (!target) return;
     RoomScene.fingerShown.add(this.scene.key);
@@ -496,23 +498,34 @@ export abstract class RoomScene extends BaseScene {
   private depthOf(obj: Phaser.GameObjects.Container): number {
     const own = this.floorDepth(obj);
     const under = this.carrier(obj);
-    return under ? Math.max(own, this.floorDepth(under) + this.footOf(obj) / 10000) : own;
+    return under ? Math.max(own, this.depthOf(under) + 0.1 + this.footOf(obj) / 10000) : own;
   }
 
   // The bed, table, sofa ... this thing lies on: its foot is inside the picture of it. When there
   // are several, the one it is most in the middle of, so a plant on a table stays there when the
-  // bed is put in front.
+  // bed is put in front. Furniture stands on the floor, behind what is in front of it, unless
+  // it would be hidden altogether: then it was put on the bigger piece (the toy box on the bed).
   private carrier(obj: Phaser.GameObjects.Container): Phaser.GameObjects.Container | undefined {
-    if (obj.getData('flat') || obj.getData('stands')) return undefined;
+    if (obj.getData('flat')) return undefined;
+    const own = this.drawnRect(obj);
     const y = obj.y + (obj.getData('foot') as number) * this.lens.scale;
     let best: { o: Phaser.GameObjects.Container; off: number } | undefined;
     for (const o of this.items()) {
       if (o === obj || o.getData('stands') !== 'under') continue;
       const r = this.drawnRect(o);
+      const on = obj.getData('stands')
+        ? own.width < r.width && Phaser.Geom.Rectangle.ContainsRect(r, own)
+        : r.contains(obj.x, y);
       const off = Math.hypot((obj.x - r.centerX) / r.width, (y - r.centerY) / r.height);
-      if (r.contains(obj.x, y) && (!best || off < best.off)) best = { o, off };
+      if (on && (!best || off < best.off)) best = { o, off };
     }
     return best?.o;
+  }
+
+  // Everything on it, also what is in the toy box on the bed.
+  private isOn(obj: Phaser.GameObjects.Container, what: Phaser.GameObjects.Container): boolean {
+    const under = this.carrier(obj);
+    return !!under && (under === what || this.isOn(under, what));
   }
 
   private items(): Phaser.GameObjects.Container[] {

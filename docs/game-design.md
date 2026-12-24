@@ -119,13 +119,13 @@ Decided with Alea (2026-09-30):
 gets strange when they change"). No round turns into another game. Drawing patterns, which Alea
 likes, is a game of its own: Fristående.
 
-| Game       | What she does                                                                           |
-| ---------- | --------------------------------------------------------------------------------------- |
-| Fristående | Draw the pattern on the card; 13 moves, each with its own pattern, a new one each round |
-| Studsmatta | Tap when she lands, three times: higher every time, then her move                       |
-| Bom        | She walks and leans: hold the arrow on the other side to keep her straight              |
-| Barr       | Circle the bar with a finger: she swings along, three laps before the time is up        |
-| Hopp       | Left, right, left, right to run, then tap when the rings meet on the board              |
+| Game       | What she does                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| Fristående | Draw the pattern on the card; 13 moves, each with its own pattern, a new one each round  |
+| Studsmatta | Tap when she lands, three times: higher every time, then her move                        |
+| Bom        | She walks and leans: hold the arrow on the other side to keep her straight               |
+| Barr       | Circle the bar with a finger, either way: she swings along, three laps before time is up |
+| Hopp       | Left, right, left, right to run, then tap when the rings meet on the board               |
 
 The same sign means the same thing in all of them (`src/ui/cues.ts`): a ring closing in on another =
 tap when they meet, two big arrows = left and right.
@@ -147,6 +147,7 @@ right" at an arrow. No swipes in these games.
 - Built: `scenes/minigames/PatternGameScene.ts` is the shared engine (start card, rounds, stars,
   medals, records, result panel, and the drawing for Fristående); each game adds its world and plays
   its rounds. Every round gives 0 to 3 stars. A miss only costs stars: she catches herself and goes on.
+  Doing nothing gives nothing, and following the signs on the screen gives full marks on level 1.
   - In Gymmet a tap on an apparatus shows the active gymnast's level and record, Tävla, Träna and
     (trampoline) Stjärnhopp; Uppvärmning lists the quick games. Then the
     **Uppvärmning** quick games (built after Stefan's feedback 2026-09-30) on

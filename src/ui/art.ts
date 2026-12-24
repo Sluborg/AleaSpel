@@ -144,6 +144,7 @@ export function followShadow(
   foot: number,
   w: number,
   floorAt?: () => number, // when the floor under her changes (a sloping beam, the mat in front of it)
+  feetAt?: () => number, // when her feet are not right under her middle
 ): Phaser.GameObjects.Image {
   const start = who.y + foot;
   const floor = floorAt?.() ?? start;
@@ -158,7 +159,7 @@ export function followShadow(
     const up = Math.max(0, y - foot - m.ty) + (who.hop ?? 0);
     const k = Phaser.Math.Clamp(1 - up / 500, 0.45, 1);
     shadow
-      .setPosition(m.tx, y)
+      .setPosition(feetAt?.() ?? m.tx, y)
       .setScale(scaleX * k, scaleY * k)
       .setVisible(who.visible && !who.getData('aside')); // small in the corner during a challenge
   };

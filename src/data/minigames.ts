@@ -58,7 +58,7 @@ export const MOVES: MoveDef[] = [
   { id: 'floor_pike', name: 'Pikhopp', shape: 'triangle', difficulty: 1, pose: 'pike' },
   { id: 'floor_cartwheel', name: 'Hjulning', shape: 'diamond', difficulty: 2, pose: 'flip' },
   { id: 'floor_round_off', name: 'Rondat', shape: 'zigzag', difficulty: 2, pose: 'flip' },
-  { id: 'floor_split', name: 'Spagathopp', shape: 'm', difficulty: 2, pose: 'straddle' },
+  { id: 'floor_split', name: 'Spagathopp', shape: 'house', difficulty: 2, pose: 'straddle' },
   { id: 'floor_handspring', name: 'Handvolt', shape: 's', difficulty: 2, pose: 'flip' },
   { id: 'floor_flip', name: 'Frivolt', shape: 'heart', difficulty: 3, pose: 'flip' },
   { id: 'floor_star', name: 'Stjärnhopp', shape: 'star', difficulty: 3, pose: 'straddle' },

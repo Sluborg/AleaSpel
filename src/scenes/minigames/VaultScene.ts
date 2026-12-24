@@ -19,6 +19,7 @@ const APEX_Y = 545; // just over the table, and below the move card
 const STEPS = 6;
 const LAST_MS = 900; // from the last step to the board
 const FLIGHT_MS = 1600;
+const EARLY_MS = GOOD_MS * 1.4; // this long before the board a tap begins to count
 
 // Hopp: run with left, right, left, right (the arrow that shines), then tap when the rings meet on
 // the board. A quick run gives a star, the right moment on the board two.
@@ -32,6 +33,7 @@ export class VaultScene extends PatternGameScene {
   private next: Side = -1;
   private startedAt = 0;
   private mode: 'wait' | 'run' | 'board' = 'wait';
+  private ready = false; // the rings are close enough
   private boardIn = 0; // ms until she is on the board
   private shadow?: Phaser.GameObjects.Image;
 
@@ -94,7 +96,7 @@ export class VaultScene extends PatternGameScene {
     this.steps = 0;
     this.next = -1;
     this.mode = 'run';
-    this.say('Spring!');
+    this.say('Spring fort!');
     this.pads.show(true);
     this.pads.light(this.next);
   }
@@ -110,8 +112,8 @@ export class VaultScene extends PatternGameScene {
     // A step forward, leaning into it.
     const x = START_X + ((BOARD_X - 60 - START_X) * this.steps) / STEPS;
     this.tweens.add({ targets: this.view, x, duration: 110 });
-    this.view.setAngle(4).setY(STAND_Y - 12);
-    this.tweens.add({ targets: this.view, y: STAND_Y, angle: 0, duration: 110 });
+    this.view.setAngle(5 * side).setY(STAND_Y - 24);
+    this.tweens.add({ targets: this.view, y: STAND_Y, angle: 0, duration: 140 });
     if (this.steps === STEPS) this.toBoard();
   }
 
@@ -120,7 +122,8 @@ export class VaultScene extends PatternGameScene {
     // Two and a half steps a second is a quick run on level 1, four on level 5.
     const quick = (STEPS - 1) * [400, 360, 320, 285, 250][this.level - 1];
     if (this.time.now - this.startedAt <= quick) this.gotStars = 1;
-    this.say('Tryck på brädan!');
+    this.say('Vänta på ringarna ...');
+    this.ready = false;
     this.pads.show(false);
     this.mode = 'board';
     const from = this.view.x;
@@ -137,7 +140,12 @@ export class VaultScene extends PatternGameScene {
           Phaser.Math.Linear(START_X + (from - START_X), BOARD_X, t),
           STAND_Y - Math.abs(Math.sin(t * Math.PI * 3)) * 14,
         );
-        if (this.mode === 'board') drawCue(this.cue, BOARD_X, FLOOR_Y - 8, this.boardIn, 62);
+        if (this.mode !== 'board') return;
+        drawCue(this.cue, BOARD_X, FLOOR_Y - 8, this.boardIn, 62, EARLY_MS);
+        if (!this.ready && this.boardIn <= EARLY_MS) {
+          this.ready = true;
+          this.say('Tryck nu!');
+        }
       },
       onComplete: () => {
         // A tap a moment after she has left the board counts as well.
@@ -151,12 +159,13 @@ export class VaultScene extends PatternGameScene {
     });
   }
 
-  // Tapped at the board.
+  // Tapped at the board. Too early does not count: her thumbs may still be running.
   private jump(): void {
+    if (this.boardIn > EARLY_MS) return;
     this.mode = 'wait';
     this.cue.clear();
-    this.gotStars += this.boardIn <= PERFECT_MS * 1.5 ? 2 : this.boardIn <= GOOD_MS * 1.4 ? 1 : 0;
-    Sound.play(this.boardIn <= GOOD_MS * 1.4 ? 'star1' : 'almost');
+    this.gotStars += this.boardIn <= PERFECT_MS * 1.5 ? 2 : 1;
+    Sound.play('star1');
   }
 
   private fly(): void {

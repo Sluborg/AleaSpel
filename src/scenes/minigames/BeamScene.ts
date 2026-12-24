@@ -17,7 +17,7 @@ const STAND_Y = BEAM_Y - GYMNAST_H / 2 + 8;
 const BEAM_SLOPE = 0.0925; // rise per pixel of the painted beam
 const WALK_MS = 4200; // from one stop to the next
 const FALL = 26; // degrees: past this she loses her balance
-const STEADY = 9; // up to this she stands straight (the green part of the scale)
+const STEADY = 11; // up to this she stands straight (the green part of the scale)
 const SCALE_Y = 330; // the scale that shows how much she leans
 
 // Bom: she walks along the beam and leans to one side or the other. Hold the arrow on the other
@@ -33,6 +33,7 @@ export class BeamScene extends PatternGameScene {
   private push = 0; // what makes her lean, new every now and then
   private pushFor = 0;
   private walked = 0; // ms of this round
+  private falls = 0;
   private steady = 0; // ms of it that she stood straight
   private fromX = 0;
 
@@ -73,8 +74,10 @@ export class BeamScene extends PatternGameScene {
     this.pads = new SidePads(this);
     this.gauge = this.add.graphics().setDepth(90);
     const foot = GYMNAST_H / 2 - 8;
+    // Under her feet, also when she leans.
+    const feet = () => this.view.x - Math.sin(Phaser.Math.DegToRad(this.lean)) * foot;
     const floor = () => (this.landing ? BEAM_Y + 262 : this.standY() + foot);
-    this.children.moveBelow(followShadow(this, this.view, foot, 110, floor), this.view);
+    this.children.moveBelow(followShadow(this, this.view, foot, 110, floor, feet), this.view);
   }
 
   protected gymnastStart() {
@@ -93,7 +96,7 @@ export class BeamScene extends PatternGameScene {
   }
 
   protected playRound(): void {
-    this.lean = this.speed = this.walked = this.steady = this.pushFor = 0;
+    this.lean = this.speed = this.walked = this.steady = this.pushFor = this.falls = 0;
     this.fromX = this.view.x;
     this.walking = true;
     this.pads.show(true);
@@ -110,15 +113,17 @@ export class BeamScene extends PatternGameScene {
       // Pushed to one side for a while, harder on the higher levels. First a calm moment.
       const calm = this.walked < 500;
       const side = Phaser.Math.RND.sign();
-      this.push = calm ? 0 : side * (22 + 6 * this.level);
+      this.push = calm ? 0 : side * (30 + 6 * this.level);
       this.pushFor = calm ? 500 : Phaser.Math.Between(700, 1100);
     }
     // Leaning makes her lean more, like a broom on a hand; the arrows push her back.
-    this.speed += (this.lean * 2.4 + this.push + this.pads.down * 95) * dt;
+    this.speed += (this.lean * 4 + this.push + this.pads.down * 95) * dt;
     this.speed *= Math.exp(-2.2 * dt);
     this.lean += this.speed * dt;
     if (Math.abs(this.lean) <= STEADY) this.steady += ms;
-    this.pads.light(Math.abs(this.lean) > STEADY ? (this.lean > 0 ? -1 : 1) : 0);
+    // The arrow lights up as she begins to tip, early enough to follow it and stay in the green.
+    const soon = this.lean + this.speed * 0.4;
+    this.pads.light(Math.abs(soon) > 3 ? (soon > 0 ? -1 : 1) : 0);
     if (Math.abs(this.lean) > FALL) return this.slip();
 
     const t = Math.min(1, this.walked / WALK_MS);
@@ -157,20 +162,33 @@ export class BeamScene extends PatternGameScene {
     this.gauge.clear();
   }
 
+  // Back up from leaning, around her feet.
+  private straighten(x: number, duration: number, then: () => void): void {
+    this.tweens.add({
+      targets: this,
+      lean: 0,
+      duration,
+      ease: 'Sine.inOut',
+      onUpdate: () => this.stand(x),
+      onComplete: then,
+    });
+  }
+
   // At the stop: stars for how long she stood straight, then her move.
   private arrive(): void {
     this.rest();
     const share = this.steady / this.walked;
-    const got = share >= 0.8 ? 3 : share >= 0.62 ? 2 : share >= 0.48 ? 1 : 0;
-    this.lean = 0;
-    this.stand(this.stationX(this.round));
-    this.award(got);
-    this.perform(got);
+    const straight = share >= 0.8 ? 3 : share >= 0.6 ? 2 : share >= 0.4 ? 1 : 0;
+    const got = this.falls ? Math.min(straight, 2 - this.falls) : straight;
+    this.straighten(this.stationX(this.round), 160, () => {
+      this.award(Math.max(0, got));
+      this.perform(got);
+    });
   }
 
   // She does her move, better with more stars.
   private perform(got: number): void {
-    if (got === 0 && this.round < this.def.rounds) {
+    if (got <= 0 && this.round < this.def.rounds) {
       this.time.delayedCall(700, () => this.roundDone());
       return;
     }
@@ -247,26 +265,18 @@ export class BeamScene extends PatternGameScene {
     }
   }
 
-  // She loses her balance: a dip, and on she goes from the same place.
+  // She loses her balance: she catches herself, and on she goes from the same place.
   private slip(): void {
     this.walking = false;
-    this.lean = this.speed = this.pushFor = 0;
+    this.falls++;
+    this.speed = this.pushFor = 0;
+    this.lean = Phaser.Math.Clamp(this.lean, -FALL, FALL);
     const x = Phaser.Math.Linear(
       this.fromX,
       this.stationX(this.round),
       Math.min(1, this.walked / WALK_MS),
     );
     Sound.play('almost');
-    this.tweens.add({
-      targets: this.view,
-      y: this.standY(x) + 34,
-      duration: 260,
-      yoyo: true,
-      ease: 'Sine.inOut',
-      onComplete: () => {
-        this.stand(x);
-        this.walking = true;
-      },
-    });
+    this.straighten(x, 480, () => (this.walking = true));
   }
 }
