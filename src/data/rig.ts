@@ -188,6 +188,9 @@ export interface RigLayerRule {
   // For a wide jacket: where its armhole seam runs, as the distance from the middle line at y = 460
   // and at y = 540, so its side and a print by the seam stay on the body when she lifts her arm.
   armhole?: readonly [number, number];
+  // Where the line in the armpit ends (distance from the middle, height) on wide cloth: it lies
+  // farther out than her own.
+  armpit?: readonly [number, number];
   // How much of the shoulder (radius, master px) the sleeve carries along behind the body, so there is
   // a round shoulder when the arm lifts.
   shoulder?: number;
@@ -247,6 +250,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     match: /^jacket_frost/,
     rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114], shoulder: 54 },
   },
+  { match: /^top_jul/, rule: { ...RULE_TOP, id: 'topKnit', armpit: [96, 536] } },
   { match: /^scarf_/, rule: RULE_SCARF },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },
@@ -278,6 +282,15 @@ const SLEEVE_RADIUS = 54;
 // from the middle line (x = 512) the sleeve starts at height y.
 const SLEEVE_LINE_Y = 540;
 const pastSleeveLine = (mx: number, my: number) => Math.abs(mx - 512) >= 109 + (my - 620) * 0.3;
+
+// The line in her armpit where the arm meets the body, as the distance from the middle line. What is
+// nearer than that is her side: lifted with the arm it would stick out as a spike.
+const armpit = (my: number, [x, y]: readonly [number, number]) =>
+  my < 446 ? 0 : 88 + Math.min(1, Math.max(0, (my - 480) / (y - 480))) * (x - 88);
+const ARMPIT = [91.5, 515] as const;
+const UPPER_ARMS = new Set(
+  (['upperArmL', 'upperArmR'] as const).map((id) => RIG_PARTS.findIndex((p) => p.id === id)),
+);
 
 // Between the thighs, where they meet: stays with the body, so no corner swings out in a straddle.
 export const inCrotch = (mx: number, my: number) => Math.abs(mx - 512) < 17 && my < 796;
@@ -386,6 +399,7 @@ export function rigLabelMap(
       const t0 = ((mx - b.ax) * b.dx + (my - b.ay) * b.dy) / b.len2;
       if (b.fromJoint && t0 < 0) continue;
       if (mx > b.xMax || mx < b.xMin) continue;
+      if (UPPER_ARMS.has(b.i) && Math.abs(mx - 512) < armpit(my, rule.armpit ?? ARMPIT)) continue;
       if (b.round && Math.hypot(mx - b.jx, my - b.jy) < b.round) continue;
       if (RIG_PARTS[b.i].capFill && inCrotch(mx, my)) continue;
       const c = next[n];

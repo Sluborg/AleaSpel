@@ -646,6 +646,10 @@ export interface Rig {
   headBack: Phaser.GameObjects.Container;
   // Head layers drawn over the body and clothes (RigLayer.front).
   headFront: Phaser.GameObjects.Container;
+  // Hair beside the neck once more, over the arms (turns with the head); shown on the side of a
+  // lifted arm.
+  tails: Phaser.GameObjects.Container[];
+  showTails: (left: boolean, right: boolean) => void;
   // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
   // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
   setGripHands: (gripping: boolean) => void;
@@ -701,6 +705,10 @@ function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
   g.setVisible(false);
   return g;
 }
+
+// Hair farther out than this from the middle line, and above this row, hangs beside her neck.
+const TAIL_X = 80;
+const TAIL_Y = 470;
 
 // Lifted shoulders: how much narrower she is across them, how far up they go (master px), and
 // where on the body that begins and ends.
@@ -762,6 +770,11 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   const torsoJoint = byId.get('torso')!.joint;
   const headBack = scene.add.container(headJoint[0] - torsoJoint[0], headJoint[1] - torsoJoint[1]);
   const headFront = scene.add.container(headBack.x, headBack.y);
+  // A ponytail or pigtail hangs behind her, but in front of an arm that is lifted beside it.
+  const tails = ([-1, 1] as const).map((side) => ({
+    side,
+    c: scene.add.container(headBack.x, headBack.y).setVisible(false),
+  }));
   root.add(torso);
   torso.add(headBack);
   // Paper-doll order: a part's children go behind it (their joint caps hide under the parent),
@@ -862,6 +875,19 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
       const front = l.front || rigLayerRule(l.layer, l.key).onHead;
+      if (l.layer === 'hair_back')
+        for (const { side, c: tail } of tails) {
+          const left = Math.max(0, side < 0 ? 0 : (512 + TAIL_X - piece.x) * res);
+          const right = side < 0 ? (512 - TAIL_X - piece.x) * res : img.width;
+          if (right <= left) continue;
+          const copy = scene.add
+            .image(img.x, img.y, piece.key)
+            .setOrigin(0)
+            .setScale(1 / res)
+            .setCrop(left, 0, right - left, (TAIL_Y - piece.y) * res);
+          if (l.tint !== undefined) wornTint(copy, l.tint);
+          tail.add(copy);
+        }
       (l.layer === 'hair_back' ? headBack : front ? headFront : c).add(img);
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
         const frame = scene.textures.get(piece.key).get();
@@ -873,6 +899,8 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       }
     }
   }
+  // Behind her head and in front of the arms.
+  for (const { c } of tails) torso.addAt(c, torso.getIndex(joints.head));
   for (const p of RIG_PARTS) if (p.front && p.parent) joints[p.parent].add(joints[p.id]);
   torso.addAt(overSkirt, torso.getIndex(joints.skirt) + 1);
   torso.add(headFront);
@@ -1019,9 +1047,14 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     if (gripping) updateGrip();
   };
 
+  const showTails = (left: boolean, right: boolean) =>
+    tails.forEach(({ side, c }) => c.setVisible(side < 0 ? left : right));
+
   return {
     root,
     joints,
+    tails: tails.map((t) => t.c),
+    showTails,
     headBack,
     headFront,
     setGripHands,

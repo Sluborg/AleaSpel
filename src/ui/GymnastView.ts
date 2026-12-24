@@ -299,6 +299,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
     rig.joints.skirt.setAngle(skirtAngle).setScale(skirtScaleX, skirtScaleY);
     rig.headBack.setAngle(st.head ?? 0);
     rig.headFront.setAngle(st.head ?? 0);
+    for (const c of rig.tails) c.setAngle(st.head ?? 0);
+    rig.showTails(Math.abs(st.upperArmL ?? 0) > 50, Math.abs(st.upperArmR ?? 0) > 50);
   }
 
   // Builds the jointed rig in the background, one layer per frame, then swaps it in for the
