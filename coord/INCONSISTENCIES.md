@@ -43,7 +43,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-350 | Tävlingsdag, 4th place | The headline reads "undefined 4:a plats!" | find-tavlingsdag-undefined-4a-plats.jpg | high | Lead | Live (Tindra) |
 | I-360 | Bom, Barr, Hopp | "Perfekt! 89%" covers her body during the move she drew | find-score-pill-covers-gymnast-beam-and-bars.jpg | high | Lead | Live (Tindra) |
 | I-370 | Stjärnhopp | The ring is green when her hands are not in it, yellow when they are | find-sky-ring-green-when-hands-are-not-in-it.jpg | high | Lead | Live (Tindra) |
-| I-380 | Bom: Arabesk, Benlyft | Legs shrink to stumps, she floats 100 above the beam | find-beam-arabesque-legs-vanish-floating.jpg | high | Motion | Ordered (T-469) |
+| I-380 | Bom: Arabesk, Benlyft | Legs shrink to stumps, she floats 100 above the beam | find-beam-arabesque-legs-vanish-floating.jpg | high | Motion | Live (Wilma): a plain hop instead, nothing floats. A real pose: T-469 |
 | I-390 | Barr, cheer between rounds | She lets go of the bar or spins free above it | find-bars-cheer-lets-go-of-bar.jpg | high | Lead | Live (Tindra) |
 | I-400 | Hopp, Studsmatta, top of the jump | Head and body go behind the move card; stumps for legs in Pikhopp | find-vault-peak-behind-card-pike-legs-gone.jpg | high | Lead, Motion | Head: Fixed. Legs: Ordered (T-469) |
 | I-410 | Bom, dismount | Falls head down in front of the beam and lands on its foot | find-beam-dismount-through-beam-lands-on-leg.jpg | high | Lead | Live (Tindra) |
@@ -79,16 +79,16 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-710 | Kaninväska | A scrap of strap and a grey triangle behind the right ear |  | low | Astra | Ordered (T-472) |
 | I-720 | Lagrummet: Lagsoffa, Mintsoffa | Seen from the side in a frontal room; one foot lower, looks tipped, floats above its shadow | review-rooms-sofa-board-disco-bars.jpg | high | Astra | Ordered (T-472) |
 | I-730 | Lagrummet: Anslagstavla | Slanted, on two feet without a shadow | review-rooms-sofa-board-disco-bars.jpg | high | Lead, Astra | Ordered (T-472) |
-| I-740 | Gymmet: Barr | Too small, the top bar at her chest | review-rooms-sofa-board-disco-bars.jpg | high | Lead | Fixed (in T-464) |
+| I-740 | Gymmet: Barr | Too small, the top bar at her chest | review-rooms-sofa-board-disco-bars.jpg | high | Lead | Live (Wilma). Fixed (in T-464) |
 | I-750 | Gymmet: Bom | Too short and slanted, one end floats | review-rooms-sofa-board-disco-bars.jpg | medium | Lead, Astra | Ordered (T-472) |
-| I-760 | Mitt rum: Spegel | Floor mirror without a shadow |  | medium | Lead | Fixed (in T-464) |
-| I-770 | Mitt rum: Leksakslåda | As wide as one soft toy but holds three |  | medium | Lead | Fixed (in T-464) |
+| I-760 | Mitt rum: Spegel | Floor mirror without a shadow |  | medium | Lead | Live (Wilma). Fixed (in T-464) |
+| I-770 | Mitt rum: Leksakslåda | As wide as one soft toy but holds three |  | medium | Lead | Live (Wilma). Fixed (in T-464) |
 | I-780 | Lagrummet: Fikabord | Mugs wider than her face | review-rooms-sofa-board-disco-bars.jpg | medium | Astra | Ordered (T-472) |
 | I-790 | Lagrummet: Discokula; Mitt rum: Julstjärna | Hang from nothing | review-rooms-sofa-board-disco-bars.jpg | medium | Lead, Astra | Ordered (T-472) |
-| I-800 | Lagrummet: wallpaper | Stripes and bunting start at a hard line under the top edge of a tall phone | review-rooms-sofa-board-disco-bars.jpg | medium | Astra | Ordered (T-472) |
-| I-810 | Gymmet: Matta, Hopp; Mitt rum: Lampa | A little small; Matta and Djurkorg have no shadow |  | low | Lead | Fixed (in T-464) |
+| I-800 | Lagrummet: wallpaper | Stripes and bunting start at a hard line under the top edge of a tall phone | review-rooms-sofa-board-disco-bars.jpg | medium | Astra | Live (Wilma). Stripes go on to the top (T-464) |
+| I-810 | Gymmet: Matta, Hopp; Mitt rum: Lampa | A little small; Matta and Djurkorg have no shadow |  | low | Lead | Live (Wilma). Fixed (in T-464) |
 | I-820 | Mitt rum: Gosedjur | Thin pale edge on teddy, bunny and cat |  | low | Astra | Ordered (T-472) |
-| I-830 | Test script check:rooms | Bought apparatus and the gymnast are not in the pictures |  | medium | Lead | Fixed (in T-464) |
+| I-830 | Test script check:rooms | Bought apparatus and the gymnast are not in the pictures |  | medium | Lead | Live (Wilma). Fixed (in T-464) |
 | I-840 | Winter jacket with arms up | Body turns into a vest with pointed shoulders, sleeves loose behind the head, grey undersleeve below the sleeve |  | high | Lead | Live (Tindra) |
 | I-850 | Lucia dress standing | Shoe shafts and ankle straps on top of the long hem |  | high | Lead | Live (Tindra) |
 | I-860 | Knee socks with leggings | Half bow beside each knee, loose ring of sock in moves |  | high | Lead | Live (Tindra) |
@@ -122,31 +122,31 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1140 | Legs spread | Small loose hooks at the crotch, frayed inner edge of shorts |  | low | Lead | Open |
 | I-1150 | Present | Error if the screen closes while a pose is made ready |  | medium | Lead | Live (Tindra) |
 | I-1160 | Fest in Klubbstugan, going out in the middle | The whole game froze (came in with Tindra; found by the screen check hanging) |  | high | Lead | Live (hotfix #123) |
-| I-1170 | Lagrummet, new player | The notice board stands in front of the cup cabinet |  | medium | Lead | Fixed (in T-464) |
+| I-1170 | Lagrummet, new player | The notice board stands in front of the cup cabinet |  | medium | Lead | Live (Wilma). Fixed (in T-464) |
 | I-1180 | Mitt rum, Leksakslåda | Leans: the front edge slopes, the left end hangs above its shadow |  | medium | Astra | Ordered (T-474) |
-| I-1190 | Butiken to Gymmet, Gå dit | The bought apparatus is outside the picture |  | medium | Lead | Fixed (in T-464) |
-| I-1200 | Lagrummet, Discokula | Could be dragged down to the floor |  | low | Lead | Fixed (in T-464) |
-| I-1210 | Fest: back arrow dark; locked text does not say where |  |  | low | Lead | Fixed (in T-464) |
-| I-1220 | Träna and Tävla | The start card is the same |  | low | Lead | Fixed (in T-464) |
+| I-1190 | Butiken to Gymmet, Gå dit | The bought apparatus is outside the picture |  | medium | Lead | Live (Wilma). Fixed (in T-464) |
+| I-1200 | Lagrummet, Discokula | Could be dragged down to the floor |  | low | Lead | Live (Wilma). Fixed (in T-464) |
+| I-1210 | Fest: back arrow dark; locked text does not say where |  |  | low | Lead | Live (Wilma). Fixed (in T-464) |
+| I-1220 | Träna and Tävla | The start card is the same |  | low | Lead | Live (Wilma). Fixed (in T-464) |
 | I-1230 | Soffa, Minitramp, Pepparkakshus | Sizes a little off beside her |  | low | Lead | Open |
 | I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Open |
 | I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Open |
 | I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Open |
 | I-1270 | Ansikte, Garderob | Many changes in a hurry on a slow network: the game stops for good |  | high | Lead | Live (Vilda) |
-| I-1280 | Name pop-up | The suggested name is not marked, so typing gives 'Gymnast 2Alma' |  | medium | Lead | Fixed (T-475, in review) |
-| I-1290 | Tävlingsdag, result | '4:a plats' (should be 4:e, 3:e) |  | medium | Lead | Fixed (T-475, in review) |
-| I-1300 | Bom, Knäböj | No squat: she hangs above the beam |  | medium | Lead | Fixed (T-475, in review) |
-| I-1310 | Barr, extra task, small phone | She is cut off by the bottom edge |  | medium | Lead | Fixed (T-475, in review) |
+| I-1280 | Name pop-up | The suggested name is not marked, so typing gives 'Gymnast 2Alma' |  | medium | Lead | Live (Wilma). Fixed (T-475) |
+| I-1290 | Tävlingsdag, result | '4:a plats' (should be 4:e, 3:e) |  | medium | Lead | Live (Wilma). Fixed (T-475) |
+| I-1300 | Bom, Knäböj | No squat: she hangs above the beam |  | medium | Lead | Live (Wilma). Fixed (T-475) |
+| I-1310 | Barr, extra task, small phone | She is cut off by the bottom edge |  | medium | Lead | Live (Wilma). Fixed (T-475) |
 | I-1320 | Smink, Läppar on an open mouth | The colour fills the whole mouth, tongue too |  | medium | Astra | Open |
-| I-1330 | Lucia dress with skates | Skates lie on top of the hem (I-850 again) |  | low | Lead | Fixed (T-475, in review) |
-| I-1340 | Djur, Frisbee | The caught frisbee covers nose and mouth (I-560 again) |  | low | Lead | Fixed (T-475, in review) |
-| I-1350 | Extra task, all apparatus | Her old shadow stays on the mat; the small one has none |  | low | Lead | Old shadow fixed (T-475); small one open |
+| I-1330 | Lucia dress with skates | Skates lie on top of the hem (I-850 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
+| I-1340 | Djur, Frisbee | The caught frisbee covers nose and mouth (I-560 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
+| I-1350 | Extra task, all apparatus | Her old shadow stays on the mat; the small one has none |  | low | Lead | Live (Wilma). Old shadow fixed (T-475); small one open |
 | I-1360 | Extra task, card | Top edge touches the back button |  | low | Lead | Open |
 | I-1370 | Studsmatta, Bom, Barr, Hopp | The drawn line stays across her during the move |  | low | Lead | Open |
-| I-1380 | Same games | 'Nästan! 0%' |  | low | Lead | Fixed (T-475, in review) |
+| I-1380 | Same games | 'Nästan! 0%' |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1390 | Same games, record | Top score depends on how many extra tasks come |  | low | Stefan | Open (a rule, not changed without his yes) |
-| I-1400 | Bom | Avhopp can come before the last move |  | low | Lead | Fixed (T-475, in review) |
-| I-1410 | Djur, Pynt | 'Täcke' is a cape |  | low | Lead | Fixed (T-475, in review) |
+| I-1400 | Bom | Avhopp can come before the last move |  | low | Lead | Live (Wilma). Fixed (T-475) |
+| I-1410 | Djur, Pynt | 'Täcke' is a cape |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1420 | Djur, Mönster | Hardly shows on brown fur |  | low | Astra | Open |
 | I-1430 | Djur, Hopplek | The counter covers the pony's ears |  | low | Lead | Open |
 | I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Open |
@@ -159,52 +159,52 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1510 | Smink, Zooma | Thin green edge around ears and hair |  | low | Astra | Open |
 | I-1520 | Färgminne | Icon colours are not the pads' colours |  | low | Astra | Open |
 | I-1530 | Stjärnhopp, tall phone | Mirrored band in the grass; no shadow under the trampoline |  | low | Lead | Open |
-| I-1540 | Bom, Knäböj, levels 1 to 3 | Review: feet sank through the beam on the way up |  | medium | Lead | Fixed (T-478, in review) |
-| I-1550 | Barr, after an extra task | Review: she took the bar, let go, snapped back |  | medium | Lead | Fixed (T-478, in review) |
-| I-1560 | Djur, Frisbee | Review: wrong place on pony and dog, crossed the eyes |  | low | Lead | Fixed (T-478, in review) |
-| I-1570 | Name pop-up, touch | Review: one tap in the field did not place the cursor |  | low | Lead | Fixed (T-478, in review) |
-| I-1580 | Extra task while she still cheers | Review: measured in the middle of a somersault, too small, feet cut off |  | low | Lead | Fixed (T-478, in review) |
-| I-1590 | Cheers, all apparatus | Review: the shadow stayed full size when she jumped |  | low | Lead | Fixed (T-478, in review) |
+| I-1540 | Bom, Knäböj, levels 1 to 3 | Review: feet sank through the beam on the way up |  | medium | Lead | Live (Wilma). Fixed (T-478) |
+| I-1550 | Barr, after an extra task | Review: she took the bar, let go, snapped back |  | medium | Lead | Live (Wilma). Fixed (T-478) |
+| I-1560 | Djur, Frisbee | Review: wrong place on pony and dog, crossed the eyes |  | low | Lead | Live (Wilma). Fixed (T-478) |
+| I-1570 | Name pop-up, touch | Review: one tap in the field did not place the cursor |  | low | Lead | Live (Wilma). Fixed (T-478) |
+| I-1580 | Extra task while she still cheers | Review: measured in the middle of a somersault, too small, feet cut off |  | low | Lead | Live (Wilma). Fixed (T-478) |
+| I-1590 | Cheers, all apparatus | Review: the shadow stayed full size when she jumped |  | low | Lead | Live (Wilma). Fixed (T-478) |
 | I-1600 | Bom | Shadow about 14 units below her soles; jumps to the mat at the dismount's take-off |  | low | Lead | Open |
 | I-1610 | Barr | The swing starts with a jump from 0 to -35 degrees |  | low | Lead | Open |
 | I-1620 | Sleeveless leotard, dress_party, dress_pleated | Grey sliver with a slit at the armpit in moves |  | low | Lead | Open (same cause as I-1090; check on the new 200) |
 | I-1630 | Molnjacka, tuck on the bar | Paler patches with a step at the hips |  | low | Lead | Open |
 | I-1640 | Lucia dress with leggings or knee socks, legs apart | Bits of them show beside the hem |  | low | Lead | Open |
-| I-1650 | All apparatus games | Stefan: many rounds were patterns, often the same u, and games changed in the middle |  | high | Lead | Fixed (T-480, in review) |
-| I-1660 | All apparatus games, extra task | Stefan: she goes down to the corner and gets small |  | medium | Lead | Fixed (T-480, in review) |
-| I-1670 | Mitt rum, bed | Stefan: things on the bed must lie on top of it |  | medium | Lead | Fixed (T-480, in review) |
-| I-1680 | Garderob, Tutu | Stefan: sticks through jackets |  | medium | Lead | Fixed (T-480, in review) |
-| I-1690 | Garderob, Glitterboots and winter boots | Stefan: cover a bit of the leg |  | medium | Lead | Fixed (T-480, in review) |
-| I-1700 | Ansikte, side list | Stefan: big eyes are cut off in the mouth picture (and in the brow picture) |  | medium | Lead | Fixed (T-480, in review) |
-| I-1710 | Garderob, new player | Stefan: too few ordinary clothes from the start |  | medium | Lead | Part fixed (T-480: gympaskor, sneakers, träningsbyxor free); rest ordered from Astra (T-481) |
-| I-1720 | Djur, Frisbee | Review: leaving in the third throw throws her out of the next thing and still gives points |  | medium | Lead | Fixed (T-480, in review) |
-| I-1730 | Bom, Arabesk and Benlyft | Review: legs shorten, she floats above the beam |  | medium | Lead | Fixed (T-480, in review); a real pose is in T-469 for Motion |
+| I-1650 | All apparatus games | Stefan: many rounds were patterns, often the same u, and games changed in the middle |  | high | Lead | Live (Wilma). Fixed (T-480) |
+| I-1660 | All apparatus games, extra task | Stefan: she goes down to the corner and gets small |  | medium | Lead | Live (Wilma). Fixed (T-480) |
+| I-1670 | Mitt rum, bed | Stefan: things on the bed must lie on top of it |  | medium | Lead | Live (Wilma). Fixed (T-480) |
+| I-1680 | Garderob, Tutu | Stefan: sticks through jackets |  | medium | Lead | Live (Wilma). Fixed (T-480) |
+| I-1690 | Garderob, Glitterboots and winter boots | Stefan: cover a bit of the leg |  | medium | Lead | Live (Wilma). Fixed (T-480) |
+| I-1700 | Ansikte, side list | Stefan: big eyes are cut off in the mouth picture (and in the brow picture) |  | medium | Lead | Live (Wilma). Fixed (T-480) |
+| I-1710 | Garderob, new player | Stefan: too few ordinary clothes from the start |  | medium | Lead | Live (Wilma). Part fixed (T-480: gympaskor, sneakers, träningsbyxor free); rest ordered from Astra (T-481) |
+| I-1720 | Djur, Frisbee | Review: leaving in the third throw throws her out of the next thing and still gives points |  | medium | Lead | Live (Wilma). Fixed (T-480) |
+| I-1730 | Bom, Arabesk and Benlyft | Review: legs shorten, she floats above the beam |  | medium | Lead | Live (Wilma). Fixed (T-480); a real pose is in T-469 for Motion |
 | I-1740 | Djur, Frisbee, thrown near | Review: the disc crosses the left eye for 0.1 s |  | low | Lead | Open |
 | I-1750 | Uppvärmning, Hitta paren, 7 pairs | Review: the rows of cards touch |  | low | Lead | Open |
 | I-1760 | Garderob, Hattar tab | Review: shows a bow when she owns a hat but not the beanie |  | low | Astra | Open |
-| I-1770 | Bom (new game) | Review: standing still gave 5 to 11 stars, following the arrow no more |  | high | Lead | Fixed (T-480: 0 of 15 idle, 15 of 15 played) |
-| I-1780 | Hopp (new game) | Review: a steady left-right rhythm lost the jump's stars every round |  | high | Lead | Fixed (T-480: 11 of 15 in a steady rhythm on a slow machine) |
-| I-1790 | Mitt rum, Leksakslåda on the bed | Review: disappeared behind the bed |  | high | Lead | Fixed (T-480) |
-| I-1800 | Bom (new game) | Review: losing balance snapped upright in one frame, shadow beside her feet |  | medium | Lead | Fixed (T-480) |
-| I-1810 | Barr (new game) | Review: the wrong way round gave 0 without saying why |  | medium | Lead | Fixed (T-480: both ways count) |
-| I-1820 | Ansikte, Bryn picture | Review: mostly forehead |  | low | Lead | Fixed (T-480) |
-| I-1830 | Rooms, the finger demo | Review: pulled the bed away from under its things |  | low | Lead | Fixed (T-480) |
-| I-1840 | Fristående, M and Sicksack | Review: look almost the same |  | low | Lead | Fixed (T-480) |
+| I-1770 | Bom (new game) | Review: standing still gave 5 to 11 stars, following the arrow no more |  | high | Lead | Live (Wilma). Fixed (T-480: 0 of 15 idle, 15 of 15 played) |
+| I-1780 | Hopp (new game) | Review: a steady left-right rhythm lost the jump's stars every round |  | high | Lead | Live (Wilma). Fixed (T-480: 11 of 15 in a steady rhythm on a slow machine) |
+| I-1790 | Mitt rum, Leksakslåda on the bed | Review: disappeared behind the bed |  | high | Lead | Live (Wilma). Fixed (T-480) |
+| I-1800 | Bom (new game) | Review: losing balance snapped upright in one frame, shadow beside her feet |  | medium | Lead | Live (Wilma). Fixed (T-480) |
+| I-1810 | Barr (new game) | Review: the wrong way round gave 0 without saying why |  | medium | Lead | Live (Wilma). Fixed (T-480: both ways count) |
+| I-1820 | Ansikte, Bryn picture | Review: mostly forehead |  | low | Lead | Live (Wilma). Fixed (T-480) |
+| I-1830 | Rooms, the finger demo | Review: pulled the bed away from under its things |  | low | Lead | Live (Wilma). Fixed (T-480) |
+| I-1840 | Fristående, M and Sicksack | Review: look almost the same |  | low | Lead | Live (Wilma). Fixed (T-480) |
 | I-1850 | Hopp | Review: she slides more than she runs |  | low | Lead | Open: a run is in T-469 for Motion |
-| I-1860 | Lagrummet, first view | Review: she stands on the back of the sofa |  | medium | Lead | Fixed (T-464) |
-| I-1870 | Rooms, Framåt and Bakåt | Review: nothing happens on a bed or sofa with things on it |  | medium | Lead | Fixed (T-464) |
-| I-1880 | Mitt rum after the update | Review: a toy on a shelf that hung on the wall is left in the air |  | medium | Lead | Fixed (T-464) |
-| I-1890 | Gymmet after Gå dit from Butiken | Review: always opens at the bought apparatus until restart |  | medium | Lead | Fixed (T-464) |
-| I-1900 | Gymmet and Lagrummet, bottom edge | Review: name signs are cut off |  | low | Lead | Fixed (T-464) |
-| I-1910 | Lagrummet, Anslagstavla | Review: the right arrow covers it |  | low | Lead | Fixed (T-464) |
+| I-1860 | Lagrummet, first view | Review: she stands on the back of the sofa |  | medium | Lead | Live (Wilma). Fixed (T-464) |
+| I-1870 | Rooms, Framåt and Bakåt | Review: nothing happens on a bed or sofa with things on it |  | medium | Lead | Live (Wilma). Fixed (T-464) |
+| I-1880 | Mitt rum after the update | Review: a toy on a shelf that hung on the wall is left in the air |  | medium | Lead | Live (Wilma). Fixed (T-464) |
+| I-1890 | Gymmet after Gå dit from Butiken | Review: always opens at the bought apparatus until restart |  | medium | Lead | Live (Wilma). Fixed (T-464) |
+| I-1900 | Gymmet and Lagrummet, bottom edge | Review: name signs are cut off |  | low | Lead | Live (Wilma). Fixed (T-464) |
+| I-1910 | Lagrummet, Anslagstavla | Review: the right arrow covers it |  | low | Lead | Live (Wilma). Fixed (T-464) |
 | I-1920 | Lagrummet without pets | Review: Hämta ett djur covers the painted bunting |  | low | Lead | Open |
-| I-1930 | Rooms, bed into Lådan | Review: its toys stay in the air on top of everything |  | low | Lead | Fixed (T-464) |
-| I-1940 | Gymmet, bought apparatus | Review: the sign says Minitramp, the pop-up Studsmatta |  | low | Lead | Fixed (T-464) |
-| I-1950 | check:rooms | Review: a tap on the mats starts a game, so Gymmet was never checked to the end |  | low | Lead | Fixed (T-464) |
-| I-1960 | Mitt rum, a toy on the bed | Review: Bakåt does nothing when another toy is behind it |  | medium | Lead | Fixed (T-464) |
-| I-1970 | Mitt rum, a shelf saved on the wall | Review: its toy is in the air again after Framåt and reopening |  | medium | Lead | Fixed (T-464) |
-| I-1980 | Mitt rum, a bed at the wall | Review: what stood in the toy box stays in the air after Lägg undan |  | medium | Lead | Fixed (T-464) |
-| I-1990 | Mitt rum, things on a piece | Random test: they changed order when it was moved far |  | low | Lead | Fixed (T-464, check:furnish) |
+| I-1930 | Rooms, bed into Lådan | Review: its toys stay in the air on top of everything |  | low | Lead | Live (Wilma). Fixed (T-464) |
+| I-1940 | Gymmet, bought apparatus | Review: the sign says Minitramp, the pop-up Studsmatta |  | low | Lead | Live (Wilma). Fixed (T-464) |
+| I-1950 | check:rooms | Review: a tap on the mats starts a game, so Gymmet was never checked to the end |  | low | Lead | Live (Wilma). Fixed (T-464) |
+| I-1960 | Mitt rum, a toy on the bed | Review: Bakåt does nothing when another toy is behind it |  | medium | Lead | Live (Wilma). Fixed (T-464) |
+| I-1970 | Mitt rum, a shelf saved on the wall | Review: its toy is in the air again after Framåt and reopening |  | medium | Lead | Live (Wilma). Fixed (T-464) |
+| I-1980 | Mitt rum, a bed at the wall | Review: what stood in the toy box stays in the air after Lägg undan |  | medium | Lead | Live (Wilma). Fixed (T-464) |
+| I-1990 | Mitt rum, things on a piece | Random test: they changed order when it was moved far |  | low | Lead | Live (Wilma). Fixed (T-464, check:furnish) |
 | I-2000 | Lagrummet, Fest | Review: a pet on the sofa stays behind when the sofa is moved during Fest, right again after reopening |  | low | Lead | Open |
 | I-2010 | Lagrummet and Mitt rum, sofa | Review: toys high on the backrest are almost hidden behind it (before too) |  | low | Lead | Open |
 | I-2020 | Mitt rum, wall | Review: a small toy dropped on the wall stays there (before too, allowed for the window sill) |  | low | Lead | Open |
