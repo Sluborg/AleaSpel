@@ -249,6 +249,8 @@ export interface RigLayerRule {
   // A red bow at the waist (left, top, right, bottom): stays whole on the body, however close the
   // sleeve is and wherever the skirt swings.
   redBow?: readonly [number, number, number, number];
+  // Covers her hand: on the bar her fist is drawn in its colour.
+  mitten?: boolean;
   // Turns with the head as one piece.
   onHead?: boolean;
   // A thin chain falls into small bits; they are not scraps to clean away.
@@ -363,6 +365,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     },
   },
   { match: /^scarf_/, rule: RULE_SCARF },
+  { match: /^mittens_/, rule: { ...RULE_DEFAULT, id: 'mitten', mitten: true } },
   { match: /^pants_/, rule: { ...RULE_NO_ARMS, id: 'pants', hipRound: 58 } },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },
