@@ -191,3 +191,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1830 | Rooms, the finger demo | Review: pulled the bed away from under its things |  | low | Lead | Fixed (T-480) |
 | I-1840 | Fristående, M and Sicksack | Review: look almost the same |  | low | Lead | Fixed (T-480) |
 | I-1850 | Hopp | Review: she slides more than she runs |  | low | Lead | Open: a run is in T-469 for Motion |
+| I-1860 | Lagrummet, first view | Review: she stands on the back of the sofa |  | medium | Lead | Fixed (T-464) |
+| I-1870 | Rooms, Framåt and Bakåt | Review: nothing happens on a bed or sofa with things on it |  | medium | Lead | Fixed (T-464) |
+| I-1880 | Mitt rum after the update | Review: a toy on a shelf that hung on the wall is left in the air |  | medium | Lead | Fixed (T-464) |
+| I-1890 | Gymmet after Gå dit from Butiken | Review: always opens at the bought apparatus until restart |  | medium | Lead | Fixed (T-464) |
+| I-1900 | Gymmet and Lagrummet, bottom edge | Review: name signs are cut off |  | low | Lead | Fixed (T-464) |
+| I-1910 | Lagrummet, Anslagstavla | Review: the right arrow covers it |  | low | Lead | Fixed (T-464) |
+| I-1920 | Lagrummet without pets | Review: Hämta ett djur covers the painted bunting |  | low | Lead | Open |
+| I-1930 | Rooms, bed into Lådan | Review: its toys stay in the air on top of everything |  | low | Lead | Fixed (T-464) |
+| I-1940 | Gymmet, bought apparatus | Review: the sign says Minitramp, the pop-up Studsmatta |  | low | Lead | Fixed (T-464) |
+| I-1950 | check:rooms | Review: a tap on the mats starts a game, so Gymmet was never checked to the end |  | low | Lead | Fixed (T-464) |
