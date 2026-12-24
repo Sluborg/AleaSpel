@@ -218,6 +218,16 @@ export class GymnastView extends Phaser.GameObjects.Container {
     });
   }
 
+  // How high a move has lifted her feet above the ground now.
+  get hop(): number {
+    return Math.max(0, (FEET_Y - CENTRE_Y) * this.scale0 - this.feet.y) * this.scaleY;
+  }
+
+  // How much of her thighs' length is folded away now (0 when she stands).
+  get fold(): number {
+    return this.rig?.root.visible ? 1 - this.rig.joints.thighL.scaleY : 0;
+  }
+
   // Stops the current move and returns to the rest pose (or bar grip when gripMode is active).
   stopMove(): void {
     this.tweenChain?.stop();

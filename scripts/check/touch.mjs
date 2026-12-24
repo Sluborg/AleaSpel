@@ -88,6 +88,60 @@ async function start(job, scene, data, change) {
 }
 
 const TESTS = {
+  // One round of every apparatus game, played the way the start card says.
+  games: async (open) => {
+    const p = await open('MainMenu');
+    const play = async (key, step) => {
+      await p.go(key, { gymnastId: 'g1' });
+      const go = await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Kör!'){
+        const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`);
+      await p.tap(...go, 100);
+      const until = Date.now() + 45000;
+      while (Date.now() < until && (await p.x('return x.round')) < 2) await step();
+      ok(`${key}: a round played right gives stars`, (await p.x('return x.total')) > 0);
+    };
+    const press = (x, y) => p.mouse.move(...p.at(x, y)).then(() => p.mouse.down());
+    await play('Trampoline', async () => {
+      const due = await p.x('return x.landAt!==undefined&&x.landAt-x.clock<150');
+      if (due) await p.tap(360, 700, 0);
+    });
+    await play('Beam', async () => {
+      const lean = await p.x('return x.walking?x.lean:0');
+      await p.mouse.up();
+      if (Math.abs(lean) > 4) await press(lean > 0 ? 180 : 540, 1175);
+    });
+    await p.mouse.up();
+    let turn = 0;
+    await play('Bars', async () => {
+      const side = await p.x('return x.spinning?x.side:0');
+      if (!side) return p.mouse.up();
+      if (!turn) await press(360, 905);
+      turn += 0.35 * side;
+      await p.mouse.move(...p.at(360 - 250 * Math.sin(turn), 655 + 250 * Math.cos(turn)));
+    });
+    await p.mouse.up();
+    await play('Vault', async () => {
+      const [mode, next, left] = await p.x('return [x.mode,x.next,x.boardIn]');
+      if (mode === 'run') await p.tap(next < 0 ? 180 : 540, 1175, 0);
+      else if (mode === 'board' && left < 200) await p.tap(360, 700, 0);
+    });
+    await play('Floor', async () => {
+      const shape = await p.x(`if(!x.accepting||x.evaluated)return null;
+        x.move={...x.move,shape:'v'};return 1`);
+      if (!shape) return;
+      await press(210, 500);
+      for (const [x, y] of [
+        [245, 620],
+        [285, 760],
+        [320, 900],
+        [360, 760],
+        [400, 620],
+        [430, 500],
+      ])
+        await p.mouse.move(...p.at(x, y));
+      await p.mouse.up();
+    });
+  },
   shop: async (open) => {
     const p = await open('Shop');
     const m = (await p.save()).medals;
@@ -450,6 +504,38 @@ const TESTS = {
     await p.goBack().catch(() => {});
     await p.waitForTimeout(1200);
     ok('ward: back to Mitt lag', (await p.scene()) === 'AvatarEditor');
+  },
+  // A slow network and a quick child: what she still wears was thrown out of memory, and the game
+  // stopped for good.
+  slow: async (open) => {
+    const p = await open('MainMenu');
+    await p.context().route(/wardrobe\/hair/, async (r) => {
+      await new Promise((done) => setTimeout(done, 1500));
+      await r.continue().catch(() => {});
+    });
+    await p.go('Wardrobe', { gymnastId: 'g1' });
+    const hair = await p.evaluate(() => {
+      const { json } = window.__game.cache;
+      return json
+        .getKeys()
+        .flatMap((k) => json.get(k).assets ?? [])
+        .filter((a) => a.category === 'hair_front')
+        .map((a) => a.id);
+    });
+    for (const [i, id] of hair.entries()) {
+      await p.x(`x.save((g) => { g.outfit.hair_front = { item: '${id}' }; })`);
+      await p.waitForTimeout(i ? 350 : 5000);
+    }
+    await p.waitForTimeout(4000);
+    const frame = () => p.evaluate(() => window.__game.loop.frame);
+    const before = await frame();
+    await p.waitForTimeout(1500);
+    ok('slow network: many hairstyles in a hurry, the game goes on', (await frame()) > before);
+    const last = hair[hair.length - 1];
+    ok(
+      'slow network: she wears the last one',
+      await p.x(`return x.view.layers.some((l) => l.key === '${last}')`),
+    );
   },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {

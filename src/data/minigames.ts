@@ -48,6 +48,27 @@ export const MOVES: MoveDef[] = [
   { id: 'giant', name: 'Jättesväng', shape: 'heart', difficulty: 3, pose: 'flip' },
   { id: 'flyaway', name: 'Flygande avhopp', shape: 'infinity', difficulty: 3, pose: 'flip' },
   { id: 'bar_dismount', name: 'Avhopp', shape: 'star', difficulty: 3, pose: 'flip' },
+  // Floor
+  { id: 'floor_roll', name: 'Kullerbytta', shape: 'circle', difficulty: 1, pose: 'flip' },
+  { id: 'floor_jump', name: 'Ljushopp', shape: 'peak', difficulty: 1, pose: 'straight' },
+  { id: 'floor_tuck', name: 'Grupphopp', shape: 'u', difficulty: 1, pose: 'tuck' },
+  { id: 'floor_straddle', name: 'Grenhopp', shape: 'v', difficulty: 1, pose: 'straddle' },
+  { id: 'floor_skip', name: 'Skutt', shape: 'wave', difficulty: 1, pose: 'straight' },
+  { id: 'floor_pike', name: 'Pikhopp', shape: 'triangle', difficulty: 1, pose: 'pike' },
+  { id: 'floor_cartwheel', name: 'Hjulning', shape: 'diamond', difficulty: 2, pose: 'flip' },
+  { id: 'floor_round_off', name: 'Rondat', shape: 'zigzag', difficulty: 2, pose: 'flip' },
+  { id: 'floor_split', name: 'Spagathopp', shape: 'm', difficulty: 2, pose: 'straddle' },
+  { id: 'floor_handspring', name: 'Handvolt', shape: 's', difficulty: 2, pose: 'flip' },
+  { id: 'floor_flip', name: 'Frivolt', shape: 'heart', difficulty: 3, pose: 'flip' },
+  { id: 'floor_star', name: 'Stjärnhopp', shape: 'star', difficulty: 3, pose: 'straddle' },
+  {
+    id: 'floor_back_flip',
+    name: 'Bakåtvolt',
+    shape: 'infinity',
+    difficulty: 3,
+    pose: 'flip',
+    backward: true,
+  },
   // Vault
   { id: 'frog', name: 'Katthopp', shape: 'square', difficulty: 1, pose: 'tuck' },
   { id: 'round_off', name: 'Rondat', shape: 'diamond', difficulty: 2, pose: 'flip' },
@@ -72,6 +93,7 @@ export interface MinigameDef {
   id: string;
   name: string; // Swedish
   icon: string;
+  picture?: string; // art id, until it has an icon_game_<id> of its own
   scene: string; // Phaser scene key
   moves: string[]; // move ids in this game
   rounds: number;
@@ -80,20 +102,39 @@ export interface MinigameDef {
   bonus?: { name: string; scene: string }; // another game on the same apparatus
   intro?: string; // warmup: how to play, shown before the first round
   variant?: string; // warmup: which challenge the OrderGame scene runs (numbers, letters, pairs)
-  // apparatus: what a round can be, picked at random each round ('pattern' = draw the move).
-  mix?: RoundKind[];
 }
 
-export type RoundKind = 'pattern' | 'numbers' | 'letters' | 'timing' | 'colors' | 'pairs';
-
 export const MINIGAMES: MinigameDef[] = [
+  {
+    id: 'floor',
+    name: 'Fristående',
+    icon: '🎀',
+    picture: 'equip_mat',
+    scene: 'Floor',
+    moves: [
+      'floor_roll',
+      'floor_jump',
+      'floor_tuck',
+      'floor_straddle',
+      'floor_skip',
+      'floor_pike',
+      'floor_cartwheel',
+      'floor_round_off',
+      'floor_split',
+      'floor_handspring',
+      'floor_flip',
+      'floor_star',
+      'floor_back_flip',
+    ],
+    rounds: 5,
+    available: true,
+  },
   {
     id: 'trampoline',
     name: 'Studsmatta',
     icon: '🤸',
     scene: 'Trampoline',
     bonus: { name: 'Stjärnhopp', scene: 'Sky' },
-    mix: ['pattern', 'pattern', 'pattern', 'timing', 'colors'],
     moves: [
       'straight_jump',
       'tuck',
@@ -114,7 +155,6 @@ export const MINIGAMES: MinigameDef[] = [
     name: 'Bom',
     icon: '🪵',
     scene: 'Beam',
-    mix: ['pattern', 'pattern', 'pattern', 'colors', 'timing'],
     moves: [
       'balance',
       'squat',
@@ -134,7 +174,6 @@ export const MINIGAMES: MinigameDef[] = [
     name: 'Barr',
     icon: '🎽',
     scene: 'Bars',
-    mix: ['pattern', 'pattern', 'pattern', 'numbers', 'timing'],
     moves: [
       'swing',
       'hip_circle',
@@ -154,7 +193,6 @@ export const MINIGAMES: MinigameDef[] = [
     name: 'Hopp',
     icon: '🏃',
     scene: 'Vault',
-    mix: ['pattern', 'pattern', 'pattern', 'timing', 'letters'],
     moves: [
       'frog',
       'straight_vault',
@@ -236,16 +274,19 @@ export const MINIGAMES: MinigameDef[] = [
 export const WARMUP_GAMES = MINIGAMES.filter((g) => g.kind === 'warmup');
 export const APPARATUS_GAMES = MINIGAMES.filter((g) => (g.kind ?? 'apparatus') === 'apparatus');
 
-// Medals per star earned in a round.
-export const MEDALS_PER_STAR = 1;
+// Medals for an apparatus game: every game can give 15 stars, and a harder level pays more. A whole
+// game pays 9 medals at the most on level 1 and 14 on level 5.
+export const MEDALS_PER_STAR = [0.6, 0.72, 0.72, 0.8, 0.9];
 // Warm-up games are quick and give many stars, so they pay less: 1 medal per 3 stars.
 export const WARMUP_STARS_PER_MEDAL = 3;
 
-export function medalsFor(def: MinigameDef, stars: number): number {
+export function medalsFor(def: MinigameDef, stars: number, level: number): number {
   return def.kind === 'warmup'
     ? Math.round(stars / WARMUP_STARS_PER_MEDAL)
-    : stars * MEDALS_PER_STAR;
+    : Math.round(stars * MEDALS_PER_STAR[level - 1]);
 }
+
+export const gamePicture = (g: MinigameDef) => g.picture ?? `icon_game_${g.id}`;
 
 export const moveById = (id: string) => MOVES.find((m) => m.id === id) ?? MOVES[0];
 

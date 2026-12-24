@@ -1,6 +1,6 @@
 import { FONT, GAME_WIDTH } from '../config';
 import { GYM_EQUIPMENT, equipmentArtId, type EquipmentDef } from '../data/gymEquipment';
-import { MINIGAMES, WARMUP_GAMES, type MinigameDef } from '../data/minigames';
+import { gamePicture, MINIGAMES, WARMUP_GAMES, type MinigameDef } from '../data/minigames';
 import { levelOf } from '../services/Difficulty';
 import { SaveService, type Position } from '../services/SaveService';
 import {
@@ -137,7 +137,7 @@ export class GymScene extends RoomScene {
     ];
     const top = 230;
     const first = top + 510;
-    const panel = openPanel(this, def.name, { top, bottom: first + choices.length * 176 - 44 });
+    const panel = openPanel(this, game.name, { top, bottom: first + choices.length * 176 - 44 });
     const key = this.artKey(def);
     if (key) panel.add(applyHue(artImage(this, GAME_WIDTH / 2, top + 260, key, 330, 230), def.hue));
     panel.add(
@@ -185,7 +185,7 @@ export class GymScene extends RoomScene {
       panel.add(
         tileShape(this, GAME_WIDTH / 2, y, w, rowH - 14, { shadow: true }),
         hit,
-        iconOrEmoji(this, 122, y, `icon_game_${game.id}`, game.icon, 88),
+        iconOrEmoji(this, 122, y, gamePicture(game), game.icon, 88),
         iconText(this, 186, y - 22, game.name, { size: 34, originX: 0, maxWidth: 440 }),
         iconText(this, 186, y + 26, this.status(game), {
           size: 26,

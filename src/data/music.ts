@@ -105,6 +105,7 @@ const SCENE_AREA: Record<string, AreaId> = {
   Beam: 'gym',
   Bars: 'gym',
   Vault: 'gym',
+  Floor: 'gym',
   OrderGame: 'gym',
   TimingGame: 'gym',
   ColorMemory: 'gym',

@@ -147,6 +147,7 @@ const STATES = [
   ['bars-play', 'Bars', { gymnastId: 'g2' }, START],
   ['vault-play', 'Vault', { gymnastId: 'g3' }, START],
   ['tramp-play', 'Trampoline', { gymnastId: 'g1' }, START],
+  ['floor-play', 'Floor', { gymnastId: 'g2' }, START],
   ['order-play', 'OrderGame', { gymnastId: 'g1' }, START],
   ['timing-play', 'TimingGame', { gymnastId: 'g1' }, START],
   ['colour-play', 'ColorMemory', { gymnastId: 'g1' }, START],

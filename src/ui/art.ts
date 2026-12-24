@@ -140,7 +140,7 @@ export function medalLabel(
 // how far below its middle it stands.
 export function followShadow(
   scene: Phaser.Scene,
-  who: Phaser.GameObjects.Container,
+  who: Phaser.GameObjects.Container & { hop?: number },
   foot: number,
   w: number,
   floorAt?: () => number, // when the floor under her changes (a sloping beam, the mat in front of it)
@@ -155,12 +155,12 @@ export function followShadow(
   const follow = () => {
     const y = floorAt?.() ?? start;
     who.getWorldTransformMatrix(m, parent);
-    const up = Math.max(0, y - foot - m.ty);
+    const up = Math.max(0, y - foot - m.ty) + (who.hop ?? 0);
     const k = Phaser.Math.Clamp(1 - up / 500, 0.45, 1);
     shadow
       .setPosition(m.tx, y)
       .setScale(scaleX * k, scaleY * k)
-      .setVisible(who.visible);
+      .setVisible(who.visible && !who.getData('aside')); // small in the corner during a challenge
   };
   scene.events.on('postupdate', follow);
   shadow.once('destroy', () => scene.events.off('postupdate', follow));

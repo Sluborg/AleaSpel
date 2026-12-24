@@ -49,6 +49,7 @@ const TRAINING = new Set([
   'Beam',
   'Bars',
   'Vault',
+  'Floor',
   'OrderGame',
   'TimingGame',
   'ColorMemory',
@@ -121,7 +122,7 @@ const MENU: Pick = ids(
   ...SIGNS,
   ...[...MEADOW_PLACES, ...MENU_ROW].map((p) => p.art),
 );
-const GAME_ICONS = prefixed('icon_game_');
+const GAME_ICONS = join(prefixed('icon_game_'), ids('equip_mat'));
 const GYM_HALL = ids('bg_gym_hall');
 const PAIRS = ids(...PAIR_ART);
 const FIELD = ids('bg_trampoline_field');
@@ -175,10 +176,11 @@ const SCENE_ART: Record<string, Pick> = {
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
-  Trampoline: join(FIELD, PAIRS, ids('equip_trampoline')),
-  Beam: join(GYM_HALL, PAIRS, ids('equip_beam', 'equip_mat')),
-  Bars: join(GYM_HALL, PAIRS, ids('equip_mat')),
-  Vault: join(GYM_HALL, PAIRS, ids('equip_vault', 'equip_mat')),
+  Trampoline: join(FIELD, ids('equip_trampoline', 'icon_star')),
+  Beam: join(GYM_HALL, ids('equip_beam', 'equip_mat')),
+  Bars: join(GYM_HALL, ids('equip_mat', 'icon_hand', 'icon_star')),
+  Vault: join(GYM_HALL, ids('equip_vault', 'equip_mat')),
+  Floor: join(GYM_HALL, ids('equip_mat')),
   OrderGame: join(GYM_HALL, PAIRS),
   TimingGame: GYM_HALL,
   ColorMemory: GYM_HALL,
@@ -209,11 +211,26 @@ export function missingAssets(scene: Phaser.Scene, extra: Iterable<string> = [])
   return all.filter((a) => want.has(a.id) && !scene.textures.exists(a.id));
 }
 
+// Every picture that is on a screen now, by manifest id. Drawing one that is gone stops the game.
+function drawnIds(game: Phaser.Game): Set<string> {
+  const ids = new Set<string>();
+  const walk = (list: Phaser.GameObjects.GameObject[]) => {
+    for (const o of list) {
+      if (o instanceof Phaser.GameObjects.Container) walk(o.list);
+      else if (o instanceof Phaser.GameObjects.Image) ids.add(o.texture.key.split('@')[0]);
+    }
+  };
+  for (const s of game.scene.getScenes(false)) if (s.children) walk(s.children.list);
+  return ids;
+}
+
 // Takes wardrobe layers out of memory, oldest first, with the parts cut from them for the moves.
 // `keep`: what must stay. `spare`: how many others may stay, for clothes she just looked at.
 export function letGoOfLayers(scene: Phaser.Scene, keep?: Iterable<string>, spare = 0): void {
   const all = manifestOf(scene);
   const stay = new Set(keep ?? sceneIds(scene.scene.key, all, shownArt(scene)));
+  // While something new is on its way she still wears the old.
+  for (const id of drawnIds(scene.game)) stay.add(id);
   const layers = new Set(all.filter(isLayer).map((a) => a.id));
   const keys = Object.keys(scene.textures.list);
   const loose = keys.filter((k) => layers.has(k) && !stay.has(k));

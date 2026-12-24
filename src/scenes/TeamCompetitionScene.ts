@@ -8,7 +8,7 @@ import {
   TEAM_NAME,
   type RivalTeam,
 } from '../data/competition';
-import { APPARATUS_GAMES } from '../data/minigames';
+import { APPARATUS_GAMES, gamePicture } from '../data/minigames';
 import { localDate, SaveService } from '../services/SaveService';
 import { createButton } from '../ui/Button';
 import { confetti } from '../ui/effects';
@@ -87,7 +87,7 @@ export class TeamCompetitionScene extends BaseScene {
       const done = day.results.find((r) => r.gymnastId === l.gymnast.id);
       const current = l === next;
       this.row(y, current);
-      iconOrEmoji(this, 100, y, `icon_game_${l.game.id}`, l.game.icon, 66);
+      iconOrEmoji(this, 100, y, gamePicture(l.game), l.game.icon, 66);
       iconText(this, 152, y, `${l.gymnast.name}  ·  ${l.game.name}`, {
         size: 33,
         originX: 0,
@@ -182,7 +182,7 @@ export class TeamCompetitionScene extends BaseScene {
       this,
       GAME_WIDTH / 2,
       205,
-      `${PLACEMENT_ICONS[place] ?? ''} ${place + 1}:a plats!`.trim(),
+      `${PLACEMENT_ICONS[place] ?? ''} ${place + 1}:${place < 2 ? 'a' : 'e'} plats!`.trim(),
       {
         size: 54,
         pill: true,

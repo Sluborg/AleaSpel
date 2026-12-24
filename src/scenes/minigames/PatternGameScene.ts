@@ -2,29 +2,25 @@ import Phaser from 'phaser';
 import { moveById as bodyMoveById } from '../../data/moves';
 import { FONT, GAME_WIDTH } from '../../config';
 import { shapeById, type Pt } from '../../data/gestureShapes';
-import {
-  medalsFor,
-  moveById,
-  type MinigameDef,
-  type MoveDef,
-  type RoundKind,
-} from '../../data/minigames';
+import { medalsFor, moveById, type MinigameDef, type MoveDef } from '../../data/minigames';
 import { accuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { introCard, resultCard } from '../../ui/gameCards';
-import { cardShape, tileShape } from '../../ui/Panel';
+import { tileShape } from '../../ui/Panel';
 import { scorePop } from '../../ui/effects';
 import { iconText, type IconText } from '../../ui/IconText';
 import theme from '../../ui/theme.json';
 import { GymnastView } from '../../ui/GymnastView';
 import { LEVEL_TIME_SCALE, adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
-import { CHALLENGE_HINT, runChallenge, type ChallengeKind } from './challenges';
 import { Sound } from '../../services/Sound';
 
-// Shared engine for the pattern minigames: move card with the pattern, drawing, accuracy,
-// stars, medals, records and the result panel. A subclass draws its world, positions the
-// gymnast and animates each round; it opens and closes the drawing window.
+// Shared engine for the apparatus games: start card, rounds, stars, medals, records and the result
+// panel. A subclass draws its world, positions the gymnast and plays each round its own way. Each
+// apparatus is one kind of game, the same every round:
+//   - `draws` false: the subclass runs the whole round and calls award() and then roundDone().
+//   - `draws` true (Fristående): a card shows a pattern to draw; the subclass opens and closes the
+//     drawing window and gets the stars in onPattern().
 const MIN_STROKE = 60; // design px: shorter strokes are taps, not patterns
 // Between rounds she reacts with one of these, picked at random so it is not the same every time.
 const REACT_GREAT = ['victory', 'arms_up', 'flip', 'happy'];
@@ -45,6 +41,7 @@ const CARD_TEXT_W = 370;
 export abstract class PatternGameScene extends BaseScene {
   protected abstract readonly def: MinigameDef;
   protected abstract readonly introText: string;
+  protected readonly draws: boolean = false;
   protected gymnast!: Gymnast;
   protected view!: GymnastView;
   protected move?: MoveDef;
@@ -71,18 +68,20 @@ export abstract class PatternGameScene extends BaseScene {
   protected level = 1; // this gymnast's level in this game (1-5)
   private ending = false; // roundDone already ran for this round
   private lastGot = 0; // this round's result for the gymnast's reaction (0 none, 2 good, 3 perfect)
-  private deferred?: number; // stars waiting for the window to open (early stroke or challenge)
-  private lastKind: RoundKind = 'pattern';
+  private seen: string[] = []; // moves of this game, so the same one does not come twice
+  private hint?: IconText;
 
   // --- subclass hooks ------------------------------------------------------
 
   protected abstract drawWorld(): void;
   protected abstract gymnastStart(): { x: number; y: number; height: number };
-  // Animate one round. Call openWindow() when drawing may start, closeWindow() when it must
-  // end, and roundDone() when the animation is over.
+  // Play one round and call roundDone() when it is over. Drawing: call openWindow() when it may
+  // start and closeWindow() when it must end.
   protected abstract playRound(): void;
   // Reaction to the drawn pattern (called right after evaluation, with the stars earned).
-  protected abstract onPattern(got: number): void;
+  protected onPattern(got: number): void {
+    void got;
+  }
 
   create(data: {
     gymnastId?: string;
@@ -105,8 +104,8 @@ export abstract class PatternGameScene extends BaseScene {
     this.live = false;
     this.pending = false;
     this.ending = false;
-    this.deferred = undefined;
-    this.lastKind = 'pattern';
+    this.seen = [];
+    this.hint = undefined;
     this.level = levelOf(this.gymnast, this.def.id);
     // Lower levels play slower: more time to read the card and draw.
     this.time.timeScale = LEVEL_TIME_SCALE[this.level - 1];
@@ -180,7 +179,6 @@ export abstract class PatternGameScene extends BaseScene {
     introCard(this, {
       title: this.def.name,
       how: this.introText.replace('{name}', this.gymnast.name),
-      note: this.def.mix?.some((k) => k !== 'pattern') ? 'Ibland kommer en extra uppgift!' : '',
       status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
       go: () => this.time.delayedCall(300, () => this.nextRound()),
     });
@@ -207,11 +205,10 @@ export abstract class PatternGameScene extends BaseScene {
     if (this.round >= this.def.rounds) return this.finish();
     this.round++;
     this.ending = false;
-    this.deferred = undefined;
     this.move = this.pickMove();
-    const kind = this.pickKind();
-    if (kind !== 'pattern') return this.challengeRound(kind);
-    this.maxTotal += this.move.difficulty;
+    this.progress.setText(`${this.round} / ${this.def.rounds}`);
+    this.maxTotal += 3;
+    if (!this.draws) return this.playRound();
     const shape = shapeById(this.move.shape);
     this.drawShapePreview(shape.points);
     // Long names shrink to stay right of the pattern preview.
@@ -220,7 +217,6 @@ export abstract class PatternGameScene extends BaseScene {
     this.cardHint.setText(`Rita: ${shape.name.length > 1 ? shape.name.toLowerCase() : shape.name}`);
     this.card.setVisible(true).setScale(0.6);
     this.tweens.add({ targets: this.card, scale: 1, duration: 250, ease: 'Back.out' });
-    this.progress.setText(`${this.round} / ${this.def.rounds}`);
     this.stroke = [];
     this.drawing = false;
     this.trail.clear();
@@ -233,14 +229,9 @@ export abstract class PatternGameScene extends BaseScene {
 
   protected openWindow(): void {
     this.accepting = true;
-    // A pattern finished just before the window opened, or a challenge round's stars, count now.
-    // Delivered a tick later so the subclass has set up its window timer first.
+    // A pattern finished just before the window opened counts now, a tick later so the subclass
+    // has set up its window timer first.
     if (this.pending && !this.evaluated) this.time.delayedCall(0, () => this.evaluate());
-    else if (this.deferred !== undefined) {
-      const got = this.deferred;
-      this.deferred = undefined;
-      this.time.delayedCall(0, () => this.onPattern(got));
-    }
   }
 
   // Harder levels bring harder moves: level 1 only easy ones, level 4 and up all of them.
@@ -249,106 +240,33 @@ export abstract class PatternGameScene extends BaseScene {
     const maxDiff = this.level <= 1 ? 1 : this.level <= 3 ? 2 : 3;
     let pool = all.filter((m) => m.difficulty <= maxDiff);
     if (this.level >= 5) pool = pool.filter((m) => m.difficulty >= 2);
+    // The way down from the beam comes last.
+    if (this.round < this.def.rounds) pool = pool.filter((m) => m.id !== 'dismount');
     if (!pool.length) pool = all;
-    return pool[Phaser.Math.Between(0, pool.length - 1)];
+    // A new one each round, as long as there are any.
+    const fresh = pool.filter((m) => !this.seen.includes(m.id));
+    const move = Phaser.Utils.Array.GetRandom(fresh.length ? fresh : pool);
+    this.seen.push(move.id);
+    return move;
   }
 
-  // During a challenge the gymnast steps aside: small, in the bottom corner below the panel, so
-  // she stays in the picture and cheers. Returns a function that brings her back, then calls on.
-  private gymnastAside(): (then: () => void) => void {
-    const v = this.view;
-    const home = { x: v.x, y: v.y, scale: v.scale, depth: v.depth };
-    const b = v.getBounds();
-    const s = (230 / b.height) * home.scale;
-    const k = s / home.scale;
-    v.setDepth(160);
-    this.tweens.add({
-      targets: v,
-      x: 110 + (v.x - b.centerX) * k,
-      y: 1250 - (b.bottom - v.y) * k,
-      scale: s,
-      duration: 300,
-      ease: 'Sine.inOut',
-    });
-    return (then) =>
-      this.tweens.add({
-        targets: v,
-        x: home.x,
-        y: home.y,
-        scale: home.scale,
-        duration: 300,
-        ease: 'Sine.inOut',
-        onComplete: () => {
-          v.setDepth(home.depth);
-          then();
-        },
-      });
+  // What to do now, in a pill under the top row. Undefined takes it away.
+  protected say(msg?: string): void {
+    this.hint?.destroy();
+    this.hint = msg
+      ? iconText(this, GAME_WIDTH / 2, 190, msg, { size: 38, pill: true, maxWidth: 660 }).setDepth(
+          200,
+        )
+      : undefined;
   }
 
-  // Rounds mix patterns with the apparatus' challenges (`mix` in data), never the same challenge
-  // twice in a row, so she does not know what comes next.
-  private pickKind(): RoundKind {
-    const mix = this.def.mix ?? ['pattern'];
-    const options = mix.filter((k) => k === 'pattern' || k !== this.lastKind);
-    const kind = options[Phaser.Math.Between(0, options.length - 1)] ?? 'pattern';
-    this.lastKind = kind;
-    return kind;
-  }
-
-  // A challenge instead of a pattern: the gymnast waits while it is solved, then does her move
-  // (well with stars, badly with none). Worth up to 3 stars.
-  private challengeRound(kind: ChallengeKind): void {
-    this.maxTotal += 3;
-    this.card.setVisible(false);
-    this.progress.setText(`${this.round} / ${this.def.rounds}`);
-    this.stroke = [];
-    this.drawing = false;
-    this.trail.clear();
-    this.evaluated = true; // no drawing this round
-    this.accepting = false;
-    this.pending = false;
-    this.live = false;
-    const layer = this.add.container(0, 0).setDepth(150);
-    layer.add(cardShape(this, 130, 1000));
-    layer.add(iconText(this, GAME_WIDTH / 2, 180, '⭐ Extra uppgift! ⭐', { size: 38 }));
-    if (CHALLENGE_HINT[kind])
-      layer.add(
-        this.add
-          .text(GAME_WIDTH / 2, 235, CHALLENGE_HINT[kind], {
-            fontFamily: FONT,
-            fontSize: '36px',
-            color: theme.berry,
-            fontStyle: 'bold',
-          })
-          .setOrigin(0.5),
-      );
-    const content = this.add.container(0, 0);
-    layer.add(content);
-    const back = this.gymnastAside();
-    runChallenge(kind, {
-      scene: this,
-      layer: content,
-      level: this.level,
-      step: 1,
-      top: 270,
-      bottom: 990,
-      done: (got) => {
-        const s = Phaser.Math.Clamp(got, 0, 3);
-        this.total += s;
-        this.lastGot = s;
-        Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[Math.round(s)]);
-        content.setVisible(false);
-        this.popup(s ? `${'⭐'.repeat(s)} ${s === 3 ? 'Perfekt!' : 'Bra!'}` : 'Nästan!', 330);
-        // The move's reaction uses the move's own scale (1 to its difficulty).
-        const d = this.move?.difficulty ?? 1;
-        this.deferred = s === 0 ? 0 : Math.max(1, Math.round((s * d) / 3));
-        void this.view.play(s ? 'arms_up' : 'wobble');
-        this.time.delayedCall(700, () => {
-          layer.destroy();
-          back(() => this.playRound());
-        });
-      },
-    });
+  // The stars of a round.
+  protected award(got: number): void {
+    this.total += got;
+    this.lastGot = got;
+    this.say();
+    Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[got]);
+    this.popup(`${'⭐'.repeat(got)} ${['Nästan!', 'Bra!', 'Jättebra!', 'Perfekt!'][got]}`.trim());
   }
 
   private popup(msg: string, y = 250): void {
@@ -431,25 +349,15 @@ export abstract class PatternGameScene extends BaseScene {
   private evaluate(): void {
     if (!this.move) return;
     this.evaluated = true;
-    const acc = accuracy(this.stroke, this.move.shape);
-    const got = stars(acc, this.move.difficulty);
-    const pct = Math.round(acc * 100);
-    this.total += got;
-    this.lastGot = got >= this.move.difficulty ? 3 : got > 0 ? 2 : 0;
-    Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[this.lastGot]);
-    // The word follows how close the drawing was, not the stars (an easy move caps at one star,
-    // which said "Perfekt!" at 39 %).
-    const label =
-      got === 0
-        ? 'Nästan!'
-        : acc >= 0.8
-          ? 'Perfekt!'
-          : acc >= 0.6
-            ? 'Jättebra!'
-            : acc >= 0.4
-              ? 'Bra!'
-              : 'Okej!';
-    this.popup(`${'⭐'.repeat(got)} ${label} ${pct}%`.trim());
+    // The drawn line goes, so it does not lie across her while she moves.
+    this.tweens.add({
+      targets: this.trail,
+      alpha: 0,
+      duration: 250,
+      onComplete: () => this.trail.clear().setAlpha(1),
+    });
+    const got = stars(accuracy(this.stroke, this.move.shape), this.move.difficulty);
+    this.award(got);
     this.onPattern(got);
   }
 
@@ -458,7 +366,7 @@ export abstract class PatternGameScene extends BaseScene {
   private finish(): void {
     if (this.done) return;
     this.done = true;
-    const earned = this.practice || this.team ? 0 : medalsFor(this.def, this.total);
+    const earned = this.practice || this.team ? 0 : medalsFor(this.def, this.total, this.level);
     const prev = this.gymnast.bests[this.def.id] ?? 0;
     const record = !this.practice && this.total > prev;
     let levelLine = `Nivå ${this.level}`;

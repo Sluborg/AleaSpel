@@ -1,9 +1,11 @@
+import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { equipment } from '../../ui/apparatus';
 import { backdrop, followShadow } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
 import { Sound } from '../../services/Sound';
+import { drawCue, GOOD_MS, PERFECT_MS, SidePads, type Side } from '../../ui/cues';
 
 const FLOOR_Y = 1010;
 const GYMNAST_H = 300;
@@ -14,16 +16,23 @@ const TABLE_X = 400;
 const LAND_X = 592;
 const LAND_Y = STAND_Y + 22; // the middle of the mat
 const APEX_Y = 545; // just over the table, and below the move card
-const RUN_MS = 1100;
+const STEPS = 6;
+const LAST_MS = 900; // from the last step to the board
 const FLIGHT_MS = 1600;
-const READ_MS = 500;
 
-// Hopp: run-up, springboard, flight over the vault table. Draw the pattern during the run and
-// the flight; the pattern decides what she does in the air and how she lands.
+// Hopp: run with left, right, left, right (the arrow that shines), then tap when the rings meet on
+// the board. A quick run gives a star, the right moment on the board two.
 export class VaultScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'vault')!;
-  protected readonly introText = `{name} springer mot hoppbordet.\nRita mönstret innan\nhon landar!`;
+  protected readonly introText = `Spring med ◀ ▶ ◀ ▶!\nTryck när ringarna möts\npå hoppbrädan.`;
   private gotStars = 0;
+  private pads!: SidePads;
+  private cue!: Phaser.GameObjects.Graphics;
+  private steps = 0;
+  private next: Side = -1;
+  private startedAt = 0;
+  private mode: 'wait' | 'run' | 'board' = 'wait';
+  private boardIn = 0; // ms until she is on the board
   private shadow?: Phaser.GameObjects.Image;
 
   constructor() {
@@ -67,6 +76,14 @@ export class VaultScene extends PatternGameScene {
     return { x: START_X, y: STAND_Y, height: GYMNAST_H };
   }
 
+  create(data: { gymnastId?: string }): void {
+    super.create(data);
+    this.mode = 'wait';
+    this.pads = new SidePads(this);
+    this.pads.onPress = (side) => this.press(side);
+    this.cue = this.add.graphics().setDepth(90);
+  }
+
   protected playRound(): void {
     this.gotStars = 0;
     this.view.setPosition(START_X, STAND_Y).setAngle(0);
@@ -74,24 +91,72 @@ export class VaultScene extends PatternGameScene {
       this.shadow = followShadow(this, this.view, 136, 130);
       this.children.moveBelow(this.shadow, this.view);
     }
-    this.time.delayedCall(READ_MS, () => {
-      this.openWindow();
-      // Run-up with small bobs, hit the board, fly over the table, land.
-      this.tweens.add({
-        targets: this.view,
-        y: STAND_Y - 10,
-        duration: 120,
-        yoyo: true,
-        repeat: 4,
-      });
-      this.tweens.add({
-        targets: this.view,
-        x: BOARD_X,
-        duration: RUN_MS,
-        ease: 'Sine.in',
-        onComplete: () => this.fly(),
-      });
+    this.steps = 0;
+    this.next = -1;
+    this.mode = 'run';
+    this.say('Spring!');
+    this.pads.show(true);
+    this.pads.light(this.next);
+  }
+
+  private press(side: Side): void {
+    if (this.mode === 'board') return this.jump();
+    if (this.mode !== 'run' || side !== this.next) return;
+    if (!this.steps) this.startedAt = this.time.now;
+    this.steps++;
+    this.next = side === 1 ? -1 : 1;
+    this.pads.light(this.next);
+    Sound.play('tap');
+    // A step forward, leaning into it.
+    const x = START_X + ((BOARD_X - 60 - START_X) * this.steps) / STEPS;
+    this.tweens.add({ targets: this.view, x, duration: 110 });
+    this.view.setAngle(4).setY(STAND_Y - 12);
+    this.tweens.add({ targets: this.view, y: STAND_Y, angle: 0, duration: 110 });
+    if (this.steps === STEPS) this.toBoard();
+  }
+
+  // The last step takes her onto the board; the rings show when.
+  private toBoard(): void {
+    // Two and a half steps a second is a quick run on level 1, four on level 5.
+    const quick = (STEPS - 1) * [400, 360, 320, 285, 250][this.level - 1];
+    if (this.time.now - this.startedAt <= quick) this.gotStars = 1;
+    this.say('Tryck på brädan!');
+    this.pads.show(false);
+    this.mode = 'board';
+    const from = this.view.x;
+    this.tweens.killTweensOf(this.view);
+    this.view.setAngle(0).setY(STAND_Y);
+    this.tweens.add({
+      targets: { t: 0 },
+      t: 1,
+      duration: LAST_MS,
+      onUpdate: (tween) => {
+        const t = tween.progress;
+        this.boardIn = LAST_MS * (1 - t);
+        this.view.setPosition(
+          Phaser.Math.Linear(START_X + (from - START_X), BOARD_X, t),
+          STAND_Y - Math.abs(Math.sin(t * Math.PI * 3)) * 14,
+        );
+        if (this.mode === 'board') drawCue(this.cue, BOARD_X, FLOOR_Y - 8, this.boardIn, 62);
+      },
+      onComplete: () => {
+        // A tap a moment after she has left the board counts as well.
+        this.boardIn = 0;
+        this.time.delayedCall(GOOD_MS, () => {
+          this.mode = 'wait';
+          this.cue.clear();
+        });
+        this.fly();
+      },
     });
+  }
+
+  // Tapped at the board.
+  private jump(): void {
+    this.mode = 'wait';
+    this.cue.clear();
+    this.gotStars += this.boardIn <= PERFECT_MS * 1.5 ? 2 : this.boardIn <= GOOD_MS * 1.4 ? 1 : 0;
+    Sound.play(this.boardIn <= GOOD_MS * 1.4 ? 'star1' : 'almost');
   }
 
   private fly(): void {
@@ -106,7 +171,7 @@ export class VaultScene extends PatternGameScene {
           duration: FLIGHT_MS / 2,
           ease: 'Quad.out',
           onComplete: () => {
-            this.closeWindow();
+            this.award(this.gotStars);
             this.pose();
           },
         },
@@ -117,10 +182,6 @@ export class VaultScene extends PatternGameScene {
         this.land();
       },
     });
-  }
-
-  protected onPattern(got: number): void {
-    this.gotStars = got;
   }
 
   private pose(): void {
@@ -147,7 +208,7 @@ export class VaultScene extends PatternGameScene {
     }
   }
 
-  // Stuck landing on a good pattern, a stumble on a poor one.
+  // A stuck landing with two stars or more, else a stumble.
   private land(): void {
     Sound.play('thud');
     if (this.gotStars >= 2) {

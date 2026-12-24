@@ -22,6 +22,7 @@ import { MakeupScene } from './scenes/MakeupScene';
 import { BarsScene } from './scenes/minigames/BarsScene';
 import { BeamScene } from './scenes/minigames/BeamScene';
 import { TrampolineScene } from './scenes/minigames/TrampolineScene';
+import { FloorScene } from './scenes/minigames/FloorScene';
 import { VaultScene } from './scenes/minigames/VaultScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { TUNES } from './data/music';
@@ -88,6 +89,7 @@ const game = new Phaser.Game({
     PetsScene,
     WardrobeScene,
     TrampolineScene,
+    FloorScene,
     BeamScene,
     BarsScene,
     VaultScene,
