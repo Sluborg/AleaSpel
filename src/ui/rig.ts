@@ -366,8 +366,10 @@ function partMaps(res: number, rule: RigLayerRule): PartMaps {
         }
         if (d > rc) continue;
         // Mirror across the joint line (perpendicular to the bone), behind the joint only.
-        const sx = Math.floor(x - 2 * Math.min(t, 0) * ux);
-        const sy = Math.floor(y - 2 * Math.min(t, 0) * uy);
+        // At the hip from nearer, so the short leg of shorts is long enough for it.
+        const back = (p.capFill ? 1.5 : 2) * Math.min(t, 0);
+        const sx = Math.floor(x - back * ux);
+        const sy = Math.floor(y - back * uy);
         if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
         const j = sy * w + sx;
         if (labels[j] === k || (p.round && labels[j] === parent)) pairs.push(i, j);
@@ -575,6 +577,8 @@ export function cutLayer(
     if (labels[j] === k || SIDES.has(RIG_PARTS[k].id)) return true;
     const x = j % w;
     const y = (j - x) / w;
+    // The leg of shorts goes along whole, hem and all.
+    if (layer === 'bottoms' && RIG_PARTS[k].capFill && y > RIG_PARTS[k].joint[1] * res) return true;
     if (x < inset || y < inset || x >= w - inset || y >= h - inset) return false;
     return (
       src[(j - inset) * 4 + 3] > 200 &&
