@@ -596,6 +596,7 @@ const TESTS = {
     for (const [x, y, key] of [
       [205, 1190, 'AvatarEditor'],
       [75, 75, 'Gift'],
+      [500, 655, 'Gym'],
     ]) {
       const p = await open('MainMenu');
       await p.tap(x, y, 0);
@@ -606,6 +607,7 @@ const TESTS = {
         (await p.scene()) === key,
         await p.scene(),
       );
+      ok('twice: ...with nothing open', !(await p.panels()));
       await p.context().close();
     }
   },

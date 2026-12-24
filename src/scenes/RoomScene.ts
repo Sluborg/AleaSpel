@@ -10,7 +10,7 @@ import { arrowButton, createButton } from '../ui/Button';
 import { panelCount, openPanel, PANEL_DEPTH, panelText, tileShape } from '../ui/Panel';
 import { pin } from '../ui/pin';
 import { ScrollList } from '../ui/ScrollList';
-import { cancelTap, onTap } from '../ui/tap';
+import { cancelTap, isTap, onTap } from '../ui/tap';
 import { toast } from '../ui/toast';
 import { fitCamera } from '../ui/fit';
 import { BaseScene } from './BaseScene';
@@ -300,6 +300,7 @@ export abstract class RoomScene extends BaseScene {
       if (!moving) {
         if (home) obj.setPosition(home.x, home.y);
         this.sortByDepth();
+        if (!isTap(p)) return; // the second of a quick double tap
         const onTap = obj.getData('onTap') as (() => void) | undefined;
         if (onTap) onTap();
         else if (obj.getData('selectable')) {

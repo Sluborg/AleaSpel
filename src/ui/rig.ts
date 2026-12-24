@@ -816,18 +816,35 @@ export function vestTexture(
   if (look) {
     look.drawImage(scene.textures.get(jacket).getSourceImage() as HTMLImageElement, 0, 0, w, h);
     const { data } = look.getImageData(0, 0, w, h);
+    look.clearRect(0, 0, w, h);
+    look.drawImage(tex.canvas, 0, 0, w, h);
+    const own = look.getImageData(0, 0, w, h).data;
     const covers = (x: number, y: number) => data[(y * w + x) * 4 + 3] > 200;
-    // A skirt is wide on purpose, and a long top comes out little by little towards the hem.
-    let hem = h - 1;
-    while (hem > 0 && !covers(w / 2, hem)) hem--;
-    const end = layer === 'onepiece' ? Math.round(SKIRT_CUT_Y / cell) : hem;
-    for (let y = Math.round(h * 0.3); y < end; y++) {
-      if (!covers(w / 2, y)) continue; // the neckline
+    // From the middle outwards, so its sleeves do not count.
+    const span = (y: number) => {
       let left = w / 2;
       let right = w / 2;
       while (left > 0 && covers(left - 1, y)) left--;
       while (right < w - 1 && covers(right + 1, y)) right++;
-      const [wide, slope] = [40, 1.2];
+      return { left, right };
+    };
+    // How wide the top itself is, edge to edge (it has no sleeves left).
+    const width = (y: number) => {
+      const row = own.subarray(y * w * 4, (y + 1) * w * 4).filter((_, i) => i % 4 === 3);
+      return row.findLastIndex((a) => a > 200) - row.findIndex((a) => a > 200);
+    };
+    // A skirt is wide on purpose, and a long top comes out little by little towards the hem.
+    let hem = h - 1;
+    while (hem > 0 && !covers(w / 2, hem)) hem--;
+    // A top about as wide as the jacket stays inside it; a flared one comes out softly.
+    const edge = span(Math.max(2, hem - Math.round(20 / cell)));
+    const widest = Math.max(...[-20, 0, 12, 24].map((d) => width(hem + Math.round(d / cell))));
+    const flared = (widest - edge.right + edge.left) * cell > 20;
+    const [wide, slope] = layer === 'onepiece' ? [40, 1.2] : flared ? [40, 0.35] : [0, 0];
+    const end = layer === 'onepiece' ? Math.round(SKIRT_CUT_Y / cell) : hem;
+    for (let y = Math.round(h * 0.3); y < end; y++) {
+      if (!covers(w / 2, y)) continue; // the neckline
+      let { left, right } = span(y);
       const more = Math.max(0, wide - (hem - y) * slope * cell) / cell;
       left = Math.max(0, left - more);
       right = Math.min(w, right + 1 + more);

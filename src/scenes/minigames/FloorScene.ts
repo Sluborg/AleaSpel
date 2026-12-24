@@ -82,6 +82,7 @@ export class FloorScene extends PatternGameScene {
           .setAngle(0)
           .setPosition(GAME_WIDTH / 2, STAND_Y);
         Sound.play('thud');
+        this.closeWindow(); // counts a line she is still drawing
         if (this.performed || !this.gotStars) this.roundDone();
         else this.extraJump();
       },
