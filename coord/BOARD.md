@@ -94,6 +94,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-482 | Lead   | Finding round 3: bar grip, shoulders and armpits, small figure, Tävlingsdag | Done, live (Xena) | T-480 | `lead/T-482-hair-and-fest` |
 | T-484 | Lead   | Clothes in moves: hips of trousers and shorts, dresses, tops under jackets | Done, live (Ylva) | T-482 | `lead/T-484-legs-and-skirts` |
 | T-485 | Lead   | Findings of round 4 and proof 2: bought apparatus, tall phones, hands, face paint, mittens, shoulder tips | Done, live (Zelda) | T-484 | `lead/T-485-shoulder-tips` |
+| T-486 | Lead   | Findings of round 5: Tävlingsdag after a restart, long rub in Smink, slow start, pets' first places | Review | T-485 | `lead/T-486-small-things` |
 | T-483 | Astra  | One Barr in the game and in Gymmet                            | Ready to start | T-472 | `astra/T-483-bars` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
@@ -384,6 +385,8 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 5. Lip colour for the open mouths (Mun tile 3 and other open ones): today's lip layers are drawn for a closed mouth and fill the tongue too. One lip layer per open mouth, only the lips, hole in the middle; same ids with the mouth's name after.
 6. `necklace_heart` (`public/assets/wardrobe/acc_neck/`): the chain is broken into dashes, clearest in a dark colour (picture
    `coord/img/find/T-474-necklace.jpg`). Same heart and place, one whole thin chain up to the neck on both sides.
+7. Pokalhylla (12 medals in Butiken, `furniture.ts`) looks exactly like the free Prisskåpet. Its own picture: a wide, fine shelf with gold
+   cups, 300 x 234 in the room, same angle and light as `club_trophies`.
 
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.
