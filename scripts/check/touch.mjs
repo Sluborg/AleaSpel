@@ -71,6 +71,16 @@ async function start(job, scene, data, change) {
     await p.mouse.up();
     await p.waitForTimeout(wait);
   };
+  // Taps from inside the game's own frame, for what is about timing: from out here a tap comes a few
+  // frames late when the machine is slow. `js` gives [x, y] when it is time to tap.
+  p.tapWhen = (js) =>
+    p.x(`const c=x.game.canvas;const when=new Function('x',${JSON.stringify(js)});
+      x.events.on('update',()=>{const at=when(x);if(!at)return;const r=c.getBoundingClientRect();
+        const cam=x.cameras.main;const o={bubbles:true,button:0,buttons:1,
+          clientX:r.left+(at[0]-cam.scrollX)*r.width/c.width,clientY:r.top+(at[1]-cam.scrollY)*r.height/c.height};
+        c.dispatchEvent(new MouseEvent('mousemove',{...o,buttons:0}));
+        c.dispatchEvent(new MouseEvent('mousedown',o));
+        c.dispatchEvent(new MouseEvent('mouseup',{...o,buttons:0}))})`);
   p.drag = async (x, y, x2, y2, hold = 0) => {
     await p.mouse.move(...p.at(x, y));
     await p.mouse.down();
@@ -91,20 +101,19 @@ const TESTS = {
   // One round of every apparatus game, played the way the start card says.
   games: async (open) => {
     const p = await open('MainMenu');
-    const play = async (key, step) => {
+    const play = async (key, step, when) => {
       await p.go(key, { gymnastId: 'g1' });
       const go = await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Kör!'){
         const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`);
       await p.tap(...go, 100);
+      if (when) await p.tapWhen(when);
       const until = Date.now() + 90000;
       while (Date.now() < until && (await p.x('return x.round')) < 2) await step();
       ok(`${key}: a round played right gives stars`, (await p.x('return x.total')) > 0);
     };
     const press = (x, y) => p.mouse.move(...p.at(x, y)).then(() => p.mouse.down());
-    await play('Trampoline', async () => {
-      const due = await p.x('return x.landAt!==undefined&&x.landAt-x.clock<150');
-      if (due) await p.tap(360, 700, 0);
-    });
+    const watch = () => p.waitForTimeout(300);
+    await play('Trampoline', watch, 'return x.landAt!==undefined&&x.landAt-x.clock<100&&[360,700]');
     await play('Beam', async () => {
       const lean = await p.x('return x.walking?x.lean:0');
       await p.mouse.up();
@@ -120,11 +129,12 @@ const TESTS = {
       await p.mouse.move(...p.at(360 - 250 * Math.sin(turn), 655 + 250 * Math.cos(turn)));
     });
     await p.mouse.up();
-    await play('Vault', async () => {
-      const [mode, next, ready] = await p.x('return [x.mode,x.next,x.ready]');
-      if (mode === 'run') await p.tap(next < 0 ? 180 : 540, 1175, 0);
-      else if (mode === 'board' && ready) await p.tap(360, 700, 0);
-    });
+    await play(
+      'Vault',
+      watch,
+      `if(x.mode==='run'&&(x.beat=(x.beat||0)+1)%2)return[x.next<0?180:540,1175];
+       return x.mode==='board'&&x.boardIn<100&&[360,700]`,
+    );
     await play('Floor', async () => {
       const shape = await p.x(`if(!x.accepting||x.evaluated)return null;
         x.move={...x.move,shape:'v'};return 1`);
@@ -624,7 +634,7 @@ const TESTS = {
 };
 
 const jobs = Object.entries(TESTS).filter(([name]) => only.test(name));
-await inParallel(jobs, 4, async ([name, test]) => {
+await inParallel(jobs, 2, async ([name, test]) => {
   const job = {};
   try {
     await test((...a) => start(job, ...a));
