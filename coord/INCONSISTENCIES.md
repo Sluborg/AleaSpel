@@ -311,3 +311,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3030 | Djuren, Kurragömma | Finding round 5: "Tomt!" stays over the pet she just found |  | low | Lead | Fixed (T-486) |
 | I-3040 | Butiken, Pokalhylla | Finding round 5: the same picture as the free Prisskåpet |  | low | Astra | Ordered (T-474) |
 | I-3050 | Loading | Finding round 5: "Laddar... 63%" at the start, "Laddar… 67 %" between places |  | low | Lead | Fixed (T-486) |
+| I-3060 | Gymmet, Mitt rum, Lagrummet: the finger | Review T-486 (also live in Zelda): a tap on the piece the finger is moving leaves it up to 150 units to the side |  | medium | Lead | Fixed (T-486) |
+| I-3070 | Tävlingsdag | Review T-486: reload on the result card, before Klar, and that routine is lost |  | medium | Lead | Fixed (T-486) |
+| I-3080 | Lagrummet, new player | Review T-486: the gymnast stands behind the sofa, her feet are hidden |  | low | Lead | Open |
+| I-3090 | Lagrummet at 360x640 | Review T-486: a pony on the front row covers part of the pet basket behind it |  | low | Lead | Open |
