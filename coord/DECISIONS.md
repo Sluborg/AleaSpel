@@ -92,3 +92,9 @@ about twenty wait, a pile of ten extra at Christmas, 5 medals in the first prese
 ## D-119 Places have their base form (Accepted 2026-12-24, Stefan)
 
 Hus, Gym, Djur, Lag, Butik, Lagrum, Låda, on signs, titles and buttons. It also translates well later.
+
+## D-120 Astra's art goes to Art02 (Accepted 2026-12-24, Stefan)
+
+Astra is out of usage until 26 December 23:00. A new Gemini chat, Art02, takes the art orders T-490, T-491, T-472,
+T-474, T-481 and T-483. It has no access to the repo: it paints, Stefan passes the pictures on, Lead cuts them with
+`scripts/art/` and shows them in the game. When Astra is back it reads the board before it starts anything.

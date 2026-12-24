@@ -9,6 +9,7 @@ This folder is how the three AI developers and Stefan work together. It lives on
 | Lead01 | Claude        | Architecture, integration, deploy, world, saves, progression        |
 | Astra  | ChatGPT       | Creative editors (avatar, wardrobe, make-up), UI, UX, design system |
 | Motion | Gemini        | Character technology, animation, 3D research                        |
+| Art02  | Gemini, new chat | Pictures only, while Astra is out of usage (to 26 December 23:00). Raw pictures on a flat key background go to Stefan, he gives them to Lead, Lead cuts and places them. Prompt: `prompts/ART02.md` |
 
 ## Files
 
