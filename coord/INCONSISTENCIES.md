@@ -182,3 +182,12 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1740 | Djur, Frisbee, thrown near | Review: the disc crosses the left eye for 0.1 s |  | low | Lead | Open |
 | I-1750 | Uppvärmning, Hitta paren, 7 pairs | Review: the rows of cards touch |  | low | Lead | Open |
 | I-1760 | Garderob, Hattar tab | Review: shows a bow when she owns a hat but not the beanie |  | low | Astra | Open |
+| I-1770 | Bom (new game) | Review: standing still gave 5 to 11 stars, following the arrow no more |  | high | Lead | Fixed (T-480: 0 of 15 idle, 15 of 15 played) |
+| I-1780 | Hopp (new game) | Review: a steady left-right rhythm lost the jump's stars every round |  | high | Lead | Fixed (T-480: 11 of 15 in a steady rhythm on a slow machine) |
+| I-1790 | Mitt rum, Leksakslåda on the bed | Review: disappeared behind the bed |  | high | Lead | Fixed (T-480) |
+| I-1800 | Bom (new game) | Review: losing balance snapped upright in one frame, shadow beside her feet |  | medium | Lead | Fixed (T-480) |
+| I-1810 | Barr (new game) | Review: the wrong way round gave 0 without saying why |  | medium | Lead | Fixed (T-480: both ways count) |
+| I-1820 | Ansikte, Bryn picture | Review: mostly forehead |  | low | Lead | Fixed (T-480) |
+| I-1830 | Rooms, the finger demo | Review: pulled the bed away from under its things |  | low | Lead | Fixed (T-480) |
+| I-1840 | Fristående, M and Sicksack | Review: look almost the same |  | low | Lead | Fixed (T-480) |
+| I-1850 | Hopp | Review: she slides more than she runs |  | low | Lead | Open: a run is in T-469 for Motion |
