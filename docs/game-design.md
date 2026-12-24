@@ -21,7 +21,7 @@ Inputs: `research/interview-alea-2026-09-30.md`, `research/avatar-world.md`,
 | Order | Scene (code)    | Swedish name | Purpose                                                |
 | ----- | --------------- | ------------ | ------------------------------------------------------ |
 | 10    | MainMenu        | Start        | Entry, version, (later) a street/map view              |
-| 20    | AvatarEditor    | Mitt lag     | Team roster plus the gymnast editor                    |
+| 20    | AvatarEditor    | Laget        | Team roster plus the gymnast editor                    |
 | 30    | Home, Clubhouse | Huset        | Two rooms with tabs: Mitt rum and Lagrummet            |
 | 40    | Gym             | Gymmet       | All gymnastics: tap an apparatus, Träna or Tävla       |
 | 60    | Pets            | Djuren       | Pet roster plus the pet editor, pet care and pet games |
@@ -30,9 +30,9 @@ Inputs: `research/interview-alea-2026-09-30.md`, `research/avatar-world.md`,
 Shared UI: a **bench bar** at the bottom of Home and Gym holding all gymnasts and pets. Drag one
 out to place it in the scene, drag it back to put it away (Toca Boca's character bar pattern).
 
-## 3. Gymnastics team (Mitt lag)
+## 3. Gymnastics team (Laget)
 
-- A list of gymnasts (built: up to 8, "+ Ny gymnast" in Mitt lag, browse with arrows; the shown
+- A list of gymnasts (built: up to 8, "+ Ny gymnast" in Laget, browse with arrows; the shown
   gymnast is the active one, `SaveData.activeGymnastId` v7, used in Gymmet).
 - Each gymnast: name, look, personal bests per move, unlocked moves.
 - **Gymnast editor** with icon tabs: Kropp, Ansikte, Hår, Dräkt (leotard), Tillbehör, Skor.
@@ -45,7 +45,7 @@ out to place it in the scene, drag it back to put it away (Toca Boca's character
   (`src/data/occasions.ts`). Face and hair are shared; clothes, shoes, make-up and accessories
   are one look per occasion (`Gymnast.looks`, save v11, the old outfit became Vardag). Chips in
   Garderob pick which look is dressed; a new look starts as a copy of Vardag. Scenes choose the
-  look: Lagrummet, Mitt lag and Mitt rum = Vardag, everything in the gym = Träning, Fest is for
+  look: Lagrummet, Laget and Mitt rum = Vardag, everything in the gym = Träning, Fest is for
   events. Tävling and Chill are put aside (Stefan 2026-12-23, too many to choose from); what was
   saved in them stays in the save.
 - **Garderob** (Stefan 2026-12-23): the kinds of clothes down the left side, the things to the right,
@@ -60,7 +60,7 @@ Decided with Alea (2026-09-30):
   team's pets live there. Built: `scenes/ClubhouseScene.ts` on the shared `RoomScene` base
   (drag-and-drop, tap, depth, saved positions, also used by Mitt rum and Gymmet): club
   furniture rows (`room: 'clubhouse'` in `data/furniture.ts`, two of them for sale), the pets
-  sit in the room (drag them, tap to care), and the active gymnast stands there (tap for Mitt lag).
+  sit in the room (drag them, tap to care), and the active gymnast stands there (tap for Laget).
   Positions in `SaveData.clubhouse` (v9).
   **Lagfest** (built): a 🎉 Fest button, unlocked by the team's first cup from Tävlingsdag, turns
   the room into a party (lights down, disco spots, confetti); the gymnast switches to her Fest look

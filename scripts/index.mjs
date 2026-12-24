@@ -42,11 +42,11 @@ const names = {
   Gym: ['Mitt gym', 'Rum', 'Kartan → Mitt gym · utrustning · träna'],
   Gift: ['Daglig present', 'Start', 'Menyn → paketet · öppna · belöning'],
   Shop: ['Butiken', 'Start', 'Möbler · gym · kläder · köp'],
-  AvatarEditor: ['Mitt lag', 'Studio', 'Kartan → Mitt lag · byt gymnast · namn · tillfällen'],
+  AvatarEditor: ['Laget', 'Studio', 'Kartan → Laget · byt gymnast · namn · tillfällen'],
   Wardrobe: [
     'Garderob och ansikte',
     'Studio',
-    'Mitt lag → Garderob eller Ansikte · zoom · färg · före · ångra',
+    'Laget → Garderob eller Ansikte · zoom · färg · före · ångra',
   ],
   Makeup: ['Sminkbordet', 'Studio', 'Ansikte → Smink · rouge · ögon · läppar · ansikte'],
   Pets: [

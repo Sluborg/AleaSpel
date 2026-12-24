@@ -17,6 +17,6 @@ export const MEADOW_PLACES: MenuPlace[] = [
 ];
 
 export const MENU_ROW: MenuPlace[] = [
-  { scene: 'AvatarEditor', art: 'icon_menu_team', label: 'Mitt lag', x: 220, y: 1212, width: 116 },
+  { scene: 'AvatarEditor', art: 'icon_menu_team', label: 'Laget', x: 220, y: 1212, width: 116 },
   { scene: 'Shop', art: 'icon_menu_shop', label: 'Butiken', x: 500, y: 1212, width: 116 },
 ];

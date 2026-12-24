@@ -177,7 +177,7 @@ export class PetsScene extends BaseScene {
     action(593, 1085, 'Leka', () => this.openGames(), 224, 'main', 'toy_ball');
     action(245, 1208, 'Stil', () => this.editLook(pet.species, pet), 200, 'light');
     action(475, 1208, 'Om mig', () => this.openAbout(), 200, 'light');
-    // In the corner, like a new gymnast in Mitt lag: it is not about this pet.
+    // In the corner, like a new gymnast in Laget: it is not about this pet.
     action(621, 75, '+ Nytt', () => this.openAdopt(), 170, 'light');
     this.showWish();
   }

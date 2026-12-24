@@ -97,7 +97,7 @@ export interface SaveData {
   pets: Pet[];
   medals: number; // currency won in Tävlingar, spent in Butiken
   owned: string[]; // clothes ids bought in Butiken (furniture is counted in `furniture`)
-  activeGymnastId: string; // the gymnast shown in Mitt lag and used in Tävlingar
+  activeGymnastId: string; // the gymnast shown in Laget and used in Tävlingar
   gym: {
     equipment: Record<string, Position>; // placed apparatus in Mitt gym
   };
