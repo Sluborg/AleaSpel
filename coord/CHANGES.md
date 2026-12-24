@@ -1,6 +1,6 @@
 # Ändringar i AleaSpel
 
-Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten.
+Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
 ## På gång, inte släppt

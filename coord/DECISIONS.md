@@ -77,3 +77,8 @@ later building and room.
 
 Every apparatus has its own game that is the same every round. Drawing patterns is Fristående. No swipes
 at arrows (Alea, 30 September). A whole game pays about as many medals as before.
+
+## D-117 Changes go in a file, not in the chat (Accepted 2026-12-24, Stefan)
+
+Lead keeps `CHANGES.md` (Swedish, newest first, one line per thing). Chat messages are a few short lines
+and name the file.
