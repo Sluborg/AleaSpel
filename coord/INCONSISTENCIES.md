@@ -114,7 +114,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1060 | Tutu in bar tuck | Lies like a plate and does not cover the lap |  | low (a tutu is stiff; the lap is covered by the leotard) | Lead | Open |
 | I-1070 | Bracelet, arms up | Floats beside the wrist (caused by a repair the same evening) |  | high | Lead | Live (Tindra) |
 | I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers | review-frost-shoulders.jpg | high | Astra | Ordered (T-474) |
-| I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Fixed |
+| I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Open (the repair made square corners at the armpit, taken back) |
 | I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Astra | Ordered (T-474) |
 | I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | low (whole in every other move; two tries were worse, taken back) | Lead | Open |
 | I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | low (seen at 500 % only) | Lead | Open |
@@ -159,3 +159,14 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1510 | Smink, Zooma | Thin green edge around ears and hair |  | low | Astra | Open |
 | I-1520 | Färgminne | Icon colours are not the pads' colours |  | low | Astra | Open |
 | I-1530 | Stjärnhopp, tall phone | Mirrored band in the grass; no shadow under the trampoline |  | low | Lead | Open |
+| I-1540 | Bom, Knäböj, levels 1 to 3 | Review: feet sank through the beam on the way up |  | medium | Lead | Fixed (T-478, in review) |
+| I-1550 | Barr, after an extra task | Review: she took the bar, let go, snapped back |  | medium | Lead | Fixed (T-478, in review) |
+| I-1560 | Djur, Frisbee | Review: wrong place on pony and dog, crossed the eyes |  | low | Lead | Fixed (T-478, in review) |
+| I-1570 | Name pop-up, touch | Review: one tap in the field did not place the cursor |  | low | Lead | Fixed (T-478, in review) |
+| I-1580 | Extra task while she still cheers | Review: measured in the middle of a somersault, too small, feet cut off |  | low | Lead | Fixed (T-478, in review) |
+| I-1590 | Cheers, all apparatus | Review: the shadow stayed full size when she jumped |  | low | Lead | Fixed (T-478, in review) |
+| I-1600 | Bom | Shadow about 14 units below her soles; jumps to the mat at the dismount's take-off |  | low | Lead | Open |
+| I-1610 | Barr | The swing starts with a jump from 0 to -35 degrees |  | low | Lead | Open |
+| I-1620 | Sleeveless leotard, dress_party, dress_pleated | Grey sliver with a slit at the armpit in moves |  | low | Lead | Open (same cause as I-1090; check on the new 200) |
+| I-1630 | Molnjacka, tuck on the bar | Paler patches with a step at the hips |  | low | Lead | Open |
+| I-1640 | Lucia dress with leggings or knee socks, legs apart | Bits of them show beside the hem |  | low | Lead | Open |
