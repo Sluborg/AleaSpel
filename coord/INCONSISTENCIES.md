@@ -237,7 +237,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2290 | Bokstavsjakt, Sifferhopp | Bottom tiles almost on the edge of the card |  | low | Lead | Open |
 | I-2300 | Fristående, slow phone | Suspected: a very quick V may give 0 stars |  | low | Lead | Open |
 | I-2310 | Garderob, shorts | The leotard lies over them like briefs | r3-leotard-over-shorts.jpg | medium | Lead | Fixed (T-482) |
-| I-2320 | Djuren, Ponny | Both ears cut off flat at the top (in the painting) | r3-pony-ears-cut.jpg | medium | Astra | Ordered (T-483) |
+| I-2320 | Djuren, Ponny | Both ears cut off flat at the top (in the painting) | r3-pony-ears-cut.jpg | medium | Lead | Fixed (T-482): cut again from the original |
 | I-2330 | Garderob, Skor and Strumpor zoomed | She stands in the air in front of the wall | r3-feet-on-wall-zoom.jpg | medium | Lead | Fixed (T-482) |
 | I-2340 | Djuren, + Nytt | The animal changes colour when it is picked |  | medium | Lead | Fixed (T-482) |
 | I-2350 | Butiken, furniture, Gå dit | The bought thing is not to be seen |  | medium | Lead | Fixed (T-482): Lådan opens |
