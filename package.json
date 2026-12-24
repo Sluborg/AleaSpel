@@ -15,6 +15,7 @@
     "art:thumbs": "node scripts/art/thumbs.mjs",
     "art:webp": "node scripts/to-webp.mjs",
     "test:saves": "node scripts/test-saves.mjs && node scripts/test-gifts.mjs",
+    "test:cloud": "node --disable-warning=ExperimentalWarning scripts/test-cloud.mjs",
     "check:screens": "node scripts/check/screens.mjs",
     "check:touch": "node scripts/check/touch.mjs",
     "check:rooms": "node scripts/check/rooms.mjs",

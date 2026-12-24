@@ -1,0 +1,15 @@
+name = "aleaspel"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+ORIGINS = "https://sluborg.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aleaspel"
+database_id = "local" # the real id comes with Stefan's account
+
+# Once a night: players who have been away for a year.
+[triggers]
+crons = ["17 2 * * *"]
