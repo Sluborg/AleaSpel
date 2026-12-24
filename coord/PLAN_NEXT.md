@@ -1,0 +1,31 @@
+# Nästa steg: rum, vänner, prestationer
+
+Förslag, inget är byggt. Ordningen är den jag rekommenderar.
+
+## 1. Prestationer
+
+- En sida med märken: "Vinn 100 medaljer", "Vinn 5 tävlingar", "Få 50 stjärnor i Barr", "Köp 30 saker", "Ha 5 djur".
+- Varje märke har tre steg (brons, silver, guld) och ger medaljer eller en sak som bara finns där.
+- Det hon redan har gjort räknas så långt det går att se i sparfilen. Köp och vinster från förr finns inte räknade överallt.
+- Kräver ett tillägg i sparfilen (ny version). Behöver inget moln.
+
+## 2. Eget rum
+
+- Steg A: välj tapet, färg på väggen, golv och fönster (form och storlek). Byts med en knapp i rummet, gäller varje rum för sig.
+- Steg B: fler rum åt sidan. Hon trycker på "Nytt rum", väljer sort (sovrum, badrum, kök, lekrum) och får ett startpaket med saker till just det rummet.
+- En vägg med dörröppning skiljer rummen åt, och ytterdörren sitter i det första.
+- Kräver nya målade bilder av Astra: fönster, dörr, väggar utan fönster, badrum och kök.
+- Kräver ett tillägg i sparfilen, samma som för märkena.
+
+## 3. Vänner
+
+Spelet ligger i dag på en sida utan server, och allt sparas bara i telefonen. Två vägar:
+
+- Vänkort: spelet gör en länk med hennes lag, hus och djur. Vännen öppnar den och kan titta runt.
+  Ingen server, inget konto. Men det är en ögonblicksbild, hon måste skicka en ny när något ändrats.
+- Vänkod med moln: varje spelare får en kod, till exempel KANIN-4821. Vännen skriver in den och ser alltid det senaste.
+  Samma moln kan också spara spelet, så att det går att flytta till en ny telefon.
+  Kräver ett konto hos en molntjänst som en vuxen äger.
+
+Regler jag vill hålla för barn, oavsett väg: ingen chatt, inga riktiga namn eller bilder, bara titta och inte ändra,
+och en vuxen godkänner varje ny vän.

@@ -347,3 +347,14 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3390 | Loading | Round 7: dark purple at the start and starry night between places in a pastel game |  | low | Astra | Open |
 | I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Open |
 | I-3410 | Present | Round 7: says where the thing is, but has no "Gå dit" as Butiken has |  | low | Lead | Open |
+| I-3420 | Djuren, Fånga musen | Round 7: no counter, no reaction to a miss, hard to hit; the speed is unchanged |  | medium | Lead | Fixed (T-488), speed is a question for Stefan |
+| I-3430 | Djuren | Round 7: the bowl stays when she changes pet or brushes |  | medium | Lead | Fixed (T-488) |
+| I-3440 | Minitramp | Round 7: looks the same as the free Studsmatta |  | medium | Lead | Fixed (T-488) |
+| I-3450 | Djuren, Boll | Round 7: dropped right of the pet it rolls back left |  | low | Lead | Fixed (T-488) |
+| I-3460 | Djuren, Hopplek | Round 7: says 2 / 6 while the pet jumps |  | low | Lead | Fixed (T-488) |
+| I-3470 | Djuren | Round 7: hearts for a game it does not like |  | low | Lead | Fixed (T-488) |
+| I-3480 | Barr, dismount | Round 7: jumps 60 aside and the arms snap down |  | low | Lead, Motion | Jump fixed (T-488), arms open |
+| I-3490 | Gymmet | Round 7: rear leg of a beam on the wall padding |  | low | Lead | Fixed (T-488) |
+| I-3500 | Gymmet | Round 7: first place of Guldbock covers Lila matta |  | low | Lead | Fixed (T-488) |
+| I-3510 | Gymmet, new player | Round 7: the arrow leads to an empty half |  | low | Lead | Open |
+| I-3520 | Tävlingsdag | Round 7: a win pays the same for a team of 1 and 8 |  | low | Stefan | Open |

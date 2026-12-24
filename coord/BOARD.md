@@ -96,6 +96,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-485 | Lead   | Findings of round 4 and proof 2: bought apparatus, tall phones, hands, face paint, mittens, shoulder tips | Done, live (Zelda) | T-484 | `lead/T-485-shoulder-tips` |
 | T-486 | Lead   | Findings of round 5: Tävlingsdag after a restart, long rub in Smink, slow start, pets' first places | Done, live (Astrid) | T-485 | `lead/T-486-small-things` |
 | T-487 | Lead | Findings of round 6: colours stay in their look, Smink kept at once, double taps, cheers, late patterns, gold and mint | Done, live (Bella) | T-486 | `lead/T-487-small-things` |
+| T-488 | Lead | Round 7: eye shadow, small pictures, bowl, mouse game, Minitramp; extra Christmas presents | In review | T-487 | `lead/T-488-small-things` |
+| T-490 | Astra | More Christmas things, painted like furn_julgran and furn_pepparkakshus (same light, outline, front angle, transparent, 1024 px): julstrumpa and krans (hang on the wall), tomte, ren (plush), snöglob, ljusslinga (wide, on the wall), pepparkaksgubbe (plush), julmatta (like furn_rug). Clothes on the master: renhorn (headband), julklänning. Goal: Alea asked for more on 24 December | Ready, first of all orders |  |  |
 | T-483 | Astra  | One Barr in the game and in Gymmet                            | Ready to start | T-472 | `astra/T-483-bars` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
