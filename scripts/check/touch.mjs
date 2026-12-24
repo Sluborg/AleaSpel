@@ -292,7 +292,9 @@ const TESTS = {
         .catch(() => {});
       await p.tap(360, 1150, 1500);
     }
-    await p.waitForTimeout(3500);
+    // The last jump lands and the card comes; a loaded machine needs longer.
+    for (let i = 0; i < 24 && !(await p.panels()); i++) await p.waitForTimeout(500);
+    await p.waitForTimeout(800);
     await p.screenshot({ path: OUT + 'skyend.png' });
     ok('stjärnhopp: result card', (await p.panels()) === 1);
     await p.tap(515, 905, 1200);
