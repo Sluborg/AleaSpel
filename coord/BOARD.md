@@ -373,6 +373,7 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
    the sleeve begins right there, close to her arm. The star must end inside x = 600. No grey undersuit in the armpit.
 2. `wristbands`: wide enough to lie over a jacket cuff, no dark opening on the hand side.
 3. `bag_small`: the rear strap ends behind her body, no loose tip; no hole in the strap.
+4. `furn_plush_toybox` (same size and key): straight from the front like the bed, front edge level, both ends on the floor.
 
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.

@@ -122,3 +122,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1140 | Legs spread | Small loose hooks at the crotch, frayed inner edge of shorts |  | low | Lead | Open |
 | I-1150 | Present | Error if the screen closes while a pose is made ready |  | medium | Lead | Live (Tindra) |
 | I-1160 | Fest in Klubbstugan, going out in the middle | The whole game froze (came in with Tindra; found by the screen check hanging) |  | high | Lead | Live (hotfix #123) |
+| I-1170 | Lagrummet, new player | The notice board stands in front of the cup cabinet |  | medium | Lead | Fixed (in T-464) |
+| I-1180 | Mitt rum, Leksakslåda | Leans: the front edge slopes, the left end hangs above its shadow |  | medium | Astra | Ordered (T-474) |
+| I-1190 | Butiken to Gymmet, Gå dit | The bought apparatus is outside the picture |  | medium | Lead | Fixed (in T-464) |
+| I-1200 | Lagrummet, Discokula | Could be dragged down to the floor |  | low | Lead | Fixed (in T-464) |
+| I-1210 | Fest: back arrow dark; locked text does not say where |  |  | low | Lead | Fixed (in T-464) |
+| I-1220 | Träna and Tävla | The start card is the same |  | low | Lead | Fixed (in T-464) |
+| I-1230 | Soffa, Minitramp, Pepparkakshus | Sizes a little off beside her |  | low | Lead | Open |
+| I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Open |
+| I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Open |
+| I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Open |
