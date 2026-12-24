@@ -120,6 +120,9 @@ export class MainMenuScene extends BaseScene {
     const underHer = groundShadow(this, heroAt.x, heroAt.y + heroH * 0.47, 96);
     const hero = new GymnastView(this, heroAt.x, heroAt.y, heroH, SaveService.activeGymnast());
     void hero.play('idle');
+    // She is who one wants to tap: to her clothes, hair and face.
+    const her = this.add.zone(hero.x, hero.y, 130, heroH).setInteractive({ useHandCursor: true });
+    onTap(her, () => this.scene.start('AvatarEditor'));
     const move = (x: number, y: number) => {
       this.tweens.killTweensOf(hero);
       const duration = Math.min(670, Math.hypot(x - hero.x, y - hero.y) * 1.6 + 120);
@@ -132,6 +135,7 @@ export class MainMenuScene extends BaseScene {
         onUpdate: (t) => {
           hero.angle = 6 * Math.sin(t.progress * Math.PI * 6);
           underHer.setPosition(hero.x, hero.y + heroH * 0.47);
+          her.setPosition(hero.x, hero.y);
         },
         onComplete: () => {
           hero.angle = 0;

@@ -1,3 +1,4 @@
+import { News } from './News';
 import type { AssetManifest } from '../data/assets';
 import { FURNITURE, isClosed } from '../data/furniture';
 import { giftEvent, isInSeason } from '../data/events';
@@ -174,6 +175,7 @@ export function openGift(manifest: AssetManifest | undefined, now = new Date()):
         d.furniture.push({ uid: newUid(), def: item.id, x: 0, y: 0, stored: true });
       else d.owned.push(item.id);
     });
+    if (item.kind !== 'gym') News.add(item.id);
   }
   const each = !extra && !day.opened ? GIFT_MEDALS : MORE_MEDALS;
   const medals = items.length ? each : each * 2;

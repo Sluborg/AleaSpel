@@ -9,11 +9,7 @@ import theme from '../ui/theme.json';
 import { GymnastView } from '../ui/GymnastView';
 import { PetView } from '../ui/PetView';
 import { petSpecies } from '../data/pets';
-import type { FurnitureDef } from '../data/furniture';
-import { trophyView } from '../ui/trophy';
-import { openPanel, PANEL_DEPTH, panelText } from '../ui/Panel';
 import { pin } from '../ui/pin';
-import { ScrollList } from '../ui/ScrollList';
 import { roomTabs, ROW_2 } from '../ui/roomTabs';
 import { toast } from '../ui/toast';
 import { SOUNDS, type SoundId } from '../data/sounds';
@@ -196,70 +192,6 @@ export class ClubhouseScene extends RoomScene {
       this.tweens.killTweensOf(pet);
       pet.setY(0);
     }
-  }
-
-  // The Prisskåp shows how many cups the team has won and opens the trophy shelf.
-  protected furnitureExtras(def: FurnitureDef): Phaser.GameObjects.GameObject[] {
-    if (def.action !== 'trophies') return [];
-    const count = SaveService.get().team.trophies.length;
-    if (!count) return [];
-    return [
-      iconText(this, def.width / 2 - 14, -60, String(count), {
-        size: 24 / this.lens.scale,
-        pill: true,
-      }),
-    ];
-  }
-
-  protected furnitureAction(def: FurnitureDef) {
-    if (def.action !== 'trophies') return undefined;
-    return { label: 'Visa pokaler', run: () => this.openTrophies() };
-  }
-
-  private openTrophies(): void {
-    this.deselect();
-    // Best first (gold, silver, bronze), newest first within each.
-    const trophies = [...SaveService.get().team.trophies]
-      .reverse()
-      .sort((a, b) => a.place - b.place);
-    const panel = openPanel(this, 'Prisskåp', {
-      bottom:
-        trophies.length > 16 ? 1210 : 700 + Math.max(0, Math.ceil(trophies.length / 4) - 2) * 190,
-    });
-    if (!trophies.length) {
-      panel.add(
-        panelText(
-          this,
-          GAME_WIDTH / 2,
-          460,
-          'Pokalerna i skåpet vann\nlaget för länge sedan.\n\nVinn er första egna\npå Tävlingsdag!',
-          36,
-        ),
-      );
-    }
-    const perRow = 4;
-    const cell = (GAME_WIDTH - 120) / perRow;
-    // More than four rows scroll, like Lådan.
-    const list =
-      trophies.length > 16
-        ? new ScrollList(this, 290, 1180, GAME_WIDTH - 42)
-            .setScrollFactor(0)
-            .setDepth(PANEL_DEPTH + 1)
-        : undefined;
-    if (list) panel.onDestroy(() => list.destroy());
-    const top = list ? 90 : 380;
-    trophies.forEach((t, i) => {
-      const x = 60 + cell * ((i % perRow) + 0.5);
-      const y = top + Math.floor(i / perRow) * 190;
-      const [, month, day] = t.date.split('-').map(Number);
-      const cup = [
-        trophyView(this, x, y, 135, t.place),
-        panelText(this, x, y + 88, `${day}/${month}`, 26),
-      ];
-      if (list) list.content.add(cup.map((o) => pin(o)));
-      else panel.add(...cup);
-    });
-    list?.setContentHeight(Math.ceil(trophies.length / perRow) * 190 + 20);
   }
 
   protected placeables(): Placeable[] {

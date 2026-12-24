@@ -1,3 +1,4 @@
+import { openTrophies } from '../ui/trophyShelf';
 import Phaser from 'phaser';
 import { COLORS, GAME_WIDTH } from '../config';
 import { backdrop, iconOrEmoji } from '../ui/art';
@@ -192,6 +193,11 @@ export class TeamCompetitionScene extends BaseScene {
       { size: 32, pill: true, maxWidth: GAME_WIDTH - 60 },
     );
 
+    if (place < 3)
+      createButton(this, GAME_WIDTH / 2, 1020, 'Visa pokaler', () => openTrophies(this), {
+        width: 440,
+        tone: 'light',
+      });
     const opts = { width: 290 };
     createButton(this, GAME_WIDTH / 2 - 155, 1170, 'Igen', () => this.scene.restart(), opts);
     createButton(this, GAME_WIDTH / 2 + 155, 1170, 'Klar', () => this.scene.start('Gym'), {

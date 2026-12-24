@@ -1,3 +1,5 @@
+import { ribbon } from '../ui/ribbon';
+import { News } from '../services/News';
 import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, view } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
@@ -14,7 +16,7 @@ import { FURNITURE } from '../data/furniture';
 import { localDate, newUid, SaveService } from '../services/SaveService';
 import { furnitureArtKey } from '../ui/furnitureView';
 import { applyHue, artImage, backdrop, clothesPicture, hasArt } from '../ui/art';
-import { createButton, paint } from '../ui/Button';
+import { createButton } from '../ui/Button';
 import { burst } from '../ui/effects';
 import { iconText } from '../ui/IconText';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
@@ -40,8 +42,6 @@ const LIST_TOP = 275;
 const CHIP_Y = 325;
 const CHIP_ROW = 120;
 const CHIPS_PER_ROW = 5;
-
-type Tone = 'berry' | 'mint' | 'secondaryKey';
 
 // Butiken: spend medals on furniture, apparatus and clothes. Tap a thing to see it big (clothes on
 // her own gymnast) before buying, so a tap never spends medals by surprise.
@@ -184,11 +184,18 @@ export class ShopScene extends BaseScene {
     // Events (data/events.ts) get their name on the ribbon; otherwise NY! for this week's news.
     if (item.event || isNew(item.release, localDate()))
       c.add(
-        this.tag(-TILE_W / 2 + 8, top + 24, item.event ?? 'NY!', 0, item.event ? 'mint' : 'berry'),
+        ribbon(
+          this,
+          -TILE_W / 2 + 8,
+          top + 24,
+          item.event ?? 'NY!',
+          0,
+          item.event ? 'mint' : 'berry',
+        ),
       );
     // How many the team already has (furniture can be bought again, extra ones go to Lådan).
     if (item.kind === 'furniture' && have > 0)
-      c.add(this.tag(TILE_W / 2 - 8, top + 24, `×${have}`, 1, 'secondaryKey'));
+      c.add(ribbon(this, TILE_W / 2 - 8, top + 24, `×${have}`, 1, 'secondaryKey'));
 
     c.add([
       iconText(this, 0, 16, item.name, { size: 26, maxWidth: TILE_W - 20 }),
@@ -207,14 +214,6 @@ export class ShopScene extends BaseScene {
   }
 
   // A small coloured tag on a tile's picture.
-  private tag(x: number, y: number, label: string, originX: number, tone: Tone) {
-    const text = panelText(this, 0, 0, label, 21, theme.white);
-    const w = text.width + 26;
-    const g = this.add.graphics();
-    g.fillStyle(paint(theme[tone])).fillRoundedRect(-w / 2, -18, w, 36, 18);
-    return this.add.container(x + w * (0.5 - originX), y, [g, text]);
-  }
-
   // The big picture: clothes on the active gymnast, everything else as it looks in the room.
   private picture(item: ShopItem, y: number, h: number): Phaser.GameObjects.GameObject[] {
     const def = FURNITURE.find((f) => f.id === item.id);
@@ -258,7 +257,7 @@ export class ShopScene extends BaseScene {
       panel.add(createButton(this, GAME_WIDTH / 2, 1095, label, run, { width: 440 }));
     if (owned) {
       line(`Redan köpt!\n${where.text}`);
-      button(item.kind === 'clothes' ? 'Ta på' : 'Gå dit', () => this.goTo(item));
+      button(item.kind === 'clothes' ? 'Ta på' : 'Gå dit', () => this.visitThing(item));
     } else if (missing > 0) {
       line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);
       button('Vinn medaljer', () => this.visit('Gym'));
@@ -271,13 +270,6 @@ export class ShopScene extends BaseScene {
     }
   }
 
-  private goTo(item: ShopItem): void {
-    const { scene } = whereIs(item);
-    if (scene === 'Wardrobe')
-      this.scene.start(scene, { gymnastId: SaveService.activeGymnast().id, wear: item.id });
-    else this.visit(scene, { show: item.id });
-  }
-
   private buy(item: ShopItem): void {
     const save = SaveService.get();
     if (save.medals < item.price) return;
@@ -288,6 +280,7 @@ export class ShopScene extends BaseScene {
       if (def) d.furniture.push({ uid: newUid(), def: def.id, x: 0, y: 0, stored: true });
       else d.owned.push(item.id);
     });
+    if (item.kind !== 'gym') News.add(item.id);
     Sound.play('buy');
     this.build(this.list?.offset);
     const panel = openPanel(this, 'Köpt!');
@@ -299,7 +292,7 @@ export class ShopScene extends BaseScene {
         GAME_WIDTH / 2 - 155,
         1105,
         item.kind === 'clothes' ? 'Ta på' : 'Gå dit',
-        () => this.goTo(item),
+        () => this.visitThing(item),
         {
           width: 290,
         },
