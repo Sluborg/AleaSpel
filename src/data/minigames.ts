@@ -32,8 +32,9 @@ export const MOVES: MoveDef[] = [
   { id: 'balance', name: 'Balans', shape: 'peak', difficulty: 1, pose: 'straight' },
   { id: 'squat', name: 'Knäböj', shape: 'house', difficulty: 1, pose: 'tuck' },
   { id: 'leap', name: 'Språng', shape: 'm', difficulty: 2, pose: 'straddle' },
-  { id: 'arabesque', name: 'Arabesk', shape: 'v', difficulty: 2, pose: 'pike' },
-  { id: 'leg_lift', name: 'Benlyft', shape: 's', difficulty: 2, pose: 'pike' },
+  // One leg up while she stands on the other: a pose of their own is ordered (T-469).
+  { id: 'arabesque', name: 'Arabesk', shape: 'v', difficulty: 2, pose: 'straight' },
+  { id: 'leg_lift', name: 'Benlyft', shape: 's', difficulty: 2, pose: 'straight' },
   { id: 'beam_jump', name: 'Saxhopp', shape: 'zigzag', difficulty: 2, pose: 'straddle' },
   { id: 'cartwheel', name: 'Hjul', shape: 'circle', difficulty: 2, pose: 'flip' },
   { id: 'beam_flip', name: 'Volt på bommen', shape: 'heart', difficulty: 3, pose: 'flip' },
