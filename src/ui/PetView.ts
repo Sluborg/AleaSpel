@@ -195,6 +195,7 @@ export class PetView extends Phaser.GameObjects.Container {
   private readonly fur: Phaser.GameObjects.Image;
   private readonly face: Phaser.GameObjects.Image;
   private readonly faceBaseY: number;
+  private readonly mouthAt: { x: number; y: number };
   private readonly earGlint: Phaser.GameObjects.Graphics;
   private readonly fxLayer: Phaser.GameObjects.Container;
   private idleTween?: Phaser.Tweens.Tween;
@@ -254,7 +255,9 @@ export class PetView extends Phaser.GameObjects.Container {
 
     const fit: PetFit = art
       ? PET_FITS[s]
-      : { forehead: [128, 56], neck: [128, 161, 49], bow: [85, 65] };
+      : { forehead: [128, 56], neck: [128, 161, 49], bow: [85, 65], mouth: [128, 126] };
+    const unit = this.canvasSize / 256;
+    this.mouthAt = { x: (fit.mouth[0] - 128) * unit, y: dy + (fit.mouth[1] - 128) * unit };
     const layer = (id?: string) => {
       if (!id || !fit) return;
       // The painted one, else the one drawn in code.
@@ -289,6 +292,11 @@ export class PetView extends Phaser.GameObjects.Container {
       this.reactionChain?.stop();
       this.heartTimer?.remove();
     });
+  }
+
+  // Where its mouth is now, in the space it stands in.
+  mouth(): { x: number; y: number } {
+    return { x: this.x + this.mouthAt.x * this.scaleX, y: this.y + this.mouthAt.y * this.scaleY };
   }
 
   setColor(color: number): void {

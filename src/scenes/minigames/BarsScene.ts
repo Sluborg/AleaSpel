@@ -66,11 +66,14 @@ export class BarsScene extends PatternGameScene {
 
   protected override letGo(): void {
     this.tweens.killTweensOf(this.pivot);
-    this.pivot.setAngle(0);
+    // In front of the task's card, like on the other apparatus.
+    this.pivot.setAngle(0).setDepth(160);
     void this.view.setGripMode(false);
   }
 
   protected override takeHold(): void {
+    this.pivot.setDepth(0);
+    this.view.stopMove(); // a cheer that still ran took her hands off the bar again
     void this.view.setGripMode(true);
   }
 

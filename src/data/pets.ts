@@ -128,12 +128,13 @@ export interface PetFit {
   forehead: [number, number];
   neck: [number, number, number];
   bow: [number, number];
+  mouth: readonly [number, number]; // between the lips
 }
 export const PET_FITS: Record<string, PetFit> = {
-  cat: { forehead: [133, 35], neck: [133, 137, 45], bow: [83, 46] },
-  dog: { forehead: [137, 21], neck: [135, 119, 46], bow: [83, 37] },
-  rabbit: { forehead: [128, 59], neck: [128, 149, 39], bow: [98, 53] },
-  guinea: { forehead: [128, 26], neck: [128, 151, 73], bow: [75, 56] },
-  hamster: { forehead: [131, 38], neck: [131, 149, 67], bow: [80, 51] },
-  pony: { forehead: [111, 24], neck: [113, 107, 30], bow: [76, 34] },
+  cat: { forehead: [133, 35], neck: [133, 137, 45], bow: [83, 46], mouth: [132, 120] },
+  dog: { forehead: [137, 21], neck: [135, 119, 46], bow: [83, 37], mouth: [138, 102] },
+  rabbit: { forehead: [128, 59], neck: [128, 149, 39], bow: [98, 53], mouth: [128, 139] },
+  guinea: { forehead: [128, 26], neck: [128, 151, 73], bow: [75, 56], mouth: [128, 130] },
+  hamster: { forehead: [131, 38], neck: [131, 149, 67], bow: [80, 51], mouth: [131, 123] },
+  pony: { forehead: [111, 24], neck: [113, 107, 30], bow: [76, 34], mouth: [112, 97] },
 };

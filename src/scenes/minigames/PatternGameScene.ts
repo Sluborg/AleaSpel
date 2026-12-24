@@ -263,6 +263,7 @@ export abstract class PatternGameScene extends BaseScene {
   // she stays in the picture and cheers. Returns a function that brings her back, then calls on.
   private gymnastAside(): (then: () => void) => void {
     const v = this.view;
+    v.stopMove(); // still cheering, she would be measured in the middle of a somersault
     this.letGo();
     const home = { x: v.x, y: v.y, scale: v.scale, depth: v.depth };
     const b = v.getBounds();

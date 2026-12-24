@@ -62,6 +62,11 @@ export function openNameInput(
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') confirm();
   });
+  // A tap in the field is for changing a letter: unmark, so the phone puts the cursor there.
+  input.addEventListener('pointerdown', () => {
+    const end = input.value.length;
+    if (input.selectionStart === 0 && input.selectionEnd === end) input.setSelectionRange(end, end);
+  });
   panel.add(createButton(scene, GAME_WIDTH / 2, 730, 'Klar', confirm));
   // In the same moment as her tap, so the keyboard opens at once and no letter is lost; once more
   // for browsers that move focus back to the canvas after the tap.

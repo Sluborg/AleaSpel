@@ -384,36 +384,56 @@ const mouse: Runner = (ctx) => {
   };
 };
 
-// Frisbee: tap anywhere to throw, the frisbee flies in an arc and the pet jumps to catch it.
+// Frisbee: tap anywhere to throw. It flies in an arc, comes in from the side to the pet's mouth
+// (never across its eyes), and the pet carries it home.
 const frisbee: Runner = (ctx) => {
+  const { scene, pet } = ctx;
   ctx.hint('Tryck för att kasta');
   let throws = 0;
   let flying = false;
-  const startX = 120;
-  const f = toy(ctx.scene, 'icon_pet_frisbee', startX, ctx.floorY - 200, 120, 120, () =>
-    ctx.scene.add.ellipse(startX, ctx.floorY - 200, 100, 40, 0xff9f40),
+  const start = { x: 120, y: ctx.floorY - 200 };
+  const f = toy(scene, 'icon_pet_frisbee', start.x, start.y, 120, 120, () =>
+    scene.add.ellipse(start.x, start.y, 100, 40, 0xff9f40),
   ).setDepth(35);
   ctx.add(f);
-  const zone = ctx.scene.add.zone(ctx.width / 2, ctx.floorY - 300, ctx.width, 700).setInteractive();
+  const zone = scene.add.zone(ctx.width / 2, ctx.floorY - 300, ctx.width, 700).setInteractive();
   ctx.add(zone);
+  // 0 in her hand, 1 in the pet's mouth: its edge between the lips, the rest below.
+  const way = { p: 0 };
+  const follow = () => {
+    if (!flying) return;
+    const m = pet.mouth();
+    const q = Math.min(1, way.p / 0.7);
+    f.setPosition(
+      Phaser.Math.Linear(start.x, m.x, way.p),
+      Phaser.Math.Linear(start.y, m.y + 32, q) - 230 * Math.sin(Math.PI * q),
+    );
+  };
+  scene.events.on('postupdate', follow);
+  const home = () => {
+    flying = false;
+    scene.tweens.add({
+      targets: f,
+      ...start,
+      angle: 0,
+      duration: 400,
+      onComplete: () => {
+        way.p = 0;
+        if (throws >= 3) ctx.finish();
+        else ready = true;
+      },
+    });
+  };
+  let ready = true;
   zone.on('pointerdown', () => {
-    if (flying) return;
+    if (!ready) return;
+    ready = false;
     flying = true;
     const tx = inside(ctx, Phaser.Math.Between(ctx.width / 2, ctx.width - 120));
-    // It meets the pet at the top of the hop and comes down with its edge in the mouth.
-    const mouth = ctx.home.y + 62;
-    ctx.scene.tweens.add({ targets: f, angle: 720, duration: 820 });
-    ctx.scene.tweens.add({ targets: f, x: tx, duration: 820, ease: 'Sine.out' });
-    ctx.scene.tweens.chain({
-      targets: f,
-      tweens: [
-        { y: ctx.home.y - 250, duration: 450, ease: 'Sine.out' },
-        { y: mouth - 140, duration: 370, ease: 'Sine.in' },
-        { y: mouth, duration: 220, ease: 'Quad.in' },
-      ],
-    });
-    ctx.scene.tweens.add({
-      targets: ctx.pet,
+    scene.tweens.add({ targets: f, angle: 720, duration: 820 });
+    scene.tweens.add({ targets: way, p: 1, duration: 820 });
+    scene.tweens.add({
+      targets: pet,
       x: tx,
       duration: 550,
       delay: 50,
@@ -421,23 +441,18 @@ const frisbee: Runner = (ctx) => {
         hop(ctx, 140, () => {
           ctx.sparkle(tx, ctx.home.y - 160, 'star', 2);
           throws++;
-          ctx.scene.tweens.add({ targets: ctx.pet, x: ctx.home.x, duration: 450, delay: 150 });
-          ctx.scene.tweens.add({
-            targets: f,
-            x: startX,
-            y: ctx.floorY - 200,
-            angle: 0,
-            duration: 500,
-            delay: 300,
-            onComplete: () => {
-              flying = false;
-              if (throws >= 3) ctx.finish();
-            },
+          scene.tweens.add({
+            targets: pet,
+            x: ctx.home.x,
+            duration: 450,
+            delay: 150,
+            onComplete: home,
           });
         }),
     });
   });
   return () => {
+    scene.events.off('postupdate', follow);
     f.destroy();
     zone.destroy();
   };

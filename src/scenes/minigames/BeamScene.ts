@@ -10,8 +10,7 @@ const BEAM_Y = 900; // top of the beam
 const BEAM_LEFT = 70;
 const BEAM_RIGHT = GAME_WIDTH - 70;
 const GYMNAST_H = 320;
-// How far she sinks when her thighs fold to 0.35 of their length (295 of the 1536 rows).
-const SQUAT = ((295 * 0.65) / 1536) * GYMNAST_H;
+const THIGH = (295 / 1536) * GYMNAST_H; // 295 of the drawing's 1536 rows
 const STAND_Y = BEAM_Y - GYMNAST_H / 2 + 8;
 const BEAM_SLOPE = 0.0925; // rise per pixel of the painted beam
 const WINDOW_MS = 3800; // time to draw once she stands still
@@ -169,19 +168,24 @@ export class BeamScene extends PatternGameScene {
           onComplete: done,
         });
         break;
-      case 'tuck':
-        // Knäböj: her legs fold and she sinks, feet on the beam. The times are those of pose_tuck.
+      case 'tuck': {
+        // Knäböj: her legs fold and she sinks just as much, so her feet stay on the beam.
         this.rigPose();
-        this.tweens.chain({
-          targets: this.view,
-          tweens: [
-            { y: this.standY() + SQUAT, duration: 220, ease: 'Quad.easeOut' },
-            { y: this.standY() + SQUAT, duration: 500 },
-            { y: this.standY(), duration: 260, ease: 'Sine.easeInOut' },
-          ],
-          onComplete: done,
-        });
+        const sink = () => this.view.setY(this.standY() + this.view.fold * THIGH);
+        this.tweens
+          .add({
+            targets: { t: 0 },
+            t: 1,
+            duration: 1000, // pose_tuck, which plays at real speed on every level
+            onUpdate: sink,
+            onComplete: () => {
+              this.view.setY(this.standY());
+              done();
+            },
+          })
+          .setTimeScale(1 / (this.tweens.timeScale || 1));
         break;
+      }
       default:
         this.tweens.add({
           targets: this.view,
