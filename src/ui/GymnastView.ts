@@ -126,8 +126,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
 
   // Plays a move from data/moves.ts. Resolves when it ends (never for looping moves).
   play(moveId: string): Promise<void> {
-    // The pose was being made ready while the screen closed.
-    if (!this.scene) return Promise.resolve();
+    // The screen closed while the pose was being made ready: nothing comes after this move. (An
+    // answer here made a dance that starts its next move run forever, and the game froze.)
+    if (!this.scene) return new Promise(() => undefined);
     const move = moveById(moveId);
     this.stopMove();
     const gen = ++this.playGen;
@@ -136,7 +137,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     if (needsRig && !this.rig) {
       // First pose: cut the layers (a few frames), then play unless another move came first.
       return this.prepareRig().then(() =>
-        gen === this.playGen && this.rig ? this.play(moveId) : undefined,
+        !this.scene || (gen === this.playGen && this.rig) ? this.play(moveId) : undefined,
       );
     }
     const useGripPivot = move.pivot === 'grip' || this.gripMode;
