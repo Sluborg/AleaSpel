@@ -48,11 +48,11 @@ function daysSince(day: string, now: Date): number {
 // that day is counted beside the save (GiftCount).
 function daily(now: Date): { first: string; opened: number; waiting: number } {
   const { claimed } = SaveService.get().gifts;
-  if (!claimed) return { first: '', opened: 0, waiting: 1 };
+  const today = HOURS.filter((h) => now.getHours() >= h).length;
+  // A new player always finds one, also before the first hour of the day.
+  if (!claimed) return { first: '', opened: 0, waiting: Math.max(1, today) };
   const days = daysSince(claimed, now);
-  const come = days
-    ? (days - 1) * HOURS.length + HOURS.filter((h) => now.getHours() >= h).length
-    : 0;
+  const come = days ? (days - 1) * HOURS.length + today : 0;
   // Too many: the oldest days are gone.
   const lost = Math.max(0, Math.ceil((come - MAX_WAITING) / HOURS.length));
   const first = addDays(claimed, 1 + lost);
