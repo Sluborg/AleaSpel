@@ -677,15 +677,6 @@
       "source": "ChatGPT image generation 2026-09-30, batch B1 (assets/source/face/brows/brows_soft-raw.png), extracted by scripts/art/extract-face.mjs"
     },
     {
-      "id": "bg_clubhouse_room",
-      "category": "backdrops",
-      "layer": "backdrop",
-      "file": "backdrops/bg_clubhouse_room.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-09-30, batch B9 (assets/source/backdrops/bg_clubhouse_room-raw.png), extracted by scripts/art/extract-backdrop.mjs"
-    },
-    {
       "id": "bg_gym_hall",
       "category": "backdrops",
       "layer": "backdrop",
@@ -1253,24 +1244,6 @@
       "source": "ChatGPT image generation 2026-10-01, batch B23 (assets/source/ui/ui_button_round-raw.png), extracted by scripts/art/extract-object.mjs"
     },
     {
-      "id": "icon_menu_club",
-      "category": "icons",
-      "layer": "ui",
-      "file": "icons/icon_menu_club.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_club-raw.png), extracted by scripts/art/extract-object.mjs"
-    },
-    {
-      "id": "icon_menu_compete",
-      "category": "icons",
-      "layer": "ui",
-      "file": "icons/icon_menu_compete.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_compete-raw.png), extracted by scripts/art/extract-object.mjs"
-    },
-    {
       "id": "icon_menu_gift",
       "category": "icons",
       "layer": "ui",
@@ -1278,24 +1251,6 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_gift-raw.png), extracted by scripts/art/extract-object.mjs"
-    },
-    {
-      "id": "icon_menu_gym",
-      "category": "icons",
-      "layer": "ui",
-      "file": "icons/icon_menu_gym.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_gym-raw.png), extracted by scripts/art/extract-object.mjs"
-    },
-    {
-      "id": "icon_menu_house",
-      "category": "icons",
-      "layer": "ui",
-      "file": "icons/icon_menu_house.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_house-raw.png), extracted by scripts/art/extract-object.mjs"
     },
     {
       "id": "icon_menu_pets",
