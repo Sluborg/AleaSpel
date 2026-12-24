@@ -32,6 +32,9 @@ export class GymScene extends RoomScene {
   protected readonly floorRow = FLOOR_Y;
   protected readonly lens = THINGS;
 
+  // The apparatus she played on: back from the game, the room opens there.
+  private static played?: string;
+
   constructor() {
     super('Gym');
   }
@@ -88,6 +91,8 @@ export class GymScene extends RoomScene {
   }
 
   protected afterBuild(): void {
+    if (GymScene.played) this.lookAt(GymScene.played);
+    GymScene.played = undefined;
     pin(this.addMedals()).setDepth(39000);
     const button = (x: number, label: string, icon: string, run: () => void) =>
       pin(createButton(this, x, ROW_2, label, run, { width: 334, icon, tone: 'light' })).setDepth(
@@ -98,6 +103,7 @@ export class GymScene extends RoomScene {
   }
 
   private play(game: MinigameDef, practice: boolean, def?: EquipmentDef): void {
+    GymScene.played = def?.id;
     this.scene.start(game.scene, {
       gymnastId: SaveService.activeGymnast().id,
       gameId: game.id,
