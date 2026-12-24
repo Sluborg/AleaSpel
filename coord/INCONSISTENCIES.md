@@ -170,3 +170,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1620 | Sleeveless leotard, dress_party, dress_pleated | Grey sliver with a slit at the armpit in moves |  | low | Lead | Open (same cause as I-1090; check on the new 200) |
 | I-1630 | Molnjacka, tuck on the bar | Paler patches with a step at the hips |  | low | Lead | Open |
 | I-1640 | Lucia dress with leggings or knee socks, legs apart | Bits of them show beside the hem |  | low | Lead | Open |
+| I-1650 | All apparatus games | Stefan: many rounds were patterns, often the same u, and games changed in the middle |  | high | Lead | Fixed (T-480, in review) |
+| I-1660 | All apparatus games, extra task | Stefan: she goes down to the corner and gets small |  | medium | Lead | Fixed (T-480, in review) |
+| I-1670 | Mitt rum, bed | Stefan: things on the bed must lie on top of it |  | medium | Lead | Fixed (T-480, in review) |
+| I-1680 | Garderob, Tutu | Stefan: sticks through jackets |  | medium | Lead | Fixed (T-480, in review) |
+| I-1690 | Garderob, Glitterboots and winter boots | Stefan: cover a bit of the leg |  | medium | Lead | Fixed (T-480, in review) |
+| I-1700 | Ansikte, side list | Stefan: big eyes are cut off in the mouth picture (and in the brow picture) |  | medium | Lead | Fixed (T-480, in review) |
+| I-1710 | Garderob, new player | Stefan: too few ordinary clothes from the start |  | medium | Lead | Part fixed (T-480: gympaskor, sneakers, träningsbyxor free); rest ordered from Astra (T-481) |

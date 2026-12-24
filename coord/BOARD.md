@@ -88,6 +88,9 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-475 | Lead   | Round 2: shadows on the apparatus, shoulder spike, what the finders see | In progress | T-471 | `lead/T-475-round-2` |
 | T-476 | Lead   | Hotfix: the party froze the game                            | Done, live   | T-471      | `lead/T-476-party-freeze` |
 | T-474 | Astra  | Winter jacket shoulders, wristband, bag strap                 | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
+| T-478 | Lead   | Small things from finding round 2                             | In review      | T-475      | `lead/T-478-small-things` |
+| T-480 | Lead   | Stefan's list: one game per apparatus, what lies on what, tutu, boots, free basics | In review | T-478 | `lead/T-480-stefans-list` |
+| T-481 | Astra  | Everyday clothes, free from the start, and a picture for Fristående | Ready to start | T-472 | `astra/T-481-everyday` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -379,6 +382,25 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.
 When the jacket has landed Lead removes its special cut rule.
+
+### T-481 Everyday clothes, free from the start (Astra)
+
+**Goal:** Stefan: "more ordinary clothes, the kind one has as default". Plain, nothing glittery: what a nine-year-old wears to
+school. All tintable (light grey), same line, light and softness as `jacket_track` and `pants_jogger`. Order, most wanted first:
+
+1. `bag_backpack`: a small plain backpack, seen from the front as two straps over the shoulders and a bit of the bag beside her
+   waist on each side. The part behind her goes in its own back layer.
+2. `bag_tote`: a plain cloth bag on the shoulder, hanging at her hip on the same side as `bag_small`, body no wider than 170 px.
+3. `glasses_square`: thin, slightly rounded square frame. 4. `glasses_sun`: plain sunglasses, dark see-through lenses.
+   Both registered like `glasses_round`; lenses must fit the biggest eyes in the Ögon tab.
+5. `top_hoodie`: a soft jumper with hood and front pocket, sleeves as close to the arms as `top_sailor`'s, hem at y 700 or higher.
+6. `top_stripes`: long-sleeved, simple stripes (two tones that both follow the tint).
+7. `skirt_simple`: a plain A-line skirt, hem over the knee, waist hidden under any top.
+8. `socks_crew`: plain socks to the middle of the calf, sole the same shape as `socks_ankle`.
+9. `icon_game_floor`: icon for Fristående in the style of `icon_game_beam`: a blue mat with a curling pink ribbon over it.
+
+Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`. `npm run validate:art` and `npm run check:outfits`, three
+sheets on a review branch. PR to `integrate/alea2`. Lead adds the rows with no price.
 
 ### T-472 Things that stand and hang right in the rooms (Astra)
 
