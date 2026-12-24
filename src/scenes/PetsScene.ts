@@ -69,6 +69,7 @@ export class PetsScene extends BaseScene {
   private bubble?: Phaser.GameObjects.Container;
   private busy = false;
   private cleanup?: () => void;
+  private meal?: () => void; // food given that does not count yet
   private adopting = false;
 
   // Where she is: the pets, or the game she plays with one of them.
@@ -82,14 +83,18 @@ export class PetsScene extends BaseScene {
     backdrop(this, PET_ROOM);
     this.mode = 'idle';
     this.adopting = false;
-    this.heading = this.addTitle('Djuren');
+    this.heading = this.addTitle('Djur');
     this.addBackButton();
     const pets = SaveService.get().pets;
     SaveService.update(() => pets.forEach((p) => applyDecay(p)));
     const wanted = pets.findIndex((p) => p.id === data.petId);
     if (wanted >= 0) this.index = wanted;
     this.index = Math.min(this.index, Math.max(0, pets.length - 1));
-    this.events.once('shutdown', () => this.cleanup?.());
+    this.meal = undefined;
+    this.events.once('shutdown', () => {
+      this.cleanup?.();
+      this.meal?.();
+    });
     this.build();
   }
 
@@ -110,13 +115,14 @@ export class PetsScene extends BaseScene {
 
   // Rebuilds everything below the title.
   private build(): void {
+    this.meal?.();
     this.cleanup?.();
     this.cleanup = undefined;
     this.layer?.destroy();
     this.layer = this.add.container(0, 0);
     this.bars = [];
     this.busy = false;
-    if (this.mode === 'idle') this.heading.setText('Djuren');
+    if (this.mode === 'idle') this.heading.setText('Djur');
     const pet = this.current();
 
     if (!pet) {
@@ -177,7 +183,7 @@ export class PetsScene extends BaseScene {
     action(593, 1085, 'Leka', () => this.openGames(), 224, 'main', 'toy_ball');
     action(245, 1208, 'Stil', () => this.editLook(pet.species, pet), 200, 'light');
     action(475, 1208, 'Om mig', () => this.openAbout(), 200, 'light');
-    // In the corner, like a new gymnast in Mitt lag: it is not about this pet.
+    // In the corner, like a new gymnast in Laget: it is not about this pet.
     action(621, 75, '+ Nytt', () => this.openAdopt(), 170, 'light');
     this.showWish();
   }
@@ -257,6 +263,8 @@ export class PetsScene extends BaseScene {
     const pet = this.current();
     if (!pet || this.busy) return;
     this.busy = true;
+    // The bowl belongs to this picture of this pet: it goes when she looks at another or brushes.
+    const { layer, pet: eater } = this;
     const bowl = this.add
       .container(PET_X + 90, SHEET_TOP - 82)
       .setDepth(30)
@@ -271,13 +279,31 @@ export class PetsScene extends BaseScene {
         ? artImage(this, 0, -34, foodKey, 90, 90)
         : this.add.text(0, -30, food.icon, { fontSize: '56px' }).setOrigin(0.5),
     ]);
+    layer?.add(bowl);
     this.tweens.add({ targets: bowl, alpha: 1, duration: 200 });
     const liking = react(pet, food.id);
     const r = REACTIONS[liking];
+    // The food counts once, also when she looks at another pet or leaves before it is finished.
+    let eaten = false;
+    const eat = () => {
+      if (eaten) return;
+      eaten = true;
+      this.meal = undefined;
+      care(pet, 'food', r.food);
+    };
+    this.meal = () => SaveService.update(eat);
     this.time.delayedCall(300, () => {
+      if (this.layer !== layer) {
+        this.save(eat);
+        return;
+      }
       Sound.play('munch');
-      void this.pet?.reactToCare('feed').then(() => {
+      void eater?.reactToCare('feed').then(() => {
         if (!this.scene.isActive()) return;
+        if (this.layer !== layer) {
+          this.save(eat);
+          return;
+        }
         this.say(FOOD_TEXT[liking]);
         if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
         this.tweens.add({
@@ -288,7 +314,7 @@ export class PetsScene extends BaseScene {
           onComplete: () => bowl.destroy(),
         });
         this.busy = false;
-        this.save(() => care(pet, 'food', r.food));
+        this.save(eat);
       });
     });
   }
@@ -377,10 +403,11 @@ export class PetsScene extends BaseScene {
       const liking = react(pet, game.id);
       const r = REACTIONS[liking];
       Sound.play(liking === 1 ? 'star3' : 'star1');
-      void this.pet?.reactToGame(game.id);
+      // No hearts for a game it does not like.
+      if (liking >= 0) void this.pet?.reactToGame(game.id);
       // Where the hint was: the game's own signs are still up.
       showHint('');
-      toast(this, r.text, 215, 1100);
+      toast(this, r.text, 215, 900);
       if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
       SaveService.update(() => care(pet, 'fun', r.game));
       this.time.delayedCall(1400, () => this.layer === layer && this.backToIdle());

@@ -1,6 +1,6 @@
 // Clothing occasions: a gymnast has one look per occasion (clothes, shoes, make-up, accessories),
 // while face and hair are shared. Scenes pick the occasion: Klubbstugan = chill, Mitt gym =
-// träning, Tävlingar = tävling, Mina hus and Mitt lag = vardag, events = fest.
+// träning, Tävlingar = tävling, Mina hus and Laget = vardag, events = fest.
 import type { Gymnast, WornItem } from '../services/SaveService';
 
 export interface Occasion {

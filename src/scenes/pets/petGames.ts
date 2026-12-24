@@ -82,9 +82,9 @@ const ball: Runner = (ctx) => {
   let throws = 0;
   b.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => b.setPosition(x, y));
   b.on('dragend', () => {
-    // Let go near the pet: the ball rolls on to the far side, so there is always a chase.
+    // Let go near the pet: the ball rolls on to that side, so there is always a chase.
     let tx = Phaser.Math.Clamp(b.x, 120, ctx.width - 120);
-    if (Math.abs(tx - ctx.pet.x) < 180) tx = ctx.pet.x < ctx.width / 2 ? ctx.width - 140 : 140;
+    if (Math.abs(tx - ctx.pet.x) < 180) tx = b.x >= ctx.pet.x ? ctx.width - 140 : 140;
     ctx.scene.tweens.add({
       targets: b,
       x: tx,
@@ -141,7 +141,7 @@ const tapfast: Runner = (ctx) => {
   const end = () => {
     if (done) return;
     done = true;
-    if (taps >= 6) counter.setText('Hopp!');
+    counter.setText('Hopp!');
     spin(ctx, ctx.finish);
   };
   ctx.pet.on('pointerdown', onTap);
@@ -368,7 +368,15 @@ const mouse: Runner = (ctx) => {
     ctx.scene.add.ellipse(-80, ctx.floorY - 30, 80, 50, 0x9a9a9a),
   ).setDepth(35);
   ctx.add(m);
-  m.setInteractive({ useHandCursor: true });
+  // It runs, so a tap close by counts too.
+  const { width: w, height: h } = m;
+  m.setInteractive({
+    hitArea: new Phaser.Geom.Rectangle(-w * 0.4, -h * 0.4, w * 1.8, h * 1.8),
+    hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+    useHandCursor: true,
+  });
+  const counter = text(ctx.scene, ctx.width / 2, 300, '0 / 4');
+  ctx.add(counter);
   const run = () => {
     const fromLeft = Math.random() < 0.5;
     m.setPosition(fromLeft ? -80 : ctx.width + 80, ctx.floorY - 30 - Phaser.Math.Between(0, 60));
@@ -377,13 +385,23 @@ const mouse: Runner = (ctx) => {
       targets: m,
       x: fromLeft ? ctx.width + 80 : -80,
       duration: Phaser.Math.Between(1300, 1900),
-      onComplete: () => ctx.scene.time.delayedCall(400, run),
+      onComplete: () => {
+        // Away it went: the pet looks after it.
+        ctx.scene.tweens.add({
+          targets: ctx.pet,
+          x: ctx.home.x + (fromLeft ? 45 : -45),
+          duration: 180,
+          yoyo: true,
+        });
+        ctx.scene.time.delayedCall(400, run);
+      },
     });
   };
   m.on('pointerdown', () => {
     if (!running?.isPlaying()) return; // caught already
     running.stop();
     caught++;
+    counter.setText(`${caught} / 4`);
     ctx.sparkle(m.x, m.y - 40, 'star', 2);
     ctx.scene.tweens.add({ targets: ctx.pet, x: inside(ctx, m.x), duration: 250, yoyo: true });
     hop(ctx, 60);
@@ -393,6 +411,7 @@ const mouse: Runner = (ctx) => {
   run();
   return () => {
     running?.stop();
+    counter.destroy();
     m.destroy();
   };
 };

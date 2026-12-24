@@ -33,7 +33,7 @@ Two Claude sessions build this game in parallel (Lead and Art). Read
 src/
   main.ts            Phaser game config, SW registration, zoom/scroll blocking
   config.ts          design resolution, colors, MIN_TOUCH
-  scenes/            Boot, Preload, MainMenu, AvatarEditor (Mitt lag), Wardrobe (Garderob),
+  scenes/            Boot, Preload, MainMenu, AvatarEditor (Laget), Wardrobe (Garderob),
                      Pets (Djuren, games in scenes/pets/), RoomScene base for Home (Huset, Mitt rum),
                      Garden (Trädgården, house exterior builder; closed for now),
                      Clubhouse (Huset, Lagrummet; tabs in ui/roomTabs.ts) and Gym (Gymmet: every

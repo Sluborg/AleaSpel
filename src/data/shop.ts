@@ -195,19 +195,20 @@ export interface Whereabouts {
 export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
   if (item.kind === 'gym') {
     const { flat } = GYM_EQUIPMENT.find((e) => e.id === item.id) ?? {};
-    return { place: 'Gymmet', text: `${flat ? 'Ligger' : 'Står'} i Gymmet.`, scene: 'Gym' };
+    return { place: 'Gym', text: `${flat ? 'Ligger' : 'Står'} i gymmet.`, scene: 'Gym' };
   }
   if (item.kind === 'clothes')
     return {
       place: 'Garderob',
-      text: 'Finns i Garderoben.',
+      text: 'Finns i garderoben.',
       scene: 'Wardrobe',
     };
   const room = FURNITURE.find((f) => f.id === item.id)?.room ?? 'house';
-  const [place, scene] = {
-    garden: ['Trädgården', 'Garden'],
-    clubhouse: ['Lagrummet', 'Clubhouse'],
-    house: ['Mitt rum', 'Home'],
+  // The name as on its sign, and as it is said in a sentence.
+  const [place, said, scene] = {
+    garden: ['Trädgård', 'trädgården', 'Garden'],
+    clubhouse: ['Lagrum', 'lagrummet', 'Clubhouse'],
+    house: ['Mitt rum', 'mitt rum', 'Home'],
   }[room];
-  return { place, scene, text: `Ligger i Lådan i ${place}.` };
+  return { place, scene, text: `Ligger i lådan i ${said}.` };
 }

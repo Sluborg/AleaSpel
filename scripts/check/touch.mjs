@@ -591,6 +591,89 @@ const TESTS = {
     ok('looks: Fest is yellow', looks.fest?.onepiece?.tint === 0xffd84d, JSON.stringify(looks));
     ok('looks: Vardag is not', looks.vardag.onepiece.tint === 0xff4f9a, looks.vardag.onepiece.tint);
   },
+  full: async (open) => {
+    // A full team still has "+ Ny", which says why; a cabinet with many cups scrolls to the last.
+    const fill = (s) => {
+      while (s.gymnasts.length < 8)
+        s.gymnasts.push({ ...structuredClone(s.gymnasts[0]), id: 'g' + (s.gymnasts.length + 1) });
+      s.team.trophies = Array.from({ length: 22 }, (_, i) => ({
+        place: 1 + (i % 3),
+        date: '2026-11-' + String(i + 1).padStart(2, '0'),
+      }));
+    };
+    const p = await open('AvatarEditor', {}, fill);
+    await p.tap(621, 75, 600);
+    ok('full: + Ny says the team is full', await p.x(`return !!x.children.getByName('toast')`));
+    ok('full: ...and adds nobody', (await p.save()).gymnasts.length === 8);
+    const q = await open('Clubhouse', {}, fill);
+    await q.x('x.openTrophies()');
+    await q.waitForTimeout(400);
+    const cups = `x.children.list.find(o=>o.type==='Container'&&o.mask&&o.list.length===44)`;
+    ok('full: every cup is in the cabinet', await q.x(`return !!${cups}`));
+    const y = await q.x(`return ${cups}.y`);
+    await q.drag(360, 900, 360, 500);
+    ok('full: ...and it scrolls', (await q.x(`return ${cups}.y`)) < y - 100);
+  },
+  bowl: async (open) => {
+    // Brushing right after feeding: the bowl is gone, the food counts, and for that pet only.
+    const p = await open('Pets', {}, (s) => s.pets.forEach((q) => (q.needs.food = 20)));
+    const before = (await p.save()).pets.map((q) => q.needs.food);
+    await p.x(`x.feed({id:'carrot',icon:''})`);
+    await p.waitForTimeout(100);
+    await p.tap(360, 1085, 4000);
+    const seen = `[...x.layer.list,...x.children.list].some(o=>o.list?.some?.(i=>i.texture?.key==='pet_bowl'&&i.displayWidth>150))`;
+    ok('bowl: gone when she brushes', !(await p.x(`return ${seen}`)));
+    const after = (await p.save()).pets.map((q) => q.needs.food);
+    ok('bowl: one pet has eaten', after.filter((v, i) => v > before[i] + 5).length === 1, after);
+    // In the middle of the meal too, and when she leaves Djuren.
+    for (const name of ['brushes', 'leaves']) {
+      const q = await open('Pets', {}, (s) => s.pets.forEach((r) => (r.needs.food = 20)));
+      const old = (await q.save()).pets.map((r) => r.needs.food);
+      await q.x(`x.feed({id:'carrot',icon:''})`);
+      await q.waitForFunction(() => window.__game.scene.getScene('Pets').pet?.isReacting, null, {
+        polling: 'raf',
+      });
+      if (name === 'brushes') await q.tap(360, 1085, 1500);
+      else await q.x(`x.scene.start('MainMenu')`);
+      await q.waitForTimeout(800);
+      const now = (await q.save()).pets.map((r) => r.needs.food);
+      ok(
+        `bowl: it counts when she ${name} while the pet eats`,
+        now.filter((v, i) => v > old[i] + 5).length === 1,
+        now,
+      );
+      await q.context().close();
+    }
+  },
+  presents: async (open) => {
+    // At Christmas the presents hold Christmas things she does not have, and the day's number ends.
+    const p = await open('Gift', {}, (s) => {
+      s.gifts = { claimed: '' };
+      s.owned = [];
+      s.furniture = [];
+    });
+    const n = await p.x(
+      `return +(x.children.getByName('say').list.find(o=>o.text)?.text||'').match(/\\d+/)?.[0]||1`,
+    );
+    const { medals } = await p.save();
+    const got = [];
+    for (let i = 0; i < n; i++) {
+      const old = await p.save();
+      // Three taps, more if it turns into silver or gold.
+      for (let k = 0; k < 30 && (await p.save()).medals === old.medals; k++)
+        await p.tap(360, 640, 250);
+      const now = await p.save();
+      got.push(...now.owned.filter((o) => !old.owned.includes(o)));
+      got.push(...now.furniture.slice(old.furniture.length).map((f) => f.def));
+      await p.x(`x.scene.start('Gift')`);
+      await p.waitForTimeout(500);
+    }
+    ok(`presents: ${n} presents, ${got.length} things`, got.length >= n, got);
+    ok('presents: medals too', (await p.save()).medals > medals);
+    for (let k = 0; k < 3; k++) await p.tap(360, 640, 250);
+    const all = async () => (await p.save()).furniture.length + (await p.save()).owned.length;
+    ok('presents: then no more today', (await all()) === got.length);
+  },
   twice: async (open) => {
     // A quick double tap in the menu opens one place, not what lies under the finger there.
     for (const [x, y, key] of [
@@ -599,9 +682,31 @@ const TESTS = {
       [500, 655, 'Gym'],
     ]) {
       const p = await open('MainMenu');
+      // The second tap comes from inside the game, in the frame after the new place has opened.
+      await p.evaluate(
+        ([key, cx, cy]) => {
+          const { __game: game } = window;
+          const second = () => {
+            if (!game.scene.isActive(key)) return;
+            game.events.off('poststep', second);
+            const o = { bubbles: true, button: 0, clientX: cx, clientY: cy };
+            game.canvas.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
+            game.canvas.dispatchEvent(new MouseEvent('mouseup', { ...o, buttons: 0 }));
+            window.tappedTwice = true;
+          };
+          game.events.on('poststep', second);
+        },
+        [key, ...p.at(x, y)],
+      );
       await p.tap(x, y, 0);
-      await p.waitForFunction((k) => window.__game.scene.isActive(k), key, { polling: 'raf' });
-      await p.tap(x, y, 1200);
+      await p.waitForFunction(() => window.tappedTwice, null, { polling: 'raf' });
+      await p.waitForTimeout(1200);
+      // On a slow machine the next place may still be loading.
+      await p.waitForFunction(
+        () => window.__game.scene.getScenes(true).some((s) => s.children?.list.length > 3),
+        null,
+        { polling: 'raf' },
+      );
       ok(
         'twice: one tap too many leaves her in ' + key,
         (await p.scene()) === key,
