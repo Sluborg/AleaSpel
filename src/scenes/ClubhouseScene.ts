@@ -30,10 +30,10 @@ const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecie
 // furniture, and the front ones far enough down that a pony's ears stay under the names behind it.
 const PET_SPOTS = [
   [400, 1430],
-  [850, 1050],
   [690, 1450],
+  [1000, 1050],
   [160, 1450],
-  [1100, 1060],
+  [1240, 1060],
   [975, 1450],
 ];
 const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
@@ -255,7 +255,7 @@ export class ClubhouseScene extends RoomScene {
     const { clubhouse, pets } = SaveService.get();
     // The active gymnast hangs out here too: drag her, tap her to change her clothes.
     const gymnast = SaveService.activeGymnast();
-    const gPos = clubhouse.pets[GYMNAST_KEY] ?? { x: 230, y: FLOOR_Y + 130 };
+    const gPos = clubhouse.pets[GYMNAST_KEY] ?? { x: 790, y: 900 };
     const gymnastItem: Placeable = {
       id: `pet:${GYMNAST_KEY}`,
       width: 150,

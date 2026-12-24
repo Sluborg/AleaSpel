@@ -478,6 +478,11 @@ const TESTS = {
     ok('gym: its new place is saved', !!(await p.save()).gym.equipment.eq_beam);
     await p.tap(...(await find('eq_beam')));
     ok('gym: a tap opens the choices', (await p.panels()) === 1);
+    await p.tap(622, 302); // ✕
+    await p.tap(...(await find('eq_beam')), 0);
+    await p.tap(360, 740, 1500); // a quick second tap, where Tävla has just appeared
+    ok('gym: a double tap goes no further', (await p.scene()) === 'Gym', await p.scene());
+    ok('gym: ...than the choices', (await p.panels()) === 1);
     await p.tap(360, 916, 1800);
     ok('gym: Träna starts the beam', (await p.scene()) === 'Beam', await p.scene());
     ok('gym: ...as practice', await p.x('return x.practice'));
