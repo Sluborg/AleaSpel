@@ -2,7 +2,7 @@ import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
-import { DEFAULT_OCCASION, lookTarget, outfitFor } from '../data/occasions';
+import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occasions';
 import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, backdrop, visibleBox } from '../ui/art';
@@ -112,10 +112,12 @@ export class MakeupScene extends BaseScene {
     }
     this.drawFace(outfit);
     // Sminkbordet opens from Ansikte (the face mode of Garderob) and goes back there.
-    // Klar and the arrow both keep what she painted; Ångra and Sudda are there to take it off.
-    this.setBack(() => this.save());
+    // Every touch is kept at once, as in Garderob; Ångra and Sudda are there to take it off.
+    this.setBack(() => this.leave());
     this.addBackButton();
-    this.addTitle('Smink', 330, 300);
+    // Make-up belongs to one look, like clothes: say which.
+    const look = OCCASIONS.find((o) => o.id === this.occasion)?.name;
+    this.addTitle(look ? `Smink  ·  ${look}` : 'Smink', 330, 300);
     this.hint = this.addPill('', GAME_WIDTH / 2, 178, 600, 34).setDepth(21);
     this.zoneMark = this.add.graphics().setDepth(15);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.startStroke(p));
@@ -330,7 +332,7 @@ export class MakeupScene extends BaseScene {
       }),
     );
     ui.add(
-      createButton(this, 590, PANEL_TOP + 402, 'Klar', () => this.save(), {
+      createButton(this, 590, PANEL_TOP + 402, 'Klar', () => this.leave(), {
         width: 220,
       }),
     );
@@ -427,6 +429,7 @@ export class MakeupScene extends BaseScene {
     img.setAlpha(value.amount);
     if (value.tint !== undefined) wornTint(img, value.tint);
     else img.clearTint();
+    this.keep(layer, value);
     this.drawUi();
   }
 
@@ -434,15 +437,16 @@ export class MakeupScene extends BaseScene {
     burst(this, x, y, 'star', 1, { rise: 80, depth: 25, size: 40 });
   }
 
-  private save(): void {
+  private keep(layer: string, v: Layer): void {
     SaveService.update(() => {
-      for (const [layer, v] of this.layers) {
-        const target = lookTarget(this.gymnast, this.occasion, layer);
-        if (v.amount <= 0) delete target[layer];
-        else
-          target[layer] = { item: v.item, tint: v.tint, ...(v.amount < 1 && { amount: v.amount }) };
-      }
+      const target = lookTarget(this.gymnast, this.occasion, layer);
+      if (v.amount <= 0) delete target[layer];
+      else
+        target[layer] = { item: v.item, tint: v.tint, ...(v.amount < 1 && { amount: v.amount }) };
     });
+  }
+
+  private leave(): void {
     this.scene.start('Wardrobe', this.faceMode());
   }
 

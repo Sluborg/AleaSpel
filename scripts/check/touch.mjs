@@ -535,6 +535,10 @@ const TESTS = {
   makeup: async (open) => {
     const p = await open('Makeup', { gymnastId: 'g1' });
     await p.x(`x.apply(x.tool.layer,{...x.layers.get(x.tool.layer),amount:0.8})`);
+    ok(
+      'makeup: it is kept at once',
+      JSON.stringify((await p.save()).gymnasts[0]).includes('"amount":0.8'),
+    );
     await p.tap(75, 75, 1500);
     const g = (await p.save()).gymnasts[0];
     ok(
@@ -543,6 +547,35 @@ const TESTS = {
       await p.scene(),
     );
     await p.screenshot({ path: OUT + 'face.png' });
+  },
+  looks: async (open) => {
+    // A colour in one look stays in that look, also when the look has just begun as a copy.
+    const p = await open('Wardrobe', { gymnastId: 'g1', occasion: 'fest' }, (s) => {
+      const g = s.gymnasts[0];
+      g.looks = { vardag: { onepiece: { item: 'leotard_basic', tint: 0xff4f9a } } };
+    });
+    await p.x(`x.setTint('onepiece', 0xffd84d)`);
+    const { looks } = (await p.save()).gymnasts[0];
+    ok('looks: Fest is yellow', looks.fest?.onepiece?.tint === 0xffd84d, JSON.stringify(looks));
+    ok('looks: Vardag is not', looks.vardag.onepiece.tint === 0xff4f9a, looks.vardag.onepiece.tint);
+  },
+  twice: async (open) => {
+    // A quick double tap in the menu opens one place, not what lies under the finger there.
+    for (const [x, y, key] of [
+      [205, 1190, 'AvatarEditor'],
+      [75, 75, 'Gift'],
+    ]) {
+      const p = await open('MainMenu');
+      await p.tap(x, y, 0);
+      await p.waitForFunction((k) => window.__game.scene.isActive(k), key, { polling: 'raf' });
+      await p.tap(x, y, 1200);
+      ok(
+        'twice: one tap too many leaves her in ' + key,
+        (await p.scene()) === key,
+        await p.scene(),
+      );
+      await p.context().close();
+    }
   },
   wardrobe: async (open) => {
     const p = await open(

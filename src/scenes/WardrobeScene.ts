@@ -483,7 +483,7 @@ export class WardrobeScene extends BaseScene {
     const face = FACE_CATEGORIES.has(item.category);
     const hair = item.category === HAIR_LAYER;
     if (!face && !hair) return [clothesPicture(this, item.id, w, h, 0, 0, this.colour(item))];
-    const r = face ? FACE_REGION : HAIR_REGION;
+    const r = face ? (this.currentTab()?.near ?? FACE_REGION) : HAIR_REGION;
     const s = Math.min(w / r.w, h / r.h);
     return this.head([item], r, s);
   }
@@ -499,6 +499,7 @@ export class WardrobeScene extends BaseScene {
       ),
     };
     const own = new Set(items.flatMap((i) => itemArt(i.id)));
+    const t = items[0]?.category === HAIR_LAYER ? HAIR_REGION : FACE_REGION; // what a small picture shows
     const here = (id: string) => this.textures.exists(id);
     // The part itself comes from its small picture, which shows just this piece of her head.
     return drawnLayers(look, (id) => here(id) || (own.has(id) && here(thumbId(id)))).flatMap(
@@ -506,12 +507,19 @@ export class WardrobeScene extends BaseScene {
         const small = own.has(d.key) && here(thumbId(d.key));
         if (!small && !here(d.key)) return [];
         const img = small
-          ? this.add.image(0, 0, thumbId(d.key)).setDisplaySize(r.w * s, r.h * s)
+          ? this.add
+              .image((t.x - r.x - r.w / 2) * s, (t.y - r.y - r.h / 2) * s, thumbId(d.key))
+              .setOrigin(0)
+              .setDisplaySize(t.w * s, t.h * s)
           : this.add
               .image(-(r.x + r.w / 2) * s, -(r.y + r.h / 2) * s, d.key)
               .setOrigin(0)
               .setCrop(r.x, r.y, r.w, r.h)
               .setScale(s);
+        if (small) {
+          const k = img.width / t.w;
+          img.setCrop((r.x - t.x) * k, (r.y - t.y) * k, r.w * k, r.h * k);
+        }
         if (d.tint !== undefined) wornTint(img, d.tint);
         return [img.setAlpha(d.amount ?? 1)];
       },
@@ -531,15 +539,11 @@ export class WardrobeScene extends BaseScene {
       tileShape(this, 0, 0, TILE - 16, TILE - 16, { radius: 20, fill: PICTURE_BG }),
     ]);
     const whole = item && (FACE_CATEGORIES.has(item.category) || item.category === HAIR_LAYER);
+    const near = this.currentTab()?.near ?? FACE_REGION;
     // Her own eyes, brows or mouth, instead of a cross that says 'no eyes'.
     const plain =
       !item && this.currentTab()?.region
-        ? this.head(
-            [],
-            FACE_REGION,
-            (TILE - 18) / Math.max(FACE_REGION.w, FACE_REGION.h),
-            this.focusLayer,
-          )
+        ? this.head([], near, (TILE - 18) / Math.max(near.w, near.h), this.focusLayer)
         : undefined;
     if (item) c.add(this.itemPicture(item, whole ? TILE - 18 : TILE - 30));
     else if (plain) c.add(plain);
