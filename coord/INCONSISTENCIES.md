@@ -129,7 +129,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1210 | Fest: back arrow dark; locked text does not say where |  |  | low | Lead | Live (Wilma). Fixed (in T-464) |
 | I-1220 | Träna and Tävla | The start card is the same |  | low | Lead | Live (Wilma). Fixed (in T-464) |
 | I-1230 | Soffa, Minitramp, Pepparkakshus | Sizes a little off beside her |  | low | Lead | Open |
-| I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Fixed (T-487), Rosa matta as before |
+| I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Live (Bella), Rosa matta as before |
 | I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Open |
 | I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Open |
 | I-1270 | Ansikte, Garderob | Many changes in a hurry on a slow network: the game stops for good |  | high | Lead | Live (Vilda) |
@@ -227,13 +227,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2190 | Färgminne | Jagged white inner line on the pads |  | low | Lead | Live (Xena) |
 | I-2200 | Pricka rätt | It is unclear which line is "strecket" |  | low | Lead | Live (Xena) |
 | I-2210 | Bom | The mat shows through the faded arrow button; she glides |  | low | Lead | Open |
-| I-2220 | Lagrummet, new player | Sofa hides her feet; her selection frame is much larger than she is |  | low | Lead | Fixed (T-487) |
+| I-2220 | Lagrummet, new player | Sofa hides her feet; her selection frame is much larger than she is |  | low | Lead | Live (Bella) |
 | I-2230 | Rooms | A toast stays bright on top of the veil of a pop-up |  | low | Lead | Open |
 | I-2240 | Lagrummet, Fest | Veil and lights lie over her and the pets; the frame and the bar stay |  | low | Lead | Open |
 | I-2250 | Rooms, floors | Lone V and mirrored planks; a light cone without a lamp |  | low | Astra | Open |
 | I-2260 | Rooms, scrolled right | Empty |  | low | Lead | Won't fix: room for her own furniture |
-| I-2270 | Present | The box hovers without a shadow |  | low | Lead | Fixed (T-487) |
-| I-2280 | Gymmet, double tap on an apparatus | Goes through the pop-up into a choice (once) |  | low | Lead | Fixed (T-487) |
+| I-2270 | Present | The box hovers without a shadow |  | low | Lead | Live (Bella) |
+| I-2280 | Gymmet, double tap on an apparatus | Goes through the pop-up into a choice (once) |  | low | Lead | Live (Bella) |
 | I-2290 | Bokstavsjakt, Sifferhopp | Bottom tiles almost on the edge of the card |  | low | Lead | Live (Xena) |
 | I-2300 | Fristående, slow phone | Suspected: a very quick V may give 0 stars |  | low | Lead | Open |
 | I-2310 | Garderob, shorts | The leotard lies over them like briefs | r3-leotard-over-shorts.jpg | medium | Lead | Live (Xena) |
@@ -263,7 +263,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2560 | Shorts, knees up | Proof 2: they split into patches with bare tights between | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Live (Ylva) |
-| I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva), again Fixed (T-487); a red corner of the Lucia bow is left, low |
+| I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva), again Live (Bella); a red corner of the Lucia bow is left, low |
 | I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Astra | Ordered (T-474) |
 | I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Live (Zelda) |
 | I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Open |
@@ -306,35 +306,35 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2980 | First start, slow network | Finding round 5: an empty dark screen for about 8 s before "Laddar" | round5-start.jpg | medium | Lead | Live (Astrid) |
 | I-2990 | Lagrummet, six pets | Finding round 5: the pony covers a name, the cat stands in the table | round5-lagrummet.jpg | medium | Lead | Live (Astrid) |
 | I-3000 | Lagrummet, Fest | Finding round 5: started far to the right, the dancers are out of sight |  | low | Lead | Live (Astrid) |
-| I-3010 | Gymmet, new player | Finding round 5: the finger covers the name Studsmatta |  | low | Lead | Fixed (T-487) |
+| I-3010 | Gymmet, new player | Finding round 5: the finger covers the name Studsmatta |  | low | Lead | Live (Bella) |
 | I-3020 | Butiken, bought mat | Finding round 5: "Står i Gymmet", but a mat lies |  | low | Lead | Live (Astrid) |
 | I-3030 | Djuren, Kurragömma | Finding round 5: "Tomt!" stays over the pet she just found |  | low | Lead | Live (Astrid) |
 | I-3040 | Butiken, Pokalhylla | Finding round 5: the same picture as the free Prisskåpet |  | low | Astra | Ordered (T-474) |
 | I-3050 | Loading | Finding round 5: "Laddar... 63%" at the start, "Laddar… 67 %" between places |  | low | Lead | Live (Astrid) |
 | I-3060 | Gymmet, Mitt rum, Lagrummet: the finger | Review T-486 (also live in Zelda): a tap on the piece the finger is moving leaves it up to 150 units to the side |  | medium | Lead | Live (Astrid) |
 | I-3070 | Tävlingsdag | Review T-486: reload on the result card, before Klar, and that routine is lost |  | medium | Lead | Live (Astrid) |
-| I-3080 | Lagrummet, new player | Review T-486: the gymnast stands behind the sofa, her feet are hidden |  | low | Lead | Fixed (T-487) |
+| I-3080 | Lagrummet, new player | Review T-486: the gymnast stands behind the sofa, her feet are hidden |  | low | Lead | Live (Bella) |
 | I-3090 | Lagrummet at 360x640 | Review T-486: a pony on the front row covers part of the pet basket behind it |  | low | Lead | Open |
 | I-3100 | Rooms, the finger | Review T-486: a real drag that starts mid-demo and ends where it began saves the mid-demo spot |  | low | Lead | Open |
-| I-3110 | Garderob, Färg | Round 6: A new colour in one look also changed another look, saved too |  | high | Lead | Fixed (T-487) |
-| I-3120 | Smink | Round 6: Lost on a reload before Klar or back |  | medium | Lead | Fixed (T-487) |
-| I-3130 | Smink | Round 6: Belongs to one look, but nothing said so |  | medium | Lead | Fixed (T-487) |
-| I-3140 | Menu, double tap | Round 6: The second tap hits what lies under the finger in the next place (present closed again, Garderob) |  | medium | Lead | Fixed (T-487) |
-| I-3150 | Ansikte, Ögon and Bryn | Round 6: Tiles are tiny whole faces, almost alike |  | medium | Lead, Astra | Fixed (T-487) |
+| I-3110 | Garderob, Färg | Round 6: A new colour in one look also changed another look, saved too |  | high | Lead | Live (Bella) |
+| I-3120 | Smink | Round 6: Lost on a reload before Klar or back |  | medium | Lead | Live (Bella) |
+| I-3130 | Smink | Round 6: Belongs to one look, but nothing said so |  | medium | Lead | Live (Bella) |
+| I-3140 | Menu, double tap | Round 6: The second tap hits what lies under the finger in the next place (present closed again, Garderob) |  | medium | Lead | Live (Bella) |
+| I-3150 | Ansikte, Ögon and Bryn | Round 6: Tiles are tiny whole faces, almost alike |  | medium | Lead, Astra | Live (Bella) |
 | I-3160 | Mitt lag | Round 6: A gymnast can not be removed; at 8, + Ny is gone without a word |  | low | Lead, Stefan | Open |
 | I-3170 | Prisskåpet, more than 16 cups | Round 6: "+ 2 till" can not be opened |  | low | Lead | Open |
 | I-3180 | Smink | Round 6: Pink hearts on pink rouge turn purple |  | low | Astra | Open |
 | I-3190 | Mössa, Frostmössa | Round 6: Specks of hair colour show through the knitting |  | low | Astra | Open |
-| I-3200 | Lagrummet | Round 6: The second pet starts half outside the right edge |  | low | Lead | Fixed (T-487) |
+| I-3200 | Lagrummet | Round 6: The second pet starts half outside the right edge |  | low | Lead | Live (Bella) |
 | I-3210 | Garderob, very slow network | Round 6: The tile is chosen but nothing shows that it is loading |  | low | Lead | Open |
 | I-3220 | Present | Round 6: A reload right after the third tap: it is hers, but she never sees what it was |  | low | Lead | Open |
-| I-3230 | Studsmatta, Bom, Fristående | Round 6: The next round starts while she is still in a somersault |  | medium | Lead | Fixed (T-487) |
-| I-3240 | Fristående | Round 6: Perfekt! for a pattern drawn after the top of the jump, but she does not do the move |  | medium | Lead | Fixed (T-487) |
-| I-3250 | Tävlingsdag, last gymnast | Round 6: The card says Laget väntar på dig when nobody is left |  | low | Lead | Fixed (T-487) |
-| I-3260 | Hopplek, too few taps | Round 6: Hoppsan! and Kul! together |  | low | Lead | Fixed (T-487) |
-| I-3270 | Djuren, Välj stil, Ponny | Round 6: The ears touch the title |  | low | Lead | Fixed (T-487) |
+| I-3230 | Studsmatta, Bom, Fristående | Round 6: The next round starts while she is still in a somersault |  | medium | Lead | Live (Bella) |
+| I-3240 | Fristående | Round 6: Perfekt! for a pattern drawn after the top of the jump, but she does not do the move |  | medium | Lead | Live (Bella) |
+| I-3250 | Tävlingsdag, last gymnast | Round 6: The card says Laget väntar på dig when nobody is left |  | low | Lead | Live (Bella) |
+| I-3260 | Hopplek, too few taps | Round 6: Hoppsan! and Kul! together |  | low | Lead | Live (Bella) |
+| I-3270 | Djuren, Välj stil, Ponny | Round 6: The ears touch the title |  | low | Lead | Live (Bella) |
 | I-3280 | Djuren, Vad heter djuret? | Round 6: The title close to the cross |  | low | Astra | Closed (measured: it is centred) |
-| I-3290 | Rooms, double tap | Review T-487: a quick double tap into Gymmet also opened the card of Bom |  | medium | Lead | Fixed (T-487) |
-| I-3300 | Sjömanströja under a jacket | Review T-487: square corners at the waist (new in T-487) |  | low | Lead | Fixed (T-487) |
-| I-3310 | Fristående | Review T-487: finger still down at the landing gave stars but no move |  | low | Lead | Fixed (T-487) |
+| I-3290 | Rooms, double tap | Review T-487: a quick double tap into Gymmet also opened the card of Bom |  | medium | Lead | Live (Bella) |
+| I-3300 | Sjömanströja under a jacket | Review T-487: square corners at the waist (new in T-487) |  | low | Lead | Live (Bella) |
+| I-3310 | Fristående | Review T-487: finger still down at the landing gave stars but no move |  | low | Lead | Live (Bella) |
 | I-3320 | Looks | Review T-487: Vardag changes also show in Träning and Fest until she changes those herself |  | low | Lead | Closed (meant so, in the design) |
