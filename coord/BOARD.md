@@ -95,7 +95,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-484 | Lead   | Clothes in moves: hips of trousers and shorts, dresses, tops under jackets | Done, live (Ylva) | T-482 | `lead/T-484-legs-and-skirts` |
 | T-485 | Lead   | Findings of round 4 and proof 2: bought apparatus, tall phones, hands, face paint, mittens, shoulder tips | Done, live (Zelda) | T-484 | `lead/T-485-shoulder-tips` |
 | T-486 | Lead   | Findings of round 5: Tävlingsdag after a restart, long rub in Smink, slow start, pets' first places | Done, live (Astrid) | T-485 | `lead/T-486-small-things` |
-| T-487 | Finding round 6: colours stay in their look, Smink kept at once, double taps, cheers, late patterns, gold and mint | Lead | Done, live (Bella) |
+| T-487 | Lead | Findings of round 6: colours stay in their look, Smink kept at once, double taps, cheers, late patterns, gold and mint | Done, live (Bella) | T-486 | `lead/T-487-small-things` |
 | T-483 | Astra  | One Barr in the game and in Gymmet                            | Ready to start | T-472 | `astra/T-483-bars` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
