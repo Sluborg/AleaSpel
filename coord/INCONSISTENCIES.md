@@ -132,7 +132,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Open |
 | I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Open |
 | I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Open |
-| I-1270 | Ansikte, Garderob | Many changes in a hurry on a slow network: the game stops for good |  | high | Lead | Fixed (T-477, hotfix in test) |
+| I-1270 | Ansikte, Garderob | Many changes in a hurry on a slow network: the game stops for good |  | high | Lead | Live (Vilda) |
 | I-1280 | Name pop-up | The suggested name is not marked, so typing gives 'Gymnast 2Alma' |  | medium | Lead | Fixed (T-475, in review) |
 | I-1290 | Tävlingsdag, result | '4:a plats' (should be 4:e, 3:e) |  | medium | Lead | Fixed (T-475, in review) |
 | I-1300 | Bom, Knäböj | No squat: she hangs above the beam |  | medium | Lead | Fixed (T-475, in review) |
