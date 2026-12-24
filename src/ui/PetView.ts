@@ -219,7 +219,7 @@ export class PetView extends Phaser.GameObjects.Container {
     this.speciesId = s;
     const art = hasArt(scene, `pet_${s}_fur`) && hasArt(scene, `pet_${s}_face`);
     this.canvasSize = art ? ART_SIZE : PET_SVG_SIZE;
-    const dy = art ? ART_Y_OFFSET : 0;
+    const dy = art ? ART_Y_OFFSET - (petSpecies(s).artDown ?? 0) : 0;
     this.footY = art ? ART_FOOT_Y : SVG_FOOT_Y;
     this.faceBaseY = dy - this.footY;
 
