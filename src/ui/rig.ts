@@ -901,6 +901,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     l: RigLayer,
     piece: RigPiece,
     joint: readonly [number, number],
+    under?: Phaser.GameObjects.Container, // for what a dress keeps below its waist, behind the skirt
   ) => {
     const { width, height } = scene.textures.get(piece.key).get();
     const mid = Phaser.Math.Clamp(Math.round((512 - piece.x) * res), 0, width);
@@ -913,7 +914,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         .setCrop(left, top, w, h);
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
-      to.add(img);
+      (under && piece.y + top / res > SKIRT_CUT_Y ? under : to).add(img);
       return img;
     };
     const step = Math.max(1, Math.round(CHEST_STRIP * res));
@@ -924,7 +925,11 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       let h = step;
       if (!k) {
         // Above or below the shoulders: all of it in one.
-        while (top + h < height && !shoulderAt(piece.y + (top + h + step / 2) / res)) h += step;
+        const waist = (SKIRT_CUT_Y - piece.y) * res;
+        while (top + h < height && !shoulderAt(piece.y + (top + h + step / 2) / res)) {
+          if (under && top < waist && top + h >= waist) break;
+          h += step;
+        }
         cut(0, top, width, Math.min(h + 1, height - top));
       } else {
         const tall = Math.min(h + 1, height - top);
@@ -968,7 +973,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       }
       if (p.id === 'torso' && l.layer !== 'hair_back' && !l.front) {
         const over = firstSkirt >= 0 && i >= firstSkirt;
-        addChest(over ? overSkirt : c, l, piece, p.joint);
+        addChest(over ? overSkirt : c, l, piece, p.joint, i === firstSkirt ? c : undefined);
         continue;
       }
       const img = scene.add

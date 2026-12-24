@@ -298,7 +298,7 @@ export const SLEEVE_ALL = 9999;
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   {
     match: /^jacket_frost/,
-    rule: { ...RULE_TOP, id: 'topWide', armhole: [142, 114], shoulder: 54 },
+    rule: { ...RULE_TOP, id: 'topWide', armhole: [116, 112], shoulder: 46 },
   },
   {
     match: /^top_jul/,
