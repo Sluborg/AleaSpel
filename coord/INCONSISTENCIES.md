@@ -270,7 +270,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2620 | Festklänning, Luciaklänning in moves | Proof 2: bow tails and sash cut where the skirt begins |  | low | Lead | Open |
 | I-2630 | Volangshorts under Rosenklänning; high shoes over frill socks | Proof 2: small bits show beside the skirt and at the ankle |  | low | Lead | Open |
 | I-2640 | Luciaklänning in moves | Review T-484: the skirt covers the bottom of the red bow | T-484-left.jpg | low | Lead | Open |
-| I-2650 | Bare legs, legs apart | Review T-484: a small grey flap at the inner thigh, was a jagged notch | T-484-left.jpg | low | Lead | Open |
+| I-2650 | Bare legs, legs apart | Review T-484: a small grey flap at the inner thigh, was a jagged notch |  | low | Lead | Open |
 | I-2660 | Leggings and shorts, legs a little apart | Review T-484: a faint dotted line at the side of the hip, seen only zoomed in |  | low | Lead | Open |
 | I-2670 | Volangshorts, knees up | Review T-484: the ruffle stops halfway, the hip is covered with plain cloth |  | low | Lead | Open |
 | I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Open |
