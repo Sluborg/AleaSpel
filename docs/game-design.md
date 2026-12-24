@@ -117,19 +117,20 @@ Decided with Alea (2026-09-30):
 
 ## 6. Minigames (Tävlingar)
 
-Core mechanic: **finger patterns**. Each move is a data row with a gesture template; the player
-draws the gesture during a routine and is scored on shape match and timing.
+**One game per apparatus, the same every round** (Stefan 2026-12-24: "a minigame per event is fine, it
+gets strange when they change"). No round turns into another game. Drawing patterns, which Alea
+likes, is a game of its own: Fristående.
 
-| Pattern (drawn) | Move (sv)      | Stars |
-| --------------- | -------------- | ----- |
-| Triangel        | Rakt hopp      | 1     |
-| Cirkel          | Grupperat hopp | 1     |
-| Fyrkant         | Katthopp       | 1     |
-| V               | Pikhopp        | 2     |
-| Sicksack        | Grenhopp       | 2     |
-| S               | Spagathopp     | 2     |
-| Hjärta          | Frivolt        | 3     |
-| Stjärna         | Stjärnhopp     | 3     |
+| Game       | What she does                                                                           |
+| ---------- | --------------------------------------------------------------------------------------- |
+| Fristående | Draw the pattern on the card; 13 moves, each with its own pattern, a new one each round |
+| Studsmatta | Tap when she lands, three times: higher every time, then her move                       |
+| Bom        | She walks and leans: hold the arrow on the other side to keep her straight              |
+| Barr       | Circle the bar with a finger: she swings along, three laps before the time is up        |
+| Hopp       | Left, right, left, right to run, then tap when the rings meet on the board              |
+
+The same sign means the same thing in all of them (`src/ui/cues.ts`): a ring closing in on another =
+tap when they meet, two big arrows = left and right.
 
 Move names (Stefan 2026-10-13: "good words that make Swedish sense"): real Swedish gymnastics
 terms from `research/gymnastics-vocabulary-sv.md` (grupperat, pikhopp, gren, frivolt, sittstuds,
@@ -138,23 +139,17 @@ flat 2D figure, so Halv skruv, Barani, Piruett, Skruvsväng, Skruvhopp and Jurtj
 Spagathopp, Bakåtvolt, Benlyft, Knälyft, Grupperat hopp and Bakåtvolt. Body poses (grupperad,
 pikerad, gren) come from the cut-out rig (`pose_<pose>` rows in `data/moves.ts`).
 
-Decision (Alea's feedback 2026-09-30): no swipes, only drawn patterns, scored by how accurately
-they were drawn (percent shown, stars by accuracy bands per difficulty).
+Decision (Alea's feedback 2026-09-30): she likes to draw patterns and does not like "swipe left or
+right" at an arrow. No swipes in these games.
 
 - Recognizer: `src/services/Gesture.ts`, template matching (resample, centre, scale, average
   point distance; direction and start point free, rotation not), accuracy 0..1, no dependencies.
   Shapes are point lists in `src/data/gestureShapes.ts` (drawn on the move card with a start
   dot); moves and minigames are rows in `src/data/minigames.ts`.
-- Built: `scenes/minigames/PatternGameScene.ts` is the shared engine (card, drawing, accuracy,
-  stars, medals, records, result panel); each game adds its world and round animation.
-  - **Studsmatta**: 5 jumps, draw while she is in the air, pose at the apex.
-  - **Bom**: she walks to 5 stations on the beam and wobbles while you draw (3.8 s window); a
-    miss makes her slip and catch herself; the last station is the dismount onto the mat.
-  - **Barr**: she swings under the high bar while you draw (3.6 s); a good pattern becomes a full
-    swing, a release move or a giant; the last round is a dismount onto the mat.
-  - **Hopp**: run-up, springboard, flight over the table; draw during the run and flight; stuck
-    landing on 2+ stars, a stumble otherwise.
-  - Tävlingar hub lists all four games with the active gymnast's records, then the
+- Built: `scenes/minigames/PatternGameScene.ts` is the shared engine (start card, rounds, stars,
+  medals, records, result panel, and the drawing for Fristående); each game adds its world and plays
+  its rounds. Every round gives 0 to 3 stars. A miss only costs stars: she catches herself and goes on.
+  - Tävlingar hub lists all five games with the active gymnast's records, then the
     **Uppvärmning** quick games (built after Stefan's feedback 2026-09-30) on
     `scenes/minigames/QuickGameScene.ts` (intro, 5 rounds of 0-3 stars, medals, record):
     Sifferhopp and Bokstavsjakt (`OrderGameScene`, tap 1, 2, 3 … or A, B, C … in order, Å Ä Ö
@@ -165,12 +160,6 @@ they were drawn (percent shown, stars by accuracy bands per difficulty).
     `data/minigames.ts` with `kind: 'warmup'`; Tävlingsdag uses the apparatus games only.
   - 16 symbols to draw (added Topp, U, L, M, Våg, Diamant, Hus, Åtta) and new moves using them
     (Ryggstuds, Bakåtvolt, Språng, Bukomsväng, Flygande avhopp, Rondat).
-  - **Mixed rounds** (Stefan 2026-09-30): each apparatus has a `mix` of round kinds in
-    `data/minigames.ts`; every round picks one at random (draw the move, or its challenge:
-    Studsmatta timing and colours, Bom colours and timing, Barr numbers and timing, Hopp timing
-    and letters; never the same challenge twice in a row). In a challenge round the gymnast waits,
-    then does her move well or badly by the stars. Challenges live in
-    `scenes/minigames/challenges.ts`, shared with the Uppvärmning games.
   - **Levels** (`services/Difficulty.ts`, `Gymnast.levels`, save v13): each gymnast has a level
     1-5 per game, starting at 1. 75 % of the stars or more moves her up, under 40 % down, so she
     mostly wins but is challenged. Apparatus: lower levels play slower (time scale 0.7-1.1) and use
@@ -178,7 +167,8 @@ they were drawn (percent shown, stars by accuracy bands per difficulty).
     gym does not change the level. Level shows on the cards, the intro and the result.
   - Drawing: a stroke may start as soon as the card shows; stray taps (under 60 px) do not count
     as an attempt.
-- Scoring: 1 to 3 stars per move plus a total. Personal bests saved per gymnast per minigame.
+- Scoring: 0 to 3 stars per round, 15 in a game. Medals per star follow the level (0.6 to 0.9, so a
+  whole game pays 9 to 14). Personal bests saved per gymnast per minigame.
 - Unlocks: practising a move unlocks the next one in that apparatus track.
 - **Tävlingsdag** (built): every gymnast in the team performs one routine (apparatus rotate
   through the lineup) in team mode of the same minigame scenes (stars go to the team, no medals

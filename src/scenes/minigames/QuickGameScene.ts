@@ -115,7 +115,7 @@ export abstract class QuickGameScene extends BaseScene {
     this.finished = true;
     this.layer.removeAll(true);
     const max = this.def.rounds * 3;
-    const earned = this.practice ? 0 : medalsFor(this.def, this.total);
+    const earned = this.practice ? 0 : medalsFor(this.def, this.total, this.level);
     const prev = this.gymnast.bests[this.def.id] ?? 0;
     const record = !this.practice && this.total > prev;
     let levelLine = `Nivå ${this.level}`;

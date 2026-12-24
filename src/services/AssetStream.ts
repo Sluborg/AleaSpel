@@ -49,6 +49,7 @@ const TRAINING = new Set([
   'Beam',
   'Bars',
   'Vault',
+  'Floor',
   'OrderGame',
   'TimingGame',
   'ColorMemory',
@@ -124,7 +125,7 @@ const MENU: Pick = ids(
   ...SIGNS,
   ...MENU_ENTRIES.map((e) => e.art),
 );
-const GAME_ICONS = prefixed('icon_game_');
+const GAME_ICONS = join(prefixed('icon_game_'), ids('equip_mat'));
 const GYM_HALL = ids('bg_gym_hall');
 const PAIRS = ids(...PAIR_ART);
 const FIELD = ids('bg_trampoline_field');
@@ -175,10 +176,11 @@ const SCENE_ART: Record<string, Pick> = {
   MinigameHub: join(GYM_HALL, GAME_ICONS, ids('trophy_gold')),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
-  Trampoline: join(FIELD, PAIRS, ids('equip_trampoline')),
-  Beam: join(GYM_HALL, PAIRS, ids('equip_beam', 'equip_mat')),
-  Bars: join(GYM_HALL, PAIRS, ids('equip_mat')),
-  Vault: join(GYM_HALL, PAIRS, ids('equip_vault', 'equip_mat')),
+  Trampoline: join(FIELD, ids('equip_trampoline', 'icon_star')),
+  Beam: join(GYM_HALL, ids('equip_beam', 'equip_mat')),
+  Bars: join(GYM_HALL, ids('equip_mat', 'icon_hand', 'icon_star')),
+  Vault: join(GYM_HALL, ids('equip_vault', 'equip_mat')),
+  Floor: join(GYM_HALL, ids('equip_mat')),
   OrderGame: join(GYM_HALL, PAIRS),
   TimingGame: GYM_HALL,
   ColorMemory: GYM_HALL,

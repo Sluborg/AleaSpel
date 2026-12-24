@@ -64,7 +64,7 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
   {
     id: 'eq_mat',
     name: 'Matta',
-    minigame: '',
+    minigame: 'floor',
     width: 260,
     height: 90,
     color: 0x4f8fd0,
@@ -76,7 +76,7 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
   {
     id: 'eq_mat_pink',
     name: 'Rosa matta',
-    minigame: '',
+    minigame: 'floor',
     width: 260,
     height: 90,
     color: 0xff9ad0,
@@ -90,7 +90,7 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
   {
     id: 'eq_mat_lilac',
     name: 'Lila matta',
-    minigame: '',
+    minigame: 'floor',
     width: 260,
     height: 90,
     color: 0xc9a2ff,

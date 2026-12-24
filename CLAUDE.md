@@ -38,7 +38,7 @@ src/
                      Garden (Trädgården, house exterior builder; closed for now),
                      Clubhouse (Klubbstugan) and Gym (Mitt gym, practice),
                      MinigameHub (Tävlingar), TeamCompetition (Tävlingsdag), Gift (Fredagspaket),
-                     minigames/ (PatternGameScene base: Trampoline, Beam, Bars, Vault;
+                     minigames/ (PatternGameScene base: Floor, Trampoline, Beam, Bars, Vault;
                      QuickGameScene base: OrderGame, TimingGame, ColorMemory; challenges.ts
                      shared by both), Shop (Butiken)
                      BaseScene (title, back button), PlaceholderScene (empty scenes)
@@ -50,7 +50,7 @@ src/
                      made in code from data; use Sound.play(id), never audio files),
                      Back (the phone's back button), Dress (clothing rules for a look)
   ui/                reusable UI (Button, Panel (pop-ups), tap (onTap), toast, gameCards, IconText (text with our icons), effects (confetti, burst), GymnastView, NameInput, itemBounds, PetView, petSvg,
-                     ScrollList, art helpers, furnitureView)
+                     ScrollList, art helpers, furnitureView, cues (rings and arrows in the games))
 public/
   assets/manifest.json   asset list, read by Preload and /preview
   assets/base/           shipped master + anchors.json

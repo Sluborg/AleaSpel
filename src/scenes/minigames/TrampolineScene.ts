@@ -1,23 +1,30 @@
+import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { equipment } from '../../ui/apparatus';
 import { backdrop, followShadow } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
 import { Sound } from '../../services/Sound';
+import { burst } from '../../ui/effects';
+import { drawCue, GOOD_MS } from '../../ui/cues';
 
 const MAT_Y = 1010;
 const GYMNAST_H = 360;
 const STAND_Y = MAT_Y - GYMNAST_H / 2 + 10;
-const APEX = 555; // her head stays below the move card
-const UP_MS = 1000;
-const PREP_MS = 900;
-const READ_MS = 400; // card is shown this long before the prep bounce
+const TAPS = 3; // landings to tap at in a round
+const LOW = 150; // the first bounce of a round, and how much each good tap adds
+const HIGHER = 85;
 
-// Studsmatta: the gymnast bounces; draw the pattern on the card while she is in the air.
+// Studsmatta: tap when she lands and she bounces higher, three times. Then she does her move on the
+// highest jump. A star for every landing.
 export class TrampolineScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'trampoline')!;
-  protected readonly introText = `{name} hoppar 5 gånger.\nRita mönstret på kortet\nmedan hon är i luften!`;
-  private gotStars = 0;
+  protected readonly introText = `Tryck när {name} landar,\nså studsar hon högre!\nSedan gör hon sin rörelse.`;
+  private hits = 0;
+  private clock = 0; // ms into the round, on the game's own clock
+  private landAt?: number; // the landing she should tap at now
+  private boost = 0; // extra height for the bounce under way
+  private cue!: Phaser.GameObjects.Graphics;
 
   private bed?: Phaser.GameObjects.Image;
 
@@ -59,44 +66,90 @@ export class TrampolineScene extends PatternGameScene {
     super.create(data);
     const shadow = followShadow(this, this.view, GYMNAST_H / 2 - 10, 170);
     this.children.moveBelow(shadow, this.view);
+    this.cue = this.add.graphics().setDepth(90);
+    this.landAt = undefined;
+    this.input.on('pointerdown', () => this.tap());
   }
 
   protected playRound(): void {
-    this.gotStars = 0;
-    this.openWindow();
-    // Time to read the card, a small prep bounce, then the big jump.
-    this.time.delayedCall(READ_MS, () =>
-      this.tweens.add({
-        targets: this.view,
-        y: STAND_Y + 30,
-        scaleY: this.view.scaleY * 0.92,
-        duration: PREP_MS / 2,
-        yoyo: true,
-        ease: 'Sine.inOut',
-        onComplete: () => this.jump(),
-      }),
-    );
+    this.hits = 0;
+    this.clock = 0;
+    this.say('Tryck när hon landar!');
+    this.hop(1);
   }
 
-  private jump(): void {
-    Sound.play('boing');
-    const scale = this.view.scaleX;
+  // Bounces 1 to 3 end in a landing to tap at; on the fourth, the highest, she does her move.
+  private hop(no: number): void {
+    const last = no > TAPS;
+    if (last) {
+      this.say();
+      this.time.delayedCall(GOOD_MS, () => this.hits && this.performPose());
+    }
+    this.bounceUp(LOW + HIGHER * this.hits, !last, () => {
+      if (!last) return this.hop(no + 1);
+      this.award(this.hits);
+      this.roundDone();
+    });
+  }
+
+  // One bounce, `height` up. A tap just after the landing counts too, and lifts the bounce that has
+  // begun.
+  private bounceUp(height: number, asks: boolean, landed: () => void): void {
+    const ms = 700 + height * 1.5;
+    const start = this.clock;
+    let toAsk = asks; // once
+    const s = this.view.scaleX;
+    this.boost = 0;
+    let lift = 0;
+    const land = start + ms;
     this.tweens.add({
-      targets: this.view,
-      y: APEX,
-      duration: UP_MS,
-      ease: 'Quad.out',
-      yoyo: true,
-      onYoyo: () => this.performPose(),
+      targets: { t: 0 },
+      t: 1,
+      duration: ms,
+      onUpdate: (tween) => {
+        const t = tween.progress;
+        this.clock = start + t * ms;
+        if (toAsk && t > 0.35) {
+          toAsk = false;
+          this.landAt = land;
+        }
+        lift += (this.boost - lift) * 0.2;
+        this.view.setY(STAND_Y - 4 * (height + lift) * t * (1 - t));
+        this.showCue();
+      },
       onComplete: () => {
+        this.clock = land;
         this.view
-          .setScale(scale)
+          .setScale(s)
           .setAngle(0)
           .setPosition(GAME_WIDTH / 2, STAND_Y);
         this.bounce();
-        this.roundDone();
+        landed();
       },
     });
+  }
+
+  private showCue(): void {
+    if (this.landAt === undefined) return void this.cue.clear();
+    const left = this.landAt - this.clock;
+    if (left < -GOOD_MS) {
+      this.landAt = undefined; // missed
+      return void this.cue.clear();
+    }
+    drawCue(this.cue, GAME_WIDTH / 2, MAT_Y + 6, left);
+  }
+
+  private tap(): void {
+    if (this.landAt === undefined) return;
+    const left = this.landAt - this.clock;
+    if (left > GOOD_MS * 2.2) return; // far too early: she can still get this one
+    this.landAt = undefined;
+    this.cue.clear();
+    if (Math.abs(left) > GOOD_MS) return void Sound.play('almost');
+    this.hits++;
+    this.boost = left < 0 ? HIGHER : 0; // the next bounce has begun already
+    Sound.play('star1');
+    burst(this, GAME_WIDTH / 2, MAT_Y, 'star', 4);
   }
 
   // The bed gives a little when she lands.
@@ -115,13 +168,9 @@ export class TrampolineScene extends PatternGameScene {
     });
   }
 
-  protected onPattern(got: number): void {
-    this.gotStars = got;
-  }
-
-  // The pose plays at the apex if the pattern was already drawn.
+  // Her move, in the air.
   private performPose(): void {
-    if (!this.move || !this.patternDone || this.gotStars === 0) return;
+    if (!this.move) return;
     const t = (props: object) =>
       this.tweens.add({ targets: this.view, duration: 300, yoyo: true, ...props });
     switch (this.move.pose) {

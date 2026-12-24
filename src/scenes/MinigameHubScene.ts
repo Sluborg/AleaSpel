@@ -1,5 +1,5 @@
 import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { MINIGAMES, type MinigameDef } from '../data/minigames';
+import { gamePicture, MINIGAMES, type MinigameDef } from '../data/minigames';
 import { levelOf } from '../services/Difficulty';
 import { SaveService } from '../services/SaveService';
 import { backdrop, iconOrEmoji } from '../ui/art';
@@ -82,7 +82,7 @@ export class MinigameHubScene extends BaseScene {
     return this.add.container(0, y, [
       tileShape(this, GAME_WIDTH / 2, 0, GAME_WIDTH - 80, CARD_H, { radius: 36, shadow: true }),
       hit,
-      iconOrEmoji(this, 112, 0, `icon_game_${game.id}`, game.icon, 92),
+      iconOrEmoji(this, 112, 0, gamePicture(game), game.icon, 92),
       iconText(this, 174, -23, game.name, { size: 34, originX: 0, maxWidth: 330 }),
       iconText(this, 174, 27, info, { size: 26, originX: 0, color: theme.secondaryKey }),
       createButton(this, GAME_WIDTH - 130, 0, 'Spela', start, { width: 140 }),
