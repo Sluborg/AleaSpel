@@ -591,6 +591,29 @@ const TESTS = {
     ok('looks: Fest is yellow', looks.fest?.onepiece?.tint === 0xffd84d, JSON.stringify(looks));
     ok('looks: Vardag is not', looks.vardag.onepiece.tint === 0xff4f9a, looks.vardag.onepiece.tint);
   },
+  full: async (open) => {
+    // A full team still has "+ Ny", which says why; a cabinet with many cups scrolls to the last.
+    const fill = (s) => {
+      while (s.gymnasts.length < 8)
+        s.gymnasts.push({ ...structuredClone(s.gymnasts[0]), id: 'g' + (s.gymnasts.length + 1) });
+      s.team.trophies = Array.from({ length: 22 }, (_, i) => ({
+        place: 1 + (i % 3),
+        date: '2026-11-' + String(i + 1).padStart(2, '0'),
+      }));
+    };
+    const p = await open('AvatarEditor', {}, fill);
+    await p.tap(621, 75, 600);
+    ok('full: + Ny says the team is full', await p.x(`return !!x.children.getByName('toast')`));
+    ok('full: ...and adds nobody', (await p.save()).gymnasts.length === 8);
+    const q = await open('Clubhouse', {}, fill);
+    await q.x('x.openTrophies()');
+    await q.waitForTimeout(400);
+    const cups = `x.children.list.find(o=>o.type==='Container'&&o.mask&&o.list.length===44)`;
+    ok('full: every cup is in the cabinet', await q.x(`return !!${cups}`));
+    const y = await q.x(`return ${cups}.y`);
+    await q.drag(360, 900, 360, 500);
+    ok('full: ...and it scrolls', (await q.x(`return ${cups}.y`)) < y - 100);
+  },
   twice: async (open) => {
     // A quick double tap in the menu opens one place, not what lies under the finger there.
     for (const [x, y, key] of [

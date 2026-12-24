@@ -5,6 +5,7 @@ import { arrowButton, createButton } from '../ui/Button';
 import { GymnastView } from '../ui/GymnastView';
 import { nameTag } from '../ui/IconText';
 import { openNameInput } from '../ui/NameInput';
+import { toast } from '../ui/toast';
 import { DEFAULT_OCCASION, OCCASIONS } from '../data/occasions';
 import { FEET } from '../data/wardrobe';
 import { BaseScene } from './BaseScene';
@@ -138,14 +139,11 @@ export class AvatarEditorScene extends BaseScene {
       }),
     );
     // In the corner, apart from what changes the gymnast she sees.
-    if (n < MAX_GYMNASTS) {
-      layer.add(
-        createButton(this, 621, 75, '+ Ny', () => this.addGymnast(), {
-          width: 170,
-          tone: 'light',
-        }),
-      );
-    }
+    const add = () =>
+      n < MAX_GYMNASTS
+        ? this.addGymnast()
+        : toast(this, `Laget är fullt! Ni är ${MAX_GYMNASTS} gymnaster.`, 930);
+    layer.add(createButton(this, 621, 75, '+ Ny', add, { width: 170, tone: 'light' }));
   }
 
   private stepLook(d: number): void {
