@@ -408,6 +408,38 @@ const TESTS = {
     await p.waitForTimeout(1200);
     ok('ward: back to Mitt lag', (await p.scene()) === 'AvatarEditor');
   },
+  // A slow network and a quick child: what she still wears was thrown out of memory, and the game
+  // stopped for good.
+  slow: async (open) => {
+    const p = await open('MainMenu');
+    await p.context().route(/wardrobe\/hair/, async (r) => {
+      await new Promise((done) => setTimeout(done, 1500));
+      await r.continue().catch(() => {});
+    });
+    await p.go('Wardrobe', { gymnastId: 'g1' });
+    const hair = await p.evaluate(() => {
+      const { json } = window.__game.cache;
+      return json
+        .getKeys()
+        .flatMap((k) => json.get(k).assets ?? [])
+        .filter((a) => a.category === 'hair_front')
+        .map((a) => a.id);
+    });
+    for (const [i, id] of hair.entries()) {
+      await p.x(`x.save((g) => { g.outfit.hair_front = { item: '${id}' }; })`);
+      await p.waitForTimeout(i ? 350 : 5000);
+    }
+    await p.waitForTimeout(4000);
+    const frame = () => p.evaluate(() => window.__game.loop.frame);
+    const before = await frame();
+    await p.waitForTimeout(1500);
+    ok('slow network: many hairstyles in a hurry, the game goes on', (await frame()) > before);
+    const last = hair[hair.length - 1];
+    ok(
+      'slow network: she wears the last one',
+      await p.x(`return x.view.layers.some((l) => l.key === '${last}')`),
+    );
+  },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {
     const p = await start('Clubhouse');
