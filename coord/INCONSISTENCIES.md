@@ -223,9 +223,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2150 | Tävlingsdag, list | The signs are not the real apparatus |  | low | Astra | Open |
 | I-2160 | Every game | Nytt rekord! with confetti for 1 of 15 on a first try |  | low | Stefan | Open (encouragement or not) |
 | I-2170 | Warm-ups, Stjärnhopp, apparatus games | Zero stars is Oj! or Nästan!; counter and record sit in different places |  | low | Lead | Open |
-| I-2180 | Pricka rätt, Färgminne | The score pill covers the bar and the pads |  | low | Lead | Open |
-| I-2190 | Färgminne | Jagged white inner line on the pads |  | low | Lead | Open |
-| I-2200 | Pricka rätt | It is unclear which line is "strecket" |  | low | Lead | Open |
+| I-2180 | Pricka rätt, Färgminne | The score pill covers the bar and the pads |  | low | Lead | Fixed (T-482) |
+| I-2190 | Färgminne | Jagged white inner line on the pads |  | low | Lead | Fixed (T-482) |
+| I-2200 | Pricka rätt | It is unclear which line is "strecket" |  | low | Lead | Fixed (T-482) |
 | I-2210 | Bom | The mat shows through the faded arrow button; she glides |  | low | Lead | Open |
 | I-2220 | Lagrummet, new player | Sofa hides her feet; her selection frame is much larger than she is |  | low | Lead | Open |
 | I-2230 | Rooms | A toast stays bright on top of the veil of a pop-up |  | low | Lead | Open |
@@ -234,7 +234,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2260 | Rooms, scrolled right | Empty |  | low | Lead | Won't fix: room for her own furniture |
 | I-2270 | Present | The box hovers without a shadow |  | low | Lead | Open |
 | I-2280 | Gymmet, double tap on an apparatus | Goes through the pop-up into a choice (once) |  | low | Lead | Open |
-| I-2290 | Bokstavsjakt, Sifferhopp | Bottom tiles almost on the edge of the card |  | low | Lead | Open |
+| I-2290 | Bokstavsjakt, Sifferhopp | Bottom tiles almost on the edge of the card |  | low | Lead | Fixed (T-482) |
 | I-2300 | Fristående, slow phone | Suspected: a very quick V may give 0 stars |  | low | Lead | Open |
 | I-2310 | Garderob, shorts | The leotard lies over them like briefs | r3-leotard-over-shorts.jpg | medium | Lead | Fixed (T-482) |
 | I-2320 | Djuren, Ponny | Both ears cut off flat at the top (in the painting) | r3-pony-ears-cut.jpg | medium | Lead | Fixed (T-482): cut again from the original |
@@ -245,7 +245,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2370 | Smink, Zooma | The hint lies over her eyebrow; on a small phone over her head |  | low | Astra | Open |
 | I-2380 | Smink | Ångra and Sudda look active with nothing to undo; another mark for the chosen colour than in Garderob |  | low | Astra | Open |
 | I-2390 | Garderob, Färg | The undo arrow also closes the colours |  | low | Astra | Open |
-| I-2400 | Djuren, Borsta | A clean animal is done after one stroke |  | low | Lead | Open |
+| I-2400 | Djuren, Borsta | A clean animal is done after one stroke |  | low | Lead | Fixed (T-482) |
 | I-2410 | Djuren, Fånga musen | Several taps on one mouse counted as several catches |  | low | Lead | Fixed (T-482) |
 | I-2420 | Ansikte, open mouth | Faint green spots on the jaw |  | low | Astra | Open |
 | I-2430 | Djuren, Hopplek | Hint and counter overlap a little |  | low | Lead | Open |
