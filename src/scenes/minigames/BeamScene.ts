@@ -161,7 +161,7 @@ export class BeamScene extends PatternGameScene {
   private arrive(): void {
     this.rest();
     const share = this.steady / this.walked;
-    const got = share >= 0.8 ? 3 : share >= 0.55 ? 2 : share >= 0.3 ? 1 : 0;
+    const got = share >= 0.8 ? 3 : share >= 0.62 ? 2 : share >= 0.48 ? 1 : 0;
     this.lean = 0;
     this.stand(this.stationX(this.round));
     this.award(got);
