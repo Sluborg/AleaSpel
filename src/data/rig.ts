@@ -297,6 +297,13 @@ function distToSegment(
   return Math.hypot(mx - ax - t * dx, my - ay - t * dy);
 }
 
+// The painted crease between her arm and her side, as the distance from the middle line. What lies
+// inside it is her side: on a raised arm it stuck out as a spike by the shoulder.
+function insideArmpit(mx: number, my: number): boolean {
+  if (my < 436 || my > 530) return false;
+  return Math.abs(mx - 512) < Math.min(97.5, Math.max(90, 97.5 - (my - 470) * 0.2));
+}
+
 // Part index (into RIG_PARTS) for every pixel of a w x h map; res = map pixels per master pixel.
 // A pixel belongs to the part whose bone is nearest after subtracting the part's radius. Limbs
 // only claim pixels past their joint (the shoulder and hip stay with the body, so the limb turns
@@ -388,6 +395,7 @@ export function rigLabelMap(
       if (mx > b.xMax || mx < b.xMin) continue;
       if (b.round && Math.hypot(mx - b.jx, my - b.jy) < b.round) continue;
       if (RIG_PARTS[b.i].capFill && inCrotch(mx, my)) continue;
+      if (arms.has(b.i) && insideArmpit(mx, my)) continue;
       const c = next[n];
       if (
         c &&
