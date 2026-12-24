@@ -6,7 +6,15 @@ import { whereIs, type ShopItem } from '../data/shop';
 import { ensureArt, thumbId } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
 import { Sound } from '../services/Sound';
-import { applyHue, artImage, backdrop, clothesPicture, hasArt, softGlow } from '../ui/art';
+import {
+  applyHue,
+  artImage,
+  backdrop,
+  clothesPicture,
+  followShadow,
+  hasArt,
+  softGlow,
+} from '../ui/art';
 import { createButton } from '../ui/Button';
 import { confetti } from '../ui/effects';
 import { iconText } from '../ui/IconText';
@@ -62,6 +70,7 @@ export class GiftScene extends BaseScene {
       this.boxArt = undefined;
       this.drawnBox(active);
     }
+    this.children.moveBelow(followShadow(this, this.box!, 178, 330), this.box!);
     this.box!.setSize(380, 380).setInteractive({ useHandCursor: true });
     if (!active) return;
     this.tweens.add({

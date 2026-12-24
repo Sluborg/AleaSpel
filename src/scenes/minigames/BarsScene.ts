@@ -86,7 +86,7 @@ export class BarsScene extends PatternGameScene {
   }
 
   // Between rounds she keeps hold of the bar: a happy little swing instead of a cheer.
-  protected override react(got: number): void {
+  protected override react(got: number): Promise<void> {
     if (this.round >= this.def.rounds) return super.react(got);
     this.tweens.add({
       targets: this.pivot,
@@ -96,6 +96,7 @@ export class BarsScene extends PatternGameScene {
       repeat: 1,
       ease: 'Sine.inOut',
     });
+    return Promise.resolve();
   }
 
   protected playRound(): void {

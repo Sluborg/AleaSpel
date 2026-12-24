@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { BLEED, FONT, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { createButton, paint } from './Button';
 import { pin } from './pin';
-import { onTap } from './tap';
+import { onTap, settleTaps } from './tap';
 import theme from './theme.json';
 
 export const PANEL_DEPTH = 60000;
@@ -72,6 +72,7 @@ export function openPanel(scene: Phaser.Scene, title: string, options: PanelOpti
     root.once('destroy', () => Phaser.Utils.Array.Remove(stack, panel));
   }
   if (shade) {
+    settleTaps();
     const dim = scene.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.55)
       .setOrigin(0)

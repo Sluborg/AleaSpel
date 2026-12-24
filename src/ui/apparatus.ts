@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import type { Tone } from '../data/gymEquipment';
 import theme from './theme.json';
 import { applyHue, artImage } from './art';
 import { paint } from './Button';
@@ -11,7 +12,7 @@ export function equipment(
   x: number,
   y: number,
   width: number,
-  hue?: number, // a bought one in its own colours
+  hue?: number | Tone, // a bought one in its own colours
 ): Phaser.GameObjects.Image | undefined {
   if (!scene.textures.exists(key)) return undefined;
   return applyHue(artImage(scene, x, y, key, width, 4096), hue);

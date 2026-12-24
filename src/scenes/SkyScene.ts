@@ -1,6 +1,6 @@
 import { BLEED } from '../config';
 import { SaveService } from '../services/SaveService';
-import { artImage, backdrop, followShadow, iconOrEmoji } from '../ui/art';
+import { artImage, backdrop, followShadow, groundShadow, iconOrEmoji } from '../ui/art';
 import { FEET } from '../data/wardrobe';
 import { iconText } from '../ui/IconText';
 import { GymnastView } from '../ui/GymnastView';
@@ -25,6 +25,7 @@ export class SkyScene extends BaseScene {
     this.addTitle('Stjärnhopp');
     const best = SaveService.get().skyBest ?? 0;
     const info = text(360, 163, 'Rekord  ' + best + ' / 5');
+    groundShadow(this, 360, 1085, 560);
     artImage(this, 360, 956, 'equip_trampoline', 520, 303);
     const ring = this.add.circle(360, STARS[0], 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
     const star = iconOrEmoji(this, 360, STARS[0], 'icon_star', '⭐', 104);

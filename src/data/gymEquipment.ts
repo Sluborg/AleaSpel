@@ -1,3 +1,10 @@
+// One colour for a whole picture: how much of red, green and blue its light becomes, and how much
+// of its own colours it keeps (0 to 1).
+export interface Tone {
+  rgb: [number, number, number];
+  keep: number;
+}
+
 // Apparatus in Mitt gym. Each row is placeable like furniture and starts a minigame when tapped.
 // Adding equipment = a row (graphics are placeholder shapes until art arrives).
 export interface EquipmentDef {
@@ -13,7 +20,7 @@ export interface EquipmentDef {
   release?: string; // YYYY-MM-DD: not in Butiken before (Veckans nyheter, shop.ts)
   flat?: boolean; // lies on the floor: always behind standing apparatus
   art?: string; // manifest id when it is not equip_<id without eq_>
-  hue?: number; // colour variant of the art: hue shift in degrees
+  hue?: number | Tone; // colour variant of the art: hue shift in degrees, or all in one colour
 }
 
 export function equipmentArtId(def: EquipmentDef): string {
@@ -141,7 +148,7 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     defaultY: 840,
     price: 5,
     art: 'equip_beam',
-    hue: 160,
+    hue: { rgb: [0.8, 1.3, 1.12], keep: 0 },
   },
   {
     id: 'eq_vault_gold',
@@ -154,6 +161,6 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     defaultY: 1080,
     price: 9,
     art: 'equip_vault',
-    hue: 25,
+    hue: { rgb: [1.3, 1.1, 0.5], keep: 0.2 },
   },
 ];

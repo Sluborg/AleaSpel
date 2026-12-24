@@ -298,18 +298,24 @@ export abstract class PatternGameScene extends BaseScene {
     this.closeWindow();
     this.live = false;
     // Between rounds the gymnast reacts with a whole-body move (her apparatus move is done).
-    this.react(this.lastGot);
+    const cheered = this.react(this.lastGot);
     this.lastGot = 0;
-    this.time.delayedCall(650, () => {
+    let waiting = true;
+    const next = () => {
+      if (!waiting) return;
+      waiting = false;
       this.card.setVisible(false);
       this.trail.clear();
       this.nextRound();
-    });
+    };
+    // Not before she is done: a somersault is longer than a wave.
+    this.time.delayedCall(650, () => void cheered.then(next));
+    this.time.delayedCall(3000, next); // never stuck
   }
 
-  protected react(got: number): void {
+  protected react(got: number): Promise<void> {
     const pool = got >= 3 ? REACT_GREAT : got > 0 ? REACT_GOOD : REACT_MISS;
-    void this.view.play(Phaser.Utils.Array.GetRandom(pool));
+    return this.view.play(Phaser.Utils.Array.GetRandom(pool));
   }
 
   // --- drawing -----------------------------------------------------------------
@@ -393,6 +399,8 @@ export abstract class PatternGameScene extends BaseScene {
       max: this.maxTotal,
     };
     if (this.team) TeamDays.add(result);
+    const performed = new Set(TeamDays.get().results.map((r) => r.gymnastId));
+    const more = SaveService.get().gymnasts.some((g) => !performed.has(g.id));
     resultCard(this, {
       title: record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Bra kämpat!',
       stars: this.total,
@@ -407,7 +415,7 @@ export abstract class PatternGameScene extends BaseScene {
       status: this.practice
         ? 'Välj Tävla för att vinna 🏅'
         : this.team
-          ? `${levelLine}   ·   Laget väntar på dig`
+          ? `${levelLine}   ·   ${more ? 'Nu är det nästa i laget' : 'Alla i laget är klara'}`
           : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
       note: this.practice || this.team || this.total >= this.maxTotal ? '' : 'Fler ⭐ ger fler 🏅!',
       // On Tävlingsdag every gymnast performs once, and Klar takes her result to the team.
