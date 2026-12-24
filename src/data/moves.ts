@@ -209,6 +209,27 @@ export const MOVES: MoveDef[] = [
   },
   // Apparatus poses (scenes play them mid-air, e.g. inside a flip): into the pose, hold, back.
   {
+    id: 'pose_straight',
+    steps: [
+      { pose: ARMS_UP, duration: 220, ease: 'Quad.easeOut' },
+      { duration: 500 },
+      { ...REST, duration: 260 },
+    ],
+  },
+  // Seat drop: her legs to the side, or they would be stumps seen from the front.
+  {
+    id: 'pose_sit',
+    steps: [
+      {
+        pose: { thighL: 80, shinL: -34, thighR: 68, shinR: -28, upperArmL: 44, upperArmR: -44 },
+        duration: 220,
+        ease: 'Quad.easeOut',
+      },
+      { duration: 500 },
+      { ...REST, duration: 260 },
+    ],
+  },
+  {
     id: 'pose_tuck',
     steps: [
       {

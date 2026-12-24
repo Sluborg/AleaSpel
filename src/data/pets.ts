@@ -14,6 +14,7 @@ export interface PetSpecies {
   snout: boolean;
   pose: 'sit' | 'stand';
   roomSize: number; // drawn size in rooms, as a share of the gymnast's height
+  artDown?: number; // how much lower than the others it stands in its pictures, room for tall ears
 }
 
 export const PET_SPECIES: PetSpecies[] = [
@@ -94,6 +95,7 @@ export const PET_SPECIES: PetSpecies[] = [
     snout: true,
     pose: 'stand',
     roomSize: 0.75,
+    artDown: 24,
   },
 ];
 
@@ -136,5 +138,5 @@ export const PET_FITS: Record<string, PetFit> = {
   rabbit: { forehead: [128, 59], neck: [128, 149, 39], bow: [98, 53], mouth: [128, 139] },
   guinea: { forehead: [128, 26], neck: [128, 151, 73], bow: [75, 56], mouth: [128, 130] },
   hamster: { forehead: [131, 38], neck: [131, 149, 67], bow: [80, 51], mouth: [131, 123] },
-  pony: { forehead: [111, 24], neck: [113, 107, 30], bow: [76, 34], mouth: [112, 97] },
+  pony: { forehead: [111, 30], neck: [113, 113, 30], bow: [76, 40], mouth: [112, 103] },
 };

@@ -3,7 +3,7 @@
 // inner ears, hooves: everything coloured or dark, untinted, drawn on top). The pet is moved so its
 // feet stand on y = 940 and it is centred horizontally (art request 10).
 //
-// Usage: node scripts/art/split-pet.mjs --src <keyed.png> --species cat --dir public/assets/pets
+// Usage: node scripts/art/split-pet.mjs --src <keyed.png> --species cat --dir public/assets/pets [--feet 964]
 import { mkdirSync } from 'node:fs';
 import { readPng, writePng, bbox } from './lib.mjs';
 
@@ -14,7 +14,8 @@ const args = Object.fromEntries(
     .filter((p) => p.length),
 );
 for (const req of ['src', 'species', 'dir']) if (!args[req]) throw new Error(`missing --${req}`);
-const FEET_Y = 940;
+// A tall one stands lower, so its ears stay in the picture (`artDown` in src/data/pets.ts).
+const FEET_Y = Number(args.feet ?? 940);
 
 const img = readPng(args.src);
 const { width: W, height: H, data } = img;

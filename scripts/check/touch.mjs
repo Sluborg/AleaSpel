@@ -215,6 +215,40 @@ const TESTS = {
     ok('fest locked: message', await p.x(`return !!x.children.getByName('toast')`));
     await p.screenshot({ path: OUT + 'fest.png' });
   },
+  dance: async (open) => {
+    // A pet that hops on the sofa during Fest goes along when the sofa is moved.
+    const p = await open('Clubhouse', 0, (s) => {
+      if (!s.team.trophies.length) s.team.trophies.push({ place: 1, date: '2026-12-01' });
+      s.furniture.push({ uid: 'cs', def: 'club_sofa', x: 360, y: 930 });
+    });
+    const got = await p.x(
+      `const sofa=x.items().find(o=>o.getData('def')==='club_sofa');
+       const pet=x.items().find(o=>o.getData('id')==='pet:p1');
+       pet.setPosition(sofa.x,sofa.y-sofa.getData('rect').height*0.1);x.sortByDepth();
+       return {on:x.isOn(pet,sofa),rel:[pet.x-sofa.x,pet.y-sofa.y],sofa:[sofa.x,sofa.y]}`,
+    );
+    ok('fest: the pet lies on the sofa', got.on);
+    await p.tap(616, 204, 900);
+    const at = await p.x(
+      `const o=x.items().find(o=>o.getData('def')==='club_sofa');return[o.x+90,o.y+30]`,
+    );
+    await p.drag(at[0], at[1], at[0] + 60, at[1] + 40);
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: OUT + 'dance.png' });
+    await p.tap(616, 204, 500);
+    const end = await p.x(
+      `const sofa=x.items().find(o=>o.getData('def')==='club_sofa');
+       const pet=x.items().find(o=>o.getData('id')==='pet:p1');
+       return {on:x.isOn(pet,sofa),rel:[pet.x-sofa.x,pet.y-sofa.y],sofa:[sofa.x,sofa.y]}`,
+    );
+    ok(
+      'fest: it goes along with the sofa',
+      end.on &&
+        end.sofa[0] > got.sofa[0] + 20 &&
+        got.rel.every((v, i) => Math.abs(v - end.rel[i]) < 3),
+      JSON.stringify([got, at, end]),
+    );
+  },
   onsofa: async (open) => {
     // Alone on the sofa it cannot go further back: the button says so and it stays on the seat.
     const p = await open('Home');

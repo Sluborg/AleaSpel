@@ -35,14 +35,12 @@ export class VaultScene extends PatternGameScene {
   private mode: 'wait' | 'run' | 'board' = 'wait';
   private ready = false; // the rings are close enough
   private boardIn = 0; // ms until she is on the board
-  private shadow?: Phaser.GameObjects.Image;
 
   constructor() {
     super('Vault');
   }
 
   protected drawWorld(): void {
-    this.shadow = undefined;
     const g = this.add.graphics();
     if (!backdrop(this, 'bg_gym_hall')) {
       g.fillStyle(0xf6e7d2, 1).fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
@@ -84,14 +82,16 @@ export class VaultScene extends PatternGameScene {
     this.pads = new SidePads(this);
     this.pads.onPress = (side) => this.press(side);
     this.cue = this.add.graphics().setDepth(90);
+    this.children.moveBelow(followShadow(this, this.view, 136, 130), this.view);
   }
 
   protected playRound(): void {
     this.gotStars = 0;
-    this.view.setPosition(START_X, STAND_Y).setAngle(0);
-    if (!this.shadow) {
-      this.shadow = followShadow(this, this.view, 136, 130);
-      this.children.moveBelow(this.shadow, this.view);
+    // Back at the start for the next one: she comes into view there, instead of jumping back.
+    if (this.view.x !== START_X) {
+      this.view.stopMove();
+      this.view.setPosition(START_X, STAND_Y).setAngle(0).setAlpha(0);
+      this.tweens.add({ targets: this.view, alpha: 1, duration: 260 });
     }
     this.steps = 0;
     this.next = -1;
@@ -153,6 +153,7 @@ export class VaultScene extends PatternGameScene {
         this.time.delayedCall(GOOD_MS, () => {
           this.mode = 'wait';
           this.cue.clear();
+          this.say();
         });
         this.fly();
       },
@@ -164,6 +165,7 @@ export class VaultScene extends PatternGameScene {
     if (this.boardIn > EARLY_MS) return;
     this.mode = 'wait';
     this.cue.clear();
+    this.say();
     this.gotStars += this.boardIn <= PERFECT_MS * 1.5 ? 2 : 1;
     Sound.play('star1');
   }
@@ -195,8 +197,6 @@ export class VaultScene extends PatternGameScene {
 
   private pose(): void {
     if (!this.move || this.gotStars === 0) return;
-    const t = (props: object) =>
-      this.tweens.add({ targets: this.view, duration: 320, yoyo: true, ...props });
     switch (this.move.pose) {
       case 'flip':
         this.tweens.add({
@@ -207,13 +207,8 @@ export class VaultScene extends PatternGameScene {
         });
         break;
       // Real body poses from the cut-out rig.
-      case 'tuck':
-      case 'straddle':
-      case 'pike':
-        this.rigPose();
-        break;
       default:
-        t({ angle: 8 });
+        this.rigPose();
     }
   }
 

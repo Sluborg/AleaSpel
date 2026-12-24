@@ -93,9 +93,7 @@ export class GymScene extends RoomScene {
       pin(createButton(this, x, ROW_2, label, run, { width: 334, icon, tone: 'light' })).setDepth(
         39000,
       );
-    button(187, 'Tävlingsdag', 'trophy_gold', () =>
-      this.scene.start('TeamCompetition', { fresh: true }),
-    );
+    button(187, 'Tävlingsdag', 'trophy_gold', () => this.scene.start('TeamCompetition', {}));
     button(533, 'Uppvärmning', 'icon_warmup', () => this.openWarmups());
   }
 
