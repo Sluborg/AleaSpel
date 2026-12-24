@@ -82,3 +82,9 @@ at arrows (Alea, 30 September). A whole game pays about as many medals as before
 
 Lead keeps `CHANGES.md` (Swedish, newest first, one line per thing). Chat messages are a few short lines
 and name the file.
+
+## D-118 Presents (Accepted 2026-12-24, Stefan)
+
+Two presents a day, at 8 and 16, that wait when she is away. 10 % gold (three things), 25 % silver (two).
+In the Christmas event every present has a Christmas thing the team lacks. Lead's own choices: at most
+about twenty wait, a pile of ten extra at Christmas, 5 medals in the first present of a day, 2 in the others.

@@ -5,7 +5,9 @@ Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
 ## På gång, inte släppt
 
-- **Julklappar:** tio extra i dag, sex i morgon och fyra om dagen till och med 6 januari. Först kommer julsaker och vinterkläder hon saknar.
+- **Presenter:** två om dagen, klockan 8 och 16. Missade väntar på henne, upp till ungefär tjugo.
+- **Julklappar:** en hög med tio extra som ligger kvar till och med 6 januari. Varje paket har en julsak hon saknar, så länge det finns någon.
+- **Guldpaket och silverpaket:** ungefär vart tionde är guld med tre saker, vart fjärde är silver med två. Hon ser färgen innan hon öppnar.
 - **Nio nya julsaker:** rosa, isblå och grön gran (den gröna till Lagrummet), rosa klappar, rosa och röd stjärna, rosa pepparkakshus, lila ljusstake och julnalle.
 - **Djurens matskål** stod kvar när hon bytte djur eller började borsta. Nu försvinner den.
 - **Fånga musen** visar hur många hon har fångat, och musen är lättare att träffa.
