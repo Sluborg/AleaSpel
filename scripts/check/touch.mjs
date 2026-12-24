@@ -257,7 +257,7 @@ const TESTS = {
     ok('fest: the pet lies on the sofa', got.on);
     await p.tap(616, 204, 900);
     const at = await p.x(
-      `const o=x.items().find(o=>o.getData('def')==='club_sofa');return[o.x+90,o.y+30]`,
+      `const o=x.items().find(o=>o.getData('def')==='club_sofa');return[o.x+90-x.cameras.main.scrollX,o.y+30]`,
     );
     await p.drag(at[0], at[1], at[0] + 60, at[1] + 40);
     await p.waitForTimeout(400);
