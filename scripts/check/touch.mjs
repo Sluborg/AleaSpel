@@ -406,6 +406,32 @@ const TESTS = {
     await p.waitForTimeout(1200);
     ok('ward: back to Mitt lag', (await p.scene()) === 'AvatarEditor');
   },
+  // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
+  party: async (start) => {
+    const p = await start('Clubhouse');
+    for (let i = 0; i < 3; i++) {
+      await p.go('Clubhouse');
+      await p.x(`x.toggleParty();
+        const t = performance.now();
+        const wait = setInterval(() => {
+          const v = x.gymnastView;
+          if (!(v?.rigReady && !v.rig) && performance.now() - t < 6000) return;
+          clearInterval(wait);
+          window.__left = !v?.rig;
+          x.scene.start('MainMenu');
+        }, 1);`);
+      await p.waitForFunction(() => window.__left !== undefined, null, { timeout: 15000 });
+      await p.waitForTimeout(2500);
+      const answer = await Promise.race([
+        p.scene(),
+        new Promise((done) => setTimeout(() => done('frozen'), 8000)),
+      ]);
+      ok('party: leaving it in the middle does not stop the game', answer === 'MainMenu', answer);
+      if (answer === 'frozen') process.exit(1); // the page can not even be closed
+      ok('party: left while the pose was made', await p.evaluate(() => window.__left));
+      await p.evaluate(() => delete window.__left);
+    }
+  },
 };
 
 const jobs = Object.entries(TESTS).filter(([name]) => only.test(name));
