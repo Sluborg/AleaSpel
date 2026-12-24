@@ -40,7 +40,7 @@ const names = {
   Garden: ['Trädgården', 'Rum', 'Mina hus → Ute · Bygg · In · Lådan'],
   Clubhouse: ['Klubbstugan', 'Rum', 'Kartan → klubbstugan · fest · prisskåp · Lådan'],
   Gym: ['Mitt gym', 'Rum', 'Kartan → Mitt gym · utrustning · träna'],
-  Gift: ['Daglig present', 'Start', 'Kartan → paketet · öppna · belöning'],
+  Gift: ['Daglig present', 'Start', 'Menyn → paketet · öppna · belöning'],
   Shop: ['Butiken', 'Start', 'Möbler · gym · kläder · köp'],
   AvatarEditor: ['Mitt lag', 'Studio', 'Kartan → Mitt lag · byt gymnast · namn · tillfällen'],
   Wardrobe: [

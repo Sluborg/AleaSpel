@@ -3,9 +3,17 @@ import { COLORS, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { giftEvent } from '../data/events';
 import { FURNITURE } from '../data/furniture';
+import type { Tone } from '../data/gymEquipment';
 import { whereIs, type ShopItem } from '../data/shop';
 import { ensureArt, thumbId } from '../services/AssetStream';
-import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
+import {
+  nextGift,
+  nextGiftAt,
+  openGift,
+  waitingGifts,
+  type GiftKind,
+  type GiftReward,
+} from '../services/Gifts';
 import { localDate } from '../services/SaveService';
 import { Sound } from '../services/Sound';
 import {
@@ -27,12 +35,20 @@ import { BaseScene } from './BaseScene';
 const BOX_Y = 640;
 const TAPS_TO_OPEN = 3;
 
+// Silver and gold are the painted box in another tone.
+const KINDS: Record<GiftKind, { word: string; tone?: Tone }> = {
+  plain: { word: 'paketet' },
+  silver: { word: 'silverpaketet', tone: { rgb: [1.14, 1.16, 1.26], keep: 0 } },
+  gold: { word: 'guldpaketet', tone: { rgb: [1.38, 1.1, 0.42], keep: 0.15 } },
+};
+
 // Daglig present: tap the box a few times, it opens with confetti and shows what was inside.
 export class GiftScene extends BaseScene {
   private box?: Phaser.GameObjects.Container;
   private lid?: Phaser.GameObjects.Container;
   private boxArt?: Phaser.GameObjects.Image;
   private taps = 0;
+  private kind: GiftKind = 'plain';
 
   constructor() {
     super('Gift');
@@ -44,15 +60,16 @@ export class GiftScene extends BaseScene {
     this.addBackButton();
     this.taps = 0;
     const waiting = waitingGifts();
+    this.kind = nextGift()?.kind ?? 'plain';
     this.drawBox(waiting > 0);
     if (!waiting) {
-      this.say('Nästa present kommer\ni morgon!');
+      this.say(`Nästa present kommer\n${nextGiftAt()}!`);
       return;
     }
     this.say(
       waiting > 1
-        ? `${waiting} presenter väntar!\nTryck ${TAPS_TO_OPEN} gånger på paketet!`
-        : `Tryck ${TAPS_TO_OPEN} gånger\npå paketet!`,
+        ? `${waiting} presenter väntar!\nTryck ${TAPS_TO_OPEN} gånger på ${KINDS[this.kind].word}!`
+        : `Tryck ${TAPS_TO_OPEN} gånger\npå ${KINDS[this.kind].word}!`,
     );
   }
 
@@ -63,7 +80,7 @@ export class GiftScene extends BaseScene {
   private drawBox(active: boolean): void {
     // Delivered art (ui_gift, swapped for ui_gift_open when it opens), else a drawn box.
     if (hasArt(this, 'ui_gift')) {
-      this.boxArt = artImage(this, 0, 0, 'ui_gift', 380, 380);
+      this.boxArt = applyHue(artImage(this, 0, 0, 'ui_gift', 380, 380), KINDS[this.kind].tone);
       // Tomorrow's present: there, but asleep.
       if (!active) this.boxArt.setTint(0xb9a8d6);
       this.lid = undefined;
@@ -130,14 +147,17 @@ export class GiftScene extends BaseScene {
       waited = true;
       go();
     });
-    ensureArt(this, this.rewardArt(reward.item), () => {
-      loaded = true;
-      go();
-    });
+    ensureArt(
+      this,
+      reward.items.flatMap((i) => this.rewardArt(i)),
+      () => {
+        loaded = true;
+        go();
+      },
+    );
   }
 
-  private rewardArt(item: ShopItem | undefined): string[] {
-    if (!item) return [];
+  private rewardArt(item: ShopItem): string[] {
     const def = FURNITURE.find((f) => f.id === item.id);
     return [item.art ?? (def ? (def.art ?? `furn_${def.id}`) : thumbId(item.id))];
   }
@@ -146,7 +166,7 @@ export class GiftScene extends BaseScene {
     this.children.getByName('say')?.destroy();
     if (this.boxArt && hasArt(this, 'ui_gift_open')) {
       // Same centre; the open box is a little wider (the lid sits to the right).
-      const open = artImage(this, 0, 0, 'ui_gift_open', 420, 420);
+      const open = applyHue(artImage(this, 0, 0, 'ui_gift_open', 420, 420), KINDS[this.kind].tone);
       this.boxArt.destroy();
       this.box?.add(open);
       open.setScale(open.scale * 0.8);
@@ -166,7 +186,13 @@ export class GiftScene extends BaseScene {
     const c = this.add.container(GAME_WIDTH / 2, BOX_Y - 230).setDepth(10);
     const glow = softGlow(this, 0, 0, 460);
     c.add(glow);
-    c.add(this.rewardPicture(reward.item));
+    const n = reward.items.length;
+    if (!n) c.add(artImage(this, 0, 0, 'icon_medal', 240, 240));
+    reward.items.forEach((item, i) => {
+      const size = [280, 280, 230, 205][n];
+      const at = this.add.container((i - (n - 1) / 2) * (size + 15), 0, [this.rewardPicture(item)]);
+      c.add(at.setScale(size / 280));
+    });
     c.setScale(0);
     this.tweens.add({ targets: c, scale: 1, duration: 500, delay: 250, ease: 'Back.out' });
     this.tweens.add({
@@ -177,12 +203,19 @@ export class GiftScene extends BaseScene {
       repeat: -1,
     });
 
-    const special = FURNITURE.find((f) => f.id === reward.item?.id)?.giftOnly;
-    const name = reward.item
-      ? `${special ? '⭐ ' : ''}Du fick: ${reward.item.name}!`
-      : 'Du fick medaljer!';
-    const lines = [name, reward.item && whereIs(reward.item).text, `+${reward.medals} 🏅`];
-    iconText(this, GAME_WIDTH / 2, 985, lines.filter(Boolean).join('\n'), {
+    const names = reward.items.map((item) => item.name);
+    const special = n === 1 && FURNITURE.find((f) => f.id === reward.items[0].id)?.giftOnly;
+    const places = [...new Set(reward.items.map((item) => whereIs(item).place))];
+    const lines =
+      n > 1
+        ? [
+            `Du fick ${names[0]}${n > 2 ? ',' : ''}`,
+            `${n > 2 ? '' : 'och '}${names.slice(1).join(' och ')}!`,
+          ]
+        : [n ? `${special ? '⭐ ' : ''}Du fick: ${names[0]}!` : 'Du fick medaljer!'];
+    if (n) lines.push(n > 1 ? `Finns i: ${places.join(', ')}` : whereIs(reward.items[0]).text);
+    lines.push(`+${reward.medals} 🏅`);
+    iconText(this, GAME_WIDTH / 2, 985, lines.join('\n'), {
       size: 36,
       pill: true,
       maxWidth: GAME_WIDTH - 40,
@@ -193,8 +226,7 @@ export class GiftScene extends BaseScene {
     );
   }
 
-  private rewardPicture(item: ShopItem | undefined): Phaser.GameObjects.GameObject {
-    if (!item) return artImage(this, 0, 0, 'icon_medal', 240, 240);
+  private rewardPicture(item: ShopItem): Phaser.GameObjects.GameObject {
     const def = FURNITURE.find((f) => f.id === item.id);
     const key = item.art ?? (def ? (furnitureArtKey(this, def) ?? '') : item.id);
     if (item.kind === 'clothes' && hasArt(this, thumbId(key)))

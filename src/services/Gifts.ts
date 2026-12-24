@@ -2,20 +2,28 @@ import type { AssetManifest } from '../data/assets';
 import { FURNITURE, isClosed } from '../data/furniture';
 import { giftEvent, isInSeason } from '../data/events';
 import { CLOTHES_PRICES, GIFT_CLOTHES, isReleased, shopItems, type ShopItem } from '../data/shop';
-import { ExtraGifts } from './ExtraGifts';
+import { GiftCount } from './GiftCount';
 import { SaveService, localDate, newUid } from './SaveService';
 
-// Daglig present: a gift every day (the player's own calendar). Unopened gifts wait, up to
-// MAX_WAITING. The first gift is waiting from the start. A gift holds one thing from Butiken
-// (clothes and apparatus only if the team does not have them) or, half of the time, a gift-only
-// surprise from furniture.ts (`giftOnly`), and a few medals.
-const MAX_WAITING = 3;
+// Presents: two a day (the player's own clock), at 8 and at 16. Unopened ones wait, up to MAX_WAITING.
+// The first is waiting from the start. An event (Jul) can put a pile of extra ones there.
+// A present holds one thing from Butiken (clothes and apparatus only if the team does not have them)
+// or, half of the time, a gift-only surprise from furniture.ts (`giftOnly`), and a few medals.
+// Some are silver (two things) or gold (three). Which ones is settled by the present itself, so the
+// box shows it before it is opened and leaving the scene does not change it.
+const HOURS = [8, 16];
+const MAX_WAITING = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const GIFT_MEDALS = 5;
-const EXTRA_MEDALS = 2; // in the extra presents of an event (Jul), which come many a day
+export const GIFT_MEDALS = 5; // in the first present of a day
+const MORE_MEDALS = 2; // in the others
+
+export type GiftKind = 'plain' | 'silver' | 'gold';
+const THINGS: Record<GiftKind, number> = { plain: 1, silver: 2, gold: 3 };
+const GOLD = 0.1;
+const SILVER = 0.25;
 
 export interface GiftReward {
-  item?: ShopItem;
+  items: ShopItem[];
   medals: number;
 }
 
@@ -30,23 +38,63 @@ function addDays(key: string, days: number): string {
   return localDate(d);
 }
 
-function today(now: Date): string {
-  return localDate(now);
-}
-
-function daysSince(claimed: string, now: Date): number {
-  const diff = parseDay(today(now)).getTime() - parseDay(claimed).getTime();
+function daysSince(day: string, now: Date): number {
+  const diff = parseDay(localDate(now)).getTime() - parseDay(day).getTime();
   return Math.max(0, Math.round(diff / DAY_MS));
 }
 
-export function waitingGifts(now = new Date()): number {
-  return dailyGifts(now) + ExtraGifts.left(today(now));
+// The save knows the last day whose presents are all opened (`claimed`). What she has opened after
+// that day is counted beside the save (GiftCount).
+function daily(now: Date): { first: string; opened: number; waiting: number } {
+  const { claimed } = SaveService.get().gifts;
+  if (!claimed) return { first: '', opened: 0, waiting: 1 };
+  const days = daysSince(claimed, now);
+  const come = days
+    ? (days - 1) * HOURS.length + HOURS.filter((h) => now.getHours() >= h).length
+    : 0;
+  // Too many: the oldest days are gone.
+  const lost = Math.max(0, Math.ceil((come - MAX_WAITING) / HOURS.length));
+  const first = addDays(claimed, 1 + lost);
+  const opened = GiftCount.get(first);
+  return { first, opened, waiting: Math.max(0, come - lost * HOURS.length - opened) };
 }
 
-function dailyGifts(now: Date): number {
-  const { claimed } = SaveService.get().gifts;
-  if (!claimed) return 1;
-  return Math.min(MAX_WAITING, daysSince(claimed, now));
+function pile(now: Date): { id: string; opened: number; waiting: number } | undefined {
+  const event = giftEvent(localDate(now));
+  if (!event?.gifts || localDate(now) < event.gifts.from) return undefined;
+  const opened = GiftCount.get(event.id);
+  return { id: event.id, opened, waiting: Math.max(0, event.gifts.pile - opened) };
+}
+
+// When the next one comes, in her words.
+export function nextGiftAt(now = new Date()): string {
+  const h = HOURS.find((x) => x > now.getHours());
+  // The save says when: a day whose presents are already opened gives no more.
+  const today = daysSince(SaveService.get().gifts.claimed || localDate(now), now) > 0;
+  return h && today ? `klockan ${h}` : `i morgon klockan ${HOURS[0]}`;
+}
+
+export function waitingGifts(now = new Date()): number {
+  return daily(now).waiting + (pile(now)?.waiting ?? 0);
+}
+
+// A number from 0 to 1 that is always the same for the same text.
+function lot(text: string): number {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
+}
+
+// The present on top of the heap: the pile first, then the oldest day's.
+export function nextGift(now = new Date()): { key: string; kind: GiftKind } | undefined {
+  const extra = pile(now);
+  const day = daily(now);
+  if (!extra?.waiting && !day.waiting) return undefined;
+  const key = extra?.waiting ? `${extra.id}/${extra.opened}` : `${day.first}/${day.opened}`;
+  const n = lot(key);
+  return { key, kind: n < GOLD ? 'gold' : n < GOLD + SILVER ? 'silver' : 'plain' };
 }
 
 // What the event's presents hold: its own things that the team does not have yet.
@@ -68,11 +116,15 @@ function eventThings(manifest: AssetManifest | undefined, now: Date): ShopItem[]
   });
 }
 
-// Opens one waiting gift: picks the reward, puts it in the save and returns it.
-export function openGift(manifest: AssetManifest | undefined, now = new Date()): GiftReward | null {
-  if (!waitingGifts(now)) return null;
+const any = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+
+// One thing for a present: one of the event's own first, else something from Butiken or a surprise.
+function pick(manifest: AssetManifest | undefined, now: Date, eventFirst: boolean) {
   const save = SaveService.get();
-  const choices = shopItems(manifest, localDate(now)).filter(
+  const day = localDate(now);
+  const things = eventFirst ? eventThings(manifest, now) : [];
+  if (things.length) return any(things);
+  const choices = shopItems(manifest, day).filter(
     (i) => i.kind === 'furniture' || !save.owned.includes(i.id),
   );
   // Gift-only surprises the team does not have yet come first, half of the time.
@@ -80,8 +132,8 @@ export function openGift(manifest: AssetManifest | undefined, now = new Date()):
     (f) =>
       f.giftOnly &&
       !isClosed(f) &&
-      isReleased(f.release, localDate(now)) &&
-      isInSeason(f.id, localDate(now)) &&
+      isReleased(f.release, day) &&
+      isInSeason(f.id, day) &&
       !save.furniture.some((p) => p.def === f.id),
   ).map((f) => ({ id: f.id, kind: 'furniture', name: f.name, price: 0, icon: '🎁', hue: f.hue }));
   // Gift-only clothes join the surprises once their art exists.
@@ -90,37 +142,44 @@ export function openGift(manifest: AssetManifest | undefined, now = new Date()):
     if (
       known.has(id) &&
       !save.owned.includes(id) &&
-      isReleased(c.release, localDate(now)) &&
-      isInSeason(id, localDate(now))
+      isReleased(c.release, day) &&
+      isInSeason(id, day)
     )
       surprises.push({ id, kind: 'clothes', name: c.name, price: 0, icon: c.icon });
   }
-  const things = eventThings(manifest, now);
-  const pool = things.length
-    ? things
-    : surprises.length && Math.random() < 0.5
-      ? surprises
-      : choices;
-  const item = pool.length ? pool[Math.floor(Math.random() * pool.length)] : undefined;
-  // The day's own present first, then the extra ones.
-  const extra = !dailyGifts(now);
-  const each = extra ? EXTRA_MEDALS : GIFT_MEDALS;
-  const medals = item ? each : each * 2;
-  if (extra) ExtraGifts.opened(localDate(now));
+  const pool = surprises.length && Math.random() < 0.5 ? surprises : choices;
+  return pool.length ? any(pool) : undefined;
+}
+
+// Opens the next present: picks what is in it, puts that in the save and returns it.
+export function openGift(manifest: AssetManifest | undefined, now = new Date()): GiftReward | null {
+  const next = nextGift(now);
+  if (!next) return null;
+  const heap = pile(now);
+  const extra = !!heap?.waiting;
+  const day = daily(now);
+  const items: ShopItem[] = [];
+  for (let i = 0; i < THINGS[next.kind]; i++) {
+    const item = pick(manifest, now, i === 0);
+    if (!item) break;
+    items.push(item);
+    SaveService.update((d) => {
+      if (item.kind === 'furniture')
+        d.furniture.push({ uid: newUid(), def: item.id, x: 0, y: 0, stored: true });
+      else d.owned.push(item.id);
+    });
+  }
+  const each = !extra && !day.opened ? GIFT_MEDALS : MORE_MEDALS;
+  const medals = items.length ? each : each * 2;
+  // The very first one counts as the first of its day.
+  const start = day.first ? undefined : addDays(localDate(now), -1);
+  const last = !extra && day.opened + 1 >= HOURS.length;
   SaveService.update((d) => {
-    const { claimed } = d.gifts;
-    const days = claimed ? daysSince(claimed, now) : 0;
-    // Mark one day as opened; gifts beyond MAX_WAITING are dropped.
-    if (!extra)
-      d.gifts.claimed = !claimed
-        ? today(now)
-        : days > MAX_WAITING
-          ? addDays(today(now), -(MAX_WAITING - 1))
-          : addDays(claimed, 1);
     d.medals += medals;
-    if (item?.kind === 'furniture')
-      d.furniture.push({ uid: newUid(), def: item.id, x: 0, y: 0, stored: true });
-    else if (item) d.owned.push(item.id);
+    if (!extra && start) d.gifts.claimed = start;
+    else if (last) d.gifts.claimed = day.first;
   });
-  return { item, medals };
+  if (heap?.waiting) GiftCount.set(heap.id, heap.opened + 1);
+  else GiftCount.set(day.first || localDate(now), day.opened + 1);
+  return { items, medals };
 }
