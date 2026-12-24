@@ -286,3 +286,15 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2780 | Elbows, arms up | Proof 2, round 4: small notches in the sleeve |  | low | Lead | Open |
 | I-2790 | Socks with leggings | Proof 2, round 4: the sock stands out beside the leg at the ankle |  | low | Lead | Open |
 | I-2800 | Sit and bar pike in dresses and tutu | Proof 2, round 4: a sliver of shorts or tights beside the skirt |  | low | Lead | Open |
+| I-2810 | Gymmet, bought apparatus | Finding round 4: Guldbock, Mintbom and Rosa matta open the game with the ordinary ones | round4-bought.jpg | medium | Lead | Fixed (T-485) |
+| I-2820 | Djuren, Garderob, Ansikte, Smink on a tall phone | Finding round 4: the wall above is a mirrored copy, plants and hangers upside down | round4-mirror.jpg | medium | Lead | Fixed (T-485) |
+| I-2830 | Stjärnhopp | Finding round 4: gripping fists instead of hands when she reaches for the star |  | medium | Lead | Fixed (T-485) |
+| I-2840 | Studsmatta | Finding round 4: played on a lawn while the other apparatus are in the hall |  | low | Lead | Fixed (T-485) |
+| I-2850 | Djuren, Balans | Finding round 4: the progress ring lies on the shelf, not by the pet |  | low | Lead | Fixed (T-485) |
+| I-2860 | Djuren, Bubblor | Finding round 4: flat grey circles, the tile shows shiny pink and blue ones |  | low | Lead | Fixed (T-485) |
+| I-2870 | Smink with glasses on | Finding round 4: the frame hides much of the eye shadow and paint |  | low | Lead | Open |
+| I-2880 | Result card at full score | Finding round 4: "Fler ⭐ ger fler 🏅!" also when there are no more to get |  | low | Lead | Fixed (T-485) |
+| I-2890 | Gymmet, new player | Finding round 4: the finger only shows dragging, never that a tap starts a game |  | low | Lead | Open |
+| I-2900 | Gymmet, Bom | Finding round 4: the tap area reaches about 50 px up on the wall |  | low | Lead | Open |
+| I-2910 | Gymmet, back from a game | Finding round 4: the room starts at the left again, the apparatus she used is out of sight |  | low | Lead | Open |
+| I-2920 | Butiken, Armband | Finding round 4: at tile size it still looks like a roll (see I-260) |  | low | Astra | Ordered (T-474) |
