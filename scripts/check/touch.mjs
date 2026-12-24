@@ -121,9 +121,9 @@ const TESTS = {
     });
     await p.mouse.up();
     await play('Vault', async () => {
-      const [mode, next, left] = await p.x('return [x.mode,x.next,x.boardIn]');
+      const [mode, next, ready] = await p.x('return [x.mode,x.next,x.ready]');
       if (mode === 'run') await p.tap(next < 0 ? 180 : 540, 1175, 0);
-      else if (mode === 'board' && left < 200) await p.tap(360, 700, 0);
+      else if (mode === 'board' && ready) await p.tap(360, 700, 0);
     });
     await play('Floor', async () => {
       const shape = await p.x(`if(!x.accepting||x.evaluated)return null;
@@ -461,9 +461,9 @@ const TESTS = {
       [220, 1161, 'AvatarEditor'],
       [500, 1161, 'Shop'],
     ]) {
-      await p.tap(x, y, 1500);
+      await p.tap(x, y, 300);
+      await p.settle(scene); // until it has loaded
       ok('menu: tap opens ' + scene, (await p.scene()) === scene, await p.scene());
-      await p.settle(scene);
       await p.tap(75, 75, 1500);
       await p.settle('MainMenu');
     }
