@@ -85,6 +85,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-470 | Astra  | Pet patterns and collars in fur style, rabbit ears whole    | Done (#120)   | -          | `astra/T-470-pet-looks`  |
 | T-471 | Lead   | Wire the painted pet looks; release of round 1               | Done, live   | T-468, T-470 | `lead/T-471-pet-looks` (#121) |
 | T-472 | Astra  | Seven things that stand and hang right in the rooms          | In progress    | -          | `astra/T-472-room-things` |
+| T-475 | Lead   | Round 2: shadows on the apparatus, shoulder spike, what the finders see | In progress | T-471 | `lead/T-475-round-2` |
+| T-476 | Lead   | Hotfix: the party froze the game                            | Done, live   | T-471      | `lead/T-476-party-freeze` |
 | T-474 | Astra  | Winter jacket shoulders, wristband, bag strap                 | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
