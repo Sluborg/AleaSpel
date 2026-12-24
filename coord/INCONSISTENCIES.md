@@ -358,3 +358,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3500 | Gymmet | Round 7: first place of Guldbock covers Lila matta |  | low | Lead | Fixed (T-488) |
 | I-3510 | Gymmet, new player | Round 7: the arrow leads to an empty half |  | low | Lead | Open |
 | I-3520 | Tävlingsdag | Round 7: a win pays the same for a team of 1 and 8 |  | low | Stefan | Open |
+| I-3530 | Smink | Review T-488: eye shadow floats above a bare lid with sleepy and winking eyes |  | low | Astra | Open |
+| I-3540 | Smink | Review T-488: the rainbow touches the corner of two open mouths and the lower lid of two eyes by a few pixels |  | low | Astra | Open |
+| I-3550 | Garderob, Butiken | Review T-488: the inside of Solhatt is a flat patch with a straight edge |  | low | Lead | Open |
+| I-3560 | Garderob, Butiken | Review T-488: a square bit of grey tights at the top of Glitterboots, Snökängor and Finskor |  | low | Lead | Open |
+| I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Open |
+| I-3580 | Garderob | Review T-488: console error "Texture key already in use" when leaving in the middle of loading and coming back |  | low | Lead | Open |
