@@ -65,3 +65,15 @@ Lead may merge a release PR from `integrate/alea2` to `main` without a new yes f
 
 Lead tells Stefan after every release what changed. Replaces "after Stefan has tried it" in D-003.
 Only Lead releases; this does not extend to Astra or Motion.
+
+## D-115 The three buildings and Lagrummet go live (Accepted 2026-12-24, Stefan)
+
+Stefan left the judgement to Lead: "You judge. Are style, angle and everything good? Release, otherwise
+improve." Lead improved three things first (wallpaper stripes to the top, a shadow under each foot of the
+apparatus, the mat is named Fristående) and judged the style good. It is now the pattern for every
+later building and room.
+
+## D-116 One game per apparatus (Accepted 2026-12-24, Stefan)
+
+Every apparatus has its own game that is the same every round. Drawing patterns is Fristående. No swipes
+at arrows (Alea, 30 September). A whole game pays about as many medals as before.
