@@ -21,14 +21,6 @@ export interface ChallengeCtx {
   done: (stars: number) => void;
 }
 
-export const CHALLENGE_HINT: Record<ChallengeKind, string> = {
-  numbers: 'Tryck siffrorna i ordning!',
-  letters: 'Tryck bokstäverna i ordning!',
-  timing: '', // the challenge shows its own instruction
-  colors: 'Kom ihåg färgerna!',
-  pairs: '', // the challenge shows its own instruction
-};
-
 export function runChallenge(kind: ChallengeKind, ctx: ChallengeCtx, colorRow?: number[]): void {
   if (kind === 'numbers' || kind === 'letters') orderChallenge(ctx, kind);
   else if (kind === 'timing') timingChallenge(ctx);

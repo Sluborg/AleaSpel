@@ -23,7 +23,7 @@ Only the owner edits these. The other session asks through `docs/art-requests.md
   `src/scenes/WardrobeScene.ts`, `src/ui/GymnastView.ts`, `src/ui/itemBounds.ts`,
   `src/preview/`, `preview/`.
 - **Lead:** `src/scenes/Pets*`, `src/scenes/pets/`, `src/scenes/Home*`,
-  `src/scenes/Gym*`, `src/scenes/MinigameHub*`, `src/data/pets*`, `src/data/furniture.ts`,
+  `src/scenes/Gym*`, `src/data/pets*`, `src/data/furniture.ts`,
   `src/data/menu.ts`, `src/services/PetCare.ts`, `src/ui/PetView.ts`, `src/ui/petSvg.ts`,
   `docs/game-design.md`, `research/`.
 - **Shared, small careful commits:** `src/services/SaveService.ts`, `src/main.ts`,

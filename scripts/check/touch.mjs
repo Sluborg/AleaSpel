@@ -88,6 +88,60 @@ async function start(job, scene, data, change) {
 }
 
 const TESTS = {
+  // One round of every apparatus game, played the way the start card says.
+  games: async (open) => {
+    const p = await open('MainMenu');
+    const play = async (key, step) => {
+      await p.go(key, { gymnastId: 'g1' });
+      const go = await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Kör!'){
+        const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`);
+      await p.tap(...go, 100);
+      const until = Date.now() + 90000;
+      while (Date.now() < until && (await p.x('return x.round')) < 2) await step();
+      ok(`${key}: a round played right gives stars`, (await p.x('return x.total')) > 0);
+    };
+    const press = (x, y) => p.mouse.move(...p.at(x, y)).then(() => p.mouse.down());
+    await play('Trampoline', async () => {
+      const due = await p.x('return x.landAt!==undefined&&x.landAt-x.clock<150');
+      if (due) await p.tap(360, 700, 0);
+    });
+    await play('Beam', async () => {
+      const lean = await p.x('return x.walking?x.lean:0');
+      await p.mouse.up();
+      if (Math.abs(lean) > 4) await press(lean > 0 ? 180 : 540, 1175);
+    });
+    await p.mouse.up();
+    let turn = 0;
+    await play('Bars', async () => {
+      const side = await p.x('return x.spinning?x.side:0');
+      if (!side) return p.mouse.up();
+      if (!turn) await press(360, 905);
+      turn += 0.6 * side;
+      await p.mouse.move(...p.at(360 - 250 * Math.sin(turn), 655 + 250 * Math.cos(turn)));
+    });
+    await p.mouse.up();
+    await play('Vault', async () => {
+      const [mode, next, left] = await p.x('return [x.mode,x.next,x.boardIn]');
+      if (mode === 'run') await p.tap(next < 0 ? 180 : 540, 1175, 0);
+      else if (mode === 'board' && left < 200) await p.tap(360, 700, 0);
+    });
+    await play('Floor', async () => {
+      const shape = await p.x(`if(!x.accepting||x.evaluated)return null;
+        x.move={...x.move,shape:'v'};return 1`);
+      if (!shape) return;
+      await press(210, 500);
+      for (const [x, y] of [
+        [245, 620],
+        [285, 760],
+        [320, 900],
+        [360, 760],
+        [400, 620],
+        [430, 500],
+      ])
+        await p.mouse.move(...p.at(x, y));
+      await p.mouse.up();
+    });
+  },
   shop: async (open) => {
     const p = await open('Shop');
     const m = (await p.save()).medals;
@@ -124,30 +178,36 @@ const TESTS = {
   },
   clubhouse: async (open) => {
     const p = await open('Clubhouse');
-    await p.x('x.cameras.main.setScroll(662,x.cameras.main.scrollY)');
     await p.drag(490, 420, 330, 420);
-    ok('clubhouse: pan that starts on the door stays', (await p.scene()) === 'Clubhouse');
-    ok('clubhouse: ...and pans', (await p.x('return x.cameras.main.scrollX')) >= 660);
-    await p.drag(480, 420, 640, 420);
-    ok('clubhouse: pans back from the door', (await p.x('return x.cameras.main.scrollX')) < 600);
-    await p.x('x.cameras.main.setScroll(662,x.cameras.main.scrollY)');
-    await p.tap(490, 420, 1500);
-    ok('clubhouse: tap on the door goes to the gym', (await p.scene()) === 'Gym', await p.scene());
-    await p.goBack().catch(() => {});
-    await p.waitForTimeout(1500);
-    ok('phone back returns to the clubhouse', (await p.scene()) === 'Clubhouse', await p.scene());
+    ok(
+      'team room: a drag on the wall looks around',
+      (await p.x('return x.cameras.main.scrollX')) > 100,
+    );
+    await p.drag(330, 420, 690, 420);
+    ok('team room: and back', (await p.x('return x.cameras.main.scrollX')) < 5);
+    await p.tap(226, 79, 1500);
+    ok('house: the tab opens Mitt rum', (await p.scene()) === 'Home', await p.scene());
+    await p.tap(410, 79, 1500);
+    ok('house: the tab opens Lagrummet', (await p.scene()) === 'Clubhouse', await p.scene());
     const g = await p.x(
       `const o=x.items().find(o=>o.getData('id')==='pet:gymnast');return[o.x-x.cameras.main.scrollX,o.y]`,
     );
     await p.tap(...g);
     ok(
-      'clubhouse: tap on her selects, no jump away',
+      'team room: tap on her selects, no jump away',
       (await p.scene()) === 'Clubhouse' && (await p.x('return !!x.selected')),
     );
     await p.tap(292, 1360, 1500);
-    ok('clubhouse: Klä om opens Mitt lag', (await p.scene()) === 'AvatarEditor', await p.scene());
+    ok('team room: Klä om opens Mitt lag', (await p.scene()) === 'AvatarEditor', await p.scene());
     await p.tap(75, 75, 1500);
-    ok('back returns to the clubhouse', (await p.scene()) === 'Clubhouse');
+    ok('back returns to the team room', (await p.scene()) === 'Clubhouse');
+    await p.tap(226, 79, 1500);
+    await p.tap(75, 75, 1500);
+    ok(
+      'house: the arrow leads out of the house',
+      (await p.scene()) !== 'Clubhouse',
+      await p.scene(),
+    );
   },
   fest: async (open) => {
     const p = await open('Clubhouse', 0, (s) => (s.team.trophies = []));
@@ -155,8 +215,25 @@ const TESTS = {
     ok('fest locked: message', await p.x(`return !!x.children.getByName('toast')`));
     await p.screenshot({ path: OUT + 'fest.png' });
   },
-  home: async (open) => {
+  onsofa: async (open) => {
+    // Alone on the sofa it cannot go further back: the button says so and it stays on the seat.
     const p = await open('Home');
+    const order = () =>
+      p.x(
+        `const d=(id)=>x.items().find(o=>o.getData('def')===id).depth;return d('plush_teddy')>d('sofa')`,
+      );
+    await p.x(`x.select(x.items().find(o=>o.getData('def')==='plush_teddy'))`);
+    await p.tap(263, 1360, 400);
+    ok('home: Bakåt says when it is last', await p.x(`return !!x.children.getByName('toast')`));
+    ok('home: the toy stays on the sofa', await order());
+  },
+  home: async (open) => {
+    // On the floor in front of the sofa.
+    const p = await open(
+      'Home',
+      0,
+      (s) => (s.furniture.find((f) => f.def === 'plush_teddy').y = 1170),
+    );
     const f = async () => (await p.save()).furniture.find((f) => f.def === 'plush_teddy');
     const pos = await p.x(
       `const o=x.items().find(o=>o.getData('def')==='plush_teddy');const r=o.getData('rect');return[o.x+(r.centerX-o.width/2)*0.64,o.y+(r.centerY-o.height/2)*0.64]`,
@@ -286,30 +363,69 @@ const TESTS = {
         .catch(() => {});
       await p.tap(360, 1150, 1500);
     }
-    await p.waitForTimeout(3500);
+    // The last jump lands and the card comes; a loaded machine needs longer.
+    for (let i = 0; i < 24 && !(await p.panels()); i++) await p.waitForTimeout(500);
+    await p.waitForTimeout(800);
     await p.screenshot({ path: OUT + 'skyend.png' });
     ok('stjärnhopp: result card', (await p.panels()) === 1);
     await p.tap(515, 905, 1200);
     ok('stjärnhopp: Klar goes back', (await p.scene()) === 'MainMenu', await p.scene());
   },
-  hub: async (open) => {
-    const p = await open('MinigameHub');
-    await p.drag(250, 700, 250, 400);
-    ok('hub: scrolling starts no game', (await p.scene()) === 'MinigameHub');
-    await p.x('x.children.list');
-    await p.tap(250, 500, 1800);
-    const s = await p.scene();
-    ok('hub: the whole card starts a game', s !== 'MinigameHub', s);
+  gym: async (open) => {
+    const p = await open('Gym');
+    const find = (id) =>
+      p.x(`const o=x.items().find(o=>o.getData('id')==='${id}');return[o.x,o.y-20]`);
+    const from = await find('eq_beam');
+    await p.drag(...from, from[0] - 60, from[1] + 160);
+    ok('gym: a drag moves the beam and opens nothing', !(await p.panels()));
+    ok('gym: its new place is saved', !!(await p.save()).gym.equipment.eq_beam);
+    await p.tap(...(await find('eq_beam')));
+    ok('gym: a tap opens the choices', (await p.panels()) === 1);
+    await p.tap(360, 916, 1800);
+    ok('gym: Träna starts the beam', (await p.scene()) === 'Beam', await p.scene());
+    ok('gym: ...as practice', await p.x('return x.practice'));
     await p.goBack().catch(() => {});
     await p.waitForTimeout(1500);
-    ok('hub: phone back returns', (await p.scene()) === 'MinigameHub');
+    ok('gym: phone back returns', (await p.scene()) === 'Gym');
+    await p.tap(...(await find('eq_trampoline')));
+    await p.tap(360, 740, 1800);
+    ok('gym: Tävla starts the trampoline', (await p.scene()) === 'Trampoline', await p.scene());
+    ok('gym: ...for medals', !(await p.x('return x.practice')));
+    await p.tap(622, 372, 1500); // ✕ on the start card
+    await p.tap(...(await find('eq_trampoline')));
+    await p.tap(360, 1092, 1800);
+    ok('gym: Stjärnhopp on the trampoline', (await p.scene()) === 'Sky', await p.scene());
+    await p.tap(622, 372, 1500); // ✕ on the start card
+    ok('gym: and back', (await p.scene()) === 'Gym');
+    await p.tap(533, 204);
+    ok('gym: Uppvärmning opens', (await p.panels()) === 1);
+    await p.tap(300, 550, 1800);
+    ok('gym: the whole row starts a game', (await p.scene()) === 'OrderGame', await p.scene());
+    await p.tap(622, 372, 1500);
+    await p.tap(187, 204, 1500);
+    ok('gym: Tävlingsdag', (await p.scene()) === 'TeamCompetition', await p.scene());
+    await p.tap(75, 75, 1500);
+    ok('gym: back from Tävlingsdag', (await p.scene()) === 'Gym');
+    await p.tap(75, 75, 1500);
+    ok('gym: the arrow leads to the menu', (await p.scene()) === 'MainMenu');
   },
   menu: async (open) => {
     const p = await open('MainMenu');
     await p.drag(157, 420, 360, 900);
     ok('menu: sliding off a house opens nothing', (await p.scene()) === 'MainMenu');
-    await p.tap(157, 420, 1500);
-    ok('menu: tap opens', (await p.scene()) === 'Home');
+    for (const [x, y, scene] of [
+      [190, 430, 'Home'],
+      [530, 600, 'Gym'],
+      [185, 840, 'Pets'],
+      [220, 1161, 'AvatarEditor'],
+      [500, 1161, 'Shop'],
+    ]) {
+      await p.tap(x, y, 1500);
+      ok('menu: tap opens ' + scene, (await p.scene()) === scene, await p.scene());
+      await p.settle(scene);
+      await p.tap(75, 75, 1500);
+      await p.settle('MainMenu');
+    }
   },
   makeup: async (open) => {
     const p = await open('Makeup', { gymnastId: 'g1' });

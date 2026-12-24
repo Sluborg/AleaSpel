@@ -62,7 +62,6 @@ const names = {
         .join(' · '),
   ],
   MoveLab: ['Rörelselabbet', 'Teknik', 'Håll in loggan på kartan'],
-  MinigameHub: ['Tävlingar', 'Spel', 'Grenar · svårighetsgrad · lag'],
   TeamCompetition: ['Tävlingsdag', 'Spel', 'Lag · motståndare · poäng · final'],
   Trampoline: ['Studsmatta', 'Spel', 'Mönster · hopp · resultat'],
   Beam: ['Bom', 'Spel', 'Mönster · balans · resultat'],

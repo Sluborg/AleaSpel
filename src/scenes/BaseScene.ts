@@ -86,6 +86,12 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     this.scene.start(key, data);
   }
 
+  // To the room next door (the tabs in Huset): the back arrow there leads where this one leads.
+  protected swapTo(key: string): void {
+    this.registry.set(cameFrom(key), this.registry.get(cameFrom(this.scene.key)));
+    this.scene.start(key);
+  }
+
   // The phone's back button: a pop-up closes first, then the same as the arrow.
   goBack(): boolean {
     if (dismissTopPanel(this)) return true;

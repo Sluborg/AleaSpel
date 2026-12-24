@@ -17,6 +17,8 @@
     "test:saves": "node scripts/test-saves.mjs",
     "check:screens": "node scripts/check/screens.mjs",
     "check:touch": "node scripts/check/touch.mjs",
+    "check:rooms": "node scripts/check/rooms.mjs",
+    "check:furnish": "node scripts/check/furnish.mjs",
     "check:outfits": "node scripts/check/outfits.mjs",
     "check:memory": "node scripts/check/memory.mjs"
   },

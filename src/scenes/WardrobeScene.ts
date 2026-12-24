@@ -27,7 +27,7 @@ import { SaveService, type Gymnast } from '../services/SaveService';
 
 import { putOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
-import { clothesPicture, groundShadow } from '../ui/art';
+import { backdrop, clothesPicture, groundShadow } from '../ui/art';
 import { iconText, type IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
 import { cross, panelText, PICTURE_BG, roundedFrame, tileRing, tileShape } from '../ui/Panel';
@@ -88,7 +88,8 @@ export class WardrobeScene extends BaseScene {
     super('Wardrobe');
   }
   create(data: WardrobeData) {
-    this.cameras.main.setBackgroundColor(paint(theme.blush));
+    const room = backdrop(this, 'bg_dressing_room');
+    if (!room) this.cameras.main.setBackgroundColor(paint(theme.blush));
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();
@@ -122,7 +123,7 @@ export class WardrobeScene extends BaseScene {
       '';
     // Starts on the whole of her; Zooma shows the feet.
     this.zoom = this.mode === 'face';
-    this.add.ellipse(442, 489, 560, 724, 0xfffbfd);
+    if (!room) this.add.ellipse(442, 489, 560, 724, 0xfffbfd);
     this.shadows = [groundShadow(this, 0, 0, 100), groundShadow(this, 0, 0, 100)];
     this.view = new GymnastView(this, FIGURE_X, 394, 640, this.gymnast, this.occasion);
     const clip = this.make.graphics({}, false);
@@ -387,7 +388,9 @@ export class WardrobeScene extends BaseScene {
       const selected = t.label === this.tab;
       const c = this.add.container(SIDE_W / 2, row * (i + 0.5));
       c.add(tileShape(this, 0, 0, SIDE_W - 16, row - 8, { selected, radius: 24, shadow: true }));
-      const first = this.items.find((x) => t.categories.includes(x.category));
+      const first =
+        this.items.find((x) => x.id === t.picture) ??
+        this.items.find((x) => t.categories.includes(x.category));
       const size = row - 48;
       const pic = this.add.container(0, -14);
       const paint = this.items.filter((x) => ['blush_heart', 'lips_gloss'].includes(x.id));

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { GYM_EQUIPMENT, equipmentArtId } from '../data/gymEquipment';
-import { MENU_ENTRIES } from '../data/menu';
+import { MEADOW_PLACES, MENU_ROW } from '../data/menu';
 import { PAIR_ART } from '../data/minigames';
 import { PET_SPECIES } from '../data/pets';
 import { SHOP_TABS, shopItems } from '../data/shop';
@@ -49,6 +49,7 @@ const TRAINING = new Set([
   'Beam',
   'Bars',
   'Vault',
+  'Floor',
   'OrderGame',
   'TimingGame',
   'ColorMemory',
@@ -62,6 +63,7 @@ function shownArt(scene: Phaser.Scene): string[] {
   return gymnastArt(gymnast, data.occasion ?? everyday);
 }
 
+const ROOM_TAB_ICONS = ['icon_my_room', 'icon_team_room'];
 const furnitureArt = (f: FurnitureDef) => f.art ?? `furn_${f.id}`;
 const TROPHIES = ['trophy_gold', 'trophy_silver', 'trophy_bronze'];
 // Small pictures used all over (ui/IconText, ui/effects): part of the core.
@@ -116,15 +118,11 @@ const join =
 const MENU: Pick = ids(
   'menu_meadow',
   'logo_aleaspel',
-  'garden_pond',
-  'garden_pethouse',
-  'equip_beam',
-  'equip_trampoline',
   'icon_menu_gift',
   ...SIGNS,
-  ...MENU_ENTRIES.map((e) => e.art),
+  ...[...MEADOW_PLACES, ...MENU_ROW].map((p) => p.art),
 );
-const GAME_ICONS = prefixed('icon_game_');
+const GAME_ICONS = join(prefixed('icon_game_'), ids('equip_mat'));
 const GYM_HALL = ids('bg_gym_hall');
 const PAIRS = ids(...PAIR_ART);
 const FIELD = ids('bg_trampoline_field');
@@ -141,17 +139,21 @@ const SCENE_ART: Record<string, Pick> = {
   MainMenu: MENU,
   AvatarEditor: ids('bg_welcome'),
   MoveLab: ids(),
-  Home: join(ids('bg_house_room', ...ROOM_FUN), () => ownedFurniture('house')),
+  Home: join(ids('bg_house_room', ...ROOM_TAB_ICONS, ...ROOM_FUN), () => ownedFurniture('house')),
   Garden: join(ids('bg_trampoline_field', ...ROOM_FUN), inFolder('exterior'), () =>
     ownedFurniture('garden'),
   ),
   Clubhouse: join(
-    ids('bg_clubhouse_room', 'ext_door_1', ...ROOM_FUN),
+    ids('bg_team_room', ...ROOM_TAB_ICONS, ...ROOM_FUN),
     () => ownedFurniture('clubhouse'),
     () => (SaveService.get().pets.length ? petArt() : []),
     () => SaveService.get().gymnasts.flatMap((g) => gymnastArt(g, DEFAULT_OCCASION)),
   ),
-  Gym: join(ids('bg_gym_hall', 'icon_hand'), () => GYM_EQUIPMENT.map(equipmentArtId)),
+  Gym: join(
+    ids('bg_gym_hall', 'icon_hand', 'icon_train', 'icon_compete', 'icon_warmup', 'trophy_gold'),
+    GAME_ICONS,
+    () => GYM_EQUIPMENT.map(equipmentArtId),
+  ),
   Pets: join(
     ids('bg_pet_room', 'pet_bowl', 'pet_brush', 'pet_brush_side', 'icon_back', 'icon_menu_pets'),
     inFolder('food', 'toys'),
@@ -164,21 +166,21 @@ const SCENE_ART: Record<string, Pick> = {
       return item.art ?? (def ? furnitureArt(def) : thumbId(item.id));
     }),
   ),
-  Wardrobe: join(ids('ui_tile', BALD_BASE_ID), CLOSET),
+  Wardrobe: join(ids('bg_dressing_room', 'ui_tile', BALD_BASE_ID), CLOSET),
   // Small pictures of every shape, and whole only the first of each kind (what she rubs on).
-  Makeup: join(ids('ui_tile'), (all) => {
+  Makeup: join(ids('bg_dressing_room', 'ui_tile'), (all) => {
     const paint = all.filter((a) => isLayer(a) && MAKEUP.has(a.category));
     const first = paint.filter((a) => paint.find((b) => b.category === a.category) === a);
     return [...paint.map((a) => thumbId(a.id)), ...first.map((a) => a.id)];
   }),
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
-  MinigameHub: join(GYM_HALL, GAME_ICONS, ids('trophy_gold')),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
-  Trampoline: join(FIELD, PAIRS, ids('equip_trampoline')),
-  Beam: join(GYM_HALL, PAIRS, ids('equip_beam', 'equip_mat')),
-  Bars: join(GYM_HALL, PAIRS, ids('equip_mat')),
-  Vault: join(GYM_HALL, PAIRS, ids('equip_vault', 'equip_mat')),
+  Trampoline: join(FIELD, ids('equip_trampoline', 'icon_star')),
+  Beam: join(GYM_HALL, ids('equip_beam', 'equip_mat')),
+  Bars: join(GYM_HALL, ids('equip_mat', 'icon_hand', 'icon_star')),
+  Vault: join(GYM_HALL, ids('equip_vault', 'equip_mat')),
+  Floor: join(GYM_HALL, ids('equip_mat')),
   OrderGame: join(GYM_HALL, PAIRS),
   TimingGame: GYM_HALL,
   ColorMemory: GYM_HALL,

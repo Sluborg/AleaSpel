@@ -261,7 +261,7 @@ export class ShopScene extends BaseScene {
       button(item.kind === 'clothes' ? 'Ta på' : 'Gå dit', () => this.goTo(item));
     } else if (missing > 0) {
       line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);
-      button('Vinn medaljer', () => this.visit('MinigameHub'));
+      button('Vinn medaljer', () => this.visit('Gym'));
     } else {
       line(`Du har ${save.medals} medaljer.`);
       button(`Köp för ${item.price} ${item.price === 1 ? 'medalj' : 'medaljer'}`, () => {
@@ -275,7 +275,7 @@ export class ShopScene extends BaseScene {
     const { scene } = whereIs(item);
     if (scene === 'Wardrobe')
       this.scene.start(scene, { gymnastId: SaveService.activeGymnast().id, wear: item.id });
-    else this.visit(scene);
+    else this.visit(scene, { show: item.id });
   }
 
   private buy(item: ShopItem): void {
