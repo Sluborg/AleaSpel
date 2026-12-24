@@ -406,7 +406,7 @@ sheets on a review branch. PR to `integrate/alea2`. Lead adds the rows with no p
 
 ### T-483 Pony ears, one Barr (Astra)
 
-Rows I-2100 and I-2310 in `INCONSISTENCIES.md`.
+Rows I-2100 and I-2320 in `INCONSISTENCIES.md`.
 
 1. `pet_pony_fur` and `pet_pony_face` (`public/assets/pets/`, 1024x1024): the ears are cut flat at the top edge of the file. Move or
    shrink the pony so both ears end in soft round tips at y 30 or lower, feet on the same line (y 941). Then the four patterns and
