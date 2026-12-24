@@ -29,3 +29,12 @@ Spelet ligger i dag på en sida utan server, och allt sparas bara i telefonen. T
 
 Regler jag vill hålla för barn, oavsett väg: ingen chatt, inga riktiga namn eller bilder, bara titta och inte ändra,
 och en vuxen godkänner varje ny vän.
+
+## Tävlingar som egen del (Stefan, 24 december: harder competitions and a ranking, so they get better at the games)
+
+Proposal, waits for his yes:
+- A sixth place in the menu, Tävlingar. Gymmet keeps Träna. Stjärnhopp becomes an event of its own among the others.
+- Five divisions: Brons, Silver, Guld, Diamant, Stjärna. Harder patterns, less time and better rival teams in each.
+- Ranking table with the rival teams. Points for every competition, the top moves up. Nobody moves down.
+- Each division has fixed difficulty, so a better result means that she is better. Today the level follows her and evens it out.
+- Needs a new field in the save (division and points).
