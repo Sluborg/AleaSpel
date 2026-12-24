@@ -132,3 +132,30 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Open |
 | I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Open |
 | I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Open |
+| I-1270 | Ansikte, Garderob | Many changes in a hurry on a slow network: the game stops for good |  | high | Lead | Fixed (T-477, hotfix in test) |
+| I-1280 | Name pop-up | The suggested name is not marked, so typing gives 'Gymnast 2Alma' |  | medium | Lead | Fixed (T-475, in review) |
+| I-1290 | Tävlingsdag, result | '4:a plats' (should be 4:e, 3:e) |  | medium | Lead | Fixed (T-475, in review) |
+| I-1300 | Bom, Knäböj | No squat: she hangs above the beam |  | medium | Lead | Fixed (T-475, in review) |
+| I-1310 | Barr, extra task, small phone | She is cut off by the bottom edge |  | medium | Lead | Fixed (T-475, in review) |
+| I-1320 | Smink, Läppar on an open mouth | The colour fills the whole mouth, tongue too |  | medium | Astra | Open |
+| I-1330 | Lucia dress with skates | Skates lie on top of the hem (I-850 again) |  | low | Lead | Fixed (T-475, in review) |
+| I-1340 | Djur, Frisbee | The caught frisbee covers nose and mouth (I-560 again) |  | low | Lead | Fixed (T-475, in review) |
+| I-1350 | Extra task, all apparatus | Her old shadow stays on the mat; the small one has none |  | low | Lead | Old shadow fixed (T-475); small one open |
+| I-1360 | Extra task, card | Top edge touches the back button |  | low | Lead | Open |
+| I-1370 | Studsmatta, Bom, Barr, Hopp | The drawn line stays across her during the move |  | low | Lead | Open |
+| I-1380 | Same games | 'Nästan! 0%' |  | low | Lead | Fixed (T-475, in review) |
+| I-1390 | Same games, record | Top score depends on how many extra tasks come |  | low | Stefan | Open (a rule, not changed without his yes) |
+| I-1400 | Bom | Avhopp can come before the last move |  | low | Lead | Fixed (T-475, in review) |
+| I-1410 | Djur, Pynt | 'Täcke' is a cape |  | low | Lead | Fixed (T-475, in review) |
+| I-1420 | Djur, Mönster | Hardly shows on brown fur |  | low | Astra | Open |
+| I-1430 | Djur, Hopplek | The counter covers the pony's ears |  | low | Lead | Open |
+| I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Open |
+| I-1450 | Garderob, Hjärtväska on Molnjacka | The strap starts with a cut end on the hood |  | low | Astra | Ordered (T-474, bag strap) |
+| I-1460 | Garderob, Skridskor | Blades vanish against the white floor |  | low | Lead | Open |
+| I-1470 | Garderob, ankle socks | Nothing shows under boots |  | low | Lead | Open |
+| I-1480 | Garderob, Tutu and Shorts under long tops | Tutu sticks out like wings, shorts hidden |  | low | Lead | Open |
+| I-1490 | Garderob, Hattar | The category picture is a hair bow |  | low | Lead | Open |
+| I-1500 | Smink, wording | A tool called 'Ansikte'; undo is a word here, an arrow elsewhere |  | low | Astra | Open |
+| I-1510 | Smink, Zooma | Thin green edge around ears and hair |  | low | Astra | Open |
+| I-1520 | Färgminne | Icon colours are not the pads' colours |  | low | Astra | Open |
+| I-1530 | Stjärnhopp, tall phone | Mirrored band in the grass; no shadow under the trampoline |  | low | Lead | Open |
