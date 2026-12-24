@@ -173,15 +173,7 @@ export class TrampolineScene extends PatternGameScene {
   // Her move, in the air.
   private performPose(): void {
     if (!this.move) return;
-    const t = (props: object) =>
-      this.tweens.add({ targets: this.view, duration: 300, yoyo: true, ...props });
     switch (this.move.pose) {
-      // Real body poses from the cut-out rig.
-      case 'tuck':
-      case 'pike':
-      case 'straddle':
-        this.rigPose();
-        break;
       case 'flip':
         this.tweens.add({
           targets: this.view,
@@ -190,8 +182,9 @@ export class TrampolineScene extends PatternGameScene {
           onComplete: () => this.view.setAngle(0),
         });
         break;
+      // Real body poses from the cut-out rig.
       default:
-        t({ angle: 8 });
+        this.rigPose();
     }
   }
 }

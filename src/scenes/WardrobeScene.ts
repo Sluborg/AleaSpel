@@ -83,6 +83,8 @@ export class WardrobeScene extends BaseScene {
   private list?: ScrollList;
   private side?: ScrollList;
   private zoom = false;
+  private room: { img: Phaser.GameObjects.Image; x: number; y: number; sx: number; sy: number }[] =
+    [];
   private items: AssetEntry[] = [];
   constructor() {
     super('Wardrobe');
@@ -90,6 +92,9 @@ export class WardrobeScene extends BaseScene {
   create(data: WardrobeData) {
     const room = backdrop(this, 'bg_dressing_room');
     if (!room) this.cameras.main.setBackgroundColor(paint(theme.blush));
+    this.room = this.children.list
+      .filter((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image)
+      .map((img) => ({ img, x: img.x, y: img.y, sx: img.scaleX, sy: img.scaleY }));
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();
@@ -207,6 +212,7 @@ export class WardrobeScene extends BaseScene {
         .setVisible(middle + 640 * FEET * scale < LIST_TOP);
     };
     this.shadows[1].setVisible(false);
+    this.placeRoom(this.comparing ? 0 : y + 640 * FEET * factor);
     if (!this.comparing) {
       this.view.setPosition(FIGURE_X, y).setScale(factor);
       shadow(0, FIGURE_X, y, factor);
@@ -221,6 +227,14 @@ export class WardrobeScene extends BaseScene {
     this.view.setPosition(581, at).setScale(scale);
     shadow(0, 303, at, scale);
     shadow(1, 581, at, scale);
+  }
+  // The room comes closer with her when her feet are in the picture, so she stands on the floor.
+  private placeRoom(feet: number) {
+    const near = feet > 0 && feet < 560;
+    const k = near ? 1.4 : 1;
+    const by = near ? feet - (407 + 640 * FEET * 0.94) * k : 0;
+    for (const { img, x, y, sx, sy } of this.room)
+      img.setPosition(FIGURE_X * (1 - k) + x * k, y * k + by).setScale(sx * k, sy * k);
   }
   private renderPanel() {
     this.panel?.destroy();

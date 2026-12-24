@@ -57,7 +57,7 @@ function orderChallenge(ctx: ChallengeCtx, kind: 'numbers' | 'letters'): void {
   const cols = 4;
   const rows = 5;
   const cellW = (GAME_WIDTH - 80) / cols;
-  const cellH = (ctx.bottom - ctx.top - 90) / rows;
+  const cellH = (ctx.bottom - ctx.top - 115) / rows;
   // Tiles shrink when the play area is short, so neighbours never overlap.
   const size = Math.min(TILE, cellH - 24, cellW - 24);
   const cells = Phaser.Utils.Array.Shuffle([...Array(cols * rows).keys()]).slice(0, count);
@@ -144,7 +144,7 @@ function timingChallenge(ctx: ChallengeCtx): void {
   const needle = scene.add.rectangle(barX, barY, 8, 90, COLORS.primaryDark);
   layer.add([
     g,
-    text(scene, GAME_WIDTH / 2, ctx.top + 150, 'Stoppa på strecket!', 40),
+    text(scene, GAME_WIDTH / 2, ctx.top + 150, 'Stoppa på det gröna!', 40),
     marker,
     needle,
   ]);
@@ -202,11 +202,9 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
   const pads = PADS.map((p, i) => {
     const x = GAME_WIDTH / 2 + (i % 2 === 0 ? -1 : 1) * (PAD / 2 + 12);
     const y = centerY + (i < 2 ? -1 : 1) * (PAD / 2 + 12);
-    const pad = scene.add
-      .rectangle(x, y, PAD, PAD, p.color)
-      .setRounded(36)
-      .setStrokeStyle(8, 0xffffff)
-      .setAlpha(DIM);
+    // A white plate under it: a line drawn on a see-through pad showed double.
+    layer.add(scene.add.rectangle(x, y, PAD + 10, PAD + 10, 0xffffff).setRounded(40));
+    const pad = scene.add.rectangle(x, y, PAD, PAD, p.color).setRounded(36).setAlpha(DIM);
     pad.setInteractive({ useHandCursor: true });
     pad.on('pointerdown', () => {
       if (!accepting) return;

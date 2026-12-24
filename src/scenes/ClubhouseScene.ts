@@ -132,21 +132,26 @@ export class ClubhouseScene extends RoomScene {
       void this.gymnastView.play(dance[step++ % dance.length]).then(next);
     };
     next();
-    for (const obj of this.children.list) {
-      if (!(obj instanceof Phaser.GameObjects.Container)) continue;
-      const id = obj.getData('id') as string | undefined;
-      if (!id?.startsWith('pet:') || id === `pet:${GYMNAST_KEY}`) continue;
+    // The animal hops inside its place in the room, so the place can be moved and saved meanwhile.
+    for (const pet of this.dancers()) {
       this.tweens.add({
-        targets: obj,
-        y: obj.y - 40,
+        targets: pet,
+        y: -40,
         duration: 260,
         yoyo: true,
         repeat: -1,
         delay: Phaser.Math.Between(0, 250),
         ease: 'Sine.out',
       });
-      obj.setData('partyY', obj.y);
     }
+  }
+
+  private dancers(): PetView[] {
+    return this.children.list.flatMap((o) =>
+      o instanceof Phaser.GameObjects.Container
+        ? o.list.filter((c): c is PetView => c instanceof PetView)
+        : [],
+    );
   }
 
   // A soft round light (white in the middle, fading out), made once.
@@ -175,12 +180,9 @@ export class ClubhouseScene extends RoomScene {
     this.gymnastView?.stopMove();
     void this.gymnastView?.play('idle');
     this.gymnastView?.refresh(SaveService.activeGymnast(), 'chill');
-    for (const obj of this.children.list) {
-      if (!(obj instanceof Phaser.GameObjects.Container)) continue;
-      const y = obj.getData('partyY') as number | undefined;
-      if (y === undefined) continue;
-      this.tweens.killTweensOf(obj);
-      obj.setY(y).setData('partyY', undefined);
+    for (const pet of this.dancers()) {
+      this.tweens.killTweensOf(pet);
+      pet.setY(0);
     }
   }
 
@@ -218,7 +220,7 @@ export class ClubhouseScene extends RoomScene {
           this,
           GAME_WIDTH / 2,
           460,
-          'Inga pokaler än.\n\nVinn en plats på pallen\npå Tävlingsdag!',
+          'Pokalerna i skåpet vann\nlaget för länge sedan.\n\nVinn er första egna\npå Tävlingsdag!',
           36,
         ),
       );

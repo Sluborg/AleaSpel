@@ -6,14 +6,14 @@ export interface MoveDef {
   shape: string; // shape id from gestureShapes.ts
   difficulty: 1 | 2 | 3; // stars at stake
   // No 'twist': a turn around the long axis cannot be shown on a flat 2D figure.
-  pose: 'tuck' | 'pike' | 'straddle' | 'flip' | 'straight';
+  pose: 'tuck' | 'pike' | 'straddle' | 'flip' | 'straight' | 'sit';
   backward?: boolean; // flip: rotate backwards (Bakåtvolt)
 }
 
 export const MOVES: MoveDef[] = [
   { id: 'straight_jump', name: 'Rakt hopp', shape: 'triangle', difficulty: 1, pose: 'straight' },
   { id: 'tuck', name: 'Grupperat hopp', shape: 'circle', difficulty: 1, pose: 'tuck' },
-  { id: 'seat_drop', name: 'Sittstuds', shape: 'u', difficulty: 1, pose: 'straight' },
+  { id: 'seat_drop', name: 'Sittstuds', shape: 'u', difficulty: 1, pose: 'sit' },
   { id: 'back_drop', name: 'Ryggstuds', shape: 'wave', difficulty: 2, pose: 'straight' },
   { id: 'pike', name: 'Pikhopp', shape: 'v', difficulty: 2, pose: 'pike' },
   { id: 'straddle', name: 'Grenhopp', shape: 'zigzag', difficulty: 2, pose: 'straddle' },
@@ -243,7 +243,7 @@ export const MINIGAMES: MinigameDef[] = [
     rounds: 5,
     available: true,
     kind: 'warmup',
-    intro: 'Pilen åker fram och tillbaka.\nTryck STOPP när den är på strecket!',
+    intro: 'Pilen åker fram och tillbaka.\nTryck STOPP när den är på det gröna!',
   },
   {
     id: 'colors',

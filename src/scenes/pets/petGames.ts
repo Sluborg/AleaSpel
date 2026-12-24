@@ -369,7 +369,8 @@ const mouse: Runner = (ctx) => {
     });
   };
   m.on('pointerdown', () => {
-    running?.stop();
+    if (!running?.isPlaying()) return; // caught already
+    running.stop();
     caught++;
     ctx.sparkle(m.x, m.y - 40, 'star', 2);
     ctx.scene.tweens.add({ targets: ctx.pet, x: inside(ctx, m.x), duration: 250, yoyo: true });

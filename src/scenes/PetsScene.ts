@@ -54,6 +54,10 @@ const MARK: Record<number, string> = { 1: '❤', 0: '⭐', [-1]: 'Nja' };
 
 type Mode = 'idle' | 'brush' | 'game';
 
+// The colour a new animal of this kind has in the list, and so also on the card after it.
+const firstColor = (species: string) =>
+  PET_COLORS[(PET_SPECIES.findIndex((s) => s.id === species) + 1) % PET_COLORS.length];
+
 // Lagets djur: the team's pets. Adopt, name, feed, brush, cuddle and play games.
 // Every pet has a secret personality: it loves, likes or dislikes each game and food.
 export class PetsScene extends BaseScene {
@@ -323,6 +327,7 @@ export class PetsScene extends BaseScene {
     }
     let last: Phaser.Math.Vector2 | null = null;
     let dist = 0;
+    let strokes = 0; // even a clean one likes a few
     const move = (p: Phaser.Input.Pointer) => {
       if (brush && p.isDown) this.holdBrush(brush, p.x, p.worldY, 0.3);
       if (!p.isDown) return (last = null);
@@ -331,11 +336,13 @@ export class PetsScene extends BaseScene {
       last = new Phaser.Math.Vector2(p.x, p.worldY);
       if (dist > 60) {
         dist = 0;
+        strokes++;
         Sound.play('brush');
         this.sparkle(p.x, p.worldY, 'star', 1);
         void this.pet?.reactToCare('brush', { interrupt: false });
         SaveService.update(() => care(pet, 'clean', 4));
-        if (pet.needs.clean >= 100) {
+        if (pet.needs.clean >= 100 && strokes >= 8) {
+          this.input.off('pointermove', move); // done once
           void this.pet?.reactToCare('pet');
           this.sparkle(PET_X, PET_Y - 120, 'heart', 5);
           this.say('Så fin!');
@@ -526,14 +533,7 @@ export class PetsScene extends BaseScene {
       const x = 160 + (i % 3) * 200;
       const y = 420 + Math.floor(i / 3) * 290;
       const tile = tileShape(this, x, y + 5, 184, 250);
-      const view = new PetView(
-        this,
-        x,
-        y - 20,
-        170,
-        sp.id,
-        PET_COLORS[(i + 1) % PET_COLORS.length],
-      );
+      const view = new PetView(this, x, y - 20, 170, sp.id, firstColor(sp.id));
       const label = this.text(x, y + 85, sp.name, 30, theme.plum);
       const hit = this.add.zone(x, y + 5, 184, 250).setInteractive({ useHandCursor: true });
       onTap(hit, () => {
@@ -554,7 +554,7 @@ export class PetsScene extends BaseScene {
     const glow = this.add.graphics();
     glow.fillStyle(0xffffff, 0.55).fillCircle(360, 442, 178);
     glow.fillStyle(paint(theme.line)).fillEllipse(360, 604, 250, 30);
-    let color = pet?.color ?? PET_COLORS[1];
+    let color = pet?.color ?? firstColor(species);
     const draft: PetLook = {};
     if (pet?.pattern) draft.pattern = pet.pattern;
     if (pet?.accessory) draft.accessory = pet.accessory;

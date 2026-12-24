@@ -314,7 +314,8 @@ export class BarsScene extends PatternGameScene {
           ease: 'Sine.inOut',
           onComplete: done,
         });
-        this.rigPose();
+        // The poses made for the bar keep her hands on it.
+        void this.view.play(this.move.pose === 'pike' ? 'bar_pike' : 'bar_tuck');
         break;
       default:
         this.tweens.add({
