@@ -215,8 +215,25 @@ const TESTS = {
     ok('fest locked: message', await p.x(`return !!x.children.getByName('toast')`));
     await p.screenshot({ path: OUT + 'fest.png' });
   },
-  home: async (open) => {
+  onsofa: async (open) => {
+    // Alone on the sofa it cannot go further back: the button says so and it stays on the seat.
     const p = await open('Home');
+    const order = () =>
+      p.x(
+        `const d=(id)=>x.items().find(o=>o.getData('def')===id).depth;return d('plush_teddy')>d('sofa')`,
+      );
+    await p.x(`x.select(x.items().find(o=>o.getData('def')==='plush_teddy'))`);
+    await p.tap(263, 1360, 400);
+    ok('home: Bakåt says when it is last', await p.x(`return !!x.children.getByName('toast')`));
+    ok('home: the toy stays on the sofa', await order());
+  },
+  home: async (open) => {
+    // On the floor in front of the sofa.
+    const p = await open(
+      'Home',
+      0,
+      (s) => (s.furniture.find((f) => f.def === 'plush_teddy').y = 1170),
+    );
     const f = async () => (await p.save()).furniture.find((f) => f.def === 'plush_teddy');
     const pos = await p.x(
       `const o=x.items().find(o=>o.getData('def')==='plush_teddy');const r=o.getData('rect');return[o.x+(r.centerX-o.width/2)*0.64,o.y+(r.centerY-o.height/2)*0.64]`,
