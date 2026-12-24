@@ -387,7 +387,9 @@ export class WardrobeScene extends BaseScene {
       const selected = t.label === this.tab;
       const c = this.add.container(SIDE_W / 2, row * (i + 0.5));
       c.add(tileShape(this, 0, 0, SIDE_W - 16, row - 8, { selected, radius: 24, shadow: true }));
-      const first = this.items.find((x) => t.categories.includes(x.category));
+      const first =
+        this.items.find((x) => x.id === t.picture) ??
+        this.items.find((x) => t.categories.includes(x.category));
       const size = row - 48;
       const pic = this.add.container(0, -14);
       const paint = this.items.filter((x) => ['blush_heart', 'lips_gloss'].includes(x.id));

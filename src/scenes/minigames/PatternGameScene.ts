@@ -319,8 +319,8 @@ export abstract class PatternGameScene extends BaseScene {
     this.pending = false;
     this.live = false;
     const layer = this.add.container(0, 0).setDepth(150);
-    layer.add(cardShape(this, 130, 1000));
-    layer.add(iconText(this, GAME_WIDTH / 2, 180, '⭐ Extra uppgift! ⭐', { size: 38 }));
+    layer.add(cardShape(this, 146, 1000));
+    layer.add(iconText(this, GAME_WIDTH / 2, 194, '⭐ Extra uppgift! ⭐', { size: 38 }));
     if (CHALLENGE_HINT[kind])
       layer.add(
         this.add
@@ -441,6 +441,13 @@ export abstract class PatternGameScene extends BaseScene {
   private evaluate(): void {
     if (!this.move) return;
     this.evaluated = true;
+    // The drawn line goes, so it does not lie across her while she moves.
+    this.tweens.add({
+      targets: this.trail,
+      alpha: 0,
+      duration: 250,
+      onComplete: () => this.trail.clear().setAlpha(1),
+    });
     const acc = accuracy(this.stroke, this.move.shape);
     const got = stars(acc, this.move.difficulty);
     const pct = Math.round(acc * 100);

@@ -34,6 +34,7 @@ export interface WardrobeTab {
   label: string;
   categories: string[];
   region?: { x: number; y: number; w: number; h: number }; // her own face, this close, as its picture
+  picture?: string; // the item on the tab, when the first one does not say what is in it
 }
 export const CATEGORY_TABS: WardrobeTab[] = [
   { label: 'Ögon', categories: ['eyes'], region: { x: 428, y: 232, w: 172, h: 86 } },
@@ -48,7 +49,7 @@ export const CATEGORY_TABS: WardrobeTab[] = [
   { label: 'Byxor', categories: ['bottoms'] },
   { label: 'Jackor', categories: ['outerwear'] },
   { label: 'Strumpor', categories: ['socks'] },
-  { label: 'Hattar', categories: ['acc_head'] },
+  { label: 'Hattar', categories: ['acc_head'], picture: 'hat_beanie' },
   { label: 'Glasögon', categories: ['acc_face'] },
   { label: 'Pynt', categories: ['accessories', 'acc_neck', 'acc_wrist'] },
 ];
