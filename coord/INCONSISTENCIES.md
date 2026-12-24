@@ -321,12 +321,12 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3130 | Smink | Round 6: Belongs to one look, but nothing said so |  | medium | Lead | Live (Bella) |
 | I-3140 | Menu, double tap | Round 6: The second tap hits what lies under the finger in the next place (present closed again, Garderob) |  | medium | Lead | Live (Bella) |
 | I-3150 | Ansikte, Ögon and Bryn | Round 6: Tiles are tiny whole faces, almost alike |  | medium | Lead, Astra | Live (Bella) |
-| I-3160 | Mitt lag | Round 6: A gymnast can not be removed; at 8, + Ny is gone without a word |  | low | Lead, Stefan | Open |
-| I-3170 | Prisskåpet, more than 16 cups | Round 6: "+ 2 till" can not be opened |  | low | Lead | Open |
+| I-3160 | Mitt lag | Round 6: A gymnast can not be removed; at 8, + Ny is gone without a word |  | low | Lead, Stefan | Open; at 8 the button now says that the team is full (T-488), removing needs Stefan's yes |
+| I-3170 | Prisskåpet, more than 16 cups | Round 6: "+ 2 till" can not be opened |  | low | Lead | Fixed (T-488) |
 | I-3180 | Smink | Round 6: Pink hearts on pink rouge turn purple |  | low | Astra | Open |
 | I-3190 | Mössa, Frostmössa | Round 6: Specks of hair colour show through the knitting |  | low | Astra | Open |
 | I-3200 | Lagrummet | Round 6: The second pet starts half outside the right edge |  | low | Lead | Live (Bella) |
-| I-3210 | Garderob, very slow network | Round 6: The tile is chosen but nothing shows that it is loading |  | low | Lead | Open |
+| I-3210 | Garderob, very slow network | Round 6: The tile is chosen but nothing shows that it is loading |  | low | Lead | Fixed (T-488) |
 | I-3220 | Present | Round 6: A reload right after the third tap: it is hers, but she never sees what it was |  | low | Lead | Open |
 | I-3230 | Studsmatta, Bom, Fristående | Round 6: The next round starts while she is still in a somersault |  | medium | Lead | Live (Bella) |
 | I-3240 | Fristående | Round 6: Perfekt! for a pattern drawn after the top of the jump, but she does not do the move |  | medium | Lead | Live (Bella) |
@@ -338,3 +338,12 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3300 | Sjömanströja under a jacket | Review T-487: square corners at the waist (new in T-487) |  | low | Lead | Live (Bella) |
 | I-3310 | Fristående | Review T-487: finger still down at the landing gave stars but no move |  | low | Lead | Live (Bella) |
 | I-3320 | Looks | Review T-487: Vardag changes also show in Träning and Fest until she changes those herself |  | low | Lead | Closed (meant so, in the design) |
+| I-3330 | Smink, Ögon | Round 7: with other eyes than the first ones the eye shadow is hidden by the skin in the eye picture; the wing was cut ragged |  | high | Lead | Fixed (T-488) |
+| I-3340 | Smink, Ansikte | Round 7: the rainbow lies over her eye |  | medium | Lead | Fixed (T-488) |
+| I-3350 | Garderob, Butiken | Round 7: small pictures of open shoes look like handbags, Solhatt has a hole |  | medium | Lead | Fixed (T-488) |
+| I-3360 | Garderob | Round 7: a tutu on a dress takes the dress off without a word (undo brings it back) |  | low | Lead | Open |
+| I-3370 | Ansikte, Bryn | Round 7: glasses stay on and hide the brows; Smink takes them off |  | low | Lead | Open |
+| I-3380 | Ansikte, Mun | Round 7: the tiles are whole faces with small mouths |  | low | Lead | Open |
+| I-3390 | Loading | Round 7: dark purple at the start and starry night between places in a pastel game |  | low | Astra | Open |
+| I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Open |
+| I-3410 | Present | Round 7: says where the thing is, but has no "Gå dit" as Butiken has |  | low | Lead | Open |
