@@ -52,7 +52,7 @@ export const MOVES: MoveDef[] = [
   // Floor
   { id: 'floor_roll', name: 'Kullerbytta', shape: 'circle', difficulty: 1, pose: 'flip' },
   { id: 'floor_jump', name: 'Ljushopp', shape: 'peak', difficulty: 1, pose: 'straight' },
-  { id: 'floor_tuck', name: 'Grupphopp', shape: 'u', difficulty: 1, pose: 'tuck' },
+  { id: 'floor_tuck', name: 'Grupperat hopp', shape: 'u', difficulty: 1, pose: 'tuck' },
   { id: 'floor_straddle', name: 'Grenhopp', shape: 'v', difficulty: 1, pose: 'straddle' },
   { id: 'floor_skip', name: 'Skutt', shape: 'wave', difficulty: 1, pose: 'straight' },
   { id: 'floor_pike', name: 'Pikhopp', shape: 'triangle', difficulty: 1, pose: 'pike' },
