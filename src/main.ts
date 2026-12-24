@@ -4,6 +4,8 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, measureBleed, view } from './config';
 import { AvatarEditorScene } from './scenes/AvatarEditorScene';
 import { BootScene } from './scenes/BootScene';
 import { ClubhouseScene } from './scenes/ClubhouseScene';
+import { FriendScene } from './scenes/FriendScene';
+import { FriendsScene } from './scenes/FriendsScene';
 import { GardenScene } from './scenes/GardenScene';
 import { GiftScene } from './scenes/GiftScene';
 import { GymScene } from './scenes/GymScene';
@@ -96,6 +98,8 @@ const game = new Phaser.Game({
     ShopScene,
     MoveLabScene,
     MakeupScene,
+    FriendsScene,
+    FriendScene,
   ],
 });
 

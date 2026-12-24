@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker, { answer, tidyCode } from '../cloud/src/index.ts';
-import { CODE_WORDS, isBad } from '../cloud/src/words.ts';
+import { CODE_WORDS, HELLOS, isBad } from '../cloud/src/words.ts';
+import { HELLOS as DRAWN } from '../src/data/hellos.ts';
 
 const db = new DatabaseSync(':memory:');
 db.exec(readFileSync('cloud/schema.sql', 'utf-8'));
@@ -160,6 +161,10 @@ assert.deepEqual(
 );
 await call('POST', '/hello/seen', vera.secret, { id: hellos[1].id });
 assert.equal((await home(vera)).hellos.length, 1);
+assert.deepEqual(
+  HELLOS,
+  DRAWN.map((h) => h.id),
+);
 ok('only the ready-made pictures, three at a time');
 
 for (const name of ['Fuck', 'f u c k', 'Fuuuck', 'KUK', 'h0ra', 'Din dum', 'B@js', 'jävla katt'])

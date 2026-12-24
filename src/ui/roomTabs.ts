@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { SaveService } from '../services/SaveService';
 import { artImage } from './art';
 import { createButton } from './Button';
 import { panelText } from './Panel';
@@ -15,7 +16,8 @@ const WIDTH = 176;
 export const ROW_2 = 204; // buttons under the first row: the floor stays free
 
 export function roomTabs(scene: Phaser.Scene, go: (key: string) => void): void {
-  for (const { scene: key, label, icon, x } of ROOMS) {
+  for (const { scene: key, label: name, icon, x } of ROOMS) {
+    const label = key === 'Home' && SaveService.visiting ? 'Rum' : name; // at a friend's
     const here = key === scene.scene.key;
     const tone = here ? 'main' : 'light';
     // A space, so the button is not taken for the back arrow.

@@ -1,13 +1,14 @@
 import type Phaser from 'phaser';
 import theme from '../ui/theme.json';
 import { FONT } from '../config';
-import { MEADOW_PLACES, MENU_ROW, type MenuPlace } from '../data/menu';
+import { MEADOW_PLACES, MENU_ROW, ROW_STEP, type MenuPlace } from '../data/menu';
 import { startPrefetch } from '../services/AssetStream';
 import { waitingGifts } from '../services/Gifts';
 import { EVENTS, isEventActive } from '../data/events';
 import { localDate, SaveService } from '../services/SaveService';
 import { GymnastView } from '../ui/GymnastView';
 import { artImage, groundShadow, medalLabel } from '../ui/art';
+import { friendsNews } from '../ui/friendsNews';
 import { meadow } from '../ui/meadow';
 import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
@@ -161,7 +162,8 @@ export class MainMenuScene extends BaseScene {
     for (const { scene, label: name, art: id, x, y, width } of MENU_ROW) {
       const picture = art(x, y - 76, id, width, 106);
       label(x, y, name, 29);
-      go(x, y - 51, 256, 173, scene, picture);
+      go(x, y - 51, Math.min(256, ROW_STEP), 173, scene, picture);
+      if (scene === 'Friends') friendsNews(this, x + 52, y - 118);
     }
     // Release name + version (CLAUDE.md: always visible on the main menu).
     this.add

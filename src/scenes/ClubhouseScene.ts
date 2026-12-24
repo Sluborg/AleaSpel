@@ -64,7 +64,7 @@ export class ClubhouseScene extends RoomScene {
   protected afterBuild(): void {
     this.party = undefined;
     // Lagfest: unlocked by the team's first cup from Tävlingsdag.
-    const unlocked = SaveService.get().team.trophies.length > 0;
+    const unlocked = SaveService.visiting || SaveService.get().team.trophies.length > 0;
     const fest = createButton(
       this,
       GAME_WIDTH - 112,
@@ -81,7 +81,7 @@ export class ClubhouseScene extends RoomScene {
     pin(fest).setDepth(40000);
 
     // No pet yet: a fixed button left of Fest.
-    if (!SaveService.get().pets.length) {
+    if (!SaveService.get().pets.length && !SaveService.visiting) {
       const get = createButton(this, 182, ROW_2, 'Hämta ett djur', () => this.visit('Pets'), {
         width: 324,
       });

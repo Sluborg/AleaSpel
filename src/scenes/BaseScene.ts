@@ -15,12 +15,15 @@ import { isTap, settleTaps } from '../ui/tap';
 
 // Registry key: the place she came from when she entered a scene from somewhere else than the menu.
 const cameFrom = (key: string) => `from.${key}`;
+const GUEST_ROOMS = new Set(['Home', 'Clubhouse']);
 
 export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   private back?: () => void;
 
   // Runs on every start, before preload and create: centre the design area on tall screens.
   init(): void {
+    // A visit to a friend lasts as long as she is in the friend's rooms.
+    if (!GUEST_ROOMS.has(this.scene.key)) SaveService.visit(undefined);
     fitCamera(this);
     letGoOfLayers(this); // the scene before is gone, and so are its clothes
     Sound.enter(this);

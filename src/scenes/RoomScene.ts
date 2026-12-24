@@ -192,7 +192,7 @@ export abstract class RoomScene extends BaseScene {
     this.sortByDepth();
     this.outline = this.add.graphics().setDepth(STANDING * 3);
     this.afterBuild();
-    if (this.furnitureRoom) this.addStoreButton();
+    if (this.furnitureRoom && !SaveService.visiting) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
     const fresh = SaveService.get().furniture.some((f) => f.stored && f.def === data?.show);
     if (fresh) this.time.delayedCall(450, () => panelCount(this) || this.openStore(data?.show));
@@ -557,12 +557,21 @@ export abstract class RoomScene extends BaseScene {
     const touch = MIN_TOUCH / this.lens.scale;
     const w = Math.max(touch, v.width),
       h = Math.max(touch, v.height);
+    // At a friend's she looks around and taps things, but moves nothing.
+    const guest = SaveService.visiting;
     container.setInteractive({
-      draggable: true,
+      draggable: !guest,
       useHandCursor: true,
       hitArea: new Phaser.Geom.Rectangle(v.centerX - w / 2, v.centerY - h / 2, w, h),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
     });
+    if (guest) {
+      container.setData('door', true); // the floor can be dragged from here too
+      onTap(container, () => {
+        this.react(container);
+        if (FURNITURE.find((f) => f.id === item.def)?.action === 'trophies') openTrophies(this);
+      });
+    }
     return container;
   }
 

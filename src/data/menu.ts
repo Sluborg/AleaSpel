@@ -16,7 +16,17 @@ export const MEADOW_PLACES: MenuPlace[] = [
   { scene: 'Pets', art: 'place_pets', label: 'Djur', x: 185, y: 960, width: 320 },
 ];
 
-export const MENU_ROW: MenuPlace[] = [
-  { scene: 'AvatarEditor', art: 'icon_menu_team', label: 'Lag', x: 220, y: 1212, width: 116 },
-  { scene: 'Shop', art: 'icon_menu_shop', label: 'Butik', x: 500, y: 1212, width: 116 },
+// Vänner needs the cloud (services/Cloud.ts); a build without its address has no such place.
+const ROW = [
+  { scene: 'AvatarEditor', art: 'icon_menu_team', label: 'Lag', width: 116 },
+  ...(import.meta.env?.VITE_CLOUD_URL
+    ? [{ scene: 'Friends', art: 'icon_heart', label: 'Vänner', width: 96 }]
+    : []),
+  { scene: 'Shop', art: 'icon_menu_shop', label: 'Butik', width: 116 },
 ];
+export const ROW_STEP = ROW.length > 2 ? 190 : 280;
+export const MENU_ROW: MenuPlace[] = ROW.map((place, i) => ({
+  ...place,
+  x: 360 + (i - (ROW.length - 1) / 2) * ROW_STEP,
+  y: 1212,
+}));

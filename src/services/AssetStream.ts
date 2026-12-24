@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { GYM_EQUIPMENT, equipmentArtId } from '../data/gymEquipment';
+import { HELLOS } from '../data/hellos';
 import { MEADOW_PLACES, MENU_ROW } from '../data/menu';
 import { PAIR_ART } from '../data/minigames';
 import { PET_SPECIES } from '../data/pets';
@@ -173,6 +174,8 @@ const SCENE_ART: Record<string, Pick> = {
     return [...paint.map((a) => thumbId(a.id)), ...first.map((a) => a.id)];
   }),
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
+  Friends: ids('bg_welcome', 'icon_menu_team', 'icon_plus', ...HELLOS.map((h) => h.art)),
+  Friend: ids('bg_welcome', ...HELLOS.map((h) => h.art)),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
   Trampoline: join(GYM_HALL, ids('equip_trampoline', 'icon_star')),

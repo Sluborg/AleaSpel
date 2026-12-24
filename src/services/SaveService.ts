@@ -250,29 +250,67 @@ function migrate(raw: Record<string, unknown>): SaveData {
 
 class SaveServiceImpl {
   private data: SaveData;
+  private guest?: SaveData;
+  private listeners: (() => void)[] = [];
 
   constructor() {
     this.data = this.load();
   }
 
+  // The save that is on the screen: her own, or a friend's while she visits.
   get(): Readonly<SaveData> {
+    return this.guest ?? this.data;
+  }
+
+  own(): Readonly<SaveData> {
     return this.data;
   }
 
+  // A friend's save for the rooms to show (services/Guest.ts); nothing done there is kept. Without one
+  // she is home again. BaseScene ends the visit when she goes anywhere but the friend's rooms.
+  visit(guest?: SaveData): void {
+    this.guest = guest;
+  }
+  get visiting(): boolean {
+    return !!this.guest;
+  }
+
+  // After every change of her own save.
+  onChange(run: () => void): void {
+    this.listeners.push(run);
+  }
+
   update(mutator: (data: SaveData) => void): void {
+    if (this.guest) return mutator(this.guest);
     mutator(this.data);
     this.persist();
+    for (const run of this.listeners) run();
   }
 
   // The active gymnast, falling back to the first one.
   activeGymnast(): Gymnast {
-    const { gymnasts, activeGymnastId } = this.data;
+    const { gymnasts, activeGymnastId } = this.get();
     return gymnasts.find((g) => g.id === activeGymnastId) ?? gymnasts[0];
   }
 
   reset(): void {
     this.data = createDefault();
     this.persist();
+  }
+
+  // Another save instead of hers, from the cloud. Hers is kept as a copy first. False: it comes from
+  // a newer game or could not be written, and nothing has changed.
+  replace(save: object): boolean {
+    const json = JSON.stringify(save);
+    if (Number((save as { version?: unknown }).version) > SAVE_VERSION) return false;
+    this.backup('before-cloud', JSON.stringify(this.data));
+    try {
+      localStorage.setItem(STORAGE_KEY, json);
+    } catch {
+      return false;
+    }
+    this.data = this.load();
+    return true;
   }
 
   private load(): SaveData {
@@ -333,3 +371,7 @@ class SaveServiceImpl {
 }
 
 export const SaveService = new SaveServiceImpl();
+
+// For a save that is not on this phone (services/Guest.ts).
+export const freshSave = createDefault;
+export const upgradeSave = migrate;

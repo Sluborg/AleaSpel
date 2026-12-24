@@ -9,14 +9,14 @@ export const CODE_WORDS =
 export const HELLOS = [
   'heart',
   'star',
-  'highfive',
+  'sun',
   'trophy',
+  'medal',
   'present',
-  'flower',
+  'party',
   'paw',
-  'rainbow',
+  'flower',
   'cookie',
-  'laugh',
 ];
 
 // Never shown to others, wherever in a name they stand.
