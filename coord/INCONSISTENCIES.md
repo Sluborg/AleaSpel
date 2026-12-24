@@ -334,3 +334,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3260 | Hopplek, too few taps | Round 6: Hoppsan! and Kul! together |  | low | Lead | Fixed (T-487) |
 | I-3270 | Djuren, Välj stil, Ponny | Round 6: The ears touch the title |  | low | Lead | Fixed (T-487) |
 | I-3280 | Djuren, Vad heter djuret? | Round 6: The title close to the cross |  | low | Astra | Closed (measured: it is centred) |
+| I-3290 | Rooms, double tap | Review T-487: a quick double tap into Gymmet also opened the card of Bom |  | medium | Lead | Fixed (T-487) |
+| I-3300 | Sjömanströja under a jacket | Review T-487: square corners at the waist (new in T-487) |  | low | Lead | Fixed (T-487) |
+| I-3310 | Fristående | Review T-487: finger still down at the landing gave stars but no move |  | low | Lead | Fixed (T-487) |
+| I-3320 | Looks | Review T-487: Vardag changes also show in Träning and Fest until she changes those herself |  | low | Lead | Closed (meant so, in the design) |
