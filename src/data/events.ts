@@ -11,6 +11,9 @@ export interface GameEvent {
   snow?: boolean;
   tune?: AreaId; // replaces the meadow's music (data/music.ts)
   items: string[]; // furniture ids, gym ids or wardrobe manifest ids
+  // Extra presents every day of the event, more on some days. They hold the event's own things (and
+  // `also`, though those are not in Butiken yet) for as long as the team lacks some.
+  gifts?: { daily: number; days?: Record<string, number>; also?: string[] };
 }
 
 export const EVENTS: GameEvent[] = [
@@ -32,7 +35,21 @@ export const EVENTS: GameEvent[] = [
       'julstjarna',
       'pepparkakshus',
       'julklappar',
+      'julgran_rosa',
+      'julgran_is',
+      'julgran_lag',
+      'julklappar_rosa',
+      'julstjarna_rosa',
+      'julstjarna_rod',
+      'pepparkakshus_rosa',
+      'advent_lila',
+      'julnalle',
     ],
+    gifts: {
+      daily: 4,
+      days: { '2026-12-24': 10, '2026-12-25': 6 },
+      also: ['hat_frost', 'mittens_frost', 'scarf_frost', 'skates_frost'],
+    },
   },
   {
     id: 'vinter2027',
@@ -56,6 +73,16 @@ export const EVENTS: GameEvent[] = [
 export function isEventActive(id: string, today: string): boolean {
   const e = EVENTS.find((x) => x.id === id);
   return !!e && e.from <= today && today <= e.to;
+}
+
+// The event with extra presents on that day, if there is one.
+export function giftEvent(today: string): GameEvent | undefined {
+  return EVENTS.find((e) => e.gifts && e.from <= today && today <= e.to);
+}
+
+export function extraGiftsOn(today: string): number {
+  const gifts = giftEvent(today)?.gifts;
+  return gifts ? (gifts.days?.[today] ?? gifts.daily) : 0;
 }
 
 export function eventOf(itemId: string): GameEvent | undefined {

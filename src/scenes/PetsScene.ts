@@ -257,6 +257,8 @@ export class PetsScene extends BaseScene {
     const pet = this.current();
     if (!pet || this.busy) return;
     this.busy = true;
+    // The bowl belongs to this picture of this pet: it goes when she looks at another or brushes.
+    const { layer, pet: eater } = this;
     const bowl = this.add
       .container(PET_X + 90, SHEET_TOP - 82)
       .setDepth(30)
@@ -271,13 +273,22 @@ export class PetsScene extends BaseScene {
         ? artImage(this, 0, -34, foodKey, 90, 90)
         : this.add.text(0, -30, food.icon, { fontSize: '56px' }).setOrigin(0.5),
     ]);
+    layer?.add(bowl);
     this.tweens.add({ targets: bowl, alpha: 1, duration: 200 });
     const liking = react(pet, food.id);
     const r = REACTIONS[liking];
     this.time.delayedCall(300, () => {
+      if (this.layer !== layer) {
+        this.save(() => care(pet, 'food', r.food)); // it has eaten all the same
+        return;
+      }
       Sound.play('munch');
-      void this.pet?.reactToCare('feed').then(() => {
+      void eater?.reactToCare('feed').then(() => {
         if (!this.scene.isActive()) return;
+        if (this.layer !== layer) {
+          this.save(() => care(pet, 'food', r.food));
+          return;
+        }
         this.say(FOOD_TEXT[liking]);
         if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
         this.tweens.add({
@@ -377,10 +388,11 @@ export class PetsScene extends BaseScene {
       const liking = react(pet, game.id);
       const r = REACTIONS[liking];
       Sound.play(liking === 1 ? 'star3' : 'star1');
-      void this.pet?.reactToGame(game.id);
+      // No hearts for a game it does not like.
+      if (liking >= 0) void this.pet?.reactToGame(game.id);
       // Where the hint was: the game's own signs are still up.
       showHint('');
-      toast(this, r.text, 215, 1100);
+      toast(this, r.text, 215, 900);
       if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
       SaveService.update(() => care(pet, 'fun', r.game));
       this.time.delayedCall(1400, () => this.layer === layer && this.backToIdle());

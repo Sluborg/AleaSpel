@@ -56,6 +56,7 @@ export class GymScene extends RoomScene {
       const pos = gym.equipment[def.id] ?? { x: def.defaultX, y: def.defaultY };
       const key = this.artKey(def);
       const height = key ? artHeight(this, key, def.width) + (def.minigame ? 50 : 0) : def.height;
+      const feet = key ? this.feet(key, def) : undefined;
       return {
         id: def.id,
         width: def.width,
@@ -68,8 +69,9 @@ export class GymScene extends RoomScene {
         sign: def.minigame ? 56 / this.lens.scale : 0,
         shadow: def.flat ? def.width : def.width * 1.12, // thick mats lie closer
         box: key && def.minigame ? this.touchBox(key, def, height) : undefined,
-        ground: FLOOR_Y + 10,
-        feet: key ? this.feet(key, def) : undefined,
+        // A beam stands at an angle: its rear foot is on the floor too.
+        ground: FLOOR_Y + 10 + this.depth(feet),
+        feet,
         foot: key
           ? (def.minigame ? -15 : 0) +
             (visibleBottom(this, key) - 0.5) * artHeight(this, key, def.width)
@@ -89,6 +91,12 @@ export class GymScene extends RoomScene {
       top: (top + seen.top * art) / height,
       bottom: (top + seen.bottom * art + 58) / height,
     };
+  }
+
+  // How far up the picture the rear foot stands from the front one.
+  private depth(feet: { y: number }[] = []): number {
+    const ys = feet.map((f) => f.y);
+    return ys.length ? (Math.max(...ys) - Math.min(...ys)) * this.lens.scale : 0;
   }
 
   private feet(key: string, def: EquipmentDef) {

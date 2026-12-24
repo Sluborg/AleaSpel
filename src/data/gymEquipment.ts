@@ -136,6 +136,7 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     defaultY: 1030,
     price: 6,
     art: 'equip_trampoline',
+    hue: -45,
   },
   {
     id: 'eq_beam_low',
@@ -157,8 +158,8 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     width: 240,
     height: 144,
     color: 0xffd84d,
-    defaultX: 1750,
-    defaultY: 1080,
+    defaultX: 1880,
+    defaultY: 980,
     price: 9,
     art: 'equip_vault',
     hue: { rgb: [1.3, 1.1, 0.5], keep: 0.2 },

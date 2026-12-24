@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
+import { giftEvent } from '../data/events';
 import { FURNITURE } from '../data/furniture';
 import { whereIs, type ShopItem } from '../data/shop';
 import { ensureArt, thumbId } from '../services/AssetStream';
 import { openGift, waitingGifts, type GiftReward } from '../services/Gifts';
+import { localDate } from '../services/SaveService';
 import { Sound } from '../services/Sound';
 import {
   applyHue,
@@ -38,7 +40,7 @@ export class GiftScene extends BaseScene {
 
   create(): void {
     if (!backdrop(this, 'bg_welcome')) this.cameras.main.setBackgroundColor(COLORS.wall);
-    this.addTitle('Daglig present');
+    this.addTitle(giftEvent(localDate()) ? 'Julklappar' : 'Daglig present');
     this.addBackButton();
     this.taps = 0;
     const waiting = waitingGifts();

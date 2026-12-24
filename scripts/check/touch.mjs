@@ -614,6 +614,47 @@ const TESTS = {
     await q.drag(360, 900, 360, 500);
     ok('full: ...and it scrolls', (await q.x(`return ${cups}.y`)) < y - 100);
   },
+  bowl: async (open) => {
+    // Brushing right after feeding: the bowl is gone, the food counts, and for that pet only.
+    const p = await open('Pets', {}, (s) => s.pets.forEach((q) => (q.needs.food = 20)));
+    const before = (await p.save()).pets.map((q) => q.needs.food);
+    await p.x(`x.feed({id:'carrot',icon:''})`);
+    await p.waitForTimeout(100);
+    await p.tap(360, 1085, 4000);
+    const seen = `[...x.layer.list,...x.children.list].some(o=>o.list?.some?.(i=>i.texture?.key==='pet_bowl'&&i.displayWidth>150))`;
+    ok('bowl: gone when she brushes', !(await p.x(`return ${seen}`)));
+    const after = (await p.save()).pets.map((q) => q.needs.food);
+    ok('bowl: one pet has eaten', after.filter((v, i) => v > before[i] + 5).length === 1, after);
+  },
+  presents: async (open) => {
+    // At Christmas the presents hold Christmas things she does not have, and the day's number ends.
+    const p = await open('Gift', {}, (s) => {
+      s.gifts = { claimed: '' };
+      s.owned = [];
+      s.furniture = [];
+    });
+    const n = await p.x(
+      `return +(x.children.getByName('say').list.find(o=>o.text)?.text||'').match(/\\d+/)?.[0]||1`,
+    );
+    const { medals } = await p.save();
+    const got = [];
+    for (let i = 0; i < n; i++) {
+      const old = await p.save();
+      for (let k = 0; k < 3; k++) await p.tap(360, 640, 250);
+      const now = await p.save();
+      got.push(...now.owned.filter((o) => !old.owned.includes(o)));
+      got.push(...now.furniture.slice(old.furniture.length).map((f) => f.def));
+      await p.x(`x.scene.start('Gift')`);
+      await p.waitForTimeout(500);
+    }
+    ok(`presents: ${n} presents, ${n} things`, got.length === n && new Set(got).size === n, got);
+    ok('presents: medals too', (await p.save()).medals > medals);
+    for (let k = 0; k < 3; k++) await p.tap(360, 640, 250);
+    ok(
+      'presents: then no more today',
+      (await p.save()).furniture.length + (await p.save()).owned.length === n,
+    );
+  },
   twice: async (open) => {
     // A quick double tap in the menu opens one place, not what lies under the finger there.
     for (const [x, y, key] of [
