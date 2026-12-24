@@ -171,6 +171,13 @@ const TESTS = {
     const s = await p.scene();
     ok('shop: Gå dit', s !== 'Shop', s);
     p.oy = await p.x('return -x.cameras.main.scrollY');
+    // A new piece of furniture is shown in Lådan; back closes the box first, as everywhere.
+    if (['Home', 'Clubhouse'].includes(s)) {
+      for (let i = 0; i < 20 && !(await p.panels()); i++) await p.waitForTimeout(200);
+      ok('shop: Gå dit shows it in Lådan', (await p.panels()) === 1);
+      await p.tap(75, 75, 500);
+      ok('shop: back closes the box', !(await p.panels()));
+    }
     await p.tap(75, 75, 1500);
     ok('back returns to Butiken', (await p.scene()) === 'Shop', await p.scene());
     await p.tap(75, 75, 1200);
