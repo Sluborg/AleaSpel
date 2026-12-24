@@ -846,7 +846,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   const firstSkirt = cut.findIndex((c) => c.pieces.has('skirt'));
   const strips: { img: Phaser.GameObjects.Image; x: number; t: number }[] = [];
   let skirtLength = 0;
-  // A jacket's sleeves cover her own upper arms; under them only slivers would show.
+  // A jacket's sleeves cover her own upper arms and a leotard's; under them only slivers would show.
   // A wide short sleeve covers them down to its hem.
   const sleeve = Math.max(
     0,
@@ -900,7 +900,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     for (const [i, { l, pieces }] of cut.entries()) {
       const piece = pieces.get(p.id);
       if (!piece) continue;
-      const hidden = sleeve && l.layer === 'body' && /^upperArm/.test(p.id);
+      const hidden = sleeve && /^(body|onepiece)$/.test(l.layer) && /^upperArm/.test(p.id);
       if (hidden && sleeve === SLEEVE_ALL) continue;
       if (p.id === 'skirt') {
         // In strips across, each a little wider than the one above when the skirt flares.
