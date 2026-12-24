@@ -4,7 +4,7 @@
 import type { AssetManifest } from './assets';
 import { eventOf, isInSeason } from './events';
 import { FURNITURE, isClosed } from './furniture';
-import { GYM_EQUIPMENT, equipmentArtId } from './gymEquipment';
+import { GYM_EQUIPMENT, equipmentArtId, type Tone } from './gymEquipment';
 import { localDate } from '../services/SaveService';
 
 export type ShopKind = 'furniture' | 'gym' | 'clothes';
@@ -17,7 +17,7 @@ export interface ShopItem {
   icon: string;
   color?: number;
   art?: string; // manifest id for the tile picture
-  hue?: number;
+  hue?: number | Tone;
   release?: string; // YYYY-MM-DD: hidden before, marked NY! for NEW_DAYS after
   category?: string; // clothes: the wardrobe category (for the Kläder chips)
   event?: string; // event name (data/events.ts), shown as a ribbon

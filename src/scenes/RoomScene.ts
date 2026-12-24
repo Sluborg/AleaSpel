@@ -415,7 +415,8 @@ export abstract class RoomScene extends BaseScene {
     const home = { x: target.x, y: target.y };
     const dx = home.x - cam.scrollX > GAME_WIDTH / 2 ? -150 : 150;
     // Low on the piece, so she sees what the finger holds.
-    const low = home.y + target.height * 0.12 * this.lens.scale;
+    // Higher where a name stands under it.
+    const low = home.y + target.height * (target.getData('sign') ? -0.12 : 0.12) * this.lens.scale;
     const hand = iconOrEmoji(this, home.x, low, 'icon_hand', '👆', 92)
       .setOrigin(0.6, 0.05)
       .setDepth(STANDING * 6)

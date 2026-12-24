@@ -11,6 +11,7 @@ const STAND_Y = MAT_Y - GYMNAST_H / 2 + 10;
 const APEX = 555; // her head stays below the move card
 const UP_MS = 1000;
 const PREP_MS = 900;
+const EXTRA_MS = 450; // half of the little jump for a pattern drawn on her way down
 const READ_MS = 900; // card is shown this long before the prep bounce
 
 // Fristående: her floor routine. Draw the pattern on the card while she takes off, and she does
@@ -20,6 +21,7 @@ export class FloorScene extends PatternGameScene {
   protected readonly introText = `{name} gör 5 rörelser på golvet.\nRita mönstret på kortet\ninnan hon landar!`;
   protected override readonly draws = true;
   private gotStars = 0;
+  private performed = false;
 
   constructor() {
     super('Floor');
@@ -48,6 +50,7 @@ export class FloorScene extends PatternGameScene {
 
   protected playRound(): void {
     this.gotStars = 0;
+    this.performed = false;
     this.openWindow();
     // Time to read the card, she bends her knees, then jumps.
     this.time.delayedCall(READ_MS, () =>
@@ -79,6 +82,25 @@ export class FloorScene extends PatternGameScene {
           .setAngle(0)
           .setPosition(GAME_WIDTH / 2, STAND_Y);
         Sound.play('thud');
+        if (this.performed || !this.gotStars) this.roundDone();
+        else this.extraJump();
+      },
+    });
+  }
+
+  // She drew it after the top of the jump: she bounces once more and does it then.
+  private extraJump(): void {
+    Sound.play('whoosh');
+    this.performPose();
+    this.tweens.add({
+      targets: this.view,
+      y: STAND_Y - 190,
+      duration: EXTRA_MS,
+      ease: 'Quad.out',
+      yoyo: true,
+      onComplete: () => {
+        this.view.setPosition(GAME_WIDTH / 2, STAND_Y);
+        Sound.play('thud');
         this.roundDone();
       },
     });
@@ -91,6 +113,7 @@ export class FloorScene extends PatternGameScene {
   // The pose plays at the apex if the pattern was already drawn.
   private performPose(): void {
     if (!this.move || !this.patternDone || this.gotStars === 0) return;
+    this.performed = true;
     switch (this.move.pose) {
       case 'flip':
         this.tweens.add({

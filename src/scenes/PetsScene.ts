@@ -563,7 +563,7 @@ export class PetsScene extends BaseScene {
     modal.add(glow, choices);
     const draw = () => {
       choices.removeAll(true);
-      choices.add(new PetView(this, 360, 430, 370, species, color, draft));
+      choices.add(new PetView(this, 360, 446, 336, species, color, draft));
       const tabs = [
         ['color', 'Färg'],
         ['pattern', 'Mönster'],

@@ -71,6 +71,12 @@ async function start(job, scene, data, change) {
     await p.mouse.up();
     await p.waitForTimeout(wait);
   };
+  // Kör! on a start card.
+  p.begin = async () => {
+    const go = await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Kör!'){
+      const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`);
+    await p.tap(...go, 100);
+  };
   // Taps from inside the game's own frame, for what is about timing: from out here a tap comes a few
   // frames late when the machine is slow. `js` gives [x, y] when it is time to tap.
   p.tapWhen = (js) =>
@@ -112,9 +118,7 @@ const TESTS = {
     const p = await open('MainMenu');
     const play = async (key, step, when, hold) => {
       await p.go(key, { gymnastId: 'g1' });
-      const go = await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Kör!'){
-        const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`);
-      await p.tap(...go, 100);
+      await p.begin();
       if (when) await p.tapWhen(when);
       if (hold) await p.holdWhen(hold);
       const until = Date.now() + 90000;
@@ -547,6 +551,34 @@ const TESTS = {
       await p.scene(),
     );
     await p.screenshot({ path: OUT + 'face.png' });
+  },
+  cheer: async (open) => {
+    // The next round waits for her cheer, also the long somersault.
+    const p = await open('Trampoline', { gymnastId: 'g1', practice: true });
+    await p.begin();
+    await p.waitForTimeout(900);
+    // The game's timers run slower than its moves on a slow machine: here they keep real time.
+    await p.x(`window.__log=[];
+      x.react=()=>{window.__log.push('cheer');
+        return x.view.play('flip').then(()=>void window.__log.push('done'))};
+      const next=x.nextRound.bind(x);
+      x.nextRound=()=>{if(window.__log.length)window.__log.push('next');next()};
+      const later=x.time.delayedCall.bind(x.time);
+      x.time.delayedCall=(ms,run,...a)=>window.__log.includes('cheer')?setTimeout(run,ms):later(ms,run,...a)`);
+    await p.waitForFunction(() => window.__log.includes('next'), null, { timeout: 40000 });
+    const log = await p.evaluate(() => window.__log.join());
+    ok('cheer: the next round comes after it', log.startsWith('cheer,done,next'), log);
+  },
+  late: async (open) => {
+    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump.
+    const p = await open('Floor', { gymnastId: 'g1', practice: true });
+    await p.x(`const pose=x.performPose.bind(x);window.__poses=[];
+      x.performPose=()=>{pose();if(x.performed)window.__poses.push(Math.round(x.view.y))};
+      const up=x.jump.bind(x);x.jump=()=>{up();x.time.delayedCall(1300,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
+      const done=x.roundDone.bind(x);x.roundDone=()=>{window.__done??=window.__poses.length;done()}`);
+    await p.begin();
+    await p.waitForFunction(() => window.__done !== undefined, null, { timeout: 30000 });
+    ok('late: she does the move once', (await p.evaluate(() => window.__done)) === 1);
   },
   looks: async (open) => {
     // A colour in one look stays in that look, also when the look has just begun as a copy.

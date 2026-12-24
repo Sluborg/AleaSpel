@@ -827,7 +827,8 @@ export function vestTexture(
       let right = w / 2;
       while (left > 0 && covers(left - 1, y)) left--;
       while (right < w - 1 && covers(right + 1, y)) right++;
-      const more = Math.max(0, 40 - (hem - y) * 0.35 * cell) / cell;
+      const [wide, slope] = [40, 1.2];
+      const more = Math.max(0, wide - (hem - y) * slope * cell) / cell;
       left = Math.max(0, left - more);
       right = Math.min(w, right + 1 + more);
       ctx.clearRect(0, y * cell, left * cell, cell);
