@@ -63,7 +63,7 @@
     },
     {
       "id": "eyeshadow",
-      "order": 24,
+      "order": 25.5,
       "region": {
         "top": "eyeL.y-40",
         "bottom": "chin.y+10",
