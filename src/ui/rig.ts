@@ -8,6 +8,7 @@ import {
   rigLabelMap,
   rigLayerRule,
   SIDES,
+  SLEEVE_ALL,
   type RigLayerRule,
   SKIRT_CUT_Y,
   type RigPart,
@@ -731,6 +732,14 @@ function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
 // her and not behind her back.
 const TAIL_X = 80;
 const TAIL_Y = 470;
+// Down to there it follows her neck and shoulders, as [height, distance from the middle line].
+const NECKLINE = [
+  [NECK_CUT_Y, 36],
+  [390, 42],
+  [398, 56],
+  [406, 76],
+  [410, TAIL_X],
+];
 
 // Lifted shoulders: how much narrower she is across them, how far up they go (master px), and
 // where on the body that begins and ends.
@@ -838,8 +847,12 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   const strips: { img: Phaser.GameObjects.Image; x: number; t: number }[] = [];
   let skirtLength = 0;
   // A jacket's sleeves cover her own upper arms; under them only slivers would show.
-  const jacket = cut.some(
-    ({ l }) => l.layer === 'outerwear' || rigLayerRule(l.layer, l.key).coversArm,
+  // A wide short sleeve covers them down to its hem.
+  const sleeve = Math.max(
+    0,
+    ...cut.map(({ l }) =>
+      l.layer === 'outerwear' ? SLEEVE_ALL : (rigLayerRule(l.layer, l.key).coversArm ?? 0),
+    ),
   );
   const gripCrops: Array<{ img: Phaser.GameObjects.Image; w: number; cropH: number }> = [];
   // The chest in strips, a left and a right half each, so either shoulder can go in; the rest whole.
@@ -887,7 +900,8 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     for (const [i, { l, pieces }] of cut.entries()) {
       const piece = pieces.get(p.id);
       if (!piece) continue;
-      if (jacket && l.layer === 'body' && /^upperArm/.test(p.id)) continue;
+      const hidden = sleeve && l.layer === 'body' && /^upperArm/.test(p.id);
+      if (hidden && sleeve === SLEEVE_ALL) continue;
       if (p.id === 'skirt') {
         // In strips across, each a little wider than the one above when the skirt flares.
         const frame = scene.textures.get(piece.key).get();
@@ -924,15 +938,25 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         .setScale(1 / res);
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
+      if (hidden) {
+        const top = Math.max(0, Math.min(img.height, (sleeve - piece.y) * res));
+        img.setCrop(0, top, img.width, img.height - top);
+      }
       const front = l.front || rigLayerRule(l.layer, l.key).onHead;
       if (l.layer === 'hair_back')
         for (const { side, c: tail } of tails) {
           // Above her shoulders all of it: her head and neck are drawn over it.
-          const neck = (NECK_CUT_Y - piece.y) * res;
-          for (const [from, to, out] of [
-            [0, neck, 0],
-            [neck, (TAIL_Y - piece.y) * res, TAIL_X],
-          ]) {
+          const bands = [[0, (NECK_CUT_Y - piece.y) * res, 0]];
+          for (let y = NECK_CUT_Y; y < TAIL_Y;) {
+            const n = NECKLINE.findIndex(([at]) => at > y);
+            const [y0, x0] = NECKLINE[n - 1] ?? [];
+            const [y1, x1] = NECKLINE[n] ?? [];
+            const next = n < 0 ? TAIL_Y : y + 4;
+            const out = n < 0 ? TAIL_X : x0 + ((y + 4 - y0) / (y1 - y0)) * (x1 - x0);
+            bands.push([(y - piece.y) * res, (next - piece.y) * res, out]);
+            y = next;
+          }
+          for (const [from, to, out] of bands) {
             const top = Math.max(0, from);
             const bottom = Math.min(img.height, to);
             const left = Math.max(0, side < 0 ? 0 : (512 + out - piece.x) * res);
@@ -1108,8 +1132,12 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
 
   const setLift = (left: number, right: number) => {
     tails.forEach(({ side, c }) => c.setVisible((side < 0 ? left : right) > 50));
-    joints.sideL.setVisible(left < 25);
-    joints.sideR.setVisible(right < 25);
+    // On the way up they go in under her body, so nothing jumps.
+    for (const [side, lift] of [
+      [joints.sideL, left],
+      [joints.sideR, right],
+    ] as const)
+      side.setScale(Phaser.Math.Clamp((36 - lift) / 20, 0.01, 1), 1).setVisible(lift < 36);
   };
 
   return {

@@ -148,7 +148,7 @@ export const RIG_PARTS: RigPartDef[] = [
   {
     id: 'sideL',
     parent: 'torso',
-    joint: [512, 600],
+    joint: [424, 600], // the edge of her body,
     bone: [512, 600, 512, 601],
     radius: 0,
     cap: 0,
@@ -156,7 +156,7 @@ export const RIG_PARTS: RigPartDef[] = [
   {
     id: 'sideR',
     parent: 'torso',
-    joint: [512, 600],
+    joint: [600, 600],
     bone: [512, 600, 512, 601],
     radius: 0,
     cap: 0,
@@ -214,7 +214,7 @@ export interface RigLayerRule {
   // Wide cloth has its crease in the armpit farther out than her own (CREASE).
   armpit?: Crease;
   // The sleeve covers her upper arm, which is not drawn: only slivers of it would show.
-  coversArm?: boolean;
+  coversArm?: number;
   // How much of the shoulder (radius, master px) the sleeve carries along behind the body, so there is
   // a round shoulder when the arm lifts.
   shoulder?: number;
@@ -270,6 +270,8 @@ const RULE_ON_BODY: RigLayerRule = { id: 'onBody', skip: ['skirt', ...ARMS, ...L
 const RULE_SCARF: RigLayerRule = { id: 'scarf', skip: [], onHead: true };
 const RULE_NECK: RigLayerRule = { ...RULE_ON_BODY, id: 'neck', thin: true };
 
+export const SLEEVE_ALL = 9999;
+
 export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   {
     match: /^jacket_frost/,
@@ -280,7 +282,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     rule: {
       ...RULE_TOP,
       id: 'topKnit',
-      coversArm: true,
+      coversArm: SLEEVE_ALL,
       armpit: [
         [470, 107],
         [490, 101],
@@ -295,6 +297,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     rule: {
       ...RULE_TOP,
       id: 'topSailor',
+      coversArm: 548, // the hem, and a little of the inside
       armpit: [
         [470, 108],
         [500, 106],
@@ -310,8 +313,8 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
       ...RULE_TOP,
       id: 'topCloud',
       armpit: [
-        [470, 112],
-        [490, 109],
+        [470, 99],
+        [490, 104],
         [510, 104],
         [540, 101],
         [565, 96],
