@@ -1,3 +1,4 @@
+import { whereIs, type ShopItem } from '../data/shop';
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_WIDTH, MIN_TOUCH } from '../config';
 import { letGoOfLayers, missingAssets, queueAssets } from '../services/AssetStream';
@@ -85,6 +86,14 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   protected visit(key: string, data?: object): void {
     this.registry.set(cameFrom(key), this.scene.key);
     this.scene.start(key, data);
+  }
+
+  // To a thing she has got: clothes come on in Garderob, a piece of furniture lies first in Låda.
+  protected visitThing(item: Pick<ShopItem, 'id' | 'kind'>): void {
+    const { scene } = whereIs(item);
+    if (scene === 'Wardrobe')
+      this.visit(scene, { gymnastId: SaveService.activeGymnast().id, wear: item.id });
+    else this.visit(scene, { show: item.id });
   }
 
   // To the room next door (the tabs in Huset): the back arrow there leads where this one leads.

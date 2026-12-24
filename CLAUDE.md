@@ -47,7 +47,7 @@ src/
                      minigames: shapes, moves, games; competition rivals; gym equipment; shop;
                      clothing occasions; colours (palette, first colour per garment); music (tunes as notes), sounds (effects))
   services/          SaveService, PetCare, Gesture (finger-pattern recognizer), Difficulty (levels),
-                     House (exterior choices), Gifts (Fredagspaket), Sound (music and effects,
+                     House (exterior choices), Gifts (Fredagspaket), News (NY! on what she just got), Sound (music and effects,
                      made in code from data; use Sound.play(id), never audio files),
                      Back (the phone's back button), Dress (clothing rules for a look)
   ui/                reusable UI (Button, Panel (pop-ups), tap (onTap), toast, gameCards, IconText (text with our icons), effects (confetti, burst), GymnastView, NameInput, itemBounds, PetView, petSvg,

@@ -37,7 +37,7 @@ export interface FurnitureDef {
   flat?: boolean; // lies on the floor or hangs on the wall: always behind standing furniture
   thick?: boolean; // lies there but is high enough for a shadow (a basket)
   hangs?: boolean; // on the wall (with flat): comes out of Lådan at its default height, not on the floor
-  action?: 'trophies'; // extra button when tapped (Prisskåp shows the team's cups)
+  action?: 'trophies'; // extra button when tapped (a shelf with the team's cups)
   reaction?: Reaction; // floats up when the piece is tapped (Toca-style surprise)
   hue?: number | Tone; // colour variant of the art: hue shift in degrees, or towards one colour
   giftOnly?: boolean; // only from Daglig present: never in Butiken, not given at start
@@ -379,6 +379,7 @@ export const FURNITURE: FurnitureDef[] = [
     defaultX: 200,
     defaultY: 300,
     price: 12,
+    action: 'trophies',
     icon: '🏆',
   },
   {
