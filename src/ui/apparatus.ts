@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import theme from './theme.json';
-import { artImage } from './art';
+import { applyHue, artImage } from './art';
 import { paint } from './Button';
 
 // The gym equipment in the minigames: the same painted pieces as in Mitt gym. Each returns
@@ -11,9 +11,10 @@ export function equipment(
   x: number,
   y: number,
   width: number,
+  hue?: number, // a bought one in its own colours
 ): Phaser.GameObjects.Image | undefined {
   if (!scene.textures.exists(key)) return undefined;
-  return artImage(scene, x, y, key, width, 4096);
+  return applyHue(artImage(scene, x, y, key, width, 4096), hue);
 }
 
 // A round tube with a light and a dark side, standing or lying, in the style of the painted

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { moveById as bodyMoveById } from '../../data/moves';
 import { FONT, GAME_WIDTH } from '../../config';
 import { shapeById, type Pt } from '../../data/gestureShapes';
+import { GYM_EQUIPMENT, type EquipmentDef } from '../../data/gymEquipment';
 import { medalsFor, moveById, type MinigameDef, type MoveDef } from '../../data/minigames';
 import { accuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
@@ -62,6 +63,7 @@ export abstract class PatternGameScene extends BaseScene {
   private maxTotal = 0;
   private done = false;
   private lastPopup?: Phaser.GameObjects.Container;
+  protected apparatus?: EquipmentDef; // the one she tapped in Gymmet, with its own colours
   private practice = false; // from Mitt gym: no medals, records untouched
   private team = false; // from Tävlingsdag: stars go to the team, medals come from the placement
   private returnTo = 'Gym';
@@ -88,10 +90,12 @@ export abstract class PatternGameScene extends BaseScene {
     practice?: boolean;
     team?: boolean;
     returnTo?: string;
+    apparatus?: string;
   }): void {
     const gymnasts = SaveService.get().gymnasts;
     this.gymnast = gymnasts.find((g) => g.id === data.gymnastId) ?? SaveService.activeGymnast();
     this.practice = data.practice ?? false;
+    this.apparatus = GYM_EQUIPMENT.find((e) => e.id === data.apparatus);
     this.team = data.team ?? false;
     this.returnTo = data.returnTo ?? 'Gym';
     this.round = 0;
@@ -403,7 +407,7 @@ export abstract class PatternGameScene extends BaseScene {
         : this.team
           ? `${levelLine}   ·   Laget väntar på dig`
           : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
-      note: this.practice || this.team ? '' : 'Fler ⭐ ger fler 🏅!',
+      note: this.practice || this.team || this.total >= this.maxTotal ? '' : 'Fler ⭐ ger fler 🏅!',
       // On Tävlingsdag every gymnast performs once, and Klar takes her result to the team.
       again: this.team
         ? undefined
@@ -411,6 +415,7 @@ export abstract class PatternGameScene extends BaseScene {
             this.scene.restart({
               gymnastId: this.gymnast.id,
               practice: this.practice,
+              apparatus: this.apparatus?.id,
               returnTo: this.returnTo,
             }),
       done: () => this.scene.start(this.returnTo, this.team ? { result } : undefined),

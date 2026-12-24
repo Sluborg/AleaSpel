@@ -35,7 +35,8 @@ export class TrampolineScene extends PatternGameScene {
 
   protected drawWorld(): void {
     const g = this.add.graphics();
-    if (!backdrop(this, 'bg_trampoline_field')) {
+    // In the hall like the other apparatus; the meadow is for Stjärnhopp.
+    if (!backdrop(this, 'bg_gym_hall')) {
       g.fillGradientStyle(0x7fc8ff, 0x7fc8ff, 0xd8f1ff, 0xd8f1ff, 1);
       g.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
       g.fillStyle(0xffffff, 0.9);
@@ -51,7 +52,14 @@ export class TrampolineScene extends PatternGameScene {
       g.fillStyle(0x8fd36b, 1).fillRect(0, MAT_Y + 40, GAME_WIDTH, GAME_HEIGHT - MAT_Y - 40);
     }
     // The middle of the painted bed is where she stands.
-    this.bed = equipment(this, 'equip_trampoline', GAME_WIDTH / 2, MAT_Y + 31, 640);
+    this.bed = equipment(
+      this,
+      'equip_trampoline',
+      GAME_WIDTH / 2,
+      MAT_Y + 31,
+      640,
+      this.apparatus?.hue,
+    );
     if (this.bed) return;
     g.fillStyle(0x4a4a55, 1);
     g.fillRect(150, MAT_Y, 24, 120).fillRect(GAME_WIDTH - 174, MAT_Y, 24, 120);

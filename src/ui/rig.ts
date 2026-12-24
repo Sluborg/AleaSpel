@@ -645,7 +645,8 @@ export function cutLayer(
         if (capOk(k, pairs[n + 1])) copy(pairs[n], pairs[n + 1]);
       }
     }
-    if (!rule.thin && !SIDES.has(p.id)) dropIslands(img.data, bw, bh, res);
+    // On her face small marks belong there: freckles, hearts, stars.
+    if (!rule.thin && !SIDES.has(p.id) && layer !== 'facepaint') dropIslands(img.data, bw, bh, res);
     tex.context.putImageData(img, 0, 0);
     tex.refresh();
     const piece = { key: tag(p.id), x: x0 / res, y: y0 / res };
@@ -708,6 +709,21 @@ const GRIP_HANDS = [
   { centre: [590, 58], hold: 672, upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
 ] as const;
 const GRIP_PIVOT = [512, 58] as const;
+
+// The same grip in a mitten of this colour: one round shape with a thumb, no fingers.
+function buildGripMitten(scene: Phaser.Scene, tint: number): Phaser.GameObjects.Graphics {
+  const shade = (k: number) => {
+    const c = Phaser.Display.Color.IntegerToColor(tint);
+    return Phaser.Display.Color.GetColor(c.red * k, c.green * k, c.blue * k);
+  };
+  const g = scene.add.graphics();
+  g.fillStyle(shade(0.78), 1).fillRoundedRect(-36, -44, 72, 90, 28);
+  g.fillStyle(shade(0.92), 1).fillRoundedRect(-33, -41, 66, 78, 26);
+  g.lineStyle(3, shade(0.72), 0.8);
+  for (const x of [-16, 0, 16]) g.lineBetween(x, -30, x, 26);
+  g.lineStyle(3, shade(0.55), 0.9).strokeRoundedRect(-36, -44, 72, 90, 28);
+  return g.setVisible(false);
+}
 
 // Draws one soft-shaded wrapped-finger grip around (0, 0), curling snugly around the bar rail.
 function buildGripHand(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
@@ -1056,6 +1072,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   // the body turns around it. Each fist slides along the bar to where its hand would be seen from
   // the front, stays level, and its arm reaches it (the elbow bends for a shorter reach, the arm
   // stretches a little for a longer one). Updated after every frame's tweens, before drawing.
+  const mitten = cut.find(({ l }) => rigLayerRule(l.layer, l.key).mitten)?.l;
   const grips = GRIP_HANDS.map((h) => {
     const upper = joints[h.upper];
     const lower = joints[h.lower];
@@ -1065,7 +1082,9 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     const v0 = turn(-h.angle, h.centre[0] - shoulder[0], h.centre[1] - shoulder[1]);
     const e: [number, number] = [elbow[0] - shoulder[0], elbow[1] - shoulder[1]];
     const u: [number, number] = [v0[0] - e[0], v0[1] - e[1]];
-    const fist = buildGripHand(scene).setPosition(h.hold, h.centre[1]);
+    const fist = (
+      mitten ? buildGripMitten(scene, mitten.tint ?? 0xffffff) : buildGripHand(scene)
+    ).setPosition(h.hold, h.centre[1]);
     root.add(fist);
     return { ...h, upper, lower, v0, e, u, fist };
   });

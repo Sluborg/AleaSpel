@@ -425,7 +425,9 @@ const TESTS = {
   gym: async (open) => {
     const p = await open('Gym');
     const find = (id) =>
-      p.x(`const o=x.items().find(o=>o.getData('id')==='${id}');return[o.x,o.y-20]`);
+      p.x(
+        `const o=x.items().find(o=>o.getData('id')==='${id}');return[o.x-x.cameras.main.scrollX,o.y-20]`,
+      );
     const from = await find('eq_beam');
     await p.drag(...from, from[0] - 60, from[1] + 160);
     ok('gym: a drag moves the beam and opens nothing', !(await p.panels()));
@@ -438,6 +440,9 @@ const TESTS = {
     await p.goBack().catch(() => {});
     await p.waitForTimeout(1500);
     ok('gym: phone back returns', (await p.scene()) === 'Gym');
+    const beamX = (await find('eq_beam'))[0];
+    ok('gym: ...at the beam she played on', Math.abs(beamX - 360) < 200, beamX);
+    await p.x('x.cameras.main.scrollX = 0');
     await p.tap(...(await find('eq_trampoline')));
     await p.tap(360, 740, 1800);
     ok('gym: Tävla starts the trampoline', (await p.scene()) === 'Trampoline', await p.scene());

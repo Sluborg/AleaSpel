@@ -140,7 +140,7 @@ export abstract class QuickGameScene extends BaseScene {
       status: this.practice
         ? 'Välj Tävla för att vinna 🏅'
         : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
-      note: this.practice ? '' : 'Fler ⭐ ger fler 🏅!',
+      note: this.practice || this.total >= max ? '' : 'Fler ⭐ ger fler 🏅!',
       again: () =>
         this.scene.restart({
           gymnastId: this.gymnast.id,

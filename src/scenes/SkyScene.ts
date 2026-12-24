@@ -81,7 +81,7 @@ export class SkyScene extends BaseScene {
         max: 5,
         reward: score ? `+${score} 🏅` : 'Snart går det!',
         status: `Rekord ${Math.max(score, best)}   ·   Du har ${SaveService.get().medals} 🏅`,
-        note: 'Fler träffar ger fler 🏅!',
+        note: score < 5 ? 'Fler träffar ger fler 🏅!' : '',
         again: () => this.scene.restart(),
         done: () => this.goBack(),
       });
@@ -98,7 +98,7 @@ export class SkyScene extends BaseScene {
         open = true;
         Sound.play('boing');
         // Arms straight up all the way, so the ring can ask where her hands really are.
-        void hero.setGripMode(true);
+        void hero.setGripMode(true, false);
         this.tweens.add({
           targets: hero,
           onUpdate: syncRing,
