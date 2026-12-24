@@ -252,3 +252,20 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2440 | Djuren, Stil, old save | No colour marked when the old one is not a choice |  | low | Lead | Open |
 | I-2450 | Garderob, long names | The name of the look is dropped |  | low | Astra | Open |
 | I-2460 | Garderob | Opens on Skor without zoom, comes back to it with |  | low | Astra | Open |
+| I-2470 | Garderob, zoomed (never released) | Review: she was blurry after the smoothing of small figures |  | high | Lead | Fixed (T-482) |
+| I-2480 | Matrosblus, arms lifted | Review: her own sleeve shows as a strip under the blue one |  | medium | Lead | Fixed (T-482) |
+| I-2490 | Long and loose hair, arms lifted | Review: small steps in the hair edge on the shoulder, a few dots by the neck when the head tilts |  | low | Lead | Open |
+| I-2500 | Head tilted, arms lifted | A narrow slit in the neck; the hood of Pufferjacka cut flat (before too) |  | low | Motion | Open |
+| I-2510 | Collegejacka, arms lifted | A small tooth under the sleeve and tiny spikes by the collar (before too) |  | low | Lead | Open |
+| I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Open |
+| I-2530 | Studsmatta, last level, one good tap | The arms snap down on landing |  | low | Lead | Open |
+| I-2540 | Vinterjacka, arms out or up | Proof 2: the sleeves leave from the collar, empty shoulders below them (T-474 orders new shoulders) | proof2-round3.jpg | high | Lead, Astra | Open |
+| I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Open |
+| I-2560 | Shorts, knees up | Proof 2: they split into patches with bare tights between | proof2-round3.jpg | medium | Lead | Open |
+| I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Open |
+| I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Open |
+| I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Astra | Ordered (T-474) |
+| I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Open |
+| I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Open |
+| I-2620 | Festklänning, Luciaklänning in moves | Proof 2: bow tails and sash cut where the skirt begins |  | low | Lead | Open |
+| I-2630 | Volangshorts under Rosenklänning; high shoes over frill socks | Proof 2: small bits show beside the skirt and at the ankle |  | low | Lead | Open |
