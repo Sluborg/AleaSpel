@@ -19,8 +19,10 @@ const isResult = (r: Partial<TeamResult> | null): r is TeamResult =>
   typeof r?.gymnastId === 'string' && Number.isFinite(r.stars) && Number.isFinite(r.max);
 
 let memory: TeamDay = { results: [], finished: false }; // when the phone keeps nothing
+let refused = false; // the storage is full or closed: what lies there is old
 
 function stored(): TeamDay {
+  if (refused) return memory;
   try {
     const old = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<TeamDay> | null;
     if (Array.isArray(old?.results))
@@ -38,7 +40,9 @@ export const TeamDays = {
     memory = next;
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
+      refused = false;
     } catch {
+      refused = true;
       // No storage: the day lives as long as the app.
     }
   },
