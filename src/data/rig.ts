@@ -232,6 +232,8 @@ export interface RigLayerRule {
   armhole?: readonly [number, number];
   // Wide cloth has its crease in the armpit farther out than her own (CREASE).
   armpit?: Crease;
+  // The tip of a wide shoulder, this far from the middle line and out, goes in with that wedge.
+  tip?: number;
   // The sleeve covers her upper arm, which is not drawn: only slivers of it would show.
   coversArm?: number;
   // How much of the shoulder (radius, master px) the sleeve carries along behind the body, so there is
@@ -247,6 +249,8 @@ export interface RigLayerRule {
   // A red bow at the waist (left, top, right, bottom): stays whole on the body, however close the
   // sleeve is and wherever the skirt swings.
   redBow?: readonly [number, number, number, number];
+  // Covers her hand: on the bar her fist is drawn in its colour.
+  mitten?: boolean;
   // Turns with the head as one piece.
   onHead?: boolean;
   // A thin chain falls into small bits; they are not scraps to clean away.
@@ -305,6 +309,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     rule: {
       ...RULE_TOP,
       id: 'topKnit',
+      tip: 90,
       coversArm: SLEEVE_ALL,
       armpit: [
         [470, 107],
@@ -320,6 +325,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     rule: {
       ...RULE_TOP,
       id: 'topSailor',
+      tip: 90,
       coversArm: 548, // the hem, and a little of the inside
       armpit: [
         [470, 108],
@@ -349,6 +355,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     rule: {
       ...RULE_TOP,
       id: 'topVarsity',
+      tip: 90,
       armpit: [
         [470, 107],
         [490, 102],
@@ -358,6 +365,7 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
     },
   },
   { match: /^scarf_/, rule: RULE_SCARF },
+  { match: /^mittens_/, rule: { ...RULE_DEFAULT, id: 'mitten', mitten: true } },
   { match: /^pants_/, rule: { ...RULE_NO_ARMS, id: 'pants', hipRound: 58 } },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },
@@ -451,6 +459,7 @@ export function rigLabelMap(
   const skirt = RIG_PARTS.findIndex((p) => p.id === 'skirt');
   const lowerArmL = RIG_PARTS.findIndex((p) => p.id === 'lowerArmL');
   const lowerArmR = RIG_PARTS.findIndex((p) => p.id === 'lowerArmR');
+  const torso = RIG_PARTS.findIndex((p) => p.id === 'torso');
   const sideL = RIG_PARTS.findIndex((p) => p.id === 'sideL');
   const sideR = RIG_PARTS.findIndex((p) => p.id === 'sideR');
   const hipL = RIG_PARTS.findIndex((p) => p.id === 'hipL');
@@ -570,6 +579,9 @@ export function rigLabelMap(
       }
     }
     if (!rule.armhole && arms.has(best) && inWedge(rule.armpit ?? CREASE, mx, my))
+      return mx < 512 ? sideL : sideR;
+    // The tip of a wide shoulder goes the same way, else it stands out beside the lifted arm.
+    if (rule.tip && best === torso && my > 400 && my < 500 && Math.abs(mx - 512) > rule.tip)
       return mx < 512 ? sideL : sideR;
     if (hips && RIG_PARTS[best].id === 'torso' && onHip(mx, my, hips))
       return mx < 512 ? hipL : hipR;

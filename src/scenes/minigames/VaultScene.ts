@@ -54,7 +54,7 @@ export class VaultScene extends PatternGameScene {
       g.fillStyle(0xb48ae6, 0.9).fillRoundedRect(-40, FLOOR_Y - 10, BOARD_X + 14, 44, 16);
       equipment(this, 'equip_mat', LAND_X, FLOOR_Y + 26, 250);
       // The painted board stands under BOARD_X, the table right behind it.
-      equipment(this, 'equip_vault', BOARD_X + 62, FLOOR_Y - 118, 420);
+      equipment(this, 'equip_vault', BOARD_X + 62, FLOOR_Y - 118, 420, this.apparatus?.hue);
       return;
     }
     // Runway, springboard, vault table, landing mat.

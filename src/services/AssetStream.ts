@@ -125,7 +125,6 @@ const MENU: Pick = ids(
 const GAME_ICONS = join(prefixed('icon_game_'), ids('equip_mat'));
 const GYM_HALL = ids('bg_gym_hall');
 const PAIRS = ids(...PAIR_ART);
-const FIELD = ids('bg_trampoline_field');
 
 // A whole layer takes 6 MB of the phone's memory, and a phone throws out an app that takes much as
 // soon as she looks at another one. So lists show small pictures, a layer is loaded when it is worn
@@ -176,7 +175,7 @@ const SCENE_ART: Record<string, Pick> = {
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
-  Trampoline: join(FIELD, ids('equip_trampoline', 'icon_star')),
+  Trampoline: join(GYM_HALL, ids('equip_trampoline', 'icon_star')),
   Beam: join(GYM_HALL, ids('equip_beam', 'equip_mat')),
   Bars: join(GYM_HALL, ids('equip_mat', 'icon_hand', 'icon_star')),
   Vault: join(GYM_HALL, ids('equip_vault', 'equip_mat')),

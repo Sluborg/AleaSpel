@@ -189,7 +189,12 @@ export abstract class RoomScene extends BaseScene {
     this.setupInput();
     // Phaser keeps it for the next visit, which should open as usual.
     this.sys.settings.data = {};
-    const shown = data?.show && this.items().find((o) => o.getData('id') === data.show);
+    if (data?.show) this.lookAt(data.show);
+  }
+
+  // Scrolls the room so this piece is in the middle.
+  protected lookAt(id: string): void {
+    const shown = this.items().find((o) => o.getData('id') === id);
     if (shown)
       this.cameras.main.scrollX = Phaser.Math.Clamp(shown.x - GAME_WIDTH / 2, 0, this.maxScroll());
   }

@@ -54,7 +54,14 @@ export class BeamScene extends PatternGameScene {
       g.fillStyle(0x6fa8dc, 1).fillRect(0, BEAM_Y + 170, GAME_WIDTH, GAME_HEIGHT - BEAM_Y - 170);
     }
     equipment(this, 'equip_mat', GAME_WIDTH / 2, BEAM_Y + 235, 700);
-    this.painted = !!equipment(this, 'equip_beam', GAME_WIDTH / 2, BEAM_Y + 60, 664);
+    this.painted = !!equipment(
+      this,
+      'equip_beam',
+      GAME_WIDTH / 2,
+      BEAM_Y + 60,
+      664,
+      this.apparatus?.hue,
+    );
     if (this.painted) return;
     // Mat.
     g.fillStyle(0x4f8fd0, 1).fillRoundedRect(20, BEAM_Y + 130, GAME_WIDTH - 40, 90, 20);
