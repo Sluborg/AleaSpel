@@ -54,13 +54,8 @@ async function start(job, scene, data, change) {
   });
   p.at = (x, y) => [x * SCALE, (y + oy) * SCALE];
   p.x = (js) => inScene(p, js);
-  p.scene = () =>
-    p.evaluate(() =>
-      window.__game.scene
-        .getScenes(true)
-        .map((s) => s.scene.key)
-        .join(),
-    );
+  // The place she is in, once it has loaded.
+  p.scene = () => p.x(`return x.game.scene.getScenes(true).map((s) => s.scene.key).join()`);
   p.save = () => p.evaluate(() => JSON.parse(localStorage['aleaspel.save']));
   p.panels = () =>
     p.x(`return x.children.list.filter((o) => o.depth === 60000 && o.type === 'Container').length`);
