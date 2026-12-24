@@ -52,6 +52,34 @@ export const SOUNDS = {
     { at, len: 0.06, vol: 0.2, band: [2600] as [number] },
     { at, hz: 240, to: 190, len: 0.06, vol: 0.3 },
   ]),
+  // A tap on a present: a knock and a spark, higher for every tap.
+  spark: [
+    { hz: 210, to: 150, len: 0.09, vol: 0.38 },
+    { len: 0.16, vol: 0.09, band: [4200, 7500] },
+    ...chime([784, 1174.7], 0.045, 0.17, 0.3),
+  ],
+  // The present turns into silver, and then into gold.
+  silver: [
+    { len: 0.4, vol: 0.16, soft: 0.25, band: [700, 6500] },
+    ...chime([659.3, 830.6, 987.8, 1318.5], 0.06, 0.2, 0.7).map((t) => ({
+      ...t,
+      at: t.at! + 0.12,
+    })),
+  ],
+  gold: [
+    { len: 0.5, vol: 0.2, soft: 0.3, band: [500, 7500] },
+    { hz: 130.8, to: 261.6, len: 0.5, vol: 0.3, wave: 'triangle' },
+    ...chime([784, 987.8, 1174.7, 1568, 1975.5, 2349.3], 0.055, 0.2, 0.9).map((t) => ({
+      ...t,
+      at: t.at! + 0.16,
+    })),
+  ],
+  fanfare: [
+    { len: 0.6, vol: 0.14, soft: 0.2, band: [900, 7000] },
+    ...chime([523.3, 523.3, 659.3, 784], 0.11, 0.24, 0.4),
+    ...chime([1046.5, 1318.5, 1568], 0, 0.18, 1.5).map((t) => ({ ...t, at: 0.46 })),
+    ...chime([2093, 2349.3, 2637, 3136], 0.07, 0.07, 0.5).map((t) => ({ ...t, at: t.at! + 0.6 })),
+  ],
   gift: [
     { len: 0.5, vol: 0.12, soft: 0.2, band: [900, 6000] },
     ...chime([523.3, 659.3, 784, 1046.5, 1318.5, 1568], 0.07, 0.24, 0.9),

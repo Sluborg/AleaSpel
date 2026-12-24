@@ -26,29 +26,58 @@ import {
   softGlow,
 } from '../ui/art';
 import { createButton } from '../ui/Button';
-import { confetti } from '../ui/effects';
+import { burst, confetti, CONFETTI, lightBeams, ring } from '../ui/effects';
 import { iconText } from '../ui/IconText';
 import { furnitureArtKey } from '../ui/furnitureView';
 import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
 
 const BOX_Y = 640;
-const TAPS_TO_OPEN = 3;
 
-// Silver and gold are the painted box in another tone.
-const KINDS: Record<GiftKind, { word: string; tone?: Tone }> = {
-  plain: { word: 'paketet' },
-  silver: { word: 'silverpaketet', tone: { rgb: [1.14, 1.16, 1.26], keep: 0 } },
-  gold: { word: 'guldpaketet', tone: { rgb: [1.38, 1.1, 0.42], keep: 0.15 } },
+// Every present looks the same at first. After its taps it opens, or turns into silver, and silver
+// opens or turns into gold. Silver and gold are the painted box in another tone.
+interface Stage {
+  taps: number;
+  cheer: string;
+  light: number;
+  bits: number[]; // its confetti
+  tone?: Tone;
+}
+const STAGES: Record<GiftKind, Stage> = {
+  plain: { taps: 3, cheer: '', light: 0xffa6d3, bits: CONFETTI },
+  silver: {
+    taps: 3,
+    cheer: 'Silverpaket!\nTryck mer!',
+    light: 0xffffff,
+    bits: [0xffffff, 0xdfe6fa, 0xb4c2ea, 0x8ecbff],
+    tone: { rgb: [1.14, 1.16, 1.26], keep: 0 },
+  },
+  gold: {
+    taps: 5,
+    cheer: 'GULDPAKET!\nTryck, tryck, tryck!',
+    light: 0xffd23c,
+    bits: [0xffd23c, 0xfff0a0, 0xffb000, 0xff8fc0],
+    tone: { rgb: [1.38, 1.1, 0.42], keep: 0.15 },
+  },
 };
+const WAY: Record<GiftKind, GiftKind[]> = {
+  plain: ['plain'],
+  silver: ['plain', 'silver'],
+  gold: ['plain', 'silver', 'gold'],
+};
+// The sound climbs this scale, tap by tap.
+const CLIMB = [0, 2, 4, 5, 7, 9, 10, 12, 14, 16, 19];
 
 // Daglig present: tap the box a few times, it opens with confetti and shows what was inside.
 export class GiftScene extends BaseScene {
   private box?: Phaser.GameObjects.Container;
   private lid?: Phaser.GameObjects.Container;
   private boxArt?: Phaser.GameObjects.Image;
-  private taps = 0;
-  private kind: GiftKind = 'plain';
+  private glow?: Phaser.GameObjects.Image;
+  private way: GiftKind[] = []; // what it still turns into, now first
+  private left = 0; // taps until something happens
+  private taps = 0; // all of them
+  private busy = false; // turning, or opened
 
   constructor() {
     super('Gift');
@@ -58,29 +87,32 @@ export class GiftScene extends BaseScene {
     if (!backdrop(this, 'bg_welcome')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle(giftEvent(localDate()) ? 'Julklappar' : 'Daglig present');
     this.addBackButton();
-    this.taps = 0;
     const waiting = waitingGifts();
-    this.kind = nextGift()?.kind ?? 'plain';
+    this.way = [...WAY[nextGift()?.kind ?? 'plain']];
+    this.left = STAGES.plain.taps;
+    this.taps = 0;
+    this.busy = false;
     this.drawBox(waiting > 0);
     if (!waiting) {
       this.say(`Nästa present kommer\n${nextGiftAt()}!`);
       return;
     }
-    this.say(
-      waiting > 1
-        ? `${waiting} presenter väntar!\nTryck ${TAPS_TO_OPEN} gånger på ${KINDS[this.kind].word}!`
-        : `Tryck ${TAPS_TO_OPEN} gånger\npå ${KINDS[this.kind].word}!`,
-    );
+    this.say(waiting > 1 ? `${waiting} presenter väntar!\nTryck på paketet!` : 'Tryck på paketet!');
   }
 
-  private say(text: string): void {
-    iconText(this, GAME_WIDTH / 2, 990, text, { size: 40, pill: true }).setName('say');
+  private get stage(): Stage {
+    return STAGES[this.way[0]];
+  }
+
+  private say(text: string): Phaser.GameObjects.Container {
+    this.children.getByName('say')?.destroy();
+    return iconText(this, GAME_WIDTH / 2, 990, text, { size: 40, pill: true }).setName('say');
   }
 
   private drawBox(active: boolean): void {
     // Delivered art (ui_gift, swapped for ui_gift_open when it opens), else a drawn box.
     if (hasArt(this, 'ui_gift')) {
-      this.boxArt = applyHue(artImage(this, 0, 0, 'ui_gift', 380, 380), KINDS[this.kind].tone);
+      this.boxArt = artImage(this, 0, 0, 'ui_gift', 380, 380);
       // Tomorrow's present: there, but asleep.
       if (!active) this.boxArt.setTint(0xb9a8d6);
       this.lid = undefined;
@@ -90,6 +122,8 @@ export class GiftScene extends BaseScene {
       this.drawnBox(active);
     }
     this.children.moveBelow(followShadow(this, this.box!, 178, 330), this.box!);
+    this.glow = softGlow(this, GAME_WIDTH / 2, BOX_Y, 640).setAlpha(0);
+    this.children.moveBelow(this.glow, this.box!);
     this.box!.setSize(380, 380).setInteractive({ useHandCursor: true });
     if (!active) return;
     this.tweens.add({
@@ -119,24 +153,77 @@ export class GiftScene extends BaseScene {
   }
 
   private tapBox(): void {
-    if (!this.box || this.taps >= TAPS_TO_OPEN) return;
+    if (!this.box || this.busy) return;
     this.taps++;
-    Sound.play('shake');
+    this.left--;
+    Sound.play('spark', 2 ** (CLIMB[Math.min(this.taps, CLIMB.length) - 1] / 12));
+    // It grows, shakes, glows and sparks more for every tap.
+    const swing = Math.min(8 + this.taps * 2, 22);
+    this.box.setScale(1 + this.taps * 0.03);
     this.tweens.add({
       targets: this.box,
-      angle: { from: -8 * this.taps, to: 8 * this.taps },
+      angle: { from: -swing, to: swing },
       duration: 70,
       yoyo: true,
       repeat: 1,
       onComplete: () => this.box?.setAngle(0),
     });
-    if (this.taps < TAPS_TO_OPEN) return;
+    this.glow?.setTint(this.stage.light).setAlpha(1 - this.left / (this.stage.taps + 1));
+    burst(this, GAME_WIDTH / 2, BOX_Y - 40, 'star', 2 + this.taps, { spread: 190, rise: 330 });
+    confetti(this, 20, 3 + this.taps, { x: GAME_WIDTH / 2, y: BOX_Y - 60 }, this.stage.bits);
+    if (this.left > 0) return;
+    this.busy = true;
+    if (this.way.length > 1) this.turn();
+    else this.open();
+  }
+
+  // Into silver, or from silver into gold.
+  private turn(): void {
+    const { box, boxArt } = this;
+    if (!box) return;
+    this.way.shift();
+    const { taps, cheer, light, bits, tone } = this.stage;
+    this.left = taps;
+    const gold = this.way[0] === 'gold';
+    this.tweens.add({
+      targets: box,
+      scale: box.scale * 0.72,
+      duration: 260,
+      ease: 'Back.in',
+      onComplete: () => {
+        boxArt?.preFX?.clear();
+        if (boxArt) applyHue(boxArt, tone);
+        Sound.play(gold ? 'gold' : 'silver');
+        ring(this, GAME_WIDTH / 2, BOX_Y, 330, light);
+        if (gold) ring(this, GAME_WIDTH / 2, BOX_Y, 470, light);
+        confetti(this, 20, gold ? 45 : 25, { x: GAME_WIDTH / 2, y: BOX_Y - 60 }, bits);
+        this.cameras.main.shake(gold ? 220 : 140, gold ? 0.006 : 0.004);
+        this.glow?.setTint(light).setAlpha(0.6);
+        this.children.getByName('beams')?.destroy();
+        const beams = lightBeams(this, GAME_WIDTH / 2, BOX_Y, gold ? 520 : 400, light);
+        this.children.moveBelow(beams.setName('beams'), this.glow!);
+        const words = this.say(cheer).setScale(0.4);
+        this.tweens.add({ targets: words, scale: 1, duration: 300, ease: 'Back.out' });
+        this.tweens.add({
+          targets: box,
+          scale: 1 + this.taps * 0.03,
+          duration: 320,
+          ease: 'Back.out',
+          onComplete: () => (this.busy = false),
+        });
+      },
+    });
+  }
+
+  private open(): void {
+    if (!this.box) return;
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
     const reward = openGift(manifest);
     if (!reward) return;
     this.box.disableInteractive();
     this.tweens.killTweensOf(this.box);
     this.box.setAngle(0).setY(BOX_Y);
+    this.tweens.add({ targets: this.box, scale: 1, duration: 200 });
     // Only the gift's own art is loaded, now that it is known (usually prefetched already).
     let waited = false;
     let loaded = false;
@@ -166,7 +253,7 @@ export class GiftScene extends BaseScene {
     this.children.getByName('say')?.destroy();
     if (this.boxArt && hasArt(this, 'ui_gift_open')) {
       // Same centre; the open box is a little wider (the lid sits to the right).
-      const open = applyHue(artImage(this, 0, 0, 'ui_gift_open', 420, 420), KINDS[this.kind].tone);
+      const open = applyHue(artImage(this, 0, 0, 'ui_gift_open', 420, 420), this.stage.tone);
       this.boxArt.destroy();
       this.box?.add(open);
       open.setScale(open.scale * 0.8);
@@ -181,8 +268,20 @@ export class GiftScene extends BaseScene {
         duration: 500,
         ease: 'Back.in',
       });
-    Sound.play('gift');
-    confetti(this, 20, 40, { x: GAME_WIDTH / 2, y: BOX_Y - 60 });
+    const { light, bits } = this.stage;
+    const gold = this.way[0] === 'gold';
+    Sound.play(gold ? 'fanfare' : 'gift');
+    this.glow?.destroy();
+    for (const b of this.children.getAll('name', 'beams')) b.destroy();
+    ring(this, GAME_WIDTH / 2, BOX_Y, 330, light);
+    confetti(this, 20, gold ? 90 : 40, { x: GAME_WIDTH / 2, y: BOX_Y - 60 }, bits);
+    if (gold) {
+      this.cameras.main.shake(260, 0.007);
+      confetti(this, 20, 40, undefined, bits);
+    }
+    // Behind the box, so its colour stays clear.
+    if (this.way[0] !== 'plain' && this.box)
+      this.children.moveBelow(lightBeams(this, GAME_WIDTH / 2, BOX_Y - 230, 430, light), this.box);
     const c = this.add.container(GAME_WIDTH / 2, BOX_Y - 230).setDepth(10);
     const glow = softGlow(this, 0, 0, 460);
     c.add(glow);

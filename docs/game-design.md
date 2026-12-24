@@ -238,10 +238,15 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
 
 ## 9. Retention without pressure
 
-- **Daglig present** (built, save v15; was Fredagspaket): every day (local calendar) a gift waits;
-  the 🎁 button in the main menu wiggles with a count. Tap the box three times, it opens with confetti and gives
-  one random thing from Butiken (clothes and apparatus only if not owned) plus 5 medals. The first
-  gift waits from the start. Up to 3 unopened gifts stack (`gifts.claimed` = last opened day).
+- **Daglig present** (built, save v15; was Fredagspaket; D-118): two a day, at 8 and 16 (the phone's
+  clock). Unopened ones wait, up to about twenty; the first waits from the start, and an event can add
+  a pile (`gifts` in `events.ts`: ten at Christmas). The 🎁 button in the main menu shows how many.
+  Every present looks the same at first. After three taps it opens, or turns into silver (25 %, two
+  things, three more taps) and then perhaps gold (10 %, three things, five more). Each tap is bigger,
+  brighter and higher in pitch. Things come from Butiken (clothes and apparatus only if not owned);
+  during an event the first is one of the event's that the team lacks. 5 medals in the day's first
+  present, 2 in the others. Which kind it is comes from the present itself, so leaving the scene
+  changes nothing. `gifts.claimed` = last day fully opened; the rest is counted in `GiftCount.ts`.
   Half of the gifts are **gift-only surprises** while any are left: colour variants of furniture
   (`giftOnly` + `hue` rows in `furniture.ts`, e.g. Mintsäng, Blå soffa, Rosa träd) that Butiken
   never sells.

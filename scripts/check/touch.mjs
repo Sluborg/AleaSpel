@@ -640,7 +640,9 @@ const TESTS = {
     const got = [];
     for (let i = 0; i < n; i++) {
       const old = await p.save();
-      for (let k = 0; k < 3; k++) await p.tap(360, 640, 250);
+      // Three taps, more if it turns into silver or gold.
+      for (let k = 0; k < 30 && (await p.save()).medals === old.medals; k++)
+        await p.tap(360, 640, 250);
       const now = await p.save();
       got.push(...now.owned.filter((o) => !old.owned.includes(o)));
       got.push(...now.furniture.slice(old.furniture.length).map((f) => f.def));
