@@ -70,7 +70,7 @@ export class GymScene extends RoomScene {
         shadow: def.flat ? def.width : def.width * 1.12, // thick mats lie closer
         box: key && def.minigame ? this.touchBox(key, def, height) : undefined,
         // A beam stands at an angle: its rear foot is on the floor too.
-        ground: FLOOR_Y + 10 + this.depth(feet),
+        ground: FLOOR_Y + 10 + (key && def.flat ? this.lies(key, def) : this.depth(feet)),
         feet,
         foot: key
           ? (def.minigame ? -15 : 0) +
@@ -97,6 +97,12 @@ export class GymScene extends RoomScene {
   private depth(feet: { y: number }[] = []): number {
     const ys = feet.map((f) => f.y);
     return ys.length ? (Math.max(...ys) - Math.min(...ys)) * this.lens.scale : 0;
+  }
+
+  // How far up the picture a thick mat's rear edge lies: all of it but the mat's own thickness.
+  private lies(key: string, def: EquipmentDef): number {
+    const seen = visibleBox(this, key);
+    return (seen.bottom - seen.top) * artHeight(this, key, def.width) * 0.8 * this.lens.scale;
   }
 
   private feet(key: string, def: EquipmentDef) {

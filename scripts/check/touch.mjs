@@ -625,6 +625,25 @@ const TESTS = {
     ok('bowl: gone when she brushes', !(await p.x(`return ${seen}`)));
     const after = (await p.save()).pets.map((q) => q.needs.food);
     ok('bowl: one pet has eaten', after.filter((v, i) => v > before[i] + 5).length === 1, after);
+    // In the middle of the meal too, and when she leaves Djuren.
+    for (const name of ['brushes', 'leaves']) {
+      const q = await open('Pets', {}, (s) => s.pets.forEach((r) => (r.needs.food = 20)));
+      const old = (await q.save()).pets.map((r) => r.needs.food);
+      await q.x(`x.feed({id:'carrot',icon:''})`);
+      await q.waitForFunction(() => window.__game.scene.getScene('Pets').pet?.isReacting, null, {
+        polling: 'raf',
+      });
+      if (name === 'brushes') await q.tap(360, 1085, 1500);
+      else await q.x(`x.scene.start('MainMenu')`);
+      await q.waitForTimeout(800);
+      const now = (await q.save()).pets.map((r) => r.needs.food);
+      ok(
+        `bowl: it counts when she ${name} while the pet eats`,
+        now.filter((v, i) => v > old[i] + 5).length === 1,
+        now,
+      );
+      await q.context().close();
+    }
   },
   presents: async (open) => {
     // At Christmas the presents hold Christmas things she does not have, and the day's number ends.

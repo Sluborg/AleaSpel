@@ -291,6 +291,8 @@ export class PetView extends Phaser.GameObjects.Container {
       this.idleTween?.stop();
       this.reactionChain?.stop();
       this.heartTimer?.remove();
+      this.pendingResolve?.(); // who waits for it (feeding) goes on
+      this.pendingResolve = undefined;
     });
   }
 

@@ -6,6 +6,8 @@
 // nearly as wide as the window and a floor lamp stands well above the headboard; in Klubbstugan
 // about 230 px per metre, to match the 320 px gymnast (a sofa reaches about her middle).
 // `height` is only used for the placeholder shape when the art is missing.
+import type { Tone } from './gymEquipment';
+
 export type PlaceholderShape = 'rect' | 'ellipse';
 
 export type Reaction = 'star' | 'heart' | 'paw' | 'cookie' | 'apple' | 'cup';
@@ -37,7 +39,7 @@ export interface FurnitureDef {
   hangs?: boolean; // on the wall (with flat): comes out of Lådan at its default height, not on the floor
   action?: 'trophies'; // extra button when tapped (Prisskåp shows the team's cups)
   reaction?: Reaction; // floats up when the piece is tapped (Toca-style surprise)
-  hue?: number; // colour shift of the art in degrees (colour variants share one picture)
+  hue?: number | Tone; // colour variant of the art: hue shift in degrees, or towards one colour
   giftOnly?: boolean; // only from Daglig present: never in Butiken, not given at start
   release?: string; // YYYY-MM-DD: not in Butiken or gifts before (Veckans nyheter, shop.ts)
 }
@@ -147,7 +149,7 @@ export const FURNITURE: FurnitureDef[] = [
     icon: '🎄',
     reaction: 'star',
     art: 'furn_julgran',
-    hue: 90,
+    hue: { rgb: [1.25, 1.75, 2.1], keep: 0.1 },
   },
   {
     id: 'julgran_lag',
@@ -179,7 +181,7 @@ export const FURNITURE: FurnitureDef[] = [
     icon: '🎁',
     reaction: 'heart',
     art: 'furn_julklappar',
-    hue: 270,
+    hue: { rgb: [1.6, 0.95, 1.3], keep: 0.5 },
   },
   {
     id: 'julstjarna_rosa',
@@ -213,7 +215,7 @@ export const FURNITURE: FurnitureDef[] = [
     flat: true,
     hangs: true,
     art: 'furn_julstjarna',
-    hue: 325,
+    hue: { rgb: [1.35, 0.32, 0.3], keep: 0.1 },
   },
   {
     id: 'pepparkakshus_rosa',

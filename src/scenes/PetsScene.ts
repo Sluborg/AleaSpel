@@ -69,6 +69,7 @@ export class PetsScene extends BaseScene {
   private bubble?: Phaser.GameObjects.Container;
   private busy = false;
   private cleanup?: () => void;
+  private meal?: () => void; // food given that does not count yet
   private adopting = false;
 
   // Where she is: the pets, or the game she plays with one of them.
@@ -89,7 +90,11 @@ export class PetsScene extends BaseScene {
     const wanted = pets.findIndex((p) => p.id === data.petId);
     if (wanted >= 0) this.index = wanted;
     this.index = Math.min(this.index, Math.max(0, pets.length - 1));
-    this.events.once('shutdown', () => this.cleanup?.());
+    this.meal = undefined;
+    this.events.once('shutdown', () => {
+      this.cleanup?.();
+      this.meal?.();
+    });
     this.build();
   }
 
@@ -277,16 +282,25 @@ export class PetsScene extends BaseScene {
     this.tweens.add({ targets: bowl, alpha: 1, duration: 200 });
     const liking = react(pet, food.id);
     const r = REACTIONS[liking];
+    // The food counts once, also when she looks at another pet or leaves before it is finished.
+    let eaten = false;
+    const eat = () => {
+      if (eaten) return;
+      eaten = true;
+      this.meal = undefined;
+      care(pet, 'food', r.food);
+    };
+    this.meal = () => SaveService.update(eat);
     this.time.delayedCall(300, () => {
       if (this.layer !== layer) {
-        this.save(() => care(pet, 'food', r.food)); // it has eaten all the same
+        this.save(eat);
         return;
       }
       Sound.play('munch');
       void eater?.reactToCare('feed').then(() => {
         if (!this.scene.isActive()) return;
         if (this.layer !== layer) {
-          this.save(() => care(pet, 'food', r.food));
+          this.save(eat);
           return;
         }
         this.say(FOOD_TEXT[liking]);
@@ -299,7 +313,7 @@ export class PetsScene extends BaseScene {
           onComplete: () => bowl.destroy(),
         });
         this.busy = false;
-        this.save(() => care(pet, 'food', r.food));
+        this.save(eat);
       });
     });
   }
