@@ -128,7 +128,7 @@ const STATES = [
     'day-end',
     'TeamCompetition',
     null,
-    `x.registry.set('teamDay',{finished:true,results:[{gymnastId:'g1',gameId:'trampoline',stars:9,max:12}]});x.scene.restart({})`,
+    `localStorage['aleaspel.teamday']=JSON.stringify({finished:false,results:['g1','g2','g3'].map((gymnastId)=>({gymnastId,gameId:'trampoline',stars:9,max:12}))});x.scene.restart()`,
   ],
   ['party', 'Clubhouse', null, `x.toggleParty()`],
   ['shop-gym', 'Shop', null, `x.tab='gym';x.build()`],

@@ -31,7 +31,7 @@ const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecie
 const PET_SPOTS = [
   [400, 1430],
   [850, 1050],
-  [640, 1450],
+  [690, 1450],
   [160, 1450],
   [1100, 1060],
   [975, 1450],

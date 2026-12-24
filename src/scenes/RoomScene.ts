@@ -295,7 +295,10 @@ export abstract class RoomScene extends BaseScene {
       this.grip = undefined;
       this.dragging = undefined;
       const id = obj.getData('id') as string;
+      const home = obj.getData('home') as Position | undefined;
+      obj.setData('home', undefined);
       if (!moving) {
+        if (home) obj.setPosition(home.x, home.y);
         this.sortByDepth();
         const onTap = obj.getData('onTap') as (() => void) | undefined;
         if (onTap) onTap();
@@ -452,7 +455,9 @@ export abstract class RoomScene extends BaseScene {
       // saves it); anything else goes back where it was saved.
       this.time.delayedCall(0, () => {
         if (target.active) target.setScale(scale);
-        if (target.active && this.dragging !== target) target.setPosition(home.x, home.y);
+        // Held: only a drag moves it, a tap puts it back (dragend).
+        if (this.dragging === target) target.setData('home', home);
+        else if (target.active) target.setPosition(home.x, home.y);
       });
     };
     this.input.once('pointerdown', stop);

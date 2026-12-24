@@ -389,16 +389,36 @@ const TESTS = {
   // The phone may throw the app out between two routines: the day goes on where it was.
   teamday: async (open) => {
     const p = await open('MainMenu');
-    await p.go('TeamCompetition', {
-      result: { gymnastId: 'g1', gameId: 'floor', stars: 12, max: 15 },
-    });
+    await p.go('Floor', { gymnastId: 'g1', team: true, returnTo: 'TeamCompetition' });
+    await p.x('x.total=12;x.maxTotal=15;x.finish()'); // her card is up, she has not tapped Klar
     await p.reload();
     await p.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
       timeout: 60000,
     });
     await p.go('TeamCompetition', {});
-    const done = await p.x(`const r=x.registry.get('teamDay').results;return r.map(o=>o.stars)`);
+    const done = await p.x(
+      `return JSON.parse(localStorage['aleaspel.teamday']).results.map(o=>o.stars)`,
+    );
     ok('tävlingsdag: a reload keeps what is done', String(done) === '12', String(done));
+  },
+  // A tap on the piece the finger is just showing puts it back where it stood.
+  finger: async (open) => {
+    const p = await open('MainMenu');
+    await toScene(p, 'Gym', {});
+    const spot = () =>
+      p.x(`const o=x.items().find(o=>o.getData('id')==='eq_trampoline');return[o.x,o.y]`);
+    await p.waitForFunction(() => window.__game.scene.isActive('Gym'), null, { timeout: 60000 });
+    const home = await spot();
+    let now = home;
+    for (let i = 0; i < 80 && Math.abs(now[0] - home[0]) < 60; i++) {
+      await p.waitForTimeout(60);
+      now = await spot();
+    }
+    ok('gym: the finger moves it', Math.abs(now[0] - home[0]) >= 60, now);
+    p.oy = await p.x('return -x.cameras.main.scrollY');
+    await p.tap(now[0], now[1], 500);
+    ok('gym: a tap on it opens the choices', (await p.panels()) === 1);
+    ok('gym: and it stands where it stood', String(await spot()) === String(home), await spot());
   },
   pets: async (open) => {
     const p = await open('Pets');
