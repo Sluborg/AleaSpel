@@ -301,7 +301,12 @@ export class GymnastView extends Phaser.GameObjects.Container {
     rig.headBack.setAngle(st.head ?? 0);
     rig.headFront.setAngle(st.head ?? 0);
     for (const c of rig.tails) c.setAngle(st.head ?? 0);
-    rig.setLift(Math.abs(st.upperArmL ?? 0), Math.abs(st.upperArmR ?? 0));
+    rig.setLift(
+      Math.abs(st.upperArmL ?? 0),
+      Math.abs(st.upperArmR ?? 0),
+      st.thighL ?? 0,
+      -(st.thighR ?? 0),
+    );
   }
 
   // Builds the jointed rig in the background, one layer per frame, then swaps it in for the
@@ -365,7 +370,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         layer === 'body'
           ? cleanBodyTexture(this.scene, d.key)
           : jacket && (layer === 'tops' || layer === 'onepiece')
-            ? vestTexture(this.scene, d.key, layer)
+            ? vestTexture(this.scene, d.key, layer, outfit.outerwear!.item)
             : d.key;
       const small = smallTexture(this.scene, key, scale);
       const img = this.scene.add
