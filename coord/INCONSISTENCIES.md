@@ -201,3 +201,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1930 | Rooms, bed into Lådan | Review: its toys stay in the air on top of everything |  | low | Lead | Fixed (T-464) |
 | I-1940 | Gymmet, bought apparatus | Review: the sign says Minitramp, the pop-up Studsmatta |  | low | Lead | Fixed (T-464) |
 | I-1950 | check:rooms | Review: a tap on the mats starts a game, so Gymmet was never checked to the end |  | low | Lead | Fixed (T-464) |
+| I-1960 | Mitt rum, a toy on the bed | Review: Bakåt does nothing when another toy is behind it |  | medium | Lead | Fixed (T-464) |
+| I-1970 | Mitt rum, a shelf saved on the wall | Review: its toy is in the air again after Framåt and reopening |  | medium | Lead | Fixed (T-464) |
+| I-1980 | Mitt rum, a bed at the wall | Review: what stood in the toy box stays in the air after Lägg undan |  | medium | Lead | Fixed (T-464) |
+| I-1990 | Mitt rum, things on a piece | Random test: they changed order when it was moved far |  | low | Lead | Fixed (T-464, check:furnish) |
+| I-2000 | Lagrummet, Fest | Review: a pet on the sofa stays behind when the sofa is moved during Fest, right again after reopening |  | low | Lead | Open |
+| I-2010 | Lagrummet and Mitt rum, sofa | Review: toys high on the backrest are almost hidden behind it (before too) |  | low | Lead | Open |
+| I-2020 | Mitt rum, wall | Review: a small toy dropped on the wall stays there (before too, allowed for the window sill) |  | low | Lead | Open |
