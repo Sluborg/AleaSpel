@@ -38,3 +38,16 @@ Proposal, waits for his yes:
 - Ranking table with the rival teams. Points for every competition, the top moves up. Nobody moves down.
 - Each division has fixed difficulty, so a better result means that she is better. Today the level follows her and evens it out.
 - Needs a new field in the save (division and points).
+
+## Menu and grouping (review 24 December, twelve walks as a child would tap)
+
+Lead does 1, 3 and 5 now, they move nothing. 2, 4, 6, 7 and 8 wait for Stefan.
+
+1. A present has "Gå dit" or "Ta på", as in Butik. New things are marked NY! and come first.
+2. Tävling is a place of its own in the menu (bottom row: Lag, Tävling, Butik): Tävlingsdag, all apparatus with records, the cups, divisions.
+3. A tap on the girl on the meadow opens Lag.
+4. Choose who trains or competes on the apparatus card.
+5. The cups open from Pokalhylla too, and from Tävlingsdag when she has won one.
+6. Garderob: Tröjor, Byxor och kjolar, Klänningar, Dräkter, Jackor, Skor, Strumpor, Väskor, Hattar och rosetter, Pynt (with glasses).
+7. "Ansikte" becomes "Hår och ansikte", Hår first. Smink: Rouge, Ögonskugga, Läppar, Ansiktsmålning.
+8. Butik has the same words as Garderob, and Möbler gets a few kinds.
