@@ -17,14 +17,15 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    document.getElementById('hello')?.remove(); // index.html: the same words before the game is here
     const label = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'Laddar...', {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'Laddar…', {
         fontFamily: FONT,
         fontSize: '40px',
         color: COLORS.text,
       })
       .setOrigin(0.5);
-    this.load.on('progress', (p: number) => label.setText(`Laddar... ${Math.round(p * 100)}%`));
+    this.load.on('progress', (p: number) => label.setText(`Laddar… ${Math.round(p * 100)} %`));
 
     queueAssets(this, coreAssets(this));
 

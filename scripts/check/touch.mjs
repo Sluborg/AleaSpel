@@ -81,6 +81,15 @@ async function start(job, scene, data, change) {
         c.dispatchEvent(new MouseEvent('mousemove',{...o,buttons:0}));
         c.dispatchEvent(new MouseEvent('mousedown',o));
         c.dispatchEvent(new MouseEvent('mouseup',{...o,buttons:0}))})`);
+  // The same for a finger that holds: `js` gives [x, y] as long as it should be down there.
+  p.holdWhen = (js) =>
+    p.x(`const c=x.game.canvas;const where=new Function('x',${JSON.stringify(js)});let held;
+      const send=(type,at,buttons)=>{const r=c.getBoundingClientRect();const cam=x.cameras.main;
+        c.dispatchEvent(new MouseEvent(type,{bubbles:true,button:0,buttons,
+          clientX:r.left+(at[0]-cam.scrollX)*r.width/c.width,clientY:r.top+(at[1]-cam.scrollY)*r.height/c.height}))};
+      x.events.on('update',()=>{const at=where(x)||undefined;if(String(at)===String(held))return;
+        if(held)send('mouseup',held,0);
+        if(at){send('mousemove',at,0);send('mousedown',at,1)}held=at})`);
   p.drag = async (x, y, x2, y2, hold = 0) => {
     await p.mouse.move(...p.at(x, y));
     await p.mouse.down();
@@ -101,12 +110,13 @@ const TESTS = {
   // One round of every apparatus game, played the way the start card says.
   games: async (open) => {
     const p = await open('MainMenu');
-    const play = async (key, step, when) => {
+    const play = async (key, step, when, hold) => {
       await p.go(key, { gymnastId: 'g1' });
       const go = await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Kör!'){
         const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`);
       await p.tap(...go, 100);
       if (when) await p.tapWhen(when);
+      if (hold) await p.holdWhen(hold);
       const until = Date.now() + 90000;
       while (Date.now() < until && (await p.x('return x.round')) < 2) await step();
       ok(`${key}: a round played right gives stars`, (await p.x('return x.total')) > 0);
@@ -114,12 +124,12 @@ const TESTS = {
     const press = (x, y) => p.mouse.move(...p.at(x, y)).then(() => p.mouse.down());
     const watch = () => p.waitForTimeout(300);
     await play('Trampoline', watch, 'return x.landAt!==undefined&&x.landAt-x.clock<100&&[360,700]');
-    await play('Beam', async () => {
-      const lean = await p.x('return x.walking?x.lean:0');
-      await p.mouse.up();
-      if (Math.abs(lean) > 4) await press(lean > 0 ? 180 : 540, 1175);
-    });
-    await p.mouse.up();
+    await play(
+      'Beam',
+      watch,
+      undefined,
+      'if(x.walking&&Math.abs(x.lean)>4)return[x.lean>0?180:540,1175]',
+    );
     let turn = 0;
     await play('Bars', async () => {
       const side = await p.x('return x.spinning?x.side:0');
@@ -375,6 +385,40 @@ const TESTS = {
         await p.evaluate(() => document.querySelector('input')?.value),
       ]),
     );
+  },
+  // The phone may throw the app out between two routines: the day goes on where it was.
+  teamday: async (open) => {
+    const p = await open('MainMenu');
+    await p.go('Floor', { gymnastId: 'g1', team: true, returnTo: 'TeamCompetition' });
+    await p.x('x.total=12;x.maxTotal=15;x.finish()'); // her card is up, she has not tapped Klar
+    await p.reload();
+    await p.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
+      timeout: 60000,
+    });
+    await p.go('TeamCompetition', {});
+    const done = await p.x(
+      `return JSON.parse(localStorage['aleaspel.teamday']).results.map(o=>o.stars)`,
+    );
+    ok('tävlingsdag: a reload keeps what is done', String(done) === '12', String(done));
+  },
+  // A tap on the piece the finger is just showing puts it back where it stood.
+  finger: async (open) => {
+    const p = await open('MainMenu');
+    await toScene(p, 'Gym', {});
+    const spot = () =>
+      p.x(`const o=x.items().find(o=>o.getData('id')==='eq_trampoline');return[o.x,o.y]`);
+    await p.waitForFunction(() => window.__game.scene.isActive('Gym'), null, { timeout: 60000 });
+    const home = await spot();
+    let now = home;
+    for (let i = 0; i < 80 && Math.abs(now[0] - home[0]) < 60; i++) {
+      await p.waitForTimeout(60);
+      now = await spot();
+    }
+    ok('gym: the finger moves it', Math.abs(now[0] - home[0]) >= 60, now);
+    p.oy = await p.x('return -x.cameras.main.scrollY');
+    await p.tap(now[0], now[1], 500);
+    ok('gym: a tap on it opens the choices', (await p.panels()) === 1);
+    ok('gym: and it stands where it stood', String(await spot()) === String(home), await spot());
   },
   pets: async (open) => {
     const p = await open('Pets');

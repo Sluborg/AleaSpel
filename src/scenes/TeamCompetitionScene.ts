@@ -15,64 +15,44 @@ import { confetti } from '../ui/effects';
 import { iconText } from '../ui/IconText';
 import { tileShape } from '../ui/Panel';
 import theme from '../ui/theme.json';
+import { TeamDays, type TeamDay } from '../services/TeamDay';
 import { BaseScene } from './BaseScene';
 import { Sound } from '../services/Sound';
 
-// One gymnast's routine in the team competition.
-export interface TeamResult {
-  gymnastId: string;
-  gameId: string;
-  stars: number;
-  max: number;
-}
-
-interface TeamDay {
-  results: TeamResult[];
-  finished: boolean;
-}
-
-const REGISTRY_KEY = 'teamDay';
 const ROW_Y = 330;
 const ROW_H = 96;
 
 // Tävlingsdag: every gymnast in the team performs one routine (apparatus rotate), the stars are
-// added up and compared with three rival clubs. Placement gives medals. State lives in the
-// Phaser registry while the routines run in the minigame scenes.
+// added up and compared with three rival clubs. Placement gives medals. State lives in
+// services/TeamDay.ts while the routines run in the minigame scenes.
 export class TeamCompetitionScene extends BaseScene {
   constructor() {
     super('TeamCompetition');
   }
 
-  create(data: { fresh?: boolean; result?: TeamResult }): void {
+  create(): void {
     if (!backdrop(this, 'bg_gym_hall')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Tävlingsdag');
     this.addBackButton('Gym');
 
-    let day = this.registry.get(REGISTRY_KEY) as TeamDay | undefined;
+    let day = TeamDays.get();
     // A day she left halfway goes on where it was; a finished one starts over.
-    if (data.fresh || !day || (day.finished && !data.result))
-      day = { results: [], finished: false };
-    if (data.result && !day.finished) {
-      day.results = day.results.filter((r) => r.gymnastId !== data.result!.gymnastId);
-      day.results.push(data.result);
-    }
-    this.registry.set(REGISTRY_KEY, day);
+    if (day.finished) day = { results: [], finished: false };
 
     const gymnasts = SaveService.get().gymnasts;
+    // Only who is in the team now.
+    day.results = day.results.filter((r) => gymnasts.some((g) => g.id === r.gymnastId));
+    TeamDays.set(day);
     const lineup = gymnasts.map((g, i) => ({
       gymnast: g,
       game: APPARATUS_GAMES[i % APPARATUS_GAMES.length],
     }));
     const next = lineup.find((l) => !day.results.some((r) => r.gymnastId === l.gymnast.id));
 
-    if (!next && !day.finished) {
+    if (!next) {
       day.finished = true;
-      this.registry.set(REGISTRY_KEY, day);
+      TeamDays.set(day);
       this.showResults(day);
-      return;
-    }
-    if (day.finished) {
-      this.showResults(day, true);
       return;
     }
 
@@ -148,7 +128,7 @@ export class TeamCompetitionScene extends BaseScene {
   }
 
   // Standings: rivals draw a random share of the same maximum. Rewards are saved once.
-  private showResults(day: TeamDay, replay = false): void {
+  private showResults(day: TeamDay): void {
     const ours = day.results.reduce((s, r) => s + r.stars, 0);
     const max = Math.max(
       1,
@@ -165,20 +145,18 @@ export class TeamCompetitionScene extends BaseScene {
     const place = rows.findIndex((r) => !r.team);
     const reward = PLACEMENT_MEDALS[place] ?? 0;
     Sound.play(place < 3 ? 'win' : 'done');
-    if (!replay) {
-      SaveService.update((d) => {
-        d.medals += reward;
-        d.team.days += 1;
-        if (place === 0) d.team.wins += 1;
-        if (place < 3) {
-          d.team.podiums += 1;
-          d.team.trophies.push({
-            place: (place + 1) as 1 | 2 | 3,
-            date: localDate(),
-          });
-        }
-      });
-    }
+    SaveService.update((d) => {
+      d.medals += reward;
+      d.team.days += 1;
+      if (place === 0) d.team.wins += 1;
+      if (place < 3) {
+        d.team.podiums += 1;
+        d.team.trophies.push({
+          place: (place + 1) as 1 | 2 | 3,
+          date: localDate(),
+        });
+      }
+    });
 
     iconText(
       this,
@@ -202,7 +180,7 @@ export class TeamCompetitionScene extends BaseScene {
       iconText(this, 214, y, r.name, { size: 34, originX: 0 });
       iconText(this, GAME_WIDTH - 66, y, `${r.score} ⭐`, { size: 34, originX: 1 });
     });
-    if (place < 3 && !replay) confetti(this, 5);
+    if (place < 3) confetti(this, 5);
 
     const save = SaveService.get();
     iconText(
@@ -215,14 +193,7 @@ export class TeamCompetitionScene extends BaseScene {
     );
 
     const opts = { width: 290 };
-    createButton(
-      this,
-      GAME_WIDTH / 2 - 155,
-      1170,
-      'Igen',
-      () => this.scene.restart({ fresh: true }),
-      opts,
-    );
+    createButton(this, GAME_WIDTH / 2 - 155, 1170, 'Igen', () => this.scene.restart(), opts);
     createButton(this, GAME_WIDTH / 2 + 155, 1170, 'Klar', () => this.scene.start('Gym'), {
       ...opts,
       tone: 'light',

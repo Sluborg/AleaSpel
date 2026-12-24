@@ -17,7 +17,7 @@ import { BaseScene } from './BaseScene';
 import type { WardrobeVisit } from './WardrobeScene';
 
 // Sminkbordet: make-up by rubbing. The face fills the screen; she picks a kind of make-up and a
-// colour and rubs the right spot with her finger. Every stroke makes it one step stronger (amount
+// colour and rubs the right spot with her finger. The longer she rubs the stronger it gets (amount
 // 0-1 on the worn item, five steps), Ångra takes back the last stroke, Klar saves into the look.
 // The spot to rub is where the make-up art is drawn (its visible box), so new make-up art needs
 // no new code. Opened from Mitt lag with { gymnastId, occasion }.
@@ -38,7 +38,8 @@ const MASTER_H = 1536;
 const SCALE = 1.99; // master px -> design px
 const FACE_X = GAME_WIDTH / 2;
 const FACE_Y = 474;
-const RUB_STEP = 32; // px of rubbing for one step
+const RUB_STEP = 32; // px of rubbing for the first step of a stroke
+const RUB_MORE = 170; // and for each step after it, about once across the cheeks
 const STEP = 0.2; // strength added per step
 const PANEL_TOP = 814;
 const SHEET_TOP = 646;
@@ -152,7 +153,9 @@ export class MakeupScene extends BaseScene {
       this.faceImages.push(image);
       return image;
     };
-    const all = { ...outfit, ...Object.fromEntries(this.layers) };
+    // Glasses are off while she paints, so she sees her eyes. They stay in the look.
+    const bare = Object.entries(outfit).filter(([layer]) => layer !== 'acc_face');
+    const all = { ...Object.fromEntries(bare), ...Object.fromEntries(this.layers) };
     for (const d of drawnLayers(all, (id) => this.textures.exists(id))) {
       const layer = this.layers.get(d.layer);
       const img = at(layer ? this.softArt(d.key) : d.key);
@@ -390,18 +393,10 @@ export class MakeupScene extends BaseScene {
 
   private rub(p: Phaser.Input.Pointer): void {
     const s = this.stroke;
-    if (
-      !s ||
-      s.pointer !== p.id ||
-      !p.isDown ||
-      s.changed ||
-      p.worldY >= SHEET_TOP ||
-      p.worldY < 210
-    )
-      return; // one step per stroke
+    if (!s || s.pointer !== p.id || !p.isDown || p.worldY >= SHEET_TOP || p.worldY < 210) return;
     if (!this.zone(s.layer).contains(p.x, p.worldY)) return;
     this.rubbed += Phaser.Math.Distance.Between(p.prevPosition.x, p.prevPosition.y, p.x, p.y);
-    if (this.rubbed < RUB_STEP) return;
+    if (this.rubbed < (s.changed ? RUB_MORE : RUB_STEP)) return;
     this.rubbed = 0;
     const cur = this.layers.get(s.layer)!;
     if (cur.amount >= 1) return;
