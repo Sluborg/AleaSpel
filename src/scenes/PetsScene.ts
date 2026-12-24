@@ -361,9 +361,11 @@ export class PetsScene extends BaseScene {
       if (hint) this.layer?.add(hint);
     };
     this.layer!.add(createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle()));
+    const { layer } = this;
     let ended = false;
     const finish = () => {
-      if (ended) return;
+      // Once, and never after she has left the game.
+      if (ended || this.layer !== layer) return;
       ended = true;
       const liking = react(pet, game.id);
       const r = REACTIONS[liking];
@@ -374,7 +376,7 @@ export class PetsScene extends BaseScene {
       toast(this, r.text, 215, 1100);
       if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
       SaveService.update(() => care(pet, 'fun', r.game));
-      this.time.delayedCall(1400, () => this.backToIdle());
+      this.time.delayedCall(1400, () => this.layer === layer && this.backToIdle());
     };
     this.cleanup = PET_GAME_RUNNERS[game.kind]({
       scene: this,

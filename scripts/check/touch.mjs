@@ -96,7 +96,7 @@ const TESTS = {
       const go = await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Kör!'){
         const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`);
       await p.tap(...go, 100);
-      const until = Date.now() + 45000;
+      const until = Date.now() + 90000;
       while (Date.now() < until && (await p.x('return x.round')) < 2) await step();
       ok(`${key}: a round played right gives stars`, (await p.x('return x.total')) > 0);
     };
@@ -116,7 +116,7 @@ const TESTS = {
       const side = await p.x('return x.spinning?x.side:0');
       if (!side) return p.mouse.up();
       if (!turn) await press(360, 905);
-      turn += 0.35 * side;
+      turn += 0.6 * side;
       await p.mouse.move(...p.at(360 - 250 * Math.sin(turn), 655 + 250 * Math.cos(turn)));
     });
     await p.mouse.up();

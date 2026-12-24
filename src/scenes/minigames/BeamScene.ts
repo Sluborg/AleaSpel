@@ -196,10 +196,6 @@ export class BeamScene extends PatternGameScene {
       return;
     }
     switch (this.move?.pose) {
-      case 'pike':
-        this.rigPose();
-        this.time.delayedCall(700, done);
-        break;
       case 'flip':
         this.tweens.add({
           targets: this.view,
