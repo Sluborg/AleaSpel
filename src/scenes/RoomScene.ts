@@ -414,14 +414,26 @@ export abstract class RoomScene extends BaseScene {
       .setOrigin(0.6, 0.05)
       .setDepth(STANDING * 6)
       .setAlpha(0);
+    const big = hand.scale;
     const both = [hand, target];
+    // Where a tap opens something (Gymmet) the finger taps first: the piece gives a little jump.
+    const { scale } = target;
+    const tap = target.getData('onTap')
+      ? [
+          { targets: hand, scale: 0.8 * big, duration: 160, delay: 150 },
+          { targets: target, scale: 1.07 * scale, duration: 130, yoyo: true },
+          { targets: hand, scale: big, duration: 160 },
+          { targets: hand, alpha: 1, duration: 500 },
+        ]
+      : [];
     const chain = this.tweens.chain({
       tweens: [
         { targets: hand, alpha: 1, duration: 300, delay: 700 },
-        { targets: hand, scale: 0.85, duration: 180 },
+        ...tap,
+        { targets: hand, scale: 0.85 * big, duration: 180 },
         { targets: both, x: `+=${dx}`, duration: 750, ease: 'Sine.inOut' },
         { targets: both, x: `-=${dx}`, duration: 650, ease: 'Sine.inOut', delay: 250 },
-        { targets: hand, scale: 1, duration: 180 },
+        { targets: hand, scale: big, duration: 180 },
         { targets: hand, alpha: 0, duration: 300, delay: 300 },
       ],
       repeat: 1,
@@ -434,6 +446,7 @@ export abstract class RoomScene extends BaseScene {
       // After this touch's own handlers: a piece she grabbed mid-demo stays in her hand (the drag
       // saves it); anything else goes back where it was saved.
       this.time.delayedCall(0, () => {
+        if (target.active) target.setScale(scale);
         if (target.active && this.dragging !== target) target.setPosition(home.x, home.y);
       });
     };

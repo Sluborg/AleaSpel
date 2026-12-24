@@ -152,7 +152,9 @@ export class MakeupScene extends BaseScene {
       this.faceImages.push(image);
       return image;
     };
-    const all = { ...outfit, ...Object.fromEntries(this.layers) };
+    // Glasses are off while she paints, so she sees her eyes. They stay in the look.
+    const bare = Object.entries(outfit).filter(([layer]) => layer !== 'acc_face');
+    const all = { ...Object.fromEntries(bare), ...Object.fromEntries(this.layers) };
     for (const d of drawnLayers(all, (id) => this.textures.exists(id))) {
       const layer = this.layers.get(d.layer);
       const img = at(layer ? this.softArt(d.key) : d.key);
