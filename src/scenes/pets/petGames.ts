@@ -208,14 +208,15 @@ const hold: Runner = (ctx) => {
   const plank = toy(ctx.scene, 'toy_plank', ctx.home.x, ctx.floorY - 24, 420, 105, () =>
     ctx.scene.add.rectangle(ctx.home.x, ctx.floorY - 10, 380, 26, 0xb07a4a),
   );
-  const ring = ctx.scene.add.graphics().setDepth(45);
+  // Fills up around the pet while she holds.
+  const ring = ctx.scene.add.graphics();
+  ctx.add(ring);
   ctx.add(plank);
   // Under its paws: it stands on the plank.
-  (
-    plank.parentContainer as Phaser.GameObjects.Container | null
-  )?.moveBelow<Phaser.GameObjects.GameObject>(plank, ctx.pet);
+  const layer = plank.parentContainer as Phaser.GameObjects.Container | null;
+  layer?.moveBelow<Phaser.GameObjects.GameObject>(plank, ctx.pet);
+  layer?.moveBelow<Phaser.GameObjects.GameObject>(ring, plank);
   ctx.pet.y = ctx.home.y - 38;
-  ctx.add(ring);
   const wobble = ctx.scene.tweens.add({
     targets: ctx.pet,
     angle: { from: -8, to: 8 },
@@ -237,11 +238,19 @@ const hold: Runner = (ctx) => {
     callback: () => {
       if (finished) return;
       held = holding ? held + 50 : Math.max(0, held - 25);
-      ring.clear().lineStyle(14, 0x7ed957, 1);
-      ring
-        .beginPath()
-        .arc(600, 340, 50, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * held) / 2500)
-        .strokePath();
+      ring.clear().lineStyle(26, 0xffffff, 0.7).strokeCircle(ctx.pet.x, ctx.pet.y, 228);
+      if (held)
+        ring
+          .lineStyle(18, 0x5cc36a, 1)
+          .beginPath()
+          .arc(
+            ctx.pet.x,
+            ctx.pet.y,
+            228,
+            -Math.PI / 2,
+            -Math.PI / 2 + (Math.PI * 2 * Math.min(held, 2500)) / 2500,
+          )
+          .strokePath();
       if (held >= 2500) {
         finished = true;
         wobble.stop();
@@ -465,6 +474,7 @@ const bubbles: Runner = (ctx) => {
   ctx.hint('Tryck på bubblorna!');
   const goal = 6;
   let popped = 0;
+  let blown = 0;
   let done = false;
   const live = new Set<Phaser.GameObjects.Container>();
   const blow = () => {
@@ -472,8 +482,19 @@ const bubbles: Runner = (ctx) => {
     const x = Phaser.Math.Between(110, ctx.width - 110);
     const r = Phaser.Math.Between(38, 56);
     const b = ctx.scene.add.container(x, ctx.floorY - 30).setDepth(44);
-    b.add(ctx.scene.add.circle(0, 0, r, 0x9fd8ff, 0.45).setStrokeStyle(4, 0xffffff, 0.9));
-    b.add(ctx.scene.add.circle(-r * 0.35, -r * 0.35, r * 0.22, 0xffffff, 0.8));
+    // Pink and blue in turn, shiny like the ones on the game's picture.
+    const [fill, rim] = blown++ % 2 ? [0xffb8e2, 0xe58ac4] : [0x9fdcff, 0x6fb4ee];
+    const g = ctx.scene.add.graphics();
+    g.fillStyle(fill, 0.62).fillCircle(0, 0, r);
+    g.fillStyle(0xffffff, 0.2).fillCircle(-r * 0.12, -r * 0.14, r * 0.74);
+    g.lineStyle(5, rim, 0.95).strokeCircle(0, 0, r);
+    g.lineStyle(6, 0xffffff, 0.75)
+      .beginPath()
+      .arc(0, 0, r * 0.76, 0.35, 1.25)
+      .strokePath();
+    g.fillStyle(0xffffff, 0.95).fillEllipse(-r * 0.4, -r * 0.42, r * 0.42, r * 0.3);
+    g.fillCircle(-r * 0.62, -r * 0.08, r * 0.08);
+    b.add(g);
     b.setSize(r * 2 + 30, r * 2 + 30).setInteractive({ useHandCursor: true });
     live.add(b);
     ctx.add(b);

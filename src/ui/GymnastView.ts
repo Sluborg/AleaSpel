@@ -47,6 +47,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
   private rigReady?: Promise<void>;
   private pivotMasterY = BODY_MID_Y;
   private gripMode = false;
+  private fists = true;
   // Bumped by refresh() and by every play(), so stale rig builds and moves stop.
   private outfitGen = 0;
   private playGen = 0;
@@ -79,8 +80,10 @@ export class GymnastView extends Phaser.GameObjects.Container {
   }
 
   // Keeps arms raised on the bar and rotates around GRIP_Y even between moves (BarsScene / Barr lab).
-  setGripMode(enabled: boolean): Promise<void> {
+  // `fists` false: she reaches up with open hands, there is no bar.
+  setGripMode(enabled: boolean, fists = true): Promise<void> {
     this.gripMode = enabled;
+    this.fists = fists;
     if (!enabled) {
       this.setPivot('mid');
       if (this.rig) {
@@ -94,7 +97,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const apply = () => {
       if (!this.gripMode || !this.rig) return;
       this.setPose(BAR_GRIP_POSE);
-      this.rig.setGripHands(true);
+      this.rig.setGripHands(this.fists);
       this.showRig(true);
     };
     if (this.rig) {
@@ -167,7 +170,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
             Math.abs(st.y - feetY) < 1 &&
             Math.abs((st.upperArmL ?? 0) - gripL) < 15 &&
             Math.abs((st.upperArmR ?? 0) - gripR) < 15;
-          this.rig.setGripHands(onBar);
+          this.rig.setGripHands(onBar && this.fists);
         }
       };
       apply();
@@ -201,7 +204,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
             if (this.gripMode && this.rig) {
               this.setPivot('grip');
               this.setPose(BAR_GRIP_POSE);
-              this.rig.setGripHands(true);
+              this.rig.setGripHands(this.fists);
               this.showRig(true);
             } else {
               this.setPivot('mid');
@@ -239,7 +242,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     this.setPivot(this.gripMode ? 'grip' : 'mid');
     if (this.rig) {
       this.setPose(this.gripMode ? BAR_GRIP_POSE : {});
-      this.rig.setGripHands(this.gripMode);
+      this.rig.setGripHands(this.gripMode && this.fists);
       this.showRig(this.gripMode);
     }
   }
@@ -335,7 +338,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     this.spinner.add(this.rig.root);
     if (this.gripMode) {
       this.setPose(BAR_GRIP_POSE);
-      this.rig.setGripHands(true);
+      this.rig.setGripHands(this.fists);
       this.showRig(true);
     }
   }

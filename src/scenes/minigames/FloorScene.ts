@@ -33,7 +33,7 @@ export class FloorScene extends PatternGameScene {
         .fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
         .fillStyle(0x6fa8dc, 1)
         .fillRect(0, 960, GAME_WIDTH, GAME_HEIGHT - 960);
-    equipment(this, 'equip_mat', GAME_WIDTH / 2, MAT_Y + 20, 700);
+    equipment(this, 'equip_mat', GAME_WIDTH / 2, MAT_Y + 20, 700, this.apparatus?.hue);
   }
 
   protected gymnastStart() {

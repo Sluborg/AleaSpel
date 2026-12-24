@@ -97,11 +97,12 @@ export class GymScene extends RoomScene {
     button(533, 'Uppvärmning', 'icon_warmup', () => this.openWarmups());
   }
 
-  private play(game: MinigameDef, practice: boolean): void {
+  private play(game: MinigameDef, practice: boolean, def?: EquipmentDef): void {
     this.scene.start(game.scene, {
       gymnastId: SaveService.activeGymnast().id,
       gameId: game.id,
       practice,
+      apparatus: def?.id,
       returnTo: 'Gym',
     });
   }
@@ -123,14 +124,14 @@ export class GymScene extends RoomScene {
         icon: 'icon_compete',
         text: 'Vinn 🏅 och slå rekord',
         tone: 'main' as const,
-        run: () => this.play(game, false),
+        run: () => this.play(game, false, def),
       },
       {
         label: 'Träna',
         icon: 'icon_train',
         text: 'Öva så mycket du vill',
         tone: 'light' as const,
-        run: () => this.play(game, true),
+        run: () => this.play(game, true, def),
       },
       ...(bonus
         ? [
