@@ -836,16 +836,25 @@ export function vestTexture(
     // A skirt is wide on purpose, and a long top comes out little by little towards the hem.
     let hem = h - 1;
     while (hem > 0 && !covers(w / 2, hem)) hem--;
-    // A top about as wide as the jacket stays inside it; a flared one comes out softly.
+    // A top about as wide as the jacket stays inside it down to the jacket's lowest corner (the hem
+    // is higher at the sides than in the middle); a flared one comes out softly on the way down.
     const edge = span(Math.max(2, hem - Math.round(20 / cell)));
     const widest = Math.max(...[-20, 0, 12, 24].map((d) => width(hem + Math.round(d / cell))));
     const flared = (widest - edge.right + edge.left) * cell > 20;
-    const [wide, slope] = layer === 'onepiece' ? [40, 1.2] : flared ? [40, 0.35] : [0, 0];
-    const end = layer === 'onepiece' ? Math.round(SKIRT_CUT_Y / cell) : hem;
+    let corner = hem;
+    const full = edge.right - edge.left;
+    while (corner > 1 && span(corner).right - span(corner).left < full * 0.97) corner--;
+    const [wide, slope, end] =
+      layer === 'onepiece'
+        ? [40, 1.2, Math.round(SKIRT_CUT_Y / cell)]
+        : flared
+          ? [40, 0.35, hem]
+          : [6, 0.35, corner];
+    const from = layer === 'onepiece' ? hem : end;
     for (let y = Math.round(h * 0.3); y < end; y++) {
       if (!covers(w / 2, y)) continue; // the neckline
       let { left, right } = span(y);
-      const more = Math.max(0, wide - (hem - y) * slope * cell) / cell;
+      const more = Math.max(0, wide - (from - y) * slope * cell) / cell;
       left = Math.max(0, left - more);
       right = Math.min(w, right + 1 + more);
       ctx.clearRect(0, y * cell, left * cell, cell);
