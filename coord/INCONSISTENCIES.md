@@ -177,3 +177,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1690 | Garderob, Glitterboots and winter boots | Stefan: cover a bit of the leg |  | medium | Lead | Fixed (T-480, in review) |
 | I-1700 | Ansikte, side list | Stefan: big eyes are cut off in the mouth picture (and in the brow picture) |  | medium | Lead | Fixed (T-480, in review) |
 | I-1710 | Garderob, new player | Stefan: too few ordinary clothes from the start |  | medium | Lead | Part fixed (T-480: gympaskor, sneakers, träningsbyxor free); rest ordered from Astra (T-481) |
+| I-1720 | Djur, Frisbee | Review: leaving in the third throw throws her out of the next thing and still gives points |  | medium | Lead | Fixed (T-480, in review) |
+| I-1730 | Bom, Arabesk and Benlyft | Review: legs shorten, she floats above the beam |  | medium | Lead | Fixed (T-480, in review); a real pose is in T-469 for Motion |
+| I-1740 | Djur, Frisbee, thrown near | Review: the disc crosses the left eye for 0.1 s |  | low | Lead | Open |
+| I-1750 | Uppvärmning, Hitta paren, 7 pairs | Review: the rows of cards touch |  | low | Lead | Open |
+| I-1760 | Garderob, Hattar tab | Review: shows a bow when she owns a hat but not the beanie |  | low | Astra | Open |
