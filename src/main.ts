@@ -10,7 +10,6 @@ import { GymScene } from './scenes/GymScene';
 import { HomeScene } from './scenes/HomeScene';
 import { SkyScene } from './scenes/SkyScene';
 import { MainMenuScene } from './scenes/MainMenuScene';
-import { MinigameHubScene } from './scenes/MinigameHubScene';
 import { TeamCompetitionScene } from './scenes/TeamCompetitionScene';
 import { ColorMemoryScene } from './scenes/minigames/ColorMemoryScene';
 import { OrderGameScene } from './scenes/minigames/OrderGameScene';
@@ -23,9 +22,12 @@ import { MakeupScene } from './scenes/MakeupScene';
 import { BarsScene } from './scenes/minigames/BarsScene';
 import { BeamScene } from './scenes/minigames/BeamScene';
 import { TrampolineScene } from './scenes/minigames/TrampolineScene';
+import { FloorScene } from './scenes/minigames/FloorScene';
 import { VaultScene } from './scenes/minigames/VaultScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { TUNES } from './data/music';
+import { GymnastView } from './ui/GymnastView';
+import { SaveService } from './services/SaveService';
 import { renderTune, Sound } from './services/Sound';
 import { listenForBack } from './services/Back';
 import { fitCamera } from './ui/fit';
@@ -80,7 +82,6 @@ const game = new Phaser.Game({
     GiftScene,
     ClubhouseScene,
     GymScene,
-    MinigameHubScene,
     TeamCompetitionScene,
     OrderGameScene,
     TimingGameScene,
@@ -88,6 +89,7 @@ const game = new Phaser.Game({
     PetsScene,
     WardrobeScene,
     TrampolineScene,
+    FloorScene,
     BeamScene,
     BarsScene,
     VaultScene,
@@ -102,7 +104,12 @@ listenForBack(game);
 // Test hook: with ?debug in the URL the game object is reachable from the browser console and
 // from the headless test runner. Never used by game code.
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { __game: game, __sound: { Sound, renderTune, TUNES } });
+  Object.assign(window, {
+    __game: game,
+    __save: SaveService,
+    __GymnastView: GymnastView, // for scale in check:rooms
+    __sound: { Sound, renderTune, TUNES },
+  });
 }
 
 // Follow the screen: rotation, a split screen or the browser bar changing the height.

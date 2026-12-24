@@ -1,6 +1,7 @@
 import { BLEED } from '../config';
 import { SaveService } from '../services/SaveService';
-import { artImage, backdrop, iconOrEmoji } from '../ui/art';
+import { artImage, backdrop, followShadow, iconOrEmoji } from '../ui/art';
+import { FEET } from '../data/wardrobe';
 import { iconText } from '../ui/IconText';
 import { GymnastView } from '../ui/GymnastView';
 import { introCard, resultCard } from '../ui/gameCards';
@@ -30,6 +31,7 @@ export class SkyScene extends BaseScene {
     const hands = () => hero.y - hero.gripOffsetY();
     const inTarget = () => Math.abs(hands() - ring.y) <= ring.radius;
     const hero = new GymnastView(this, 360, 803, 286, SaveService.activeGymnast(), 'traning');
+    this.children.moveBelow(followShadow(this, hero, 286 * FEET, 130), hero);
     const starScale = star.scale;
     const syncRing = () => {
       if (open) ring.setStrokeStyle(10, inTarget() ? 0x17865e : 0xffbc28);

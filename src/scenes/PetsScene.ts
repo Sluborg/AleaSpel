@@ -78,7 +78,7 @@ export class PetsScene extends BaseScene {
     backdrop(this, PET_ROOM);
     this.mode = 'idle';
     this.adopting = false;
-    this.heading = this.addTitle('Lagets djur');
+    this.heading = this.addTitle('Djuren');
     this.addBackButton();
     const pets = SaveService.get().pets;
     SaveService.update(() => pets.forEach((p) => applyDecay(p)));
@@ -112,7 +112,7 @@ export class PetsScene extends BaseScene {
     this.layer = this.add.container(0, 0);
     this.bars = [];
     this.busy = false;
-    if (this.mode === 'idle') this.heading.setText('Lagets djur');
+    if (this.mode === 'idle') this.heading.setText('Djuren');
     const pet = this.current();
 
     if (!pet) {
@@ -361,9 +361,11 @@ export class PetsScene extends BaseScene {
       if (hint) this.layer?.add(hint);
     };
     this.layer!.add(createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle()));
+    const { layer } = this;
     let ended = false;
     const finish = () => {
-      if (ended) return;
+      // Once, and never after she has left the game.
+      if (ended || this.layer !== layer) return;
       ended = true;
       const liking = react(pet, game.id);
       const r = REACTIONS[liking];
@@ -374,7 +376,7 @@ export class PetsScene extends BaseScene {
       toast(this, r.text, 215, 1100);
       if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
       SaveService.update(() => care(pet, 'fun', r.game));
-      this.time.delayedCall(1400, () => this.backToIdle());
+      this.time.delayedCall(1400, () => this.layer === layer && this.backToIdle());
     };
     this.cleanup = PET_GAME_RUNNERS[game.kind]({
       scene: this,

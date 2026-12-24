@@ -97,7 +97,7 @@ function cover(scene: Phaser.Scene, key: string): void {
 // Past the painting's edge: mirrored, so the seam always matches (sky, clouds, floor). Under a
 // ceiling (CEILINGS) a mirror would hang lamps and windows upside down, so there the first rows
 // are drawn out upwards instead: wallpaper stripes and beams simply go on.
-const CEILINGS = new Set(['bg_house_room', 'bg_gym_hall', 'bg_clubhouse_room', 'bg_shop']);
+const CEILINGS = new Set(['bg_house_room', 'bg_gym_hall', 'bg_team_room', 'bg_shop']);
 const CEILING_ROWS = 3;
 function edge(scene: Phaser.Scene, key: string, i: number, side: 'top' | 'bottom'): void {
   const img = scene.add.image(i * GAME_WIDTH, side === 'top' ? 0 : GAME_HEIGHT, key);
@@ -140,20 +140,28 @@ export function medalLabel(
 // how far below its middle it stands.
 export function followShadow(
   scene: Phaser.Scene,
-  who: Phaser.GameObjects.Container,
+  who: Phaser.GameObjects.Container & { hop?: number },
   foot: number,
   w: number,
+  floorAt?: () => number, // when the floor under her changes (a sloping beam, the mat in front of it)
+  feetAt?: () => number, // when her feet are not right under her middle
 ): Phaser.GameObjects.Image {
-  const floor = who.y + foot;
+  const start = who.y + foot;
+  const floor = floorAt?.() ?? start;
   const shadow = groundShadow(scene, who.x, floor, w);
   const { scaleX, scaleY } = shadow;
+  // Where she is in the scene, also when she hangs in something that turns.
+  const m = new Phaser.GameObjects.Components.TransformMatrix();
+  const parent = new Phaser.GameObjects.Components.TransformMatrix();
   const follow = () => {
-    const up = Math.max(0, floor - foot - who.y);
+    const y = floorAt?.() ?? start;
+    who.getWorldTransformMatrix(m, parent);
+    const up = Math.max(0, y - foot - m.ty) + (who.hop ?? 0);
     const k = Phaser.Math.Clamp(1 - up / 500, 0.45, 1);
     shadow
-      .setX(who.x)
+      .setPosition(feetAt?.() ?? m.tx, y)
       .setScale(scaleX * k, scaleY * k)
-      .setVisible(who.visible);
+      .setVisible(who.visible && !who.getData('aside')); // small in the corner during a challenge
   };
   scene.events.on('postupdate', follow);
   shadow.once('destroy', () => scene.events.off('postupdate', follow));

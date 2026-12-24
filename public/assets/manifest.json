@@ -677,15 +677,6 @@
       "source": "ChatGPT image generation 2026-09-30, batch B1 (assets/source/face/brows/brows_soft-raw.png), extracted by scripts/art/extract-face.mjs"
     },
     {
-      "id": "bg_clubhouse_room",
-      "category": "backdrops",
-      "layer": "backdrop",
-      "file": "backdrops/bg_clubhouse_room.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-09-30, batch B9 (assets/source/backdrops/bg_clubhouse_room-raw.png), extracted by scripts/art/extract-backdrop.mjs"
-    },
-    {
       "id": "bg_gym_hall",
       "category": "backdrops",
       "layer": "backdrop",
@@ -819,6 +810,15 @@
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B12 (assets/source/wardrobe/bottoms/skirt_tutu-raw.png), extracted by scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "skirt_tutu_low",
+      "category": "bottoms",
+      "layer": "bottoms",
+      "file": "wardrobe/bottoms/skirt_tutu_low_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-09-30, batch B12 (assets/source/wardrobe/bottoms/skirt_tutu-raw.png), extracted by scripts/art/extract-item.mjs; cut by scripts/art/pieces.py"
     },
     {
       "id": "top_crop",
@@ -1253,24 +1253,6 @@
       "source": "ChatGPT image generation 2026-10-01, batch B23 (assets/source/ui/ui_button_round-raw.png), extracted by scripts/art/extract-object.mjs"
     },
     {
-      "id": "icon_menu_club",
-      "category": "icons",
-      "layer": "ui",
-      "file": "icons/icon_menu_club.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_club-raw.png), extracted by scripts/art/extract-object.mjs"
-    },
-    {
-      "id": "icon_menu_compete",
-      "category": "icons",
-      "layer": "ui",
-      "file": "icons/icon_menu_compete.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_compete-raw.png), extracted by scripts/art/extract-object.mjs"
-    },
-    {
       "id": "icon_menu_gift",
       "category": "icons",
       "layer": "ui",
@@ -1278,24 +1260,6 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_gift-raw.png), extracted by scripts/art/extract-object.mjs"
-    },
-    {
-      "id": "icon_menu_gym",
-      "category": "icons",
-      "layer": "ui",
-      "file": "icons/icon_menu_gym.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_gym-raw.png), extracted by scripts/art/extract-object.mjs"
-    },
-    {
-      "id": "icon_menu_house",
-      "category": "icons",
-      "layer": "ui",
-      "file": "icons/icon_menu_house.webp",
-      "tintable": false,
-      "license": "Project-owned, AI-generated for AleaSpel",
-      "source": "ChatGPT image generation 2026-10-01, batch B24 (assets/source/icons/icon_menu_house-raw.png), extracted by scripts/art/extract-object.mjs"
     },
     {
       "id": "icon_menu_pets",
@@ -1874,6 +1838,15 @@
       "source": "ChatGPT image generation 2026-10-04, batch B30 (assets/source/wardrobe/shoes/shoes_boots-raw.png), extracted by scripts/art/extract-item.mjs"
     },
     {
+      "id": "shoes_boots_front",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/shoes_boots_front_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-10-04, batch B30 (assets/source/wardrobe/shoes/shoes_boots-raw.png), extracted by scripts/art/extract-item.mjs; cut by scripts/art/pieces.py"
+    },
+    {
       "id": "shoes_gym",
       "category": "shoes",
       "layer": "shoes",
@@ -1944,6 +1917,15 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, shoes_snow, master-registered full-colour layer"
+    },
+    {
+      "id": "shoes_snow_front",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/shoes_snow_front.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, shoes_snow, master-registered full-colour layer; cut by scripts/art/pieces.py"
     },
     {
       "id": "scarf_jul",
@@ -2520,6 +2502,105 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-23, T-455 (assets/source/petstuff/pet_brush_side-raw.png), three-quarter rear view of pet_brush, trimmed and centred on 512 px alpha canvas"
+    },
+    {
+      "id": "place_house",
+      "category": "places",
+      "layer": "ui",
+      "file": "places/place_house.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-460, matched meadow buildings based on icon_menu_house, 512x512"
+    },
+    {
+      "id": "place_gym",
+      "category": "places",
+      "layer": "ui",
+      "file": "places/place_gym.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-460, matched meadow buildings based on icon_menu_house, 512x512"
+    },
+    {
+      "id": "place_pets",
+      "category": "places",
+      "layer": "ui",
+      "file": "places/place_pets.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-460, matched meadow buildings based on icon_menu_house, 512x512"
+    },
+    {
+      "id": "bg_team_room",
+      "category": "backdrops",
+      "layer": "backdrop",
+      "file": "backdrops/bg_team_room.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-461, mirrored room backdrop based on bg_house_room, 720x1280"
+    },
+    {
+      "id": "icon_wardrobe",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_wardrobe.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_face",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_face.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_train",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_train.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_compete",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_compete.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_warmup",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_warmup.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_team_room",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_team_room.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
+    },
+    {
+      "id": "icon_my_room",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_my_room.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-23, T-462, game button set based on icon_party, 128x128"
     },
     {
       "id": "bg_dressing_room",

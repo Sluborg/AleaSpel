@@ -32,6 +32,7 @@ const TILE = 120;
 // is still drawn full size, without the lens of the indoor rooms.
 export class GardenScene extends RoomScene {
   protected readonly title = 'Trädgården';
+  protected readonly floorRow = 800;
   protected readonly furnitureRoom = 'garden' as const;
   protected readonly lens = { scale: 1, top: 0, width: ROOM_WORLD_W };
   private house?: Phaser.GameObjects.Container;
