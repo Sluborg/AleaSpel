@@ -46,6 +46,7 @@ export interface Placeable {
   ground?: number; // its foot never comes above this (gym apparatus stay off the wall)
   stands?: FurnitureDef['stands']; // carries things, or only stands on the floor
   def?: string; // furniture id, for pieces of furniture
+  feet?: { x: number; y: number; w: number }[]; // a shadow under each foot instead of one for all
   shadow?: number; // width of its shadow on the floor; default a little wider than itself
   box?: VisibleBox; // visible part (shares of width/height) for taps and the outline; default all
 }
@@ -412,7 +413,12 @@ export abstract class RoomScene extends BaseScene {
   private place(item: Placeable): Phaser.GameObjects.Container {
     const seen = this.visibleRect(item.width, item.height, item.box);
     const container = this.add.container(0, 0, item.build()).setScale(this.lens.scale);
-    if (!item.flat || item.shadow) {
+    if (item.feet) {
+      container.addAt(
+        item.feet.map((f) => groundShadow(this, f.x, f.y, f.w)),
+        0,
+      );
+    } else if (!item.flat || item.shadow) {
       const x = seen.centerX - item.width / 2;
       const w = item.shadow ?? seen.width * 1.12;
       container.addAt(groundShadow(this, x, item.foot ?? item.height / 2, w), 0);

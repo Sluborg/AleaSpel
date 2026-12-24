@@ -1,5 +1,5 @@
 import { FONT, GAME_WIDTH } from '../config';
-import { GYM_EQUIPMENT, equipmentArtId, type EquipmentDef } from '../data/gymEquipment';
+import { ART_FEET, GYM_EQUIPMENT, equipmentArtId, type EquipmentDef } from '../data/gymEquipment';
 import { gamePicture, MINIGAMES, WARMUP_GAMES, type MinigameDef } from '../data/minigames';
 import { levelOf } from '../services/Difficulty';
 import { SaveService, type Position } from '../services/SaveService';
@@ -62,12 +62,22 @@ export class GymScene extends RoomScene {
         flat: def.flat,
         shadow: def.flat ? def.width : undefined, // thick mats
         ground: FLOOR_Y + 10,
+        feet: key ? this.feet(key, def) : undefined,
         foot: key
           ? (def.minigame ? -15 : 0) +
             (visibleBottom(this, key) - 0.5) * artHeight(this, key, def.width)
           : def.height / 2,
       };
     });
+  }
+
+  private feet(key: string, def: EquipmentDef) {
+    const h = artHeight(this, key, def.width);
+    return ART_FEET[key]?.map(([x, y, w]) => ({
+      x: (x - 0.5) * def.width,
+      y: (y - 0.5) * h - (def.minigame ? 15 : 0),
+      w: w * def.width,
+    }));
   }
 
   protected savePosition(id: string, pos: Position): void {

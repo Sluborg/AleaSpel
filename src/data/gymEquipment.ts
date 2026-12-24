@@ -20,6 +20,23 @@ export function equipmentArtId(def: EquipmentDef): string {
   return def.art ?? `equip_${def.id.replace(/^eq_/, '')}`;
 }
 
+// Where the apparatus touches the floor, for art seen a little from the side: one shadow under each
+// foot. Middle of the foot (x, y) and width of its shadow, as shares of the picture.
+export const ART_FEET: Record<string, [number, number, number][]> = {
+  equip_beam: [
+    [0.17, 0.75, 0.34],
+    [0.87, 0.635, 0.32],
+  ],
+  equip_bars: [
+    [0.21, 0.79, 0.42],
+    [0.83, 0.83, 0.4],
+  ],
+  equip_vault: [
+    [0.62, 0.72, 0.7],
+    [0.42, 0.93, 0.76],
+  ],
+};
+
 export const GYM_EQUIPMENT: EquipmentDef[] = [
   {
     id: 'eq_trampoline',
@@ -63,7 +80,7 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
   },
   {
     id: 'eq_mat',
-    name: 'Matta',
+    name: 'Fristående',
     minigame: 'floor',
     width: 330,
     height: 114,
