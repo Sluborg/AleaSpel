@@ -367,3 +367,12 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3590 | Presenter, Huset | Review T-488: Röd julstjärna was orange, Isblå julgran dark green, Rosa klappar purple and lime |  | medium | Lead | Fixed (T-488) |
 | I-3600 | Djuren | Review T-488: the food did not count if she changed pet, brushed or left while the pet was eating |  | medium | Lead | Fixed (T-488) |
 | I-3610 | Gymmet | Review T-488: mats dragged to the top lay over the wall panel |  | low | Lead | Fixed (T-488) |
+| I-3620 | Presenter | Review T-488: Two thumbs drumming on a present did not count |  | high | Lead | Fixed (T-488) |
+| I-3630 | Presenter | Review T-488: A new player who opened the first present before 8 got none at 8, though the text said so |  | medium | Lead | Fixed (T-488) |
+| I-3640 | Presenter | Review T-488: A present opened across midnight on the event's last day gave nothing |  | medium | Lead | Fixed (T-488) |
+| I-3650 | Presenter | Review T-488: The glow got weaker each time the present turned |  | medium | Lead | Fixed (T-488) |
+| I-3660 | Presenter | Review T-488: Taps while the present turned did nothing |  | medium | Lead | Fixed (T-488) |
+| I-3670 | Presenter | Review T-488: On a full phone the present was used up but its things were not saved |  | medium | Lead | Fixed (T-488) |
+| I-3680 | Presenter | Review T-488: Thin dark strip at the edge when the camera shakes, gold stars on gold, confetti over the text, the same thing twice in one present, Lådan not named |  | low | Lead | Fixed (T-488) |
+| I-3690 | Presenter | Review T-488: Leaving right after the last tap: the things are saved, but she does not see what she got |  | low | Lead | Open |
+| I-3700 | Presenter | Review T-488: Long rows of plain presents (27 in a simulated year): the kinds follow the date and are the same for every player |  | low | Lead | Open |
