@@ -312,11 +312,12 @@ export class GiftScene extends BaseScene {
     const glow = softGlow(this, 0, 0, 460);
     c.add(glow);
     // Not while she still drums on the present: first she sees what she got.
-    let last = this.time.now;
+    // By the finger's own clock: the game's stands still while a slow phone works.
+    let last = performance.now();
     let pause = 0;
-    this.input.on('pointerdown', () => {
-      pause = this.time.now - last;
-      last = this.time.now;
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      pause = p.downTime - last;
+      last = p.downTime;
     });
     const n = reward.items.length;
     if (!n) c.add(artImage(this, 0, 0, 'icon_medal', 240, 240));

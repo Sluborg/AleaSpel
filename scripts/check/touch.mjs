@@ -702,7 +702,7 @@ const TESTS = {
       return page.scene();
     };
     let went = {};
-    for (let i = 0; i < 6 && !(went.Wardrobe && went.Home); i++) {
+    for (let i = 0; i < 9 && !(went.Wardrobe && went.Home); i++) {
       await p.x(`x.scene.start('Gift')`);
       await p.waitForTimeout(300);
       await settled(p);
@@ -710,8 +710,18 @@ const TESTS = {
       for (let k = 0; k < 30 && (await p.save()).medals === old.medals; k++)
         await p.tap(360, 640, 250);
       // Still drumming where the pictures are: she stays.
-      for (let k = 0; k < 9; k++) await p.tap(360, 420, 200);
-      ok('found: drumming on does not send her away', (await p.scene()) === 'Gift');
+      await p.evaluate(() => {
+        window.beats = [performance.now()];
+        window.addEventListener('mousedown', (e) => window.beats.push(e.timeStamp), true);
+      });
+      for (let k = 0; k < 9; k++) await p.tap(360, 420, 100);
+      const beats = await p.evaluate(() => window.beats);
+      const slowest = Math.max(...beats.slice(1).map((b, k) => b - beats[k]));
+      // A test machine that pauses that long between two taps is not drumming.
+      if (slowest < 850)
+        ok('found: drumming on does not send her away', (await p.scene()) === 'Gift', slowest);
+      else await p.x(`x.scene.start('Gift')`);
+      if (slowest >= 850) continue;
       await p.waitForTimeout(1500);
       const now = await p.save();
       const n = now.owned.length + now.furniture.length - old.owned.length - old.furniture.length;
