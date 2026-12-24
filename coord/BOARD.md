@@ -91,6 +91,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-478 | Lead   | Small things from finding round 2                             | Done, live | T-475      | `lead/T-478-small-things` |
 | T-480 | Lead   | Stefan's list: one game per apparatus, what lies on what, tutu, boots, free basics | Done, live | T-478 | `lead/T-480-stefans-list` |
 | T-481 | Astra  | Everyday clothes, free from the start, and a picture for Fristående | Ready to start | T-472 | `astra/T-481-everyday` |
+| T-482 | Lead   | Finding round 3: bar grip, shoulders and armpits, small figure, Tävlingsdag | Review | T-480 | `lead/T-482-hair-and-fest` |
+| T-483 | Astra  | Pony ears whole; one Barr in the game and in Gymmet           | Ready to start | T-472 | `astra/T-483-pony-bars` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
@@ -401,6 +403,19 @@ school. All tintable (light grey), same line, light and softness as `jacket_trac
 
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`. `npm run validate:art` and `npm run check:outfits`, three
 sheets on a review branch. PR to `integrate/alea2`. Lead adds the rows with no price.
+
+### T-483 Pony ears, one Barr (Astra)
+
+Rows I-2100 and I-2310 in `INCONSISTENCIES.md`.
+
+1. `pet_pony_fur` and `pet_pony_face` (`public/assets/pets/`, 1024x1024): the ears are cut flat at the top edge of the file. Move or
+   shrink the pony so both ears end in soft round tips at y 30 or lower, feet on the same line (y 941). Then the four patterns and
+   the three accessories must follow with exactly the same move. Picture: `coord/img/find/r3-pony-ears-cut.jpg`.
+2. `equip_bars` (Gymmet) from the front, both feet level, like the bars she swings on: white posts, purple joints and feet, two
+   light wooden bars. In the game code draws the posts flat; paint one picture that fits both: posts 720 px apart in a 900 px wide
+   file, soft light from the upper left, no shadow. Picture: `coord/img/find/r3-bars-two-kinds.jpg`.
+
+`npm run validate:art`, `npm run art:webp`, before/after at 412 px in the PR. PR to `integrate/alea2`.
 
 ### T-472 Things that stand and hang right in the rooms (Astra)
 
