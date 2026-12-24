@@ -43,7 +43,7 @@ export interface Placeable {
   z?: number; // manual layer (set with the layer buttons)
   foot?: number; // distance from the centre down to where it stands; default height / 2
   ground?: number; // its foot never comes above this (gym apparatus stay off the wall)
-  lift?: number; // extra depth for small pieces (drawn in front of big ones nearby)
+  stands?: FurnitureDef['stands']; // carries things, or only stands on the floor
   def?: string; // furniture id, for pieces of furniture
   shadow?: number; // width of its shadow on the floor; default a little wider than itself
   box?: VisibleBox; // visible part (shares of width/height) for taps and the outline; default all
@@ -71,11 +71,6 @@ const TAP_DISTANCE = 9; // a drag shorter than this counts as a tap (fingers wob
 const EDGE = 42; // dragging an item this close to the screen edge scrolls the room
 const EDGE_SPEED = 0.42;
 const STANDING = 10000; // depth offset of standing things over flat ones
-// Small pieces (lamps, plants) usually stand on or next to bigger ones: sort them as if they stood
-// this much further forward, so a lamp by the bed is drawn in front of it. Small = the visible
-// part of the art is at most this wide.
-const SMALL_WIDTH = 180;
-const SMALL_LIFT = 140;
 // The card with buttons for the piece she picked.
 const CARD_ROW = MIN_TOUCH + 8;
 const CARD_TOP = 146; // under the title, when the piece stands where the card would be
@@ -91,6 +86,7 @@ export abstract class RoomScene extends BaseScene {
   protected readonly lens: Lens = { scale: ROOM_SCALE, top: 100, width: ROOM_WORLD_W };
   private dragFrom = new Map<string, Position>();
   private dragging?: Phaser.GameObjects.Container;
+  private riders: { obj: Phaser.GameObjects.Container; x: number; y: number }[] = []; // on it, moving along
   private selected?: Phaser.GameObjects.Container;
   private bar?: Phaser.GameObjects.Container;
   private outline?: Phaser.GameObjects.Graphics;
@@ -247,6 +243,10 @@ export abstract class RoomScene extends BaseScene {
       };
       this.dragFrom.set(obj.getData('id') as string, { x: obj.x, y: obj.y });
       this.dragging = obj;
+      // What lies on it comes along.
+      this.riders = this.items()
+        .filter((o) => this.carrier(o) === obj)
+        .map((o) => ({ obj: o, x: o.x - obj.x, y: o.y - obj.y }));
       obj.setScale(this.lens.scale);
     });
     this.input.on('drag', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) =>
@@ -269,22 +269,35 @@ export abstract class RoomScene extends BaseScene {
         }
         return;
       }
-      if (this.overStore(obj, p)) return this.store(obj);
+      const riders = this.riders.map((r) => r.obj);
+      this.riders = [];
+      if (this.overStore(obj, p)) {
+        // The bed goes in the box, the bear on it goes back where it was.
+        const from = this.dragFrom.get(id)!;
+        for (const o of riders) o.setPosition(o.x + from.x - obj.x, o.y + from.y - obj.y);
+        return this.store(obj);
+      }
       Sound.play('place');
       // A layer she chose moves with the piece, so it still sorts naturally where it lands.
-      const z = obj.getData('z') as number | undefined;
-      if (z !== undefined)
-        obj.setData('z', z + (obj.y - this.dragFrom.get(id)!.y) / this.lens.scale);
+      const down = (obj.y - this.dragFrom.get(id)!.y) / this.lens.scale;
+      for (const o of [obj, ...riders]) {
+        const z = o.getData('z') as number | undefined;
+        if (z !== undefined) o.setData('z', z + down);
+        this.keep(o);
+      }
       this.sortByDepth();
-      const pos = { x: Math.round(this.unitX(obj.x)), y: Math.round(this.unitY(obj.y)) };
-      if (id.startsWith('furn:'))
-        this.saveFurniture(id.slice(5), (f) => {
-          Object.assign(f, pos);
-          if (z !== undefined) f.z = obj.getData('z') as number;
-        });
-      else this.savePosition(id, pos);
       if (this.selected === obj) this.select(obj); // the card may have to move out of the way
     });
+  }
+
+  // Saves where a thing stands now, and the layer she chose for it.
+  private keep(obj: Phaser.GameObjects.Container): void {
+    const id = obj.getData('id') as string;
+    const z = obj.getData('z') as number | undefined;
+    const pos = { x: Math.round(this.unitX(obj.x)), y: Math.round(this.unitY(obj.y)) };
+    if (id.startsWith('furn:'))
+      this.saveFurniture(id.slice(5), (f) => Object.assign(f, pos, z !== undefined && { z }));
+    else this.savePosition(id, pos);
   }
 
   private positionAtPointer(obj: Phaser.GameObjects.Container, p: Phaser.Input.Pointer) {
@@ -299,8 +312,10 @@ export abstract class RoomScene extends BaseScene {
       if (this.selected !== obj) this.select(undefined);
       this.bar?.setVisible(false); // nothing in the way while she moves it
       obj.setDepth(STANDING * 2);
+      for (const r of this.riders) r.obj.setDepth(STANDING * 2 + 1 + this.footOf(r.obj) / 10000);
     }
     this.clampInto(obj, this.unitX(x), this.unitY(y));
+    for (const r of this.riders) r.obj.setPosition(obj.x + r.x, obj.y + r.y);
     // The box opens up when a piece is held over it.
     this.storeButton?.setScale(this.overStore(obj, p) ? 1.18 : 1);
   }
@@ -387,7 +402,7 @@ export abstract class RoomScene extends BaseScene {
       z: item.z,
       foot: item.foot ?? item.height / 2,
       ground: item.ground ?? -Infinity,
-      lift: item.lift ?? 0,
+      stands: item.stands,
       selectable: item.id.startsWith('furn:') || !!item.action,
       onSelect: item.onSelect,
       action: item.action,
@@ -420,19 +435,43 @@ export abstract class RoomScene extends BaseScene {
     );
   }
 
-  // Standing things lower on screen are drawn in front; flat things (rugs, wall items) are
-  // always behind them. A layer she chose (`z`) wins.
-  private autoDepth(obj: Phaser.GameObjects.Container): number {
+  // What is drawn over what, always the same way:
+  //   1. flat things (rugs, what hangs on the wall)
+  //   2. everything that stands, the one furthest down the screen in front
+  //   3. what lies on a bed, table, sofa ... is over it, wherever on it it lies
+  // A layer she chose with the buttons (`z`) counts for 1 and 2, but never puts a thing under
+  // what it lies on.
+  private floorDepth(obj: Phaser.GameObjects.Container): number {
     return (
-      (obj.getData('flat') ? 0 : STANDING) +
-      this.unitY(obj.y) +
-      (obj.getData('foot') as number) +
-      (obj.getData('lift') as number)
+      (obj.getData('z') as number | undefined) ??
+      (obj.getData('flat') ? 0 : STANDING) + this.footOf(obj)
     );
   }
 
+  private footOf(obj: Phaser.GameObjects.Container): number {
+    return this.unitY(obj.y) + (obj.getData('foot') as number);
+  }
+
   private depthOf(obj: Phaser.GameObjects.Container): number {
-    return (obj.getData('z') as number | undefined) ?? this.autoDepth(obj);
+    const own = this.floorDepth(obj);
+    const under = this.carrier(obj);
+    return under ? Math.max(own, this.floorDepth(under) + this.footOf(obj) / 10000) : own;
+  }
+
+  // The bed, table, sofa ... this thing lies on: its foot is inside the picture of it. When there
+  // are several, the one it is most in the middle of, so a plant on a table stays there when the
+  // bed is put in front.
+  private carrier(obj: Phaser.GameObjects.Container): Phaser.GameObjects.Container | undefined {
+    if (obj.getData('flat') || obj.getData('stands')) return undefined;
+    const y = obj.y + (obj.getData('foot') as number) * this.lens.scale;
+    let best: { o: Phaser.GameObjects.Container; off: number } | undefined;
+    for (const o of this.items()) {
+      if (o === obj || o.getData('stands') !== 'under') continue;
+      const r = this.drawnRect(o);
+      const off = Math.hypot((obj.x - r.centerX) / r.width, (y - r.centerY) / r.height);
+      if (r.contains(obj.x, y) && (!best || off < best.off)) best = { o, off };
+    }
+    return best?.o;
   }
 
   private items(): Phaser.GameObjects.Container[] {
@@ -554,8 +593,9 @@ export abstract class RoomScene extends BaseScene {
   // One step in front of (1) or behind (-1) the next piece it touches, so every tap can be seen.
   private layer(obj: Phaser.GameObjects.Container, dir: 1 | -1): void {
     const mine = this.drawnRect(obj);
+    const under = this.carrier(obj);
     const beyond = this.items()
-      .filter((o) => o !== obj && (this.depthOf(o) - this.depthOf(obj)) * dir > 0)
+      .filter((o) => o !== obj && o !== under && (this.depthOf(o) - this.depthOf(obj)) * dir > 0)
       .sort((a, b) => (this.depthOf(a) - this.depthOf(b)) * dir);
     const next = beyond.findIndex((o) => Phaser.Geom.Rectangle.Overlaps(mine, this.drawnRect(o)));
     if (next < 0) {
@@ -594,7 +634,7 @@ export abstract class RoomScene extends BaseScene {
           z: f.z,
           flat: def.flat,
           foot: furnitureFoot(this, def),
-          lift: smallLift(this, def),
+          stands: def.stands,
           def: def.id,
           box: furnitureBox(this, def),
           build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],
@@ -712,7 +752,7 @@ export abstract class RoomScene extends BaseScene {
       y,
       flat: def.flat,
       foot: furnitureFoot(this, def),
-      lift: smallLift(this, def),
+      stands: def.stands,
       def: def.id,
       box: furnitureBox(this, def),
       build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],
@@ -730,8 +770,3 @@ export abstract class RoomScene extends BaseScene {
 }
 
 type SaveFurniture = ReturnType<typeof SaveService.get>['furniture'][number];
-
-function smallLift(scene: Phaser.Scene, def: FurnitureDef): number {
-  const box = furnitureBox(scene, def);
-  return !def.flat && def.width * (box.right - box.left) <= SMALL_WIDTH ? SMALL_LIFT : 0;
-}

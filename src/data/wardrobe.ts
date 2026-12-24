@@ -38,8 +38,8 @@ export interface WardrobeTab {
 }
 export const CATEGORY_TABS: WardrobeTab[] = [
   { label: 'Ögon', categories: ['eyes'], region: { x: 428, y: 232, w: 172, h: 86 } },
-  { label: 'Bryn', categories: ['brows'], region: { x: 428, y: 190, w: 172, h: 80 } },
-  { label: 'Mun', categories: ['mouth'], region: { x: 454, y: 288, w: 128, h: 74 } },
+  { label: 'Bryn', categories: ['brows'], region: { x: 442, y: 184, w: 144, h: 66 } },
+  { label: 'Mun', categories: ['mouth'], region: { x: 462, y: 307, w: 112, h: 65 } },
   { label: 'Hår', categories: ['hair_front'] },
   { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },
   { label: 'Skor', categories: ['shoes'] },
@@ -99,9 +99,27 @@ export const ITEM_RULES: ItemRule[] = [
   // A tutu draws above a leotard and would cut across the dress. Keep only this
   // skirt conflict, leaving shorts and leggings underneath the dress.
   { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
-  { match: /^skirt_tutu/, order: 55 },
+  // Under a jacket or a long top the tutu sits lower, so it comes out below the hem and not beside it.
+  {
+    match: /^skirt_tutu/,
+    order: 55,
+    under: { with: /^(jacket_|top_(jul|sailor|sport)|tshirt_)/, as: 'skirt_tutu_low' },
+  },
   { match: /^pants_/, overLeotard: 52 },
   // A dress to the floor covers the shoes, and long trousers the top of the knee socks.
+  // The back of a wide shaft goes behind her leg, or it cuts a piece off it.
+  {
+    match: /^shoes_boots$/,
+    order: 15,
+    front: 'shoes_boots_front',
+    under: { with: /^dress_lucia/, order: 48 },
+  },
+  {
+    match: /^shoes_snow$/,
+    order: 15,
+    front: 'shoes_snow_front',
+    under: { with: /^dress_lucia/, order: 48 },
+  },
   { match: /^(shoes|skates)_/, under: { with: /^dress_lucia/, order: 48 } },
   { match: /^socks_knee/, under: { with: /^(leggings|pants)_/, as: 'socks_ankle' } },
   { match: /^hat_sun$/, order: 88.5, front: 'hat_sun_front' },
@@ -125,7 +143,7 @@ export function layerOrder(layer: string): number {
 }
 
 export function wardrobeItems(manifest: AssetManifest | undefined): AssetEntry[] {
-  const parts = new Set(ITEM_RULES.map((r) => r.front));
+  const parts = new Set([...ITEM_RULES.map((r) => r.front), 'skirt_tutu_low']);
   return (manifest?.assets ?? []).filter(
     (a) =>
       a.category !== 'base' &&
@@ -195,7 +213,13 @@ export function drawnLayers(
     });
     const front = itemRule(key)?.front;
     if (front && has(front))
-      out.push({ key: front, layer, order: layerOrder(layer), tint, amount });
+      out.push({
+        key: front,
+        layer,
+        order: (covered && rule.order) || layerOrder(layer),
+        tint,
+        amount,
+      });
   }
   return out.sort((a, b) => a.order - b.order);
 }

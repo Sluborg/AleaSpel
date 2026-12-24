@@ -24,6 +24,9 @@ export interface FurnitureDef {
   icon?: string; // shop tile icon (placeholder until art arrives)
   art?: string; // manifest id when it is not furn_<id>
   room?: 'house' | 'clubhouse' | 'garden'; // where it can stand; default house
+  // What lies on what (see RoomScene): 'under' carries things (a bed, a table), 'floor' only stands
+  // on the floor (a floor lamp, a tree). Everything else is small and can lie on what carries.
+  stands?: 'under' | 'floor';
   flat?: boolean; // lies on the floor or hangs on the wall: always behind standing furniture
   action?: 'trophies'; // extra button when tapped (Prisskåp shows the team's cups)
   reaction?: Reaction; // floats up when the piece is tapped (Toca-style surprise)
@@ -40,6 +43,7 @@ export const isClosed = (f: FurnitureDef) => CLOSED_ROOMS.includes(f.room);
 export const FURNITURE: FurnitureDef[] = [
   {
     id: 'julgran',
+    stands: 'floor',
     name: 'Julgran',
     shape: 'rect',
     width: 490,
@@ -106,6 +110,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'bed',
+    stands: 'under',
     reaction: 'heart',
     name: 'Säng',
     shape: 'rect',
@@ -117,6 +122,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'table',
+    stands: 'under',
     reaction: 'cookie',
     name: 'Bord',
     shape: 'ellipse',
@@ -128,6 +134,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'lamp',
+    stands: 'floor',
     reaction: 'star',
     name: 'Lampa',
     shape: 'rect',
@@ -165,6 +172,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'bookshelf',
+    stands: 'under',
     reaction: 'star',
     name: 'Bokhylla',
     shape: 'rect',
@@ -178,6 +186,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'sofa',
+    stands: 'under',
     reaction: 'heart',
     name: 'Soffa',
     shape: 'rect',
@@ -205,6 +214,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'trophy_shelf',
+    stands: 'under',
     reaction: 'cup',
     name: 'Pokalhylla',
     shape: 'rect',
@@ -285,6 +295,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'plush_toybox',
+    stands: 'under',
     reaction: 'heart',
     name: 'Leksakslåda',
     shape: 'ellipse',
@@ -336,6 +347,7 @@ export const FURNITURE: FurnitureDef[] = [
   // Klubbstugan (the team's club house, joined to the gym)
   {
     id: 'club_sofa',
+    stands: 'under',
     reaction: 'heart',
     name: 'Lagsoffa',
     shape: 'rect',
@@ -348,6 +360,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_table',
+    stands: 'under',
     reaction: 'cookie',
     name: 'Fikabord',
     shape: 'ellipse',
@@ -360,6 +373,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_trophies',
+    stands: 'under',
     name: 'Prisskåp',
     shape: 'rect',
     width: 260,
@@ -387,6 +401,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_pethouse',
+    stands: 'floor',
     reaction: 'paw',
     name: 'Djurhus',
     shape: 'rect',
@@ -415,6 +430,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_beanbag',
+    stands: 'under',
     reaction: 'heart',
     name: 'Saccosäck',
     shape: 'ellipse',
@@ -444,6 +460,7 @@ export const FURNITURE: FurnitureDef[] = [
   // Trädgården (outside the house).
   {
     id: 'garden_tree',
+    stands: 'floor',
     reaction: 'apple',
     art: 'garden_tree',
     name: 'Träd',
@@ -484,6 +501,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'garden_bush',
+    stands: 'floor',
     reaction: 'heart',
     art: 'garden_bush',
     name: 'Buske',
@@ -541,6 +559,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'garden_fence',
+    stands: 'floor',
     name: 'Staket',
     shape: 'rect',
     width: 300,
@@ -555,6 +574,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'garden_pethouse',
+    stands: 'floor',
     art: 'garden_pethouse',
     reaction: 'heart',
     name: 'Hundkoja',
@@ -570,6 +590,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'garden_trampoline',
+    stands: 'floor',
     art: 'garden_trampoline',
     reaction: 'star',
     name: 'Studsmatta',
@@ -601,6 +622,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'garden_swing',
+    stands: 'floor',
     art: 'garden_swing',
     reaction: 'star',
     name: 'Gunga',

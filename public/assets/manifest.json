@@ -821,6 +821,15 @@
       "source": "ChatGPT image generation 2026-09-30, batch B12 (assets/source/wardrobe/bottoms/skirt_tutu-raw.png), extracted by scripts/art/extract-item.mjs"
     },
     {
+      "id": "skirt_tutu_low",
+      "category": "bottoms",
+      "layer": "bottoms",
+      "file": "wardrobe/bottoms/skirt_tutu_low_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-09-30, batch B12 (assets/source/wardrobe/bottoms/skirt_tutu-raw.png), extracted by scripts/art/extract-item.mjs; cut by scripts/art/pieces.py"
+    },
+    {
       "id": "top_crop",
       "category": "tops",
       "layer": "tops",
@@ -1874,6 +1883,15 @@
       "source": "ChatGPT image generation 2026-10-04, batch B30 (assets/source/wardrobe/shoes/shoes_boots-raw.png), extracted by scripts/art/extract-item.mjs"
     },
     {
+      "id": "shoes_boots_front",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/shoes_boots_front_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-10-04, batch B30 (assets/source/wardrobe/shoes/shoes_boots-raw.png), extracted by scripts/art/extract-item.mjs; cut by scripts/art/pieces.py"
+    },
+    {
       "id": "shoes_gym",
       "category": "shoes",
       "layer": "shoes",
@@ -1944,6 +1962,15 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, shoes_snow, master-registered full-colour layer"
+    },
+    {
+      "id": "shoes_snow_front",
+      "category": "shoes",
+      "layer": "shoes",
+      "file": "wardrobe/shoes/shoes_snow_front.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "ChatGPT image generation 2026-12-20, T-500 Juldagar, shoes_snow, master-registered full-colour layer; cut by scripts/art/pieces.py"
     },
     {
       "id": "scarf_jul",
