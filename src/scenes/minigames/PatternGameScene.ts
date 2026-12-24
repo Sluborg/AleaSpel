@@ -6,6 +6,7 @@ import { GYM_EQUIPMENT, type EquipmentDef } from '../../data/gymEquipment';
 import { medalsFor, moveById, type MinigameDef, type MoveDef } from '../../data/minigames';
 import { accuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
+import { TeamDays } from '../../services/TeamDay';
 import { introCard, resultCard } from '../../ui/gameCards';
 import { tileShape } from '../../ui/Panel';
 import { scorePop } from '../../ui/effects';
@@ -391,6 +392,7 @@ export abstract class PatternGameScene extends BaseScene {
       stars: this.total,
       max: this.maxTotal,
     };
+    if (this.team) TeamDays.add(result);
     resultCard(this, {
       title: record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Bra kämpat!',
       stars: this.total,
@@ -418,7 +420,7 @@ export abstract class PatternGameScene extends BaseScene {
               apparatus: this.apparatus?.id,
               returnTo: this.returnTo,
             }),
-      done: () => this.scene.start(this.returnTo, this.team ? { result } : undefined),
+      done: () => this.scene.start(this.returnTo, this.team ? {} : undefined),
     });
   }
 }

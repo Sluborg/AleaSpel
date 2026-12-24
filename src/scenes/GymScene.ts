@@ -11,6 +11,8 @@ import {
   iconOrEmoji,
   roomPainting,
   visibleBottom,
+  visibleBox,
+  type VisibleBox,
 } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { iconText } from '../ui/IconText';
@@ -64,7 +66,8 @@ export class GymScene extends RoomScene {
         onTap: def.minigame ? () => this.openGame(def) : undefined,
         flat: def.flat,
         sign: def.minigame ? 56 / this.lens.scale : 0,
-        shadow: def.flat ? def.width : undefined, // thick mats
+        shadow: def.flat ? def.width : def.width * 1.12, // thick mats lie closer
+        box: key && def.minigame ? this.touchBox(key, def, height) : undefined,
         ground: FLOOR_Y + 10,
         feet: key ? this.feet(key, def) : undefined,
         foot: key
@@ -73,6 +76,19 @@ export class GymScene extends RoomScene {
           : def.height / 2,
       };
     });
+  }
+
+  // Taps count on the apparatus and its name, not in the empty air above it.
+  private touchBox(key: string, def: EquipmentDef, height: number): VisibleBox {
+    const art = artHeight(this, key, def.width);
+    const seen = visibleBox(this, key);
+    const top = (height - art) / 2 - 15;
+    return {
+      left: seen.left,
+      right: seen.right,
+      top: (top + seen.top * art) / height,
+      bottom: (top + seen.bottom * art + 58) / height,
+    };
   }
 
   private feet(key: string, def: EquipmentDef) {

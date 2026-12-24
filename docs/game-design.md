@@ -176,7 +176,8 @@ right" at an arrow. No swipes in these games.
   same maximum), placement gives 12/8/5/2 medals. Wins and podiums are saved (`team`).
   Every top-three place adds a cup (gold, silver, bronze) to `team.trophies` (save v14); the
   Prisskåp in Lagrummet shows the count and, when tapped, "🏆 Visa pokaler" opens the shelf.
-  Later: pets as mascots.
+  A day under way is kept beside the save (`aleaspel.teamday` in localStorage), so it goes on after
+  a restart. Later: pets as mascots.
 
 ## 7. Pets (Mina djur)
 

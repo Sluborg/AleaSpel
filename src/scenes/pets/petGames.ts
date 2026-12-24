@@ -311,6 +311,7 @@ const hide: Runner = (ctx) => {
   ctx.pet.setVisible(false);
   const right = Phaser.Math.Between(0, 2);
   let found = false;
+  let empty: Phaser.GameObjects.GameObject | undefined;
   const boxes = [0, 1, 2].map((i) => {
     const x = ctx.width / 2 + (i - 1) * 200;
     const box = toy(ctx.scene, 'toy_box', x, ctx.floorY - 90, 190, 190, () =>
@@ -321,6 +322,7 @@ const hide: Runner = (ctx) => {
       if (found) return;
       if (i === right) {
         found = true;
+        empty?.destroy();
         ctx.pet.setPosition(x, ctx.home.y).setVisible(true);
         ctx.scene.tweens.add({ targets: box, y: box.y + 200, alpha: 0, duration: 400 });
         // The empty ones make room, else they stand in front of the pet.
@@ -334,7 +336,8 @@ const hide: Runner = (ctx) => {
           }),
         );
       } else {
-        const t = text(ctx.scene, x, ctx.floorY - 200, 'Tomt!', 34);
+        empty?.destroy();
+        const t = (empty = text(ctx.scene, x, ctx.floorY - 200, 'Tomt!', 34));
         ctx.add(t);
         ctx.scene.time.delayedCall(800, () => t.destroy());
         ctx.scene.tweens.add({

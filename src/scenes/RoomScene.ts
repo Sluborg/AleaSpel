@@ -193,10 +193,13 @@ export abstract class RoomScene extends BaseScene {
   }
 
   // Scrolls the room so this piece is in the middle.
-  protected lookAt(id: string): void {
+  protected lookAt(id: string, duration = 0): void {
     const shown = this.items().find((o) => o.getData('id') === id);
-    if (shown)
-      this.cameras.main.scrollX = Phaser.Math.Clamp(shown.x - GAME_WIDTH / 2, 0, this.maxScroll());
+    if (!shown) return;
+    const to = Phaser.Math.Clamp(shown.x - GAME_WIDTH / 2, 0, this.maxScroll());
+    const cam = this.cameras.main;
+    if (duration) this.tweens.add({ targets: cam, scrollX: to, duration, ease: 'Sine.inOut' });
+    else cam.scrollX = to;
   }
 
   update(_time: number, delta: number): void {
@@ -292,7 +295,10 @@ export abstract class RoomScene extends BaseScene {
       this.grip = undefined;
       this.dragging = undefined;
       const id = obj.getData('id') as string;
+      const home = obj.getData('home') as Position | undefined;
+      obj.setData('home', undefined);
       if (!moving) {
+        if (home) obj.setPosition(home.x, home.y);
         this.sortByDepth();
         const onTap = obj.getData('onTap') as (() => void) | undefined;
         if (onTap) onTap();
@@ -414,14 +420,28 @@ export abstract class RoomScene extends BaseScene {
       .setOrigin(0.6, 0.05)
       .setDepth(STANDING * 6)
       .setAlpha(0);
+    // From the side where a name stands under the piece, so she can read it.
+    if (target.getData('sign')) hand.setAngle(-60);
+    const big = hand.scale;
     const both = [hand, target];
+    // Where a tap opens something (Gymmet) the finger taps first: the piece gives a little jump.
+    const { scale } = target;
+    const tap = target.getData('onTap')
+      ? [
+          { targets: hand, scale: 0.8 * big, duration: 160, delay: 150 },
+          { targets: target, scale: 1.07 * scale, duration: 130, yoyo: true },
+          { targets: hand, scale: big, duration: 160 },
+          { targets: hand, alpha: 1, duration: 500 },
+        ]
+      : [];
     const chain = this.tweens.chain({
       tweens: [
         { targets: hand, alpha: 1, duration: 300, delay: 700 },
-        { targets: hand, scale: 0.85, duration: 180 },
+        ...tap,
+        { targets: hand, scale: 0.85 * big, duration: 180 },
         { targets: both, x: `+=${dx}`, duration: 750, ease: 'Sine.inOut' },
         { targets: both, x: `-=${dx}`, duration: 650, ease: 'Sine.inOut', delay: 250 },
-        { targets: hand, scale: 1, duration: 180 },
+        { targets: hand, scale: big, duration: 180 },
         { targets: hand, alpha: 0, duration: 300, delay: 300 },
       ],
       repeat: 1,
@@ -434,7 +454,10 @@ export abstract class RoomScene extends BaseScene {
       // After this touch's own handlers: a piece she grabbed mid-demo stays in her hand (the drag
       // saves it); anything else goes back where it was saved.
       this.time.delayedCall(0, () => {
-        if (target.active && this.dragging !== target) target.setPosition(home.x, home.y);
+        if (target.active) target.setScale(scale);
+        // Held: only a drag moves it, a tap puts it back (dragend).
+        if (this.dragging === target) target.setData('home', home);
+        else if (target.active) target.setPosition(home.x, home.y);
       });
     };
     this.input.once('pointerdown', stop);
