@@ -22,7 +22,7 @@ const STATES = [
   ['garden', 'Garden'],
   ['garden-build', 'Garden', null, `x.openBuilder()`],
   ['club', 'Clubhouse'],
-  ['club-shelf', 'Clubhouse', null, `x.openTrophies()`],
+  ['club-shelf', 'Clubhouse', null, `x.furnitureAction({ action: 'trophies' }).run()`],
   [
     'club-select',
     'Clubhouse',
