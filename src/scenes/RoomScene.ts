@@ -7,7 +7,7 @@ import { applyHue, artImage, groundShadow, iconOrEmoji, type VisibleBox } from '
 import { burst } from '../ui/effects';
 import theme from '../ui/theme.json';
 import { arrowButton, createButton } from '../ui/Button';
-import { openPanel, PANEL_DEPTH, panelText, tileShape } from '../ui/Panel';
+import { panelCount, openPanel, PANEL_DEPTH, panelText, tileShape } from '../ui/Panel';
 import { pin } from '../ui/pin';
 import { ScrollList } from '../ui/ScrollList';
 import { cancelTap, onTap } from '../ui/tap';
@@ -179,7 +179,7 @@ export abstract class RoomScene extends BaseScene {
     if (this.furnitureRoom) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
     const fresh = SaveService.get().furniture.some((f) => f.stored && f.def === data?.show);
-    if (fresh) this.time.delayedCall(450, () => this.openStore(data?.show));
+    if (fresh) this.time.delayedCall(450, () => panelCount(this) || this.openStore(data?.show));
     else this.showFinger();
     // Arrows at the edges: tap to slide most of a screen that way (dragging the floor works too).
     this.arrows = ([-1, 1] as const).map((dir) => {

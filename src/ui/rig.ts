@@ -786,8 +786,9 @@ export function vestTexture(scene: Phaser.Scene, key: string, layer: string): st
 
 // The layer at about the size it is shown. Shrunk to a third by the graphics card alone, only some
 // of its pixels are looked at and thin arms and lines get jagged. Let go together with the layer.
+// Large figures keep the whole one: Garderob zooms in on them.
 export function smallTexture(scene: Phaser.Scene, key: string, scale: number): string {
-  const size = scale <= 0.25 ? 0.25 : scale <= 0.5 ? 0.5 : 1;
+  const size = scale <= 0.25 ? 0.25 : scale <= 0.33 ? 0.5 : 1;
   const small = `${key}@${size}`;
   if (size === 1 || scene.textures.exists(small)) return size === 1 ? key : small;
   let from = scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
