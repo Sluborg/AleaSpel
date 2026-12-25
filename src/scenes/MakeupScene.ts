@@ -27,11 +27,11 @@ interface Tool {
   layer: string;
   name: string;
   hint: string;
-  pair?: boolean; // one on each side of her face
+  pair?: 'cheeks' | 'lids'; // one on each side of her face
 }
 const TOOLS: Tool[] = [
-  { layer: 'blush', name: 'Rouge', hint: 'Gnid på kinderna!', pair: true },
-  { layer: 'eyeshadow', name: 'Ögon', hint: 'Gnid på ögonlocken!', pair: true },
+  { layer: 'blush', name: 'Rouge', hint: 'Gnid på kinderna!', pair: 'cheeks' },
+  { layer: 'eyeshadow', name: 'Ögon', hint: 'Gnid på ögonlocken!', pair: 'lids' },
   { layer: 'lips', name: 'Läppar', hint: 'Gnid på läpparna!' },
   { layer: 'facepaint', name: 'Ansikte', hint: 'Gnid på kinden!' },
 ];
@@ -258,9 +258,11 @@ export class MakeupScene extends BaseScene {
     const mark = this.zoneMark!.clear().lineStyle(4, 0xffffff, 0.8).fillStyle(0xffffff, 0.3);
     if (tool.pair) {
       const w = z.width * PAIR_SHARE;
-      const h = z.height - ZONE_ROOM; // clear of her eyes
+      // On her cheeks the mark lies in the lower part, clear of her eyes.
+      const h = tool.pair === 'cheeks' ? z.height * 0.62 : z.height - ZONE_ROOM;
+      const y = tool.pair === 'cheeks' ? z.bottom - h / 2 : z.centerY;
       for (const x of [z.left + w / 2, z.right - w / 2])
-        mark.fillEllipse(x, z.centerY, w, h).strokeEllipse(x, z.centerY, w, h);
+        mark.fillEllipse(x, y, w, h).strokeEllipse(x, y, w, h);
     } else mark.strokeRoundedRect(z.x, z.y, z.width, z.height, 30);
     this.tweens.killTweensOf(this.zoneMark!);
     this.zoneMark!.setAlpha(1);
