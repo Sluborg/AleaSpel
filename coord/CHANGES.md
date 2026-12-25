@@ -3,6 +3,17 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Fia, 25 december
+
+- **Boll och Frisbee:** går man tillbaka mitt i ett kast fryser spelet inte längre. Det gjorde det förut, tills man laddade om.
+- **Lättare för telefonen:** ett helt lag i kläder tar en åttondel så mycket minne. Mindre risk att spelet stängs när man byter app.
+- **Fristående:** man får lyfta fingret och rita vidare. Ett hus med golv räknas, och en stående åtta.
+- **Fest:** hela laget har sina festkläder, inte bara en.
+- **Tävlingsdag:** en ny gren för varje flicka varje dag, så att alla grenar kommer med.
+- **Hopplek** väntar tills man börjar trycka. **Hopp** säger "Spring ännu fortare!" när man var för långsam.
+- **Långa meddelanden** står kvar så att man hinner läsa.
+- **Julklappar:** kläderna är skarpa. **Lag:** en lång lista visar att det finns fler.
+
 ## Elsa, 25 december
 
 Alla skärmar har gåtts igenom av tre röster: ett barn, en formgivare och en kritiker. Det här blev det:

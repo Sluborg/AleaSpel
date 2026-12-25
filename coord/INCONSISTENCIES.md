@@ -472,24 +472,28 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4640 | Garderob | Klar and Nu side by side did the same thing |  | low | Lead | Live (Elsa) |
 | I-4650 | Spel | The stars stand left in games with a title, in the middle in the others |  | low | Lead | By design (the title needs the middle) |
 | I-4660 | Spel | "Rekord: 7" on one card, "Rekord 7" on another |  | low | Lead | Live (Elsa) |
-| I-4670 | Lagrum | Only the chosen girl wears her Fest look at a party |  | low | Lead | Built (T-498) |
+| I-4670 | Lagrum | Only the chosen girl wears her Fest look at a party |  | low | Lead | Live (Fia) |
 | I-4680 | Listor | A small listener was left behind for every visit to a scene with a list |  | low | Lead | Live (Elsa) |
-| I-4690 | Djur | Going back in the middle of a throw in Boll or Frisbee stops the whole game until it is loaded again |  | high | Lead | Built (T-498) |
-| I-4700 | Lag | Pictures in memory grow with every girl she taps, to 518 MB with eight dressed girls |  | high | Lead | Built (T-498): 59 MB |
-| I-4710 | Lagrum | 366 MB with three dressed girls, 370 at Fest |  | high | Lead | Built (T-498): 87 MB |
-| I-4720 | Garderob, Smink | 240 and 286 MB after a long visit |  | medium | Lead | Built (T-498) |
-| I-4730 | Fristående | "Rita: hus": a house with a floor gives 0 stars |  | medium | Lead | Built (T-498) |
-| I-4740 | Fristående | Lifting the finger ends the drawing; a triangle line by line gives 0 stars and nothing says why |  | medium | Lead | Built (T-498): she may go on with the next line |
+| I-4690 | Djur | Going back in the middle of a throw in Boll or Frisbee stops the whole game until it is loaded again |  | high | Lead | Live (Fia) |
+| I-4700 | Lag | Pictures in memory grow with every girl she taps, to 518 MB with eight dressed girls |  | high | Lead | Live (Fia): 59 MB |
+| I-4710 | Lagrum | 366 MB with three dressed girls, 370 at Fest |  | high | Lead | Live (Fia): 87 MB |
+| I-4720 | Garderob, Smink | 240 and 286 MB after a long visit |  | medium | Lead | Live (Fia) |
+| I-4730 | Fristående | "Rita: hus": a house with a floor gives 0 stars |  | medium | Lead | Live (Fia) |
+| I-4740 | Fristående | Lifting the finger ends the drawing; a triangle line by line gives 0 stars and nothing says why |  | medium | Lead | Live (Fia): she may go on with the next line |
 | I-4750 | Garderob, Smink | Solhatt looks torn close up: brown streaks on the brim, square patches over the hair, ragged crown (more than I-3550) |  | medium | Astra | Ordered (T-499) |
-| I-4760 | Lagrum | The message why Fest is closed is gone after 2.6 s |  | medium | Lead | Built (T-498): time follows the length |
-| I-4770 | Tävlingsdag | Each girl always gets the same apparatus; a team of one only Fristående |  | low | Lead | Built (T-498): another one each day |
-| I-4780 | Djur | Hopplek plays itself after 4 s |  | low | Lead | Built (T-498): waits for her first tap |
-| I-4790 | Hopp | Nothing says that the third star is for speed |  | low | Lead | Built (T-498): "Spring ännu fortare!" |
-| I-4800 | Fristående | "Rita: åtta": a standing 8 gives 0 stars |  | low | Lead | Built (T-498) |
-| I-4810 | Lag | 360x640 with 8 girls: the list ends exactly after the seventh |  | low | Lead | Built (T-498): half of the next one shows |
-| I-4820 | Julklappar | Clothes have jagged edges (small pictures enlarged) |  | low | Lead | Built (T-498) |
-| I-4830 | Smink | Rouge tiles are cut straight at the sides |  | low | Lead | Built (T-498) |
+| I-4760 | Lagrum | The message why Fest is closed is gone after 2.6 s |  | medium | Lead | Live (Fia): time follows the length |
+| I-4770 | Tävlingsdag | Each girl always gets the same apparatus; a team of one only Fristående |  | low | Lead | Live (Fia): another one each day |
+| I-4780 | Djur | Hopplek plays itself after 4 s |  | low | Lead | Live (Fia): waits for her first tap |
+| I-4790 | Hopp | Nothing says that the third star is for speed |  | low | Lead | Live (Fia): "Spring ännu fortare!" |
+| I-4800 | Fristående | "Rita: åtta": a standing 8 gives 0 stars |  | low | Lead | Live (Fia) |
+| I-4810 | Lag | 360x640 with 8 girls: the list ends exactly after the seventh |  | low | Lead | Live (Fia): half of the next one shows |
+| I-4820 | Julklappar | Clothes have jagged edges (small pictures enlarged) |  | low | Lead | Live (Fia) |
+| I-4830 | Smink | Rouge tiles are cut straight at the sides |  | low | Lead | Live (Fia) |
 | I-4840 | Julklappar, Garderob | Julhalsduk ends in two dark cut stumps at the top in its picture; worn it is fine |  | low | Astra | Ordered (T-499) |
 | I-4850 | Gym | The sign of a mat moved to the back wall is hidden behind Barr and Bom |  | low | Lead | Open |
 | I-4860 | Spel | A long name leaves one word alone on a line on two start cards |  | low | Lead | Open |
 | I-4870 | Butik, julklappar | "Gå dit" is berry in one card and lavender in the other |  | low | Lead | By design (one main button in each view) |
+| I-4880 | Fristående | Review: almost any closed shape passed as Hus, and a box ended the drawing before the roof |  | medium | Lead | Live (Fia): known by the picture, never came out |
+| I-4890 | Fristående | A box with any mark above it gives 3 stars for Hus; two boxes give 3 for åtta |  | low | Lead | By design (kind) |
+| I-4900 | Garderob | Review: jagged edges on small tiles, eyeshadow tiles smaller |  | low | Lead | Live (Fia): never came out |
+| I-4910 | Julklappar | The inside of Solhatt is a rough dark patch |  | low | Astra | Ordered (T-499) |
