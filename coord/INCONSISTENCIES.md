@@ -453,15 +453,24 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4450 | Garderob | Före before anything changed (debate ward-007) |  | medium | Lead | T-495, built |
 | I-4460 | Alla skärmar | Icons, furniture and pets had jagged edges and speckled fur: big files drawn small without steps in between |  | medium | Lead | T-494, built |
 | I-4470 | Alla skärmar | The game was drawn at 720 pixels and stretched to the phone: text and edges a little soft |  | medium | Lead | T-497, built |
-| I-4480 | Vänner | A save sent while a game was being brought to a new phone overwrote the other game (found in review, never live) |  | high | Lead | T-496, being fixed |
-| I-4490 | Vänner | A lost answer while bringing a game swapped the identity of the phone (found in review, never live) |  | high | Lead | T-496, being fixed |
-| I-4500 | Vänner | "Hämta hit laget" threw away all she had played since, with no other choice (found in review, never live) |  | high | Lead | T-496, being fixed |
-| I-4510 | Vänner | A failed bring stopped the old phone from saving (found in review, never live) |  | high | Lead | T-496, being fixed |
-| I-4520 | Vänner | A friend could not be removed (found in review, never live) |  | high | Lead | T-496, being fixed |
-| I-4530 | Vänner | Daily limits could be passed by many requests at once (found in review, never live) |  | medium | Lead | T-496, being fixed |
-| I-4540 | Vänner | A phone number in a name reached other children at once (found in review, never live) |  | medium | Lead | T-496, being fixed |
-| I-4550 | Vänner | Greetings from more than six friends were lost unseen (found in review, never live) |  | medium | Lead | T-496, being fixed |
-| I-4560 | Vänner | An erased account left the phone stuck (found in review, never live) |  | medium | Lead | T-496, being fixed |
-| I-4570 | Vänner | Names and codes too wide for their boxes (found in review, never live) |  | medium | Lead | T-496, being fixed |
+| I-4480 | Vänner | A save sent while a game was being brought to a new phone overwrote the other game (found in review, never live) |  | high | Lead | T-496, fixed, not live until the cloud is on |
+| I-4490 | Vänner | A lost answer while bringing a game swapped the identity of the phone (found in review, never live) |  | high | Lead | T-496, fixed, not live until the cloud is on |
+| I-4500 | Vänner | "Hämta hit laget" threw away all she had played since, with no other choice (found in review, never live) |  | high | Lead | T-496, fixed, not live until the cloud is on |
+| I-4510 | Vänner | A failed bring stopped the old phone from saving (found in review, never live) |  | high | Lead | T-496, fixed, not live until the cloud is on |
+| I-4520 | Vänner | A friend could not be removed (found in review, never live) |  | high | Lead | T-496, fixed, not live until the cloud is on |
+| I-4530 | Vänner | Daily limits could be passed by many requests at once (found in review, never live) |  | medium | Lead | T-496, fixed, not live until the cloud is on |
+| I-4540 | Vänner | A phone number in a name reached other children at once (found in review, never live) |  | medium | Lead | T-496, fixed, not live until the cloud is on |
+| I-4550 | Vänner | Greetings from more than six friends were lost unseen (found in review, never live) |  | medium | Lead | T-496, fixed, not live until the cloud is on |
+| I-4560 | Vänner | An erased account left the phone stuck (found in review, never live) |  | medium | Lead | T-496, fixed, not live until the cloud is on |
+| I-4570 | Vänner | Names and codes too wide for their boxes (found in review, never live) |  | medium | Lead | T-496, fixed, not live until the cloud is on |
 | I-4580 | Smink | The marks for the rouge lay over her eyes |  | medium | Lead | T-495, built |
 | I-4590 | Smink | Held four whole layers extra in memory, 24 MB, for a soft edge on the face |  | medium | Lead | T-497, built |
+| I-4600 | Bakåtpilen | Hus, Klä om, Garderob, Butik, Gå dit: the arrow went round and round, never to the menu (found in review, never live) |  | high | Lead | Fixed, in test |
+| I-4610 | Smink | The marks for the rouge lay half outside her cheeks (found in review, never live) |  | medium | Lead | Fixed, in test |
+| I-4620 | Meny | She could stand before the sign Gym, and a long name went off the screen |  | medium | Lead | Fixed, in test |
+| I-4630 | Hus | The words on Mitt rum and Lagrum touched the lower edge of the tabs |  | low | Lead | Fixed, in test |
+| I-4640 | Garderob | Klar and Nu side by side did the same thing |  | low | Lead | Fixed, in test |
+| I-4650 | Spel | The stars stand left in games with a title, in the middle in the others |  | low | Lead | By design (the title needs the middle) |
+| I-4660 | Spel | "Rekord: 7" on one card, "Rekord 7" on another |  | low | Lead | Fixed, in test |
+| I-4670 | Lagrum | Only the chosen girl wears her Fest look at a party |  | low | Lead | Open (memory: every worn layer is 6 MB) |
+| I-4680 | Listor | A small listener was left behind for every visit to a scene with a list |  | low | Lead | Fixed, in test |
