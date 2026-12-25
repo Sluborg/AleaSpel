@@ -56,6 +56,8 @@ if (orderOf('eyeshadow') <= orderOf('eyes')) err('eyeshadow', 'must be drawn abo
 
 // The small pictures (scripts/art/thumbs.mjs) must be made from today's layers.
 const thumbs = JSON.parse(readFileSync('assets/source/thumbs.json', 'utf-8'));
+// So must the cut layers the game loads.
+const layerBoxes = JSON.parse(readFileSync('src/data/layerBoxes.json', 'utf-8'));
 
 const seen = new Set();
 for (const entry of manifest.assets) {
@@ -70,6 +72,14 @@ for (const entry of manifest.assets) {
   if (!existsSync(`${ROOT}/${entry.file}`)) {
     err(id, `file not found: ${entry.file}`);
     continue;
+  }
+  if (/^(wardrobe|base)\//.test(entry.file)) {
+    const version = createHash('sha1')
+      .update(readFileSync(`${ROOT}/${entry.file}`))
+      .digest('hex')
+      .slice(0, 6);
+    if (layerBoxes[id]?.version !== version || !existsSync(`${ROOT}/layers/${id}.${version}.webp`))
+      err(id, 'cut layer missing or old: run npm run art:thumbs');
   }
   if (entry.file.startsWith('wardrobe/')) {
     const sha = createHash('sha1')

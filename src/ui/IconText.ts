@@ -53,6 +53,7 @@ export class IconText extends Phaser.GameObjects.Container {
   }
 
   setText(text: string): this {
+    if (!this.scene) return this; // taken away: something she left behind still counted
     const { size, maxWidth } = this.opt;
     this.layout(text, size);
     this.shrunk = maxWidth && this.width > maxWidth ? maxWidth / this.width : 1;

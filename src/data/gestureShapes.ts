@@ -10,6 +10,7 @@ export interface ShapeDef {
   name: string; // Swedish
   closed: boolean; // closed shapes may start anywhere along the path
   points: Pt[];
+  also?: Pt[][]; // other ways to draw it that count, each closed (it ends where it starts)
 }
 
 const poly = (...pts: [number, number][]): Pt[] => pts.map(([x, y]) => ({ x, y }));
@@ -97,6 +98,7 @@ export const SHAPES: ShapeDef[] = [
     name: 'Hus',
     closed: false,
     points: poly([0, 1], [0, 0.4], [0.5, 0], [1, 0.4], [1, 1]),
+    also: [poly([0, 1], [0, 0.4], [0.5, 0], [1, 0.4], [1, 1], [0, 1])], // with a floor
   },
   {
     id: 'infinity',
@@ -106,6 +108,13 @@ export const SHAPES: ShapeDef[] = [
       const a = t * Math.PI * 2;
       return [0.5 + 0.5 * Math.sin(a), 0.5 + 0.3 * Math.sin(2 * a)];
     }),
+    also: [
+      // standing, as she writes it
+      param(48, (t) => {
+        const a = t * Math.PI * 2;
+        return [0.5 + 0.3 * Math.sin(2 * a), 0.5 + 0.5 * Math.sin(a)];
+      }),
+    ],
   },
 ];
 

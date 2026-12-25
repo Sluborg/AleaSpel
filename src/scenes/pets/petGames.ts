@@ -141,15 +141,18 @@ const ball: Runner = (ctx) => {
   };
 };
 
-// Hopplek: tap the pet quickly 6 times within 4 seconds, then it does a big spin jump.
+// Hopplek: tap the pet quickly 6 times within 4 seconds of the first tap, then it does a big spin
+// jump. Too slow: it jumps anyway.
 const tapfast: Runner = (ctx) => {
   ctx.hint(`Tryck snabbt på ${ctx.name}!`);
   let taps = 0;
   let done = false;
   const counter = count(ctx, '0 / 6');
   ctx.add(counter);
+  let timer: Phaser.Time.TimerEvent | undefined;
   const onTap = () => {
     if (done) return;
+    timer ??= ctx.scene.time.delayedCall(4000, end);
     taps++;
     counter.setText(`${taps} / 6`);
     ctx.scene.tweens.add({
@@ -167,10 +170,9 @@ const tapfast: Runner = (ctx) => {
     spin(ctx, ctx.finish);
   };
   ctx.pet.on('pointerdown', onTap);
-  const timer = ctx.scene.time.delayedCall(4000, end);
   return () => {
     ctx.pet.off('pointerdown', onTap);
-    timer.remove();
+    timer?.remove();
     counter.destroy();
   };
 };

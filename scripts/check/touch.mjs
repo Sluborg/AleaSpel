@@ -752,6 +752,96 @@ const TESTS = {
     for (let i = 0; i < 2; i++) await p.tap(...(await ball()), 2600);
     await back();
     ok('boll: three throws end it', (await p.x('return x.mode')) === 'idle');
+    // Back in the middle of a throw: the pet's run must not go on without the game.
+    for (const [kind, x, y] of [
+      ['ball', ...from],
+      ['frisbee', 360, 700],
+    ])
+      for (const wait of [150, 600, 1100]) {
+        await p.x(`x.startGame({id:'${kind}',kind:'${kind}',name:'${kind}'})`);
+        await p.waitForTimeout(300);
+        await p.tap(x, y, wait);
+        await p.tap(75, 75, 2500);
+        const frames = 'return x.game.loop.frame';
+        const n = await p.x(frames);
+        await p.waitForTimeout(600);
+        const lives = (await p.x(frames)) > n && (await p.x('return x.mode')) === 'idle';
+        ok(`${kind}: back ${wait} ms after a throw, the game goes on`, lives);
+      }
+    await p.x(`x.startGame({id:'jump',kind:'tapfast',name:'Hopplek'})`);
+    await p.waitForTimeout(5500);
+    ok('hopplek: waits for her', (await p.x('return x.mode')) === 'game');
+  },
+  lines: async (open) => {
+    // Fristående: she may lift her finger between the lines, and draw a house with a floor.
+    const p = await open('MainMenu');
+    const heart = [
+      [360, 560],
+      [300, 500],
+      [230, 540],
+      [235, 640],
+      [300, 730],
+      [360, 790],
+    ];
+    const right = heart.map(([x, y]) => [720 - x, y]);
+    const house = [
+      [230, 800],
+      [230, 620],
+      [360, 490],
+      [490, 620],
+      [490, 800],
+      [230, 800],
+    ];
+    const triangle = [
+      [360, 500],
+      [500, 780],
+      [220, 780],
+      [360, 500],
+    ];
+    const sides = [
+      [
+        [360, 500],
+        [500, 780],
+      ],
+      [
+        [220, 780],
+        [500, 780],
+      ],
+      [
+        [360, 500],
+        [220, 780],
+      ],
+    ];
+    for (const [what, shape, lines] of [
+      ['a heart in two halves', 'heart', [heart, right]],
+      ['a triangle side by side', 'triangle', sides],
+      ['a house with a floor', 'house', [house]],
+      ['a wrong line, then the right one', 'triangle', [heart, triangle]],
+    ]) {
+      await p.go('Floor', { gymnastId: 'g1', practice: true });
+      // The hand of the machine is slow, so the clock for lifting stands still between the lines.
+      await p.x(
+        `const show=x.playRound.bind(x);x.playRound=()=>{x.move={...x.move,shape:'${shape}'};show()}`,
+      );
+      await p.begin();
+      await p.waitForFunction(() => window.__game.scene.getScene('Floor').accepting, null, {
+        timeout: 20000,
+      });
+      for (const line of lines) {
+        await p.mouse.move(...p.at(...line[0]));
+        await p.mouse.down();
+        for (const [i, [x, y]] of line.slice(1).entries())
+          for (let k = 1; k <= 5; k++) {
+            const [a, b] = line[i];
+            await p.mouse.move(...p.at(a + ((x - a) * k) / 5, b + ((y - b) * k) / 5));
+          }
+        await p.mouse.up();
+      }
+      await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated, null, {
+        timeout: 20000,
+      });
+      ok(`lines: ${what} counts`, (await p.x('return x.total')) >= 2, await p.x('return x.total'));
+    }
   },
   sky: async (open) => {
     const p = await open('Sky');

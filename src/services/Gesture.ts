@@ -72,6 +72,23 @@ function rotateStart(pts: Pt[], offset: number): Pt[] {
   return [...r, r[0]];
 }
 
+// Two lines as one, joined where their ends are nearest: a heart in two halves, a triangle side by
+// side.
+export function joinStrokes(a: Pt[], b: Pt[]): Pt[] {
+  if (!a.length || !b.length) return a.length ? a : b;
+  const [ra, rb] = [a.slice().reverse(), b.slice().reverse()];
+  const ways = [
+    [a, b],
+    [a, rb],
+    [ra, b],
+    [ra, rb],
+  ];
+  const gap = ([p, q]: Pt[][]) =>
+    Math.hypot(p[p.length - 1].x - q[0].x, p[p.length - 1].y - q[0].y);
+  const [first, second] = ways.reduce((best, w) => (gap(w) < gap(best) ? w : best));
+  return [...first, ...second];
+}
+
 // Accuracy 0..1: 1 = traced the template, about 0.5 = clearly the shape but sloppy, 0 = another
 // shape or a scribble.
 export function accuracy(raw: Pt[], shapeId: string): number {
@@ -86,16 +103,18 @@ export function matchDistance(raw: Pt[], shapeId: string): number {
   const stroke = normalize(resample(smooth(smooth(raw))));
   const reversed = stroke.slice().reverse();
   let best = Infinity;
-  if (shape.closed) {
-    // The player may start anywhere on a closed shape: try every start point.
-    const ring = resample(shape.points, N + 1);
+  // The player may start anywhere on a closed shape: try every start point.
+  const rings = [...(shape.closed ? [shape.points] : []), ...(shape.also ?? [])];
+  for (const points of rings) {
+    const ring = resample(points, N + 1);
     for (let off = 0; off < N; off++) {
       const t = normalize(resample(rotateStart(ring, off)));
       best = Math.min(best, avgDistance(stroke, t), avgDistance(reversed, t));
     }
-  } else {
+  }
+  if (!shape.closed) {
     const t = normalize(resample(shape.points));
-    best = Math.min(avgDistance(stroke, t), avgDistance(reversed, t));
+    best = Math.min(best, avgDistance(stroke, t), avgDistance(reversed, t));
   }
   return best;
 }

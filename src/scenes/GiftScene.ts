@@ -294,7 +294,8 @@ export class GiftScene extends BaseScene {
 
   private rewardArt(item: ShopItem): string[] {
     const def = FURNITURE.find((f) => f.id === item.id);
-    return [item.art ?? (def ? (def.art ?? `furn_${def.id}`) : thumbId(item.id))];
+    if (item.art || def) return [item.art ?? def!.art ?? `furn_${def!.id}`];
+    return [thumbId(item.id), item.id]; // clothes, also large: it is the only thing on the screen
   }
 
   private reveal(reward: GiftReward): void {

@@ -103,12 +103,11 @@ export class ClubhouseScene extends RoomScene {
     icon?.setVisible(word === 'Fest');
   }
 
-  // Lagfest: lights down, disco spots, confetti, the gymnast in her Fest look dances and the pets
-  // hop. The same button (Stoppa) ends it.
+  // Lagfest: lights down, disco spots, confetti, the team dances in Fest looks and the pets hop.
+  // The same button (Stoppa) ends it.
   private toggleParty(): void {
     if (this.party) return this.endParty();
-    const gymnast = SaveService.activeGymnast();
-    this.gymnasts[0]?.()?.refresh(gymnast, 'fest');
+    this.dressTeam('fest');
     const party = this.add.container(0, 0).setDepth(30000);
     this.party = party;
     this.festWord('Stoppa');
@@ -169,6 +168,11 @@ export class ClubhouseScene extends RoomScene {
     }
   }
 
+  private dressTeam(occasion?: string): void {
+    const team = teamInRoom();
+    this.gymnasts.forEach((find, i) => find()?.refresh(team[i], occasion));
+  }
+
   private dancers(): PetView[] {
     return this.children.list.flatMap((o) =>
       o instanceof Phaser.GameObjects.Container
@@ -207,7 +211,7 @@ export class ClubhouseScene extends RoomScene {
       find()?.stopMove();
       void find()?.play('idle');
     }
-    this.gymnasts[0]?.()?.refresh(SaveService.activeGymnast());
+    this.dressTeam();
     for (const pet of this.dancers()) {
       this.tweens.killTweensOf(pet);
       pet.setY(0);

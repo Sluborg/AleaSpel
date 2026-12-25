@@ -14,6 +14,7 @@ import {
   SKIRT_CUT_Y,
   type RigPart,
 } from '../data/rig';
+import { drawLayer, layerLike, layerPlace } from './layerPixels';
 
 // Splits layer textures into rig parts (data/rig.ts) and builds the joint hierarchy.
 // Part textures are cut once per texture and resolution and cached in the texture manager as
@@ -28,14 +29,11 @@ export function cleanBodyTexture(scene: Phaser.Scene, key: string): string {
   if (scene.textures.exists(cleanKey)) return cleanKey;
   if (!scene.textures.exists(key)) return key;
 
-  const source = scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
-  const w = source.width;
-  const h = source.height;
-  const tex = scene.textures.createCanvas(cleanKey, w, h);
-  if (!tex) return key;
-
-  const ctx = tex.context;
-  ctx.drawImage(source, 0, 0, w, h);
+  const { realWidth: w, realHeight: h } = scene.textures.get(key).get();
+  const whole = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const ctx = whole.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return key;
+  drawLayer(ctx, scene, key, w, h);
   const img = ctx.getImageData(0, 0, w, h);
   const src = new Uint8ClampedArray(img.data);
   const out = img.data;
@@ -216,8 +214,9 @@ export function cleanBodyTexture(scene: Phaser.Scene, key: string): string {
   }
 
   ctx.putImageData(img, 0, 0);
-  tex.refresh();
-  return cleanKey;
+  const at = layerPlace(scene, key);
+  const made = layerLike(scene, cleanKey, key, (c) => c.drawImage(whole, -at.x, -at.y));
+  return made ? cleanKey : key;
 }
 
 interface PartMaps {
@@ -558,7 +557,7 @@ export function cutLayer(
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  ctx.drawImage(scene.textures.get(key).getSourceImage() as CanvasImageSource, 0, 0, w, h);
+  drawLayer(ctx, scene, key, w, h);
   const src = ctx.getImageData(0, 0, w, h).data;
   const base = rigLayerRule(layer, key);
   const headOnly = HEAD_LAYERS.has(layer) || !!base.onHead;
@@ -793,14 +792,14 @@ export function vestTexture(
 ): string {
   const vest = `${key}@vest-${jacket}`;
   if (scene.textures.exists(vest)) return vest;
-  const source = scene.textures.get(key).getSourceImage() as HTMLImageElement;
-  const tex = scene.textures.createCanvas(vest, source.width, source.height);
-  if (!tex) return key;
+  const { realWidth: width, realHeight: height } = scene.textures.get(key).get();
+  const whole = Object.assign(document.createElement('canvas'), { width, height });
+  const ctx = whole.getContext('2d');
+  if (!ctx) return key;
   const { w, h, labels } = rigLabelMap(0.25, rigLayerRule(layer, key));
   const arms = new Set(RIG_PARTS.flatMap((p, i) => (/Arm[LR]$/.test(p.id) ? [i] : [])));
-  const ctx = tex.context;
-  ctx.drawImage(source, 0, 0);
-  const cell = source.width / w;
+  drawLayer(ctx, scene, key, width, height);
+  const cell = width / w;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       // The shoulder's own edge belongs to the body, but a puff or a frill there does not.
@@ -814,10 +813,10 @@ export function vestTexture(
   over.height = h;
   const look = over.getContext('2d', { willReadFrequently: true });
   if (look) {
-    look.drawImage(scene.textures.get(jacket).getSourceImage() as HTMLImageElement, 0, 0, w, h);
+    drawLayer(look, scene, jacket, w, h);
     const { data } = look.getImageData(0, 0, w, h);
     look.clearRect(0, 0, w, h);
-    look.drawImage(tex.canvas, 0, 0, w, h);
+    look.drawImage(whole, 0, 0, w, h);
     const own = look.getImageData(0, 0, w, h).data;
     const covers = (x: number, y: number) => data[(y * w + x) * 4 + 3] > 200;
     // From the middle outwards, so its sleeves do not count.
@@ -861,8 +860,9 @@ export function vestTexture(
       ctx.clearRect(right * cell, y * cell, (w - right) * cell, cell);
     }
   }
-  tex.refresh();
-  return vest;
+  const at = layerPlace(scene, key);
+  const made = layerLike(scene, vest, key, (c) => c.drawImage(whole, -at.x, -at.y));
+  return made ? vest : key;
 }
 
 // The layer at about the size it is shown. Shrunk to a third by the graphics card alone, only some
@@ -873,23 +873,17 @@ export function smallTexture(scene: Phaser.Scene, key: string, scale: number): s
   const small = `${key}@${size}`;
   if (size === 1 || scene.textures.exists(small)) return size === 1 ? key : small;
   let from = scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
-  const full = from.width;
   // Half at a time, so every pixel counts.
-  for (let at = 0.5; at >= size; at /= 2) {
-    const last = at === size;
-    const w = Math.round(full * at);
-    const h = Math.round((from.height / from.width) * w);
-    const tex = last ? scene.textures.createCanvas(small, w, h) : undefined;
-    const canvas =
-      tex?.canvas ?? Object.assign(document.createElement('canvas'), { width: w, height: h });
+  for (let at = 0.5; at > size; at /= 2) {
+    const [w, h] = [Math.round(from.width / 2), Math.round(from.height / 2)];
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
     const ctx = canvas.getContext('2d');
     if (!ctx) return key;
-    ctx.imageSmoothingEnabled = true;
     ctx.drawImage(from, 0, 0, w, h);
-    tex?.refresh();
     from = canvas;
   }
-  return small;
+  const made = layerLike(scene, small, key, (c, w, h) => c.drawImage(from, 0, 0, w, h), size);
+  return made ? small : key;
 }
 
 export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {

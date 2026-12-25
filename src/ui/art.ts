@@ -6,6 +6,7 @@ import PICTURE_BOXES from '../data/pictureBoxes.json';
 import { BASE_BODY_ID } from '../data/wardrobe';
 import type { Tone } from '../data/gymEquipment';
 import { thumbId } from '../services/AssetStream';
+import { drawLayer } from './layerPixels';
 import { wornTint } from './wornTint';
 
 // Helpers for delivered art (manifest ids). Every caller falls back to its placeholder when the
@@ -233,16 +234,14 @@ export function visibleBox(scene: Phaser.Scene, key: string): VisibleBox {
   if (known) return known;
   const box = { left: 0, top: 0, right: 1, bottom: 1 };
   try {
-    const src = scene.textures.get(key).getSourceImage() as CanvasImageSource & {
-      width: number;
-      height: number;
-    };
+    const { realWidth: width, realHeight: height } = scene.textures.get(key).get();
+    const src = { width, height };
     const canvas = document.createElement('canvas');
     canvas.width = src.width;
     canvas.height = src.height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (ctx) {
-      ctx.drawImage(src, 0, 0);
+      drawLayer(ctx, scene, key, width, height);
       const data = ctx.getImageData(0, 0, src.width, src.height).data;
       let [x0, y0, x1, y1] = [src.width, src.height, -1, -1];
       for (let y = 0; y < src.height; y += 2) {
@@ -319,6 +318,7 @@ export function iconOrEmoji(
   return scene.add.text(x, y, emoji, { fontSize: `${Math.round(size * 0.8)}px` }).setOrigin(0.5);
 }
 
+const SOFT = 0.12;
 // An image cropped to its visible part and fitted in w x h, centred at (x, y): for wardrobe items,
 // which sit small on a full 1024x1536 canvas.
 export function artCropped(
@@ -330,7 +330,15 @@ export function artCropped(
   h: number,
 ): Phaser.GameObjects.Image {
   const img = scene.add.image(0, 0, key);
-  const b = visibleBox(scene, key);
+  const seen = visibleBox(scene, key);
+  // Soft edges (rouge) are fainter than what counts as visible: they come along.
+  const [mx, my] = [(seen.right - seen.left) * SOFT, (seen.bottom - seen.top) * SOFT];
+  const b = {
+    left: Math.max(0, seen.left - mx),
+    top: Math.max(0, seen.top - my),
+    right: Math.min(1, seen.right + mx),
+    bottom: Math.min(1, seen.bottom + my),
+  };
   const cw = (b.right - b.left) * img.width;
   const ch = (b.bottom - b.top) * img.height;
   img.setCrop(b.left * img.width, b.top * img.height, cw, ch);
@@ -354,13 +362,25 @@ export function clothesPicture(
 ): Phaser.GameObjects.Image | Phaser.GameObjects.Container {
   const img = scene.add.image(x, y, thumbId(id));
   img.setScale(Math.min(w / img.width, h / img.height));
+  const shown = img.displayWidth;
+  if (hasArt(scene, id)) {
+    // Sharper from the clothes themselves, when they are there and show the same piece of them.
+    const b = visibleBox(scene, id);
+    const { realWidth, realHeight } = scene.textures.get(id).get();
+    const [cw, ch] = [(b.right - b.left) * realWidth, (b.bottom - b.top) * realHeight];
+    if (Math.abs(cw / ch / (img.width / img.height) - 1) < 0.05)
+      img
+        .setTexture(id)
+        .setScale(shown / cw)
+        .setOrigin((b.left + b.right) / 2, (b.top + b.bottom) / 2);
+  }
   if (colour !== undefined) wornTint(img, colour);
   const box = (PICTURE_BOXES as Record<string, number[]>)[id];
   const body = [BASE_BODY_ID, BALD_BASE_ID].find((k) => scene.textures.exists(k));
   const hat = id.startsWith('hat_');
   if (!box || !body || (hat && scene.game.renderer.type !== Phaser.WEBGL)) return img;
   const [bx, by, bw, bh] = box;
-  const s = img.displayWidth / bw;
+  const s = shown / bw;
   const inside = scene.add.image(0, 0, body).setScale(s).setCrop(bx, by, bw, bh);
   inside.setPosition((inside.width / 2 - bx - bw / 2) * s, (inside.height / 2 - by - bh / 2) * s);
   if (hat)
