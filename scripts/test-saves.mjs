@@ -23,6 +23,10 @@ globalThis.localStorage = {
   getItem: (k) => store.get(k) ?? null,
   setItem: (k, v) => void store.set(k, String(v)),
   removeItem: (k) => void store.delete(k),
+  key: (i) => [...store.keys()][i] ?? null,
+  get length() {
+    return store.size;
+  },
 };
 const quiet = console.warn;
 console.warn = () => {};
@@ -75,6 +79,40 @@ const checks = {
     const { SaveService } = await load();
     SaveService.update(() => {});
     assert.equal(store.get(`${KEY}.backup.unreadable`), '{"version":15,"med');
+  },
+  async 'a game from the cloud leaves copies of those before it'() {
+    store.clear();
+    const old = JSON.parse(readFileSync('tests/saves/v14.json', 'utf8'));
+    store.set(KEY, JSON.stringify(old));
+    const { SaveService, SAVE_VERSION } = await load();
+    const copies = () =>
+      [...store.keys()]
+        .filter((k) => k.startsWith(`${KEY}.backup.before-cloud.`))
+        .sort()
+        .map((k) => JSON.parse(store.get(k)).medals);
+    for (let i = 100; i < 107; i++) {
+      assert.equal(SaveService.replace({ ...old, medals: i }), undefined);
+      assert.equal(SaveService.get().medals, i);
+      if (i === 101) assert.deepEqual(copies(), [37, 100]);
+      await new Promise((done) => setTimeout(done, 3)); // the copies are named by the time
+    }
+    assert.deepEqual(copies(), [101, 102, 103, 104, 105]);
+    const before = [...store];
+    assert.equal(SaveService.replace({ ...old, version: SAVE_VERSION + 1 }), 'newer');
+    assert.deepEqual([...store], before);
+    // A full phone: neither the copy alone nor the copy without the game is any good.
+    const { setItem } = localStorage;
+    for (const room of [0, 1]) {
+      let left = room;
+      localStorage.setItem = (k, v) => {
+        if (!left--) throw new Error('full');
+        setItem(k, v);
+      };
+      assert.equal(SaveService.replace({ ...old, medals: 1 }), 'room');
+      assert.equal(SaveService.get().medals, 106);
+      assert.deepEqual([...store], before);
+    }
+    localStorage.setItem = setItem;
   },
 };
 let failed = 0;

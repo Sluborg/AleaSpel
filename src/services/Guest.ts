@@ -26,7 +26,7 @@ const rows = (x: unknown, most: number): Json[] =>
 const number = (x: unknown, least: number, most: number, usual: number) =>
   typeof x === 'number' && Number.isFinite(x) ? Math.min(most, Math.max(least, x)) : usual;
 const text = (x: unknown, usual: string) =>
-  typeof x === 'string' && x.trim() ? x.trim().slice(0, 16) : usual;
+  (typeof x === 'string' && x.replace(/\s+/g, ' ').trim().slice(0, 16)) || usual;
 const spot = (x: unknown): Position => ({
   x: number(row(x).x, -5000, 5000, 400),
   y: number(row(x).y, -5000, 5000, 900),
@@ -37,14 +37,15 @@ export function guestSave(raw: unknown, manifest: AssetManifest | undefined): Sa
   if (number(given.version, 0, 1e6, 0) > SAVE_VERSION) return 'newer';
   const from = row(upgradeSave(given));
   const save = freshSave();
-  const known = new Set((manifest?.assets ?? []).map((a) => a.id));
   const layers = new Set(LAYERS.map((l) => l.id));
+  const layerOf = new Map((manifest?.assets ?? []).map((a) => [a.id, a.layer]));
 
   const look = (x: unknown): Record<string, WornItem> =>
     Object.fromEntries(
       Object.entries(row(x)).flatMap(([layer, w]): [string, WornItem][] => {
         const { item, tint, amount } = row(w);
-        if (!layers.has(layer) || typeof item !== 'string' || !known.has(item)) return [];
+        if (!layers.has(layer) || typeof item !== 'string' || layerOf.get(item) !== layer)
+          return [];
         return [
           [
             layer,
@@ -80,7 +81,8 @@ export function guestSave(raw: unknown, manifest: AssetManifest | undefined): Sa
     const id = `p${i + 1}`;
     if (typeof p.id === 'string' && Object.hasOwn(places, p.id))
       save.clubhouse.pets[id] = spot(places[p.id]);
-    const part = (x: unknown) => (known.has(`pet_${kind.id}_${String(x)}`) ? String(x) : undefined);
+    const part = (layer: string) =>
+      layerOf.get(`pet_${kind.id}_${String(p[layer])}`) === layer ? String(p[layer]) : undefined;
     return [
       {
         id,
@@ -91,8 +93,8 @@ export function guestSave(raw: unknown, manifest: AssetManifest | undefined): Sa
         updatedAt: Date.now(),
         traits: {},
         known: [],
-        pattern: part(p.pattern),
-        accessory: part(p.accessory),
+        pattern: part('pattern'),
+        accessory: part('accessory'),
       },
     ];
   });
