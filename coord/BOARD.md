@@ -64,6 +64,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-496 | Lead   | Vänner: the review's faults                                 | Built, hidden | T-494        | `lead/T-496-cloudfix`        |
 | T-497 | Lead   | Sharper picture: the phone's own pixels                     | Done (#143)  | T-494        | `lead/T-497-sharp`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Review       | T-497        | `lead/T-498-round8`          |
+| T-499 | Astra  | Repaint Solhatt (`hat_sun`, `hat_sun_front`, same place on the master): whole crown, clean brim, real inside. Fault: `coord/img/solhatt-torn.png`. And the top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |
 | T-434 | Lead   | Follow-ups to T-433: wardrobe, lists, pet games, new player (#94-#97) | Done         | -            | `lead/T-434-polish`          |
 | T-438 | Lead   | Clothes in moves, finishing touches on T-431                | Done (#99)   | -            | `lead/T-438-clothes-details` |
 | T-439 | Astra  | Fill the see-through holes in clothes and shoes             | Done (#101)  | -            | `astra/T-439-clothes-holes`  |

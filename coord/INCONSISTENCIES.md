@@ -480,7 +480,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4720 | Garderob, Smink | 240 and 286 MB after a long visit |  | medium | Lead | Built (T-498) |
 | I-4730 | Fristående | "Rita: hus": a house with a floor gives 0 stars |  | medium | Lead | Built (T-498) |
 | I-4740 | Fristående | Lifting the finger ends the drawing; a triangle line by line gives 0 stars and nothing says why |  | medium | Lead | Built (T-498): she may go on with the next line |
-| I-4750 | Garderob, Smink | Solhatt looks torn close up: brown streaks on the brim, square patches over the hair, ragged crown (more than I-3550) |  | medium | Art (Art02/Astra) | Ordered (hat_sun, all three layers) |
+| I-4750 | Garderob, Smink | Solhatt looks torn close up: brown streaks on the brim, square patches over the hair, ragged crown (more than I-3550) |  | medium | Astra | Ordered (T-499) |
 | I-4760 | Lagrum | The message why Fest is closed is gone after 2.6 s |  | medium | Lead | Built (T-498): time follows the length |
 | I-4770 | Tävlingsdag | Each girl always gets the same apparatus; a team of one only Fristående |  | low | Lead | Built (T-498): another one each day |
 | I-4780 | Djur | Hopplek plays itself after 4 s |  | low | Lead | Built (T-498): waits for her first tap |
@@ -489,7 +489,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4810 | Lag | 360x640 with 8 girls: the list ends exactly after the seventh |  | low | Lead | Built (T-498): half of the next one shows |
 | I-4820 | Julklappar | Clothes have jagged edges (small pictures enlarged) |  | low | Lead | Built (T-498) |
 | I-4830 | Smink | Rouge tiles are cut straight at the sides |  | low | Lead | Built (T-498) |
-| I-4840 | Julklappar, Garderob | Julhalsduk ends in two dark cut stumps at the top in its picture; worn it is fine |  | low | Art (Art02/Astra) | Open |
+| I-4840 | Julklappar, Garderob | Julhalsduk ends in two dark cut stumps at the top in its picture; worn it is fine |  | low | Astra | Ordered (T-499) |
 | I-4850 | Gym | The sign of a mat moved to the back wall is hidden behind Barr and Bom |  | low | Lead | Open |
 | I-4860 | Spel | A long name leaves one word alone on a line on two start cards |  | low | Lead | Open |
 | I-4870 | Butik, julklappar | "Gå dit" is berry in one card and lavender in the other |  | low | Lead | By design (one main button in each view) |
