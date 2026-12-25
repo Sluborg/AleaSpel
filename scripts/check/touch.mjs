@@ -827,16 +827,15 @@ const TESTS = {
       await p.waitForFunction(() => window.__game.scene.getScene('Floor').accepting, null, {
         timeout: 20000,
       });
-      for (const line of lines) {
-        await p.mouse.move(...p.at(...line[0]));
-        await p.mouse.down();
-        for (const [i, [x, y]] of line.slice(1).entries())
-          for (let k = 1; k <= 5; k++) {
-            const [a, b] = line[i];
-            await p.mouse.move(...p.at(a + ((x - a) * k) / 5, b + ((y - b) * k) / 5));
-          }
-        await p.mouse.up();
-      }
+      // From inside the game: a slow browser drops moves, and with them the corners of the drawing.
+      await p.x(`const c=x.game.canvas,r=c.getBoundingClientRect(),cam=x.cameras.main;
+        const send=(type,px,py,buttons)=>c.dispatchEvent(new MouseEvent(type,{bubbles:true,button:0,buttons,
+          clientX:r.left+px*r.width/c.width,clientY:r.top+(py-cam.scrollY)*r.height/c.height}));
+        for(const line of ${JSON.stringify(lines)}){
+          send('mousemove',...line[0],0);send('mousedown',...line[0],1);
+          for(let i=1;i<line.length;i++)for(let k=1;k<=5;k++)
+            send('mousemove',...[0,1].map(d=>line[i-1][d]+(line[i][d]-line[i-1][d])*k/5),1);
+          send('mouseup',...line.at(-1),0)}`);
       await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated, null, {
         timeout: 20000,
       });
