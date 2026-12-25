@@ -118,7 +118,7 @@ export class MainMenuScene extends BaseScene {
     };
     MEADOW_PLACES.forEach(place);
     // As far down as she goes: her name stays above the bar at the bottom.
-    const heroAt = { x: 400, y: 867 };
+    const heroAt = { x: 400, y: 856 };
     const heroH = 300;
     const underHer = groundShadow(this, heroAt.x, heroAt.y + heroH * 0.47, 124);
     const hero = new GymnastView(this, heroAt.x, heroAt.y, heroH, SaveService.activeGymnast());

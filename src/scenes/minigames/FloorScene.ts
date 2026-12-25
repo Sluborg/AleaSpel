@@ -18,7 +18,7 @@ const READ_MS = 900; // card is shown this long before the prep bounce
 // the move. All the patterns are here, a new one each round.
 export class FloorScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'floor')!;
-  protected readonly introText = `{name} gör 5 rörelser på golvet.\nRita mönstret på kortet\ninnan hon landar!`;
+  protected readonly introText = `{name} gör 5 rörelser på golvet.\nRita mönstret med fingret\ninnan hon landar!`;
   protected override readonly draws = true;
   private gotStars = 0;
   private performed = false;

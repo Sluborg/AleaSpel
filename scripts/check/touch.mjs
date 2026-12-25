@@ -66,12 +66,26 @@ async function start(job, scene, data, change) {
     await p.mouse.up();
     await p.waitForTimeout(wait);
   };
-  // Kör! on a start card.
-  p.begin = async () => {
-    const go = await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Kör!'){
+  // Every text on the screen.
+  p.said = () =>
+    p.x(`const r=[];const walk=(o)=>{for(const c of o.list||[]){if(typeof c.text==='string')r.push(c.text);walk(c)}};
+      walk(x.children);return r`);
+  // The button with this word, wherever it is (the one on top when there are more).
+  p.press = async (word, wait = 700) => {
+    const at =
+      await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.text===${JSON.stringify(word)}){
       const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`);
-    await p.tap(...go, 100);
+    if (!at) throw new Error(`no button ${word}`);
+    await p.tap(...at, wait);
   };
+  // The ✕ of the pop-up on top.
+  p.close = async (wait = 700) =>
+    p.tap(
+      ...(await p.x(`let r;const walk=(o)=>{for(const c of o.list||[]){if(c.name==='close'){
+        const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};walk(x.children);return r`)),
+      wait,
+    );
+  p.begin = () => p.press('Kör!', 100); // on a start card
   // Taps from inside the game's own frame, for what is about timing: from out here a tap comes a few
   // frames late when the machine is slow. `js` gives [x, y] when it is time to tap.
   p.tapWhen = (js) =>
@@ -255,8 +269,9 @@ const TESTS = {
     );
     ok('fest: the pet lies on the sofa', got.on);
     await p.tap(616, 204, 900);
+    // The party looks at the team: back to the sofa.
     const at = await p.x(
-      `const o=x.items().find(o=>o.getData('def')==='club_sofa');return[o.x+90-x.cameras.main.scrollX,o.y+30]`,
+      `const o=x.items().find(o=>o.getData('def')==='club_sofa');x.lookTo(o.x);return[o.x+90-x.cameras.main.scrollX,o.y+30]`,
     );
     await p.drag(at[0], at[1], at[0] + 60, at[1] + 40);
     await p.waitForTimeout(400);
@@ -336,7 +351,7 @@ const TESTS = {
     await p.tap(360, 1240);
     ok('tap outside closes', (await p.panels()) === 0);
     await p.tap(616, 79);
-    await p.tap(622, 222);
+    await p.close();
     ok('✕ closes', (await p.panels()) === 0);
     const at = (d) =>
       p.x(
@@ -369,7 +384,7 @@ const TESTS = {
       return [i.left, i.right, innerWidth];
     });
     ok('name field centred', Math.abs((r[0] + r[1]) / 2 - r[2] / 2) < 4, r.map(Math.round));
-    await p.tap(622, 422);
+    await p.close();
     ok('✕ adds nobody', (await p.save()).gymnasts.length === 3 && (await p.panels()) === 0);
     await p.tap(621, 75);
     await p.keyboard.press('Control+A');
@@ -390,6 +405,7 @@ const TESTS = {
     const p = await open('MainMenu');
     await p.go('Floor', { gymnastId: 'g1', team: true, returnTo: 'TeamCompetition' });
     await p.x('x.total=12;x.maxTotal=15;x.finish()'); // her card is up, she has not tapped Klar
+    ok('tävlingsdag: the card says who is next', (await p.said()).includes('Nu kör Bea!'));
     await p.reload();
     await p.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
       timeout: 60000,
@@ -421,15 +437,15 @@ const TESTS = {
   },
   pets: async (open) => {
     const p = await open('Pets');
-    await p.tap(360, 1070);
-    await p.waitForTimeout(300);
+    await p.press('Borsta', 1000);
+    ok('pets: Borsta', (await p.x('return x.mode')) === 'brush');
     await p.goBack().catch(() => {});
     await p.waitForTimeout(500);
     ok(
       'pets: back from brushing stays with the pet',
       (await p.scene()) === 'Pets' && (await p.x('return x.mode')) === 'idle',
     );
-    await p.tap(130, 1070);
+    await p.press('Mata');
     await p.tap(120, 410, 300);
     for (let k = 0; k < 100 && (await p.x('return x.busy')); k++) await p.waitForTimeout(300);
     ok(
@@ -439,9 +455,41 @@ const TESTS = {
     );
     await p.screenshot({ path: OUT + 'pets.png' });
   },
+  // Trick: the arrows are tapped in turn. Boll: a plain tap throws it, and never while the pet runs.
+  petgames: async (open) => {
+    const p = await open('Pets');
+    await p.x(`x.startGame({id:'trick',kind:'pattern',name:'Trick'})`);
+    await p.waitForTimeout(400);
+    const back = async () => {
+      for (let i = 0; i < 40 && (await p.x('return x.mode')) !== 'idle'; i++)
+        await p.waitForTimeout(300);
+    };
+    const hops = () =>
+      p.x(`return x.layer.list.filter(o=>o.list?.some(c=>c.texture?.key==='icon_check')).length`);
+    await p.tap(516, 920);
+    ok('trick: not the last arrow first', (await hops()) === 0, await hops());
+    for (const px of [204, 360]) await p.tap(px, 920);
+    ok('trick: two arrows, two ticks', (await hops()) === 2, await hops());
+    await p.tap(516, 920);
+    await back();
+    ok('trick: the third ends it', (await p.x('return x.mode')) === 'idle');
+    await p.x(`x.startGame({id:'ball',kind:'ball',name:'Boll'})`);
+    await p.waitForTimeout(400);
+    const ball = () =>
+      p.x(`const b=x.layer.list.find(o=>o.texture?.key==='icon_pet_ball');return b&&[b.x,b.y]`);
+    const from = await ball();
+    await p.tap(...from, 600);
+    const over = await ball();
+    ok('boll: a tap rolls it over', Math.abs(over[0] - from[0]) > 200, [from, over]);
+    await p.tap(...over, 1800);
+    ok('boll: not while the pet runs', (await ball())[0] === over[0], await ball());
+    for (let i = 0; i < 2; i++) await p.tap(...(await ball()), 2600);
+    await back();
+    ok('boll: three throws end it', (await p.x('return x.mode')) === 'idle');
+  },
   sky: async (open) => {
     const p = await open('Sky');
-    await p.tap(360, 845, 400);
+    await p.begin();
     for (let i = 0; i < 5; i++) {
       await p
         .waitForFunction(
@@ -462,7 +510,7 @@ const TESTS = {
     await p.waitForTimeout(800);
     await p.screenshot({ path: OUT + 'skyend.png' });
     ok('stjärnhopp: result card', (await p.panels()) === 1);
-    await p.tap(515, 905, 1200);
+    await p.press('Klar', 1200);
     ok('stjärnhopp: Klar goes back', (await p.scene()) === 'MainMenu', await p.scene());
   },
   gym: async (open) => {
@@ -477,7 +525,7 @@ const TESTS = {
     ok('gym: its new place is saved', !!(await p.save()).gym.equipment.eq_beam);
     await p.tap(...(await find('eq_beam')));
     ok('gym: a tap opens the choices', (await p.panels()) === 1);
-    await p.tap(622, 302); // ✕
+    await p.close(); // ✕
     await p.tap(...(await find('eq_beam')), 0);
     await p.tap(360, 740, 1500); // a quick second tap, where Tävla has just appeared
     ok('gym: a double tap goes no further', (await p.scene()) === 'Gym', await p.scene());
@@ -495,17 +543,17 @@ const TESTS = {
     await p.tap(360, 740, 1800);
     ok('gym: Tävla starts the trampoline', (await p.scene()) === 'Trampoline', await p.scene());
     ok('gym: ...for medals', !(await p.x('return x.practice')));
-    await p.tap(622, 372, 1500); // ✕ on the start card
+    await p.close(1500); // ✕ on the start card
     await p.tap(...(await find('eq_trampoline')));
     await p.tap(360, 1092, 1800);
     ok('gym: Stjärnhopp on the trampoline', (await p.scene()) === 'Sky', await p.scene());
-    await p.tap(622, 372, 1500); // ✕ on the start card
+    await p.close(1500); // ✕ on the start card
     ok('gym: and back', (await p.scene()) === 'Gym');
     await p.tap(533, 204);
     ok('gym: Uppvärmning opens', (await p.panels()) === 1);
     await p.tap(300, 550, 1800);
     ok('gym: the whole row starts a game', (await p.scene()) === 'OrderGame', await p.scene());
-    await p.tap(622, 372, 1500);
+    await p.close(1500);
     await p.tap(187, 204, 1500);
     ok('gym: Tävlingsdag', (await p.scene()) === 'TeamCompetition', await p.scene());
     await p.tap(75, 75, 1500);

@@ -10,6 +10,7 @@ import { SHOP_TABS, shopItems } from '../data/shop';
 import { BALD_BASE_ID } from '../data/hair';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
 import { BASE_BODY_ID, itemArt } from '../data/wardrobe';
+import { TeamDays } from './TeamDay';
 import { SaveService, type Gymnast } from './SaveService';
 
 // Art loading. Preload waits for the core (the main menu and the gymnasts); every other scene
@@ -183,13 +184,16 @@ const SCENE_ART: Record<string, Pick> = {
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
   Friends: ids('bg_welcome', 'icon_menu_team', 'icon_plus', ...HELLOS.map((h) => h.art)),
   Friend: ids('bg_welcome', 'icon_my_room', ...HELLOS.map((h) => h.art)),
-  TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
+  TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_'), () => {
+    const next = TeamDays.next();
+    return next ? gymnastArt(next, 'tavling') : [];
+  }),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
   Trampoline: join(GYM_HALL, ids('equip_trampoline', 'icon_star')),
   Beam: join(GYM_HALL, ids('equip_beam', 'equip_mat')),
   Bars: join(GYM_HALL, ids('equip_mat', 'icon_hand', 'icon_star')),
   Vault: join(GYM_HALL, ids('equip_vault', 'equip_mat')),
-  Floor: join(GYM_HALL, ids('equip_mat')),
+  Floor: join(GYM_HALL, ids('equip_mat', 'icon_hand')),
   OrderGame: join(GYM_HALL, PAIRS),
   TimingGame: GYM_HALL,
   ColorMemory: GYM_HALL,

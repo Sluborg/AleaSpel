@@ -38,6 +38,9 @@ type Runner = (ctx: GameContext) => () => void;
 const text = (scene: Phaser.Scene, x: number, y: number, s: string, size = 44) =>
   iconText(scene, x, y, s, { size, pill: true }).setDepth(45);
 
+// How far she has come, under the hint.
+const count = (ctx: GameContext, s: string) => text(ctx.scene, ctx.width / 2, 308, s, 36);
+
 const hop = (ctx: GameContext, height = 70, onDone?: () => void) =>
   ctx.scene.tweens.add({
     targets: ctx.pet,
@@ -71,7 +74,7 @@ const spin = (ctx: GameContext, onDone?: () => void) =>
 // How far aside the pet may run: all of it stays in the picture.
 const inside = (ctx: GameContext, x: number) => Phaser.Math.Clamp(x, 215, ctx.width - 215);
 
-// Boll: drag the ball and let go, the pet runs and jumps for it. Three throws.
+// Boll: drag the ball and let go, or just tap it, and the pet runs and jumps for it. Three throws.
 const ball: Runner = (ctx) => {
   ctx.hint('Dra bollen och släpp');
   const b = toy(ctx.scene, 'icon_pet_ball', 150, ctx.floorY - 20, 90, 90, () =>
@@ -80,11 +83,18 @@ const ball: Runner = (ctx) => {
   ctx.add(b);
   b.setInteractive({ draggable: true, useHandCursor: true });
   let throws = 0;
+  const counter = count(ctx, '0 / 3');
+  ctx.add(counter);
+  let from = b.x;
+  b.on('dragstart', () => (from = b.x));
   b.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => b.setPosition(x, y));
   b.on('dragend', () => {
+    ctx.scene.input.setDraggable(b, false); // until the pet is back
     // Let go near the pet: the ball rolls on to that side, so there is always a chase.
     let tx = Phaser.Math.Clamp(b.x, 120, ctx.width - 120);
     if (Math.abs(tx - ctx.pet.x) < 180) tx = b.x >= ctx.pet.x ? ctx.width - 140 : 140;
+    // Only tapped: it rolls over to the other side.
+    if (Math.abs(b.x - from) < 30) tx = b.x > ctx.width / 2 ? 140 : ctx.width - 140;
     ctx.scene.tweens.add({
       targets: b,
       x: tx,
@@ -111,12 +121,24 @@ const ball: Runner = (ctx) => {
         hop(ctx, 90, () => {
           ctx.sparkle(ctx.pet.x, ctx.home.y - 120, 'star', 2);
           throws++;
-          ctx.scene.tweens.add({ targets: ctx.pet, x: ctx.home.x, duration: 450, delay: 150 });
-          if (throws >= 3) ctx.scene.time.delayedCall(700, ctx.finish);
+          counter.setText(`${throws} / 3`);
+          ctx.scene.tweens.add({
+            targets: ctx.pet,
+            x: ctx.home.x,
+            duration: 450,
+            delay: 150,
+            onComplete: () => {
+              if (throws >= 3) ctx.finish();
+              else ctx.scene.input.setDraggable(b);
+            },
+          });
         }),
     });
   });
-  return () => b.destroy();
+  return () => {
+    counter.destroy();
+    b.destroy();
+  };
 };
 
 // Hopplek: tap the pet quickly 6 times within 4 seconds, then it does a big spin jump.
@@ -124,7 +146,7 @@ const tapfast: Runner = (ctx) => {
   ctx.hint(`Tryck snabbt på ${ctx.name}!`);
   let taps = 0;
   let done = false;
-  const counter = text(ctx.scene, ctx.width / 2, 300, '0 / 6');
+  const counter = count(ctx, '0 / 6');
   ctx.add(counter);
   const onTap = () => {
     if (done) return;
@@ -153,51 +175,61 @@ const tapfast: Runner = (ctx) => {
   };
 };
 
-// Trick: swipe the three arrows in order. The pet rolls around.
+// Trick: tap the arrow that shines, and the pet hops that way. Three hops, then a spin.
 const pattern: Runner = (ctx) => {
-  ctx.hint('Svep i pilarnas riktning');
-  const angles = [90, 180, -90, 0]; // up, right, down, left (the painted arrow points left)
-  const seq = [0, 1, 2].map(() => Phaser.Math.Between(0, 3));
-  const arrows = seq.map((d, i) => {
-    const x = ctx.width / 2 + (i - 1) * 142;
-    const a = ctx.scene.add.container(x, 920, [
-      tileShape(ctx.scene, 0, 0, 124, 124, { shadow: true }),
-      artImage(ctx.scene, 0, 0, 'icon_back', 84, 84).setAngle(angles[d]),
+  ctx.hint('Tryck på pilarna!');
+  const ways = [
+    { angle: 90, x: 0, y: -90 }, // up (the painted arrow points left)
+    { angle: 180, x: 85, y: -45 },
+    { angle: -90, x: 0, y: 40 },
+    { angle: 0, x: -85, y: -45 },
+  ];
+  const seq = [0, 1, 2].map(() => Phaser.Utils.Array.GetRandom(ways));
+  let step = 0;
+  let pulse: Phaser.Tweens.Tween | undefined;
+  const next = () => {
+    pulse?.remove();
+    pulse = undefined;
+    arrows.forEach((a, i) => a.setScale(1).setAlpha(i <= step ? 1 : 0.55));
+    if (arrows[step])
+      pulse = ctx.scene.tweens.add({
+        targets: arrows[step],
+        scale: 1.1,
+        duration: 380,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.inOut',
+      });
+  };
+  const arrows = seq.map((way, i) => {
+    const a = ctx.scene.add.container(ctx.width / 2 + (i - 1) * 156, 920, [
+      tileShape(ctx.scene, 0, 0, 136, 136, { shadow: true }),
+      artImage(ctx.scene, 0, 0, 'icon_back', 90, 90).setAngle(way.angle),
     ]);
+    a.setSize(150, 150).setInteractive({ useHandCursor: true });
+    a.on('pointerdown', () => {
+      if (i !== step) return;
+      a.add(artImage(ctx.scene, 48, -48, 'icon_check', 54, 54));
+      step++;
+      next();
+      ctx.scene.tweens.killTweensOf(ctx.pet);
+      ctx.pet.setPosition(ctx.home.x, ctx.home.y);
+      ctx.scene.tweens.add({
+        targets: ctx.pet,
+        x: ctx.home.x + way.x,
+        y: ctx.home.y + way.y,
+        duration: 200,
+        yoyo: true,
+        ease: 'Quad.out',
+        onComplete: () => step === seq.length && i === seq.length - 1 && spin(ctx, ctx.finish),
+      });
+    });
     ctx.add(a);
     return a;
   });
-  let step = 0;
-  let start: Phaser.Math.Vector2 | null = null;
-  const down = (p: Phaser.Input.Pointer) => (start = new Phaser.Math.Vector2(p.x, p.y));
-  const up = (p: Phaser.Input.Pointer) => {
-    if (!start || step >= seq.length) return;
-    const dx = p.x - start.x;
-    const dy = p.y - start.y;
-    start = null;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 50) return;
-    const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0;
-    const arrow = arrows[step];
-    if (dir === seq[step]) {
-      arrow.add(artImage(ctx.scene, 44, -44, 'icon_check', 50, 50));
-      ctx.scene.tweens.add({ targets: arrow, scale: 1.3, duration: 120, yoyo: true });
-      step++;
-      if (step === seq.length) spin(ctx, ctx.finish);
-    } else {
-      ctx.scene.tweens.add({
-        targets: arrow,
-        x: arrow.x + 12,
-        duration: 50,
-        yoyo: true,
-        repeat: 2,
-      });
-    }
-  };
-  ctx.scene.input.on('pointerdown', down);
-  ctx.scene.input.on('pointerup', up);
+  next();
   return () => {
-    ctx.scene.input.off('pointerdown', down);
-    ctx.scene.input.off('pointerup', up);
+    pulse?.remove();
     arrows.forEach((a) => a.destroy());
   };
 };
@@ -375,7 +407,7 @@ const mouse: Runner = (ctx) => {
     hitAreaCallback: Phaser.Geom.Rectangle.Contains,
     useHandCursor: true,
   });
-  const counter = text(ctx.scene, ctx.width / 2, 300, '0 / 4');
+  const counter = count(ctx, '0 / 4');
   ctx.add(counter);
   const run = () => {
     const fromLeft = Math.random() < 0.5;
@@ -422,6 +454,8 @@ const frisbee: Runner = (ctx) => {
   const { scene, pet } = ctx;
   ctx.hint('Tryck för att kasta');
   let throws = 0;
+  const counter = count(ctx, '0 / 3');
+  ctx.add(counter);
   let flying = false;
   const start = { x: 120, y: ctx.floorY - 200 };
   const f = toy(scene, 'icon_pet_frisbee', start.x, start.y, 120, 120, () =>
@@ -473,6 +507,7 @@ const frisbee: Runner = (ctx) => {
         hop(ctx, 140, () => {
           ctx.sparkle(tx, ctx.home.y - 160, 'star', 2);
           throws++;
+          counter.setText(`${throws} / 3`);
           scene.tweens.add({
             targets: pet,
             x: ctx.home.x,
@@ -485,6 +520,7 @@ const frisbee: Runner = (ctx) => {
   });
   return () => {
     scene.events.off('postupdate', follow);
+    counter.destroy();
     f.destroy();
     zone.destroy();
   };

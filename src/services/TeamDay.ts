@@ -1,3 +1,5 @@
+import { SaveService, type Gymnast } from './SaveService';
+
 // The Tävlingsdag under way. It is kept on the phone, beside the save: the phone may throw the app
 // out in the middle of it. It is worth nothing in itself, so it needs no place in the save format.
 
@@ -45,6 +47,14 @@ export const TeamDays = {
       refused = true;
       // No storage: the day lives as long as the app.
     }
+  },
+
+  // Whose turn it is, in the order of the team. Nobody: all are done and the stars can be counted.
+  next(): Gymnast | undefined {
+    const { results, finished } = stored();
+    return SaveService.get().gymnasts.find(
+      (g) => finished || !results.some((r) => r.gymnastId === g.id),
+    );
   },
 
   // A routine is done: it counts from now on, also if the app stops before she taps Klar.

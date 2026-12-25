@@ -64,9 +64,11 @@ export class ClubhouseScene extends RoomScene {
   private gymnasts: (() => GymnastView | undefined)[] = []; // the active one first
   private party?: Phaser.GameObjects.Container;
   private festButton?: Phaser.GameObjects.Container;
+  private petButton?: Phaser.GameObjects.Container; // only before the first pet
 
   protected afterBuild(): void {
     this.party = undefined;
+    this.petButton = undefined;
     // Lagfest: unlocked by the team's first cup from Tävlingsdag.
     const unlocked = SaveService.visiting || SaveService.get().team.trophies.length > 0;
     const fest = createButton(
@@ -89,7 +91,7 @@ export class ClubhouseScene extends RoomScene {
       const get = createButton(this, 182, ROW_2, 'Hämta ett djur', () => this.visit('Pets'), {
         width: 324,
       });
-      pin(get).setDepth(40000);
+      this.petButton = pin(get).setDepth(40000);
     }
   }
 
@@ -114,16 +116,15 @@ export class ClubhouseScene extends RoomScene {
     const at = this.gymnasts.map((find) => find()?.parentContainer?.x ?? 0);
     const [from, to] = [Math.min(...at), Math.max(...at)];
     this.lookTo(to - from < GAME_WIDTH - 200 ? (from + to) / 2 : at[0], 450);
+    // Dusk and moving lights on the wall and the floor, behind the guests: nobody is dark or pale.
     const dark = this.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.45)
-      .setOrigin(0)
-      .setDepth(9999); // behind everything that stands: the guests are in the light
-    pin(dark);
-    party.once('destroy', () => dark.destroy());
+      .setOrigin(0);
+    const lights = this.add.container(0, 0, [dark]).setDepth(9999);
     CONFETTI.forEach((c, i) => {
       const spot = this.add.image(120 + i * 120, 500, this.spotlight()).setTint(c);
       spot.setDisplaySize(400, 260).setAlpha(0.4).setBlendMode('ADD');
-      party.add(spot);
+      lights.add(spot);
       this.tweens.add({
         targets: spot,
         x: { from: 80 + i * 60, to: GAME_WIDTH - 80 - i * 40 },
@@ -139,8 +140,10 @@ export class ClubhouseScene extends RoomScene {
       loop: true,
       callback: () => party.add(confettiBit(this, 0)),
     });
-    party.setData('confetti', confetti);
+    pin(lights);
+    party.setData({ confetti, lights });
     pin(party);
+    this.petButton?.setVisible(false);
     // Dance: the gymnast cycles happy moves, pets hop to the beat.
     const dance = ['happy', 'arms_up', 'star', 'jump'];
     this.gymnasts.forEach((find, i) => {
@@ -194,9 +197,12 @@ export class ClubhouseScene extends RoomScene {
     this.party = undefined;
     this.festWord('Fest');
     (party?.getData('confetti') as Phaser.Time.TimerEvent | undefined)?.remove();
+    this.petButton?.setVisible(true);
     // Looping disco and confetti tweens outlive their targets unless killed first.
-    if (party) this.tweens.killTweensOf(party.list);
-    party?.destroy();
+    for (const box of [party, party?.getData('lights') as typeof party]) {
+      if (box) this.tweens.killTweensOf(box.list);
+      box?.destroy();
+    }
     for (const find of this.gymnasts) {
       find()?.stopMove();
       void find()?.play('idle');

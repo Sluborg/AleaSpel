@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH } from '../config';
 import type { CanGoBack } from '../services/Back';
+import { SaveService } from '../services/SaveService';
 import { artImage } from './art';
 import { createButton, paint } from './Button';
 import { confetti } from './effects';
@@ -20,20 +21,26 @@ export function introCard(
   card: { title: string; how: string; note?: string; status: string; go: () => void },
 ): void {
   // ✕ (or the phone's back button) leaves the game: she may have picked the wrong one.
+  const fit = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, (GAME_WIDTH - 120) / t.width));
+  const titled = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, 380 / t.width));
+  const how = fit(panelText(scene, MID, 0, card.how, 32).setLineSpacing(10).setWordWrapWidth(620));
+  const note = card.note ? 46 : 0;
+  // As tall as what it says, around the middle of the screen.
+  const tall = how.displayHeight + 412 + note;
+  const top = 620 - tall / 2;
+  const end = top + 142 + how.displayHeight;
   const panel = openPanel(scene, '', {
-    top: 300,
-    bottom: 940,
+    top,
+    bottom: top + tall,
     outside: false,
     onClose: () => (scene as Phaser.Scene & Partial<CanGoBack>).goBack?.(),
   });
-  const fit = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, (GAME_WIDTH - 120) / t.width));
-  const titled = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, 380 / t.width));
   panel.add(
-    titled(panelText(scene, MID, 385, card.title, 54)),
-    fit(panelText(scene, MID, 540, card.how, 32).setLineSpacing(10).setWordWrapWidth(620)),
-    fit(panelText(scene, MID, 668, card.note ?? '', 28, theme.berry)),
-    line(scene, 726, card.status, 32, SOFT),
-    createButton(scene, MID, 845, 'Kör!', () => {
+    titled(panelText(scene, MID, top + 80, card.title, 54)),
+    how.setY(top + 142 + how.displayHeight / 2),
+    fit(panelText(scene, MID, end + 46, card.note ?? '', 28, theme.berry)),
+    line(scene, end + 60 + note, card.status, 32, SOFT),
+    createButton(scene, MID, end + 175 + note, 'Kör!', () => {
       panel.close();
       card.go();
     }),
@@ -44,12 +51,30 @@ export interface Result {
   title: string;
   stars: number;
   max: number;
-  reward: string; // what the stars gave: medals, points to the team, or nothing (practice)
+  reward?: string; // what the stars gave, or who is next (Tävlingsdag)
+  badge?: string; // good news on a green pill
   status?: string;
   note?: string;
   again?: () => void; // no button when she cannot play the same round again (Tävlingsdag)
   done: () => void;
   doneLabel?: string;
+}
+
+export const PRACTISED = 'Välj Tävla för att vinna 🏅';
+
+// The lines about medals and level after a game that counts.
+export function wonText(
+  earned: number,
+  level: Pick<Result, 'badge' | 'status' | 'note'>,
+  full: boolean, // all the stars there are
+): Pick<Result, 'reward' | 'badge' | 'status' | 'note'> {
+  const has = `Du har ${SaveService.get().medals} 🏅`;
+  return {
+    reward: earned ? `+${earned} 🏅` : 'Snart går det!',
+    badge: level.badge,
+    status: [level.status, has].filter(Boolean).join('   ·   '),
+    note: level.note ?? (full ? '' : 'Fler ⭐ ger fler 🏅!'),
+  };
 }
 
 // ... and ends with the same card: up to three big stars, the score, Igen to the left and Klar to
@@ -80,11 +105,29 @@ export function resultCard(scene: Phaser.Scene, r: Result): void {
   });
   panel.add(
     line(scene, 330, r.title, 56),
-    line(scene, 592, `${r.stars} av ${r.max}`, 60, theme.berry),
-    line(scene, 676, r.reward, 42),
-    line(scene, 742, r.status ?? '', 30, SOFT),
-    line(scene, 794, r.note ?? '', 28, SOFT),
+    line(scene, 592, `${r.stars} av ${r.max} ⭐`, 60, theme.berry),
+    line(scene, r.badge ? 668 : 676, r.reward ?? '', 42),
+    r.reward
+      ? line(scene, r.badge ? 800 : 742, r.status ?? '', 30, SOFT)
+      : line(scene, 700, r.status ?? '', 34, SOFT),
+    line(scene, 794, r.badge ? '' : (r.note ?? ''), 28, SOFT),
   );
+  if (r.badge) {
+    const badge = iconText(scene, MID, 738, r.badge, {
+      size: 32,
+      pill: true,
+      fill: theme.mint,
+      color: theme.white,
+    });
+    panel.add(badge);
+    scene.tweens.add({
+      targets: badge.setScale(0),
+      scale: 1,
+      duration: 350,
+      delay: 950, // after the stars
+      ease: 'Back.out',
+    });
+  }
   if (lit >= 2) confetti(scene, PANEL_DEPTH + 5);
   const { again } = r;
   if (again)

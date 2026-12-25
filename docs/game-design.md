@@ -60,11 +60,12 @@ Decided with Alea (2026-09-30):
   team's pets live there. Built: `scenes/ClubhouseScene.ts` on the shared `RoomScene` base
   (drag-and-drop, tap, depth, saved positions, also used by Mitt rum and Gymmet): club
   furniture rows (`room: 'clubhouse'` in `data/furniture.ts`, two of them for sale), the pets
-  sit in the room (drag them, tap to care), and the active gymnast stands there (tap for Laget).
+  sit in the room (drag them, tap to care), and the active gymnast stands there with two of the team (tap for
+  Laget). She is in Mitt rum too, and can be moved there for as long as the room is open.
   Positions in `SaveData.clubhouse` (v9).
   **Lagfest** (built): a 🎉 Fest button, unlocked by the team's first cup from Tävlingsdag, turns
-  the room into a party (lights down, disco spots, confetti); the gymnast switches to her Fest look
-  and dances, the pets hop. Tap Fest again to stop.
+  the room into a party (lights down, disco spots, confetti); the gymnast switches to her Fest look,
+  all who are there dance and the pets hop. The same button, now Stoppa, ends it.
 - **Each gymnast has her own house.** A new gymnast gets a house.
 - **Rooms, built (Stefan's feedback 2026-09-30):** every room (Mitt rum, Lagrummet, Gymmet)
   is about two screens wide; drag the floor to look around, dragging an item to the screen edge
@@ -164,7 +165,8 @@ right" at an arrow. No swipes in these games.
     1-5 per game, starting at 1. 75 % of the stars or more moves her up, under 40 % down, so she
     mostly wins but is challenged. Apparatus: lower levels play slower (time scale 0.7-1.1) and use
     easier moves; Uppvärmning: longer rows, faster markers, longer colour rows. Practice in Mitt
-    gym does not change the level. Level shows on the cards, the intro and the result.
+    gym does not change the level. Level shows on the intro card, and a new one on a
+    green pill on the result card.
   - Drawing: a stroke may start as soon as the card shows; stray taps (under 60 px) do not count
     as an attempt.
 - Scoring: 0 to 3 stars per round, 15 in a game. Medals per star follow the level (0.6 to 0.9, so a
@@ -173,7 +175,8 @@ right" at an arrow. No swipes in these games.
 - **Tävlingsdag** (built): every gymnast in the team performs one routine (apparatus rotate
   through the lineup) in team mode of the same minigame scenes (stars go to the team, no medals
   per routine). The total meets three rival clubs (`src/data/competition.ts`, random share of the
-  same maximum), placement gives 12/8/5/2 medals. Wins and podiums are saved (`team`).
+  same maximum), placement gives 12/8/5/2 medals. Whose turn it is stands beside Kör!, and the result
+  card names the next one. Wins and podiums are saved (`team`).
   Every top-three place adds a cup (gold, silver, bronze) to `team.trophies` (save v14); the
   Prisskåp in Lagrummet shows the count and, when tapped, "Visa pokaler" opens the shelf. So do Pokalhylla in Mitt rum and the result board of Tävlingsdag.
   A day under way is kept beside the save (`aleaspel.teamday` in localStorage), so it goes on after
@@ -188,11 +191,11 @@ Built:
 
 - Step 1: adoption (species + colour + name), care (Mata, Borsta, Klappa, Leka), gentle needs.
 - Step 2 (Alea's feedback): sitting placeholder pets; six games, each with a small interaction
-  (Boll: throw; Hopplek: tap fast; Trick: swipe the arrows; Balans: hold; Magkli: rub circles;
+  (Boll: throw, or just tap the ball; Hopplek: tap fast; Trick: tap the arrows in turn; Balans: hold; Magkli: rub circles;
   Kurragömma: find the box; later Fånga musen: tap the running mouse; Frisbee: tap to throw; Bubblor: pop six rising soap bubbles);
   eight foods; a **secret personality** per pet (loves, likes or
   dislikes each game and food, species favourite foods always loved), discovered by trying and
-  shown in "Om <namn>". Games and foods are data rows in `src/data/petActivities.ts`.
+  shown in "Om mig". Games and foods are data rows in `src/data/petActivities.ts`.
 - Art: `pet_<species>_fur` (tinted with the pet colour) + `pet_<species>_face` from the manifest,
   drawn by `src/ui/PetView.ts`; SVG placeholder (`src/ui/petSvg.ts`) when the ids are missing.
 

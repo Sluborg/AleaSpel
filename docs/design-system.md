@@ -64,7 +64,9 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
 - **Joy:** `burst`, `confetti` and `scorePop` (`ui/effects.ts`), in one set of pastel colours.
 - **Short messages:** `toast` (`ui/toast.ts`), a light pill, never loose text over a picture.
 - **Games:** `introCard` and `resultCard` (`ui/gameCards.ts`): Kör! to start, Igen to the left and
-  Klar to the right at the end.
+  Klar to the right at the end. ⭐ so far and the round (2 / 5) stand in the top row, from the first
+  round on. A new level is good news: a green pill (`badge`). A hand (`icon_hand`) shows a drawing
+  or a turn until her first try. Two arrows mean left and right, two footprints mean a step each.
 - **Back:** the arrow and the phone's back button do the same (`BaseScene.goBack`). Enter a place
   from inside another with `visit`, then back returns there; from the menu it returns to the menu.
   Leaving an editor keeps the work.

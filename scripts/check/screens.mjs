@@ -184,10 +184,21 @@ await inParallel(Array(WORKERS).fill(0), WORKERS, async () => {
       );
       await page.waitForTimeout(800);
       if (script === START) {
-        const { width, height } = page.viewportSize();
-        // 'Kör!' on the start card: 205 design units below the middle.
-        await page.mouse.click(width / 2, height / 2 + 205 * Math.min(width / 720, height / 1280));
-        await page.waitForTimeout(1500);
+        const { width } = page.viewportSize();
+        const [px, py] = await inScene(
+          page,
+          `let r; const walk = (o) => { for (const c of o.list || []) { if (c.text === 'Kör!') {
+             const m = c.getWorldTransformMatrix(); r = [m.tx, m.ty - x.cameras.main.scrollY]; } walk(c); } };
+           walk(x.children); return r;`,
+          scene,
+        );
+        await page.mouse.click((px * width) / 720, (py * width) / 720);
+        // A slow machine takes its time over the first round.
+        for (let i = 0; i < 30; i++) {
+          await page.waitForTimeout(500);
+          if (await inScene(page, 'return x.round ?? x.roundNo ?? 1', scene)) break;
+        }
+        await page.waitForTimeout(700);
       } else if (script) await inScene(page, script, scene);
       // The helping finger comes and goes: not in the pictures.
       await inScene(

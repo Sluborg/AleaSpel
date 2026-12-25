@@ -20,11 +20,13 @@ export class SkyScene extends BaseScene {
   create() {
     backdrop(this, 'bg_trampoline_field');
     this.addBackButton();
-    const text = (x: number, y: number, msg: string, size = 32) =>
-      iconText(this, x, y, msg, { size, pill: true });
+    const text = (x: number, y: number, originX = 0.5) =>
+      iconText(this, x, y, '', { size: 32, pill: true, originX });
     this.addTitle('Stjärnhopp');
     const best = SaveService.get().skyBest ?? 0;
-    const info = text(360, 163, 'Rekord  ' + best + ' / 5');
+    // Empty until she starts, like in the other games.
+    const points = text(30, 178, 0);
+    const progress = text(690, 178, 1);
     groundShadow(this, 360, 1085, 560);
     artImage(this, 360, 956, 'equip_trampoline', 520, 303);
     const ring = this.add.circle(360, STARS[0], 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
@@ -37,7 +39,7 @@ export class SkyScene extends BaseScene {
     const syncRing = () => {
       if (open) ring.setStrokeStyle(10, inTarget() ? 0x17865e : 0xffbc28);
     };
-    const feedback = text(570, 430, '', 32);
+    const feedback = text(570, 430);
     let score = 0,
       round = 0,
       open = false;
@@ -52,16 +54,17 @@ export class SkyScene extends BaseScene {
         // The star goes to the score.
         this.tweens.add({
           targets: star,
-          y: 163,
+          x: 80,
+          y: 178,
           scale: star.scale * 0.4,
           alpha: 0,
           duration: 420,
           ease: 'Sine.in',
+          onComplete: () => points.setText(`⭐ ${score}`),
         });
       }
       ring.setStrokeStyle(10, hit ? 0x32d4a3 : 0xff899f);
       feedback.setText(hit ? 'Snyggt!' : 'Nästan!').setY(ring.y);
-      info.setText('Hopp ' + round + ' / 5     Träffar ' + score);
     });
     const finish = () => {
       tap.destroy();
@@ -72,7 +75,6 @@ export class SkyScene extends BaseScene {
         s.medals += score;
         s.skyBest = Math.max(score, best);
       });
-      info.setText('Rekord  ' + Math.max(score, best) + ' / 5');
       void hero.setGripMode(false);
       void hero.play('victory');
       Sound.play(score > best ? 'win' : 'done');
@@ -82,18 +84,19 @@ export class SkyScene extends BaseScene {
         max: 5,
         reward: score ? `+${score} 🏅` : 'Snart går det!',
         status: `Rekord ${Math.max(score, best)}   ·   Du har ${SaveService.get().medals} 🏅`,
-        note: score < 5 ? 'Fler träffar ger fler 🏅!' : '',
+        note: score < 5 ? 'Fler ⭐ ger fler 🏅!' : '',
         again: () => this.scene.restart(),
         done: () => this.goBack(),
       });
     };
     const jump = () => {
       const y = STARS[round++];
-      info.setText('Hopp ' + round + ' / 5     Träffar ' + score);
+      points.setText(`⭐ ${score}`);
+      progress.setText(`${round} / 5`);
       feedback.setText('');
       ring.setY(y).setStrokeStyle(10, 0xffbc28);
       this.tweens.killTweensOf(star);
-      star.setY(y).setScale(starScale).setAlpha(1);
+      star.setPosition(360, y).setScale(starScale).setAlpha(1);
 
       this.time.delayedCall(500, () => {
         open = true;

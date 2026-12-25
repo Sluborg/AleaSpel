@@ -217,7 +217,7 @@ export function bottomSheet(scene: Phaser.Scene, top: number): Phaser.GameObject
 function closeButton(scene: Phaser.Scene, x: number, y: number, run: () => void) {
   const b = createButton(scene, x, y, '', run, { width: MIN_TOUCH, tone: 'light' });
   b.add(cross(scene, 15, theme.plum));
-  return b;
+  return b.setName('close');
 }
 
 // Text on a panel, plum unless another colour is given.
