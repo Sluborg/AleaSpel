@@ -3,7 +3,7 @@
 // to the same size, then the average point distance gives an accuracy 0..1. Not rotation
 // invariant (a V is not a caret), but drawing direction and, for closed shapes, the start point
 // do not matter.
-import { shapeById, type Pt } from '../data/gestureShapes';
+import { SHAPES, shapeById, type Pt } from '../data/gestureShapes';
 
 const N = 48;
 
@@ -103,21 +103,75 @@ export function matchDistance(raw: Pt[], shapeId: string): number {
   const stroke = normalize(resample(smooth(smooth(raw))));
   const reversed = stroke.slice().reverse();
   let best = Infinity;
-  // The player may start anywhere on a closed shape: try every start point.
-  const rings = [...(shape.closed ? [shape.points] : []), ...(shape.also ?? [])];
-  for (const points of rings) {
-    const ring = resample(points, N + 1);
+  if (shape.closed) {
+    // The player may start anywhere on a closed shape: try every start point.
+    const ring = resample(shape.points, N + 1);
     for (let off = 0; off < N; off++) {
       const t = normalize(resample(rotateStart(ring, off)));
       best = Math.min(best, avgDistance(stroke, t), avgDistance(reversed, t));
     }
-  }
-  if (!shape.closed) {
+  } else {
     const t = normalize(resample(shape.points));
-    best = Math.min(best, avgDistance(stroke, t), avgDistance(reversed, t));
+    best = Math.min(avgDistance(stroke, t), avgDistance(reversed, t));
   }
   return best;
 }
+
+// The lines as a cloud of evenly spaced points, the middle at the origin. `like`: made as wide and
+// high as this one (a wide house is a house too), but never stretched more than STRETCH.
+const STRETCH = 1.5;
+function cloud(lines: Pt[][], like?: { w: number; h: number }): Pt[] {
+  const total = lines.reduce((sum, l) => sum + pathLength(l), 0);
+  const pts = lines.flatMap((l) =>
+    resample(l, Math.max(2, Math.round((96 * pathLength(l)) / total))),
+  );
+  const [xs, ys] = [pts.map((p) => p.x), pts.map((p) => p.y)];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const [w, h] = [Math.max(x1 - x0, 1e-6), Math.max(y1 - y0, 1e-6)];
+  const long = Math.max(w, h);
+  let [sx, sy] = [1 / long, 1 / long];
+  if (like) {
+    const by = Math.min(STRETCH, Math.max(1 / STRETCH, like.w / like.h / (w / h)));
+    if (w * by > h) [sx, sy] = [1 / w, 1 / (w * by)];
+    else [sx, sy] = [by / h, 1 / h];
+  }
+  return pts.map((p) => ({ x: (p.x - (x0 + x1) / 2) * sx, y: (p.y - (y0 + y1) / 2) * sy }));
+}
+
+const sizeOf = (lines: Pt[][]) => {
+  const [xs, ys] = [lines.flat().map((p) => p.x), lines.flat().map((p) => p.y)];
+  return {
+    w: Math.max(...xs) - Math.min(...xs) || 1e-6,
+    h: Math.max(...ys) - Math.min(...ys) || 1e-6,
+  };
+};
+
+// How far apart two pictures are: from every point to the nearest in the other, both ways.
+function inkDistance(a: Pt[], b: Pt[]): number {
+  const far = (from: Pt[], to: Pt[]) =>
+    from.reduce((sum, p) => sum + Math.min(...to.map((q) => Math.hypot(p.x - q.x, p.y - q.y))), 0) /
+    from.length;
+  return (far(a, b) + far(b, a)) / 2;
+}
+
+// Accuracy by how the lines look together, for shapes that children draw in several ways (`looks`).
+// Counts only when they do not look more like another shape: a box is not a house.
+export function lookAccuracy(lines: Pt[][], shapeId: string): number {
+  const { looks } = shapeById(shapeId);
+  const length = (of: Pt[][]) => of.reduce((sum, l) => sum + pathLength(l), 0);
+  if (!looks || length(lines) < 80) return 0;
+  const to = (look: Pt[][]) => inkDistance(cloud(lines, sizeOf(look)), cloud(look));
+  // As much line as in the picture: a scribble covers any shape.
+  const ink = (of: Pt[][]) => length(of) / Math.max(sizeOf(of).w, sizeOf(of).h);
+  const [least, most] = [Math.min(...looks.map(ink)) * 0.6, Math.max(...looks.map(ink)) * 1.6];
+  if (ink(lines) < least || ink(lines) > most) return 0;
+  const best = Math.min(...looks.map(to));
+  const others = SHAPES.filter((s) => s.id !== shapeId).map((s) => to([s.points]));
+  if (Math.min(...others) < best) return 0;
+  return Math.max(0, Math.min(1, 1 - (best - INK_GOOD) / INK_ROOM));
+}
+const INK_GOOD = 0.02;
+const INK_ROOM = 0.1;
 
 // Stars 0..3 from accuracy; harder moves need more accuracy for full marks.
 export function stars(acc: number, difficulty: 1 | 2 | 3): number {

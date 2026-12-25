@@ -318,9 +318,9 @@ export function iconOrEmoji(
   return scene.add.text(x, y, emoji, { fontSize: `${Math.round(size * 0.8)}px` }).setOrigin(0.5);
 }
 
-const SOFT = 0.12;
 // An image cropped to its visible part and fitted in w x h, centred at (x, y): for wardrobe items,
-// which sit small on a full 1024x1536 canvas.
+// which sit small on a full 1024x1536 canvas. `soft`: how much more of it comes along at the edges,
+// which are fainter than what counts as visible (rouge).
 export function artCropped(
   scene: Phaser.Scene,
   x: number,
@@ -328,11 +328,11 @@ export function artCropped(
   key: string,
   w: number,
   h: number,
+  soft = 0,
 ): Phaser.GameObjects.Image {
   const img = scene.add.image(0, 0, key);
   const seen = visibleBox(scene, key);
-  // Soft edges (rouge) are fainter than what counts as visible: they come along.
-  const [mx, my] = [(seen.right - seen.left) * SOFT, (seen.bottom - seen.top) * SOFT];
+  const [mx, my] = [(seen.right - seen.left) * soft, (seen.bottom - seen.top) * soft];
   const b = {
     left: Math.max(0, seen.left - mx),
     top: Math.max(0, seen.top - my),
@@ -363,8 +363,8 @@ export function clothesPicture(
   const img = scene.add.image(x, y, thumbId(id));
   img.setScale(Math.min(w / img.width, h / img.height));
   const shown = img.displayWidth;
-  if (hasArt(scene, id)) {
-    // Sharper from the clothes themselves, when they are there and show the same piece of them.
+  if (img.scale > 1 && hasArt(scene, id)) {
+    // Large: sharper from the clothes themselves, when they show the same piece of them.
     const b = visibleBox(scene, id);
     const { realWidth, realHeight } = scene.textures.get(id).get();
     const [cw, ch] = [(b.right - b.left) * realWidth, (b.bottom - b.top) * realHeight];

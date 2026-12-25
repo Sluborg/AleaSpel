@@ -812,7 +812,28 @@ const TESTS = {
         [220, 780],
       ],
     ];
-    for (const [what, shape, lines] of [
+    const box = [
+      [240, 620],
+      [480, 620],
+      [480, 800],
+      [240, 800],
+      [240, 620],
+    ];
+    const roof = [
+      [235, 625],
+      [360, 490],
+      [485, 625],
+    ];
+    const ring = (y) =>
+      Array.from({ length: 25 }, (_, i) => [
+        360 + 75 * Math.sin((i / 12) * Math.PI),
+        y - 75 * Math.cos((i / 12) * Math.PI),
+      ]);
+    for (const [what, shape, lines, wrong] of [
+      ['a box and then its roof', 'house', [box, roof]],
+      ['a box alone is no house', 'house', [box], true],
+      ['a ring is no house', 'house', [ring(600)], true],
+      ['an 8 of two rings', 'infinity', [ring(560), ring(710)]],
       ['a heart in two halves', 'heart', [heart, right]],
       ['a triangle side by side', 'triangle', sides],
       ['a house with a floor', 'house', [house]],
@@ -821,7 +842,7 @@ const TESTS = {
       await p.go('Floor', { gymnastId: 'g1', practice: true });
       // The hand of the machine is slow, so the clock for lifting stands still between the lines.
       await p.x(
-        `const show=x.playRound.bind(x);x.playRound=()=>{x.move={...x.move,shape:'${shape}'};show()}`,
+        `const show=Object.getPrototypeOf(x).playRound.bind(x);x.playRound=()=>{x.move={...x.move,shape:'${shape}'};show()}`,
       );
       await p.begin();
       await p.waitForFunction(() => window.__game.scene.getScene('Floor').accepting, null, {
@@ -839,7 +860,8 @@ const TESTS = {
       await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated, null, {
         timeout: 20000,
       });
-      ok(`lines: ${what} counts`, (await p.x('return x.total')) >= 2, await p.x('return x.total'));
+      const total = await p.x('return x.total');
+      ok(`lines: ${what}`, wrong ? total === 0 : total >= 2, total);
     }
   },
   sky: async (open) => {

@@ -4,7 +4,7 @@ import { FONT, GAME_WIDTH } from '../../config';
 import { shapeById, type Pt } from '../../data/gestureShapes';
 import { GYM_EQUIPMENT, type EquipmentDef } from '../../data/gymEquipment';
 import { medalsFor, moveById, type MinigameDef, type MoveDef } from '../../data/minigames';
-import { accuracy, joinStrokes, stars } from '../../services/Gesture';
+import { accuracy, joinStrokes, lookAccuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { TeamDays } from '../../services/TeamDay';
 import { introCard, PRACTISED, resultCard, wonText } from '../../ui/gameCards';
@@ -59,7 +59,8 @@ export abstract class PatternGameScene extends BaseScene {
   private score!: IconText;
   private teacher?: Phaser.GameObjects.Image; // shows how to draw, until her first line
   private stroke: Pt[] = []; // the line under her finger
-  private drawn: Pt[] = []; // her lines before it, as one
+  private lines: Pt[][] = []; // her lines before it
+  private drawn: Pt[] = []; // the same as one
   private best = 0; // accuracy so far
   private lifted?: Phaser.Time.TimerEvent; // counts when she does not go on
   private drawing = false;
@@ -242,6 +243,7 @@ export abstract class PatternGameScene extends BaseScene {
     this.card.setVisible(true).setScale(0.6);
     this.tweens.add({ targets: this.card, scale: 1, duration: 250, ease: 'Back.out' });
     this.stroke = [];
+    this.lines = [];
     this.drawn = [];
     this.best = 0;
     this.lifted?.remove();
@@ -419,10 +421,18 @@ export abstract class PatternGameScene extends BaseScene {
 
   // Her line counts together with those before it, or alone when she began again.
   private addLine(): void {
-    if (!this.move) return;
+    if (!this.move || !this.stroke.length) return;
     const { shape } = this.move;
-    this.drawn = joinStrokes(this.drawn, this.stroke);
-    this.best = Math.max(this.best, accuracy(this.drawn, shape), accuracy(this.stroke, shape));
+    const line = this.stroke;
+    this.drawn = joinStrokes(this.drawn, line);
+    this.lines.push(line);
+    this.best = Math.max(
+      this.best,
+      accuracy(this.drawn, shape),
+      accuracy(line, shape),
+      lookAccuracy(this.lines, shape),
+      lookAccuracy([line], shape),
+    );
     this.stroke = [];
   }
 
