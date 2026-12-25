@@ -575,3 +575,15 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5670 | Lag after Butik, Klä om in Huset | Review of T-507: the choice stayed too long, so clothes went to another look than the one shown | r13r/i.png, vd.png | medium | Lead | Fixed (T-507): the choice lasts one walk from the menu |
 | I-5680 | Djur, after Mata and Borsta | Review of T-507: the word lay half over the thought bubble | r13r/g.png | low | Lead | Fixed (T-507) |
 | I-5690 | Borsta, a resting thumb | Review of T-507: the brush went to the thumb when the brushing finger lifted | r13r/fn.png | low | Lead | Fixed (T-507) |
+| I-5700 | Lagrum, Fest, Klä om | Round 13: opened Vardag although she wears Fest, so the dress went to the wrong look | r14a/f2.png | medium | Lead | Fixed (T-508) |
+| I-5710 | Butik, Garderob, Lag, Låda | Round 13: a thumb resting on a list stopped the other finger from scrolling, or a tile was pressed | r14a/g1.mjs | medium | Lead (Astra's file) | Fixed (T-508) |
+| I-5720 | Smink, Läppar, the heart | Round 13: too high and too big, like a moustache | r14a/z.png | medium | Lead/Astra | Fixed (T-508): placed smaller on the lips. Ordered: a sharper one from Astra |
+| I-5730 | Lagrum | Round 13: opened at the far left with the active girl outside the picture | r14a/f2b.png | medium | Lead | Fixed (T-508) |
+| I-5740 | Ansikte, hat put aside | Round 13: nothing says that the hat is not gone; Hela showed her without it too | r14a/e1a.png | low | Lead (Astra's file) | Fixed (T-508): Hela shows it |
+| I-5750 | Smink, a thumb on the painted spot | Round 13: the thumb took the stroke and the other finger painted nothing |  | low | Lead (Astra's file) | Fixed (T-508) |
+| I-5760 | Smink, Klar | Round 13: always back to Ögon, also when she came from Hår | r14a/e1c.png | low | Lead (Astra's file) | Fixed (T-508) |
+| I-5770 | Smink, bun on top | Round 13: title and hint lie over the bun, small phone | r14a/e1b.png | low | Astra | Open (with I-2370) |
+| I-5780 | Lagrum, fifth pet | Round 13: its spot was in front of girl 3 | r14a/f1a.png | low | Lead | Fixed (T-508) |
+| I-5790 | Lagrum, Fest | Round 13: the pink frame stayed on the floor while the girl jumped | r14a/f2.png | low | Lead | Fixed (T-508) |
+| I-5800 | Lagrum, new player | Round 13: the message about Fest lay over Visa pokaler | r14a/ppb.png | low | Lead | Fixed (T-508) |
+| I-5810 | Every button | Round 13: a touch that the phone takes away counted as a tap |  | low | Lead | Fixed (T-508) |
