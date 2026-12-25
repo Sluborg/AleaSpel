@@ -16,6 +16,7 @@ import { toast } from '../ui/toast';
 
 // Registry key: the place she came from when she entered a scene from somewhere else than the menu.
 const cameFrom = (key: string) => `from.${key}`;
+export const OFFLINE = 'offline';
 const GUEST_ROOMS = new Set(['Home', 'Clubhouse']);
 
 export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
@@ -36,7 +37,9 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
         if (key.startsWith(cameFrom(''))) this.registry.remove(key);
       this.events.once(Phaser.Scenes.Events.CREATE, () => {
         soundToggle(this, 654, 186);
-        if (missingAssets(this).length) this.offline();
+        // Set by Preload when a picture did not come.
+        if (this.registry.get(OFFLINE)) this.offline();
+        this.registry.remove(OFFLINE);
       });
       return;
     }
