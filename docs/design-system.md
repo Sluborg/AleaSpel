@@ -61,6 +61,10 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
   such as 🏅 and ⭐ in a text as our art; a new sign is a row in `SIGNS`. The same thing has the same
   picture everywhere.
 - **More this way:** `arrowButton`. **Change a name:** `nameTag` (tap the name with the pencil).
+- **A gymnast in small:** her head, `headView` (`ui/headView.ts`): round with a light rim, on a tile or
+  on a button. Never a whole GymnastView just to say who.
+- **Tall phones:** what she taps most lies lower (`view.bleed`, `onResize` in `ui/fit.ts`), and what
+  she looks at gets the space.
 - **Joy:** `burst`, `confetti` and `scorePop` (`ui/effects.ts`), in one set of pastel colours.
 - **Short messages:** `toast` (`ui/toast.ts`), a light pill, never loose text over a picture.
 - **Games:** `introCard` and `resultCard` (`ui/gameCards.ts`): Kör! to start, Igen to the left and
