@@ -72,9 +72,20 @@ export class Sliding {
   // How fast it was going when `p`, the lead, let go, per ms. Phaser's own velocity lags behind: it
   // starts from where the finger was last time, so a quick flick could roll the wrong way.
   speed(p: Phaser.Input.Pointer): number {
-    const [first, last] = [this.trail[0], this.trail.at(-1)];
+    const last = this.trail.at(-1);
     // A finger that rested before it let go gives none.
-    if (!first || !last || first === last || p.upTime - last.t > 60) return 0;
+    if (!last || p.upTime - last.t > 60) return 0;
+    // Back in time to the last turn: a flick that turns back at the end goes the new way. A tremble
+    // as the finger lifts is no turn.
+    let first = last;
+    for (let i = this.trail.length - 1; i >= 0; i--) {
+      const s = this.trail[i];
+      const way = Math.sign(first.at - last.at);
+      const on = (s.at - first.at) * way; // farther from the end than any so far?
+      if (Math.abs(first.at - last.at) > theme.dragThreshold && on < -theme.dragThreshold) break;
+      if (!way || on >= 0 || Math.abs(s.at - last.at) > Math.abs(first.at - last.at)) first = s;
+    }
+    if (first === last) return 0;
     return (last.at - first.at) / Math.max(8, last.t - first.t);
   }
 

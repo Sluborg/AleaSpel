@@ -1923,6 +1923,15 @@ const TESTS = {
     await p.waitForTimeout(900);
     const end = await p.x('return x.list.offset');
     ok('list: a flick rolls on the way it went', speed < -1.5 && end > 560, [speed, end]);
+    // Up, and then back down before it lets go: it does not go on up.
+    const back =
+      await p.x(`const list=x.list,f={id:9,x:360,worldX:360,velocity:{y:0},downTime:9000};
+      const send=(type,y,t)=>{Object.assign(f,{y,worldY:y,isDown:type!=='pointerup'});
+        if(type==='pointermove')f.moveTime=t;if(type==='pointerup')f.upTime=t;x.input.emit(type,f,[])};
+      list.offset=300;send('pointerdown',1000,9000);
+      [960,920,880,840,855,870,880].forEach((y,i)=>send('pointermove',y,9016+i*16));
+      send('pointerup',880,9116);return list.speed`);
+    ok('list: a flick that turns back goes back', back > 0, back);
   },
   // The phone put away in the middle of a round costs no star.
   putaway: async (open) => {
