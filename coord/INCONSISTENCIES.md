@@ -592,3 +592,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5840 | Start cards, the dimmed arrow | Round 13: a tap on it does nothing; the ✕ on the card goes back | r14b/arrow.png | low | Lead | By design: every pop-up closes with its own ✕ |
 | I-5850 | Stjärnhopp, first jump | Round 13: arms go from hanging to straight up in one frame (like I-3480) | r14b/sky.png | low | Motion | Waits for go |
 | I-5860 | Sifferhopp, Bokstavsjakt | Round 13: a wrong tile stayed tilted after its shake |  | low | Lead | Fixed (T-508) |
+| I-5870 | Lists, two fingers | Review of T-508: the list jumped when one of two sliding fingers lifted; a thumb that slid a little took it over; a tile under a resting finger was pressed | r14r/e1_2.png | medium | Lead (Astra's file) | Fixed (T-508): the finger that slides the farthest moves it |
+| I-5880 | Lagrum opens where she is | Review of T-508: it moved so far that the sofa, the cups and two pets were out of the picture | r14r/r2a.png | medium | Lead | Fixed (T-508): only as far as needed |
+| I-5890 | Smink, two fingers and the small heart | Review of T-508: a trembling thumb could take the stroke; the spot for the heart was hard to find | r14r/h1z.png | low | Lead (Astra's file) | Fixed (T-508): every finger paints, the spot is at least 110 units |
+| I-5900 | Lagrum, the hand on the first visit | Review of T-508: it dragged a girl onto another | r14r/f1.png | low | Lead | Fixed (T-508) |
