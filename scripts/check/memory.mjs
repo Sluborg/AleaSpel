@@ -52,6 +52,15 @@ const CLOTHES = [
 while (save.gymnasts.length < 8)
   save.gymnasts.push({ ...structuredClone(save.gymnasts[0]), id: `g${save.gymnasts.length + 1}` });
 save.gymnasts.slice(1).forEach((g, i) => (g.looks = { vardag: wear(CLOTHES[i % 5]) }));
+// And one pet of every kind, in a pattern and a blanket.
+const KINDS = ['cat', 'dog', 'rabbit', 'guinea', 'hamster', 'pony'];
+save.pets = KINDS.map((species, i) => ({
+  ...structuredClone(save.pets[0]),
+  id: `p${i + 1}`,
+  species,
+  pattern: 'spots',
+  accessory: 'blanket',
+}));
 save.gymnasts[0].looks = {
   vardag: { onepiece: { item: 'leotard_basic', tint: 0xff56aa } },
   chill: { tops: { item: 'tshirt_basic', tint: 0x5aa9ff } },
@@ -94,6 +103,20 @@ const measure = async (what) => {
   if (mb > LIMIT) problems.push(`${what} holds ${mb} MB, the limit is ${LIMIT}`);
   console.log(what.padEnd(16), mb, 'MB');
 };
+// Every pet's Stil, one after the other, and then home to all of them.
+await tapping('Pets');
+for (const species of KINDS) {
+  await inScene(
+    page,
+    `x.editLook('${species}', window.__save.get().pets.find((p) => p.species === '${species}'))`,
+  );
+  await measure(`Stil, ${species}`);
+  await page.evaluate(() => window.dispatchEvent(new PopStateEvent('popstate')));
+}
+await tapping('Clubhouse');
+await inScene(page, 'x.toggleParty()');
+await page.waitForTimeout(1500);
+await measure('Fest, all pets');
 const { k, oy } = await tapping('AvatarEditor');
 for (let i = 1; i < 6; i++) {
   const [x, y] = await inScene(

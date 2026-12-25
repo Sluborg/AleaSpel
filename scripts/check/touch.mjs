@@ -1429,6 +1429,142 @@ const TESTS = {
       await p.x(`return x.view.layers.some((l) => l.key === '${last}')`),
     );
   },
+  // Everyone stays where she puts them, and nothing hangs in the air on the wall.
+  spots: async (open) => {
+    const p = await open('Clubhouse', 0, (s) =>
+      s.furniture.push(
+        ...[
+          ['teddy', 'plush_teddy', 1700, 1300],
+          ['mirror', 'mirror', 1000, 900],
+          ['mat', 'rug', 900, 1200],
+        ].map(([uid, def, x, y]) => ({ uid, def, x, y })),
+      ),
+    );
+    const at = (id) =>
+      p.x(`const o=x.items().find(o=>o.getData('id')===${JSON.stringify(id)});
+        return[o.x-x.cameras.main.scrollX,o.y]`);
+    const all = () =>
+      p.x(`return Object.fromEntries(x.items().filter(o=>/^(gymnast|pet|furn)/.test(o.getData('id')))
+        .map(o=>[o.getData('id'),[Math.round(o.x),Math.round(o.y)]]))`);
+    const same = (a, b, ids = Object.keys(a)) =>
+      ids.every((id) => b[id] && Math.hypot(a[id][0] - b[id][0], a[id][1] - b[id][1]) < 3);
+    const reload = async (scene) => {
+      await p.reload();
+      await p.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
+        timeout: 60000,
+      });
+      await p.waitForTimeout(800);
+      await p.go(scene);
+    };
+    const move = async (id, x, y) => {
+      await p.x(`const o=x.items().find(o=>o.getData('id')===${JSON.stringify(id)});x.lookTo(o.x)`);
+      await p.waitForTimeout(600);
+      await p.drag(...(await at(id)), x, y);
+      await p.x('x.deselect()'); // the card about it goes away
+    };
+    await move('gymnast:g1', 180, 850);
+    await move('gymnast:g3', 600, 1000);
+    const put = await all();
+    await p.screenshot({ path: OUT + 'spots-1.png' });
+    await p.tap(...(await at('gymnast:g3')));
+    await p.press('Klä om Cleo', 1500);
+    await p.tap(75, 75, 1800);
+    const girls = ['gymnast:g1', 'gymnast:g2', 'gymnast:g3'];
+    ok('spots: all girls where they stood after Klä om', same(put, await all(), girls), [
+      JSON.stringify(put),
+      JSON.stringify(await all()),
+    ]);
+    await reload('Clubhouse');
+    ok('spots: ...and when the game starts again', same(put, await all(), girls));
+    // Let go high up on the wall: down to the floor, all of them.
+    const low = () => p.x('return x.floorRow');
+    const foot = (id) =>
+      p.x(`return x.footOf(x.items().find(o=>o.getData('id')===${JSON.stringify(id)}))`);
+    for (const id of ['gymnast:g1', 'pet:p1']) {
+      await move(id, 330, 420);
+      await p.waitForTimeout(500);
+      ok(`spots: ${id} let go on the wall comes down`, (await foot(id)) >= (await low()));
+    }
+    await p.screenshot({ path: OUT + 'spots-2.png' });
+    const fallen = await all();
+    await reload('Clubhouse');
+    ok('spots: saved where they landed', same(fallen, await all(), girls));
+
+    await p.go('Home');
+    const sill = await p.x('return x.sills.row');
+    // Over the window: on its sill. Between the windows: on the floor.
+    await move('furn:teddy', 460, 455);
+    await p.waitForTimeout(500);
+    ok('spots: the teddy sits on the sill', Math.abs((await foot('furn:teddy')) - sill) < 3, [
+      await foot('furn:teddy'),
+      sill,
+    ]);
+    await move('gymnast:g3', 300, 560);
+    await p.waitForTimeout(500);
+    ok('spots: she does not stand on it', (await foot('gymnast:g3')) >= (await low()));
+    await p.screenshot({ path: OUT + 'spots-3.png' });
+    const home = await all();
+    await reload('Home');
+    ok('spots: Mitt rum as she left it', same(home, await all()), [
+      JSON.stringify(home),
+      JSON.stringify(await all()),
+    ]);
+  },
+  // An S as it is written, a line after the time is out, a wrong colour and a second try.
+  answers: async (open) => {
+    const p = await open('Floor', { gymnastId: 'g1' }, (v) => (v.gymnasts[0].levels.floor = 2));
+    await p.x(`const pick=x.pickMove.bind(x);x.pickMove=()=>{for(let i=0;i<200;i++){x.seen=[];
+      const m=pick();if(m.shape==='s')return m}return pick()}`);
+    await p.begin();
+    await p.waitForFunction(() => {
+      const x = window.__game.scene.getScene('Floor');
+      return x.live && x.accepting;
+    });
+    ok('answers: the move is an S', (await p.x('return x.move.shape')) === 's');
+    const bow = (cy, from, to) =>
+      Array.from({ length: 10 }, (_, i) => {
+        const a = ((from + ((to - from) * i) / 9) * Math.PI) / 180;
+        return [360 + 80 * Math.cos(a), cy + 80 * Math.sin(a)];
+      });
+    const s = [...bow(560, -20, -270), ...bow(720, -90, 160)];
+    await p.mouse.move(...p.at(...s[0]));
+    await p.mouse.down();
+    for (const q of s) await p.mouse.move(...p.at(...q));
+    await p.x('x.closeWindow()'); // the time is out while her finger is down
+    const drawn = () => p.x('return x.trail.commandBuffer.length');
+    const [got, before] = [await p.x('return x.total'), await drawn()];
+    for (let i = 0; i < 6; i++) await p.mouse.move(...p.at(360, 800 + i * 30));
+    ok('answers: a school S is right', got === 3, got);
+    ok('answers: no line after the time is out', (await drawn()) <= before);
+    await p.mouse.up();
+
+    const q = await open('ColorMemory', { gymnastId: 'g1', gameId: 'colors' });
+    ok('answers: the first time', (await q.said()).join().includes('Första gången!'));
+    await q.begin();
+    const pads = `x.layer.list.filter(o=>o.type==='Rectangle'&&o.input)`;
+    const said = async () => (await q.said()).join();
+    for (let i = 0; i < 100 && !(await said()).includes('Din tur!'); i++)
+      await q.waitForTimeout(100);
+    // The same pad every time: it is wrong sooner or later.
+    const [pad] = await q.x(`return ${pads}.map(o=>[o.x,o.y])`);
+    for (let i = 0; i < 80 && !(await said()).includes('Det var'); i++)
+      await q.tap(...(i % 2 ? pad : [pad[0] + 260, pad[1]]), 60);
+    let lit = [];
+    for (let i = 0; i < 12; i++) {
+      lit.push(await q.x(`return ${pads}.filter(o=>o.alpha>0.5).length`));
+      await q.waitForTimeout(40);
+    }
+    ok('answers: a wrong colour lights only the right one', Math.max(...lit) === 1, lit);
+
+    const r = await open('ColorMemory', { gymnastId: 'g1', gameId: 'colors' }, (v) => {
+      v.gymnasts[0].bests.colors = 0;
+    });
+    const card = (await r.said()).join();
+    ok(
+      'answers: not the first time after 0 stars',
+      card.includes('Rekord 0') && !card.includes('Första'),
+    );
+  },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {
     const p = await start('Clubhouse');

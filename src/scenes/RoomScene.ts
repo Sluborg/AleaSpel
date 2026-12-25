@@ -915,7 +915,7 @@ export abstract class RoomScene extends BaseScene {
     const above =
       sills &&
       small &&
-      foot < sills.row + 30 &&
+      foot < sills.row + 50 && // a little below it she meant it too
       x % sills.every > sills.from &&
       x % sills.every < sills.to;
     return ((above ? sills.row : this.floorRow + 30) - foot) * this.lens.scale;
