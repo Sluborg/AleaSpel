@@ -31,7 +31,10 @@ async function start(job, scene, data, change) {
   const save = oldSave();
   change?.(save);
   const { page: p, context, problems } = await openGame(browser, url, { save });
+  // A check may open more than one game: all of them close, or they go on playing and slow the rest.
+  const before = job.close;
   job.close = async () => {
+    await before?.();
     ok(`no page errors ${scene}`, !problems.length, problems.join(' | '));
     await context.close();
   };
