@@ -2,6 +2,8 @@
 // while face and hair are shared. Scenes pick the occasion: Klubbstugan = chill, Mitt gym =
 // träning, Tävlingar = tävling, Mina hus and Laget = vardag, events = fest.
 import type { Gymnast, WornItem } from '../services/SaveService';
+import { HAIR_LAYER } from './hair';
+import { FACE_CATEGORIES } from './wardrobe';
 
 export interface Occasion {
   id: string;
@@ -44,6 +46,15 @@ export function outfitFor(gymnast: Gymnast, occasion: string): Record<string, Wo
     Object.entries(gymnast.outfit).filter(([l]) => isSharedLayer(l)),
   );
   return { ...shared, ...lookOf(gymnast, occasion) };
+}
+
+// Only what is on her head as a small picture: her hair, her face and her make-up.
+export function headLook(gymnast: Gymnast, occasion: string): Record<string, WornItem> {
+  return Object.fromEntries(
+    Object.entries(outfitFor(gymnast, occasion)).filter(
+      ([layer]) => layer === HAIR_LAYER || FACE_CATEGORIES.has(layer),
+    ),
+  );
 }
 
 // The record to write a layer into for an occasion; creates the look from its fallback first.

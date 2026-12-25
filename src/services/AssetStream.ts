@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
+import { giftEvent } from '../data/events';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { GYM_EQUIPMENT, equipmentArtId } from '../data/gymEquipment';
 import { HELLOS } from '../data/hellos';
@@ -8,9 +9,9 @@ import { PAIR_ART } from '../data/minigames';
 import { PET_SPECIES } from '../data/pets';
 import { SHOP_TABS, shopItems } from '../data/shop';
 import { BALD_BASE_ID } from '../data/hair';
-import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
+import { DEFAULT_OCCASION, headLook, outfitFor } from '../data/occasions';
 import { BASE_BODY_ID, itemArt } from '../data/wardrobe';
-import { SaveService, type Gymnast } from './SaveService';
+import { localDate, SaveService, type Gymnast } from './SaveService';
 
 // Art loading. Preload waits for the core (the main menu and the gymnasts); every other scene
 // loads only what it draws (SCENE_ART) before it shows. Once the main menu is up, the rest of the
@@ -42,6 +43,11 @@ function manifestOf(scene: Phaser.Scene): AssetEntry[] {
 export function gymnastArt(g: Gymnast, occasion: string): string[] {
   const worn = Object.values(outfitFor(g, occasion)).flatMap((w) => itemArt(w.item));
   return [...new Set([BASE_BODY_ID, ...worn])];
+}
+// Her head as a small picture (ui/headView.ts): the body and small pictures, never whole layers.
+export function headArt(g: Gymnast, occasion = DEFAULT_OCCASION): string[] {
+  const parts = Object.values(headLook(g, occasion)).flatMap((w) => itemArt(w.item));
+  return [BASE_BODY_ID, ...parts.map((id) => (id === BALD_BASE_ID ? id : thumbId(id)))];
 }
 // Places where she wears her training clothes.
 const TRAINING = new Set([
@@ -144,7 +150,9 @@ const MAKEUP = new Set(['eyeshadow', 'blush', 'lips', 'facepaint']);
 // that is missing here loads everything but the wardrobe, so a new scene never lacks its art.
 const SCENE_ART: Record<string, Pick> = {
   MainMenu: MENU,
-  AvatarEditor: ids('bg_welcome'),
+  AvatarEditor: join(ids('bg_welcome', 'icon_tab_clothes'), () =>
+    SaveService.get().gymnasts.flatMap((g) => headArt(g)),
+  ),
   MoveLab: ids(),
   Home: join(ids('bg_house_room', ...ROOM_TAB_ICONS, ...ROOM_FUN), () => ownedFurniture('house')),
   Garden: join(ids('bg_trampoline_field', ...ROOM_FUN), inFolder('exterior'), () =>
@@ -173,14 +181,16 @@ const SCENE_ART: Record<string, Pick> = {
       return item.art ?? (def ? furnitureArt(def) : thumbId(item.id));
     }),
   ),
-  Wardrobe: join(ids('bg_dressing_room', 'ui_tile', BALD_BASE_ID), CLOSET),
+  Wardrobe: join(ids('bg_dressing_room', 'ui_tile', 'icon_menu_shop', BALD_BASE_ID), CLOSET),
   // Small pictures of every shape, and whole only the first of each kind (what she rubs on).
   Makeup: join(ids('bg_dressing_room', 'ui_tile'), (all) => {
     const paint = all.filter((a) => isLayer(a) && MAKEUP.has(a.category));
     const first = paint.filter((a) => paint.find((b) => b.category === a.category) === a);
     return [...paint.map((a) => thumbId(a.id)), ...first.map((a) => a.id)];
   }),
-  Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
+  Gift: join(ids('bg_welcome', 'ui_gift', 'ui_gift_open'), () =>
+    (giftEvent(localDate())?.gifts?.around ?? []).map((a) => a.art),
+  ),
   Friends: ids('bg_welcome', 'icon_menu_team', 'icon_plus', ...HELLOS.map((h) => h.art)),
   Friend: ids('bg_welcome', 'icon_my_room', ...HELLOS.map((h) => h.art)),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),

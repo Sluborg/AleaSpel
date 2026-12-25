@@ -5,6 +5,21 @@ import Phaser from 'phaser';
 const unused = new Set<string>();
 const users = new Map<string, number>();
 const release = new WeakMap<Phaser.GameObjects.Image, () => void>();
+// `source` in a colour, on an empty canvas of its size.
+export function paintTinted(
+  c: CanvasRenderingContext2D,
+  source: HTMLImageElement | HTMLCanvasElement,
+  tint: number,
+): void {
+  c.fillStyle = '#' + tint.toString(16).padStart(6, '0');
+  c.fillRect(0, 0, source.width, source.height);
+  c.globalCompositeOperation = 'multiply';
+  c.drawImage(source, 0, 0);
+  c.globalCompositeOperation = 'destination-in';
+  c.drawImage(source, 0, 0);
+  c.globalCompositeOperation = 'source-over';
+}
+
 export function wornTint(img: Phaser.GameObjects.Image, tint: number) {
   if (img.scene.game.renderer.type === Phaser.WEBGL) {
     img.setTint(tint);
@@ -20,14 +35,7 @@ export function wornTint(img: Phaser.GameObjects.Image, tint: number) {
   if (!textures.exists(key)) {
     const source = img.texture.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
     const tex = textures.createCanvas(key, source.width, source.height)!;
-    const c = tex.context;
-    c.fillStyle = '#' + tint.toString(16).padStart(6, '0');
-    c.fillRect(0, 0, source.width, source.height);
-    c.globalCompositeOperation = 'multiply';
-    c.drawImage(source, 0, 0);
-    c.globalCompositeOperation = 'destination-in';
-    c.drawImage(source, 0, 0);
-    c.globalCompositeOperation = 'source-over';
+    paintTinted(tex.context, source, tint);
     tex.refresh();
   }
   unused.delete(key);
