@@ -70,6 +70,9 @@ const game = new Phaser.Game({
     width: GAME_WIDTH,
     height: GAME_HEIGHT + 2 * view.bleed,
   },
+  // Icons, furniture and pets are drawn much smaller than their files: without steps in between the
+  // edges get jagged and fur gets speckled.
+  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   input: { activePointers: 2 },
   dom: { createContainer: true },
   scene: [
