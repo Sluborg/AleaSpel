@@ -15,7 +15,7 @@ import { SaveService, type Pet, type PetNeeds } from '../services/SaveService';
 import { arrowButton, createButton, paint } from '../ui/Button';
 import { bottomSheet, openPanel, panelCount, panelText, tileShape, type Panel } from '../ui/Panel';
 import { onTap } from '../ui/tap';
-import { toast } from '../ui/toast';
+import { toast, toastOn } from '../ui/toast';
 import theme from '../ui/theme.json';
 import { openNameInput } from '../ui/NameInput';
 import { artImage, backdrop, followShadow, groundShadow, hasArt, iconOrEmoji } from '../ui/art';
@@ -233,6 +233,16 @@ export class PetsScene extends BaseScene {
 
   private say(text: string): void {
     toast(this, text, 300, 1100);
+    this.wordFirst();
+  }
+
+  // The bubble waits until the word is gone: they share the air above the pet.
+  private wordFirst(): void {
+    const { bubble } = this;
+    const word = toastOn(this);
+    if (!bubble || !word) return;
+    bubble.setVisible(false);
+    word.once('destroy', () => bubble.active && bubble.setVisible(true));
   }
 
   private showWish(): void {
@@ -250,6 +260,7 @@ export class PetsScene extends BaseScene {
     bubble.add([g, this.text(0, 0, text, 32, '#6b4a55')]);
     this.bubble = bubble;
     this.layer?.add(bubble);
+    this.wordFirst();
   }
 
   // --- care --------------------------------------------------------------
@@ -380,7 +391,7 @@ export class PetsScene extends BaseScene {
     const move = (p: Phaser.Input.Pointer) => {
       if (!p.isDown) return void was.delete(p);
       const off = Phaser.Math.Distance.Between(p.x, p.worldY, PET_X, PET_Y) > PET_SIZE * 0.42;
-      if (!off || !hand?.isDown) hand = p;
+      if (!off || (!hand?.isDown && p.getDistance() > 40)) hand = p;
       if (brush && p === hand) this.holdBrush(brush, p.x, p.worldY, 0.3);
       if (off) return;
       const last = was.get(p);
@@ -440,7 +451,7 @@ export class PetsScene extends BaseScene {
       toast(this, r.text, 215, 900);
       if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
       SaveService.update(() => care(pet, 'fun', r.game));
-      this.time.delayedCall(1650, () => this.layer === layer && this.backToIdle());
+      this.time.delayedCall(1400, () => this.layer === layer && this.backToIdle());
     };
     const stop = PET_GAME_RUNNERS[game.kind]({
       scene: this,

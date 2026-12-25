@@ -10,10 +10,13 @@ const LINE = 34; // letters
 // Long messages go on two or three lines.
 const wrap = (s: string) => s.replace(new RegExp(`(.{1,${LINE}})(\\s+|$)`, 'g'), '$1\n').trimEnd();
 
+// The word on the screen now, if any.
+export const toastOn = (scene: Phaser.Scene) => scene.children.getByName(NAME);
+
 // A short message on a light pill, readable on any background. Never blocks a touch; a new
 // message replaces the old one.
 export function toast(scene: Phaser.Scene, message: string, y = 1010, hold = 0): void {
-  scene.children.getByName(NAME)?.destroy();
+  toastOn(scene)?.destroy();
   const shown = hold || Math.max(2200, 900 + message.length * 55); // time to read a long one
   const c = iconText(scene, GAME_WIDTH / 2, y + 20, wrap(message), {
     size: 32,

@@ -428,6 +428,21 @@ const TESTS = {
     await p.tap(436, 600, 1500);
     ok('team: a tap on her opens Garderob', (await p.scene()) === 'Wardrobe', await p.scene());
     ok('team: ...on that look', (await p.x('return x.occasion+x.gymnast.id')) === 'traningg2');
+    await p.go('Wardrobe', { gymnastId: 'g2' });
+    await p.go('AvatarEditor');
+    ok('team: Lag shows the look she last dressed', (await look()) === 'vardag', await look());
+    await p.tap(360, 1045 + (await p.x('return Math.max(0, -x.cameras.main.scrollY - 40)')));
+    const was = await look();
+    await p.go('MainMenu');
+    await p.go('AvatarEditor');
+    ok(
+      'team: ...and starts on Vardag from the menu',
+      was + (await look()) === 'traningvardag',
+      was,
+    );
+    await p.tap(360, 1045 + (await p.x('return Math.max(0, -x.cameras.main.scrollY - 40)')));
+    await p.x('x.saveNew({...window.__save.activeGymnast(),id:"new",name:"Nina",looks:undefined})');
+    ok('team: ...and for a new girl', (await look()) === 'vardag', await look());
   },
   // From Garderob to Butiken for more of the same kind, and back to everything as it was.
   // The arrow always leads to the menu in the end, however she has walked.
@@ -1776,6 +1791,18 @@ const TESTS = {
       x.events.on('update',()=>{i++;f.x=360+60*Math.cos(i);f.worldY=600+60*Math.sin(i);
         x.input.emit('pointermove',f);thumb.x=20+i%7;x.input.emit('pointermove',thumb)})`);
     ok('pets: Magkli counts with a trembling thumb', await won(v));
+    // The word goes before the bubble shows, after food as after brushing and games.
+    const both = `const b=x.bubble, w=x.children.getByName('toast');return [!!w,!!b?.visible]`;
+    const e = await open('Pets', {}, (s) => (s.pets[0].needs.clean = 5));
+    await e.x('x.feed({id:"apple",icon:"x"})');
+    const seen = [];
+    for (let k = 0; k < 90 && !(seen.length && !seen.at(-1)[0] && seen.some((s) => s[0])); k++) {
+      seen.push(await e.x(both));
+      await e.waitForTimeout(100);
+    }
+    ok('pets: a word came', seen.some((s) => s[0]) && !seen.at(-1)[0], seen.length);
+    ok('pets: never over the bubble', !seen.some((s) => s[0] && s[1]));
+    ok('pets: ...which then comes back', (await e.x(both))[1]);
   },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {

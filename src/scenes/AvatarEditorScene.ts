@@ -15,7 +15,7 @@ import { ScrollList } from '../ui/ScrollList';
 import { toast } from '../ui/toast';
 import { DEFAULT_OCCASION, OCCASIONS } from '../data/occasions';
 import { FEET } from '../data/wardrobe';
-import { BaseScene } from './BaseScene';
+import { BaseScene, LOOK } from './BaseScene';
 
 const MAX_GYMNASTS = 8;
 const LEFT = 24; // both rows of buttons and the team share this edge
@@ -39,9 +39,11 @@ export class AvatarEditorScene extends BaseScene {
   private layer?: Phaser.GameObjects.Container;
   private side?: ScrollList;
 
-  // The scene survives editor round trips. Keep navigation out of saved looks.
-  // One choice for the whole team: she dresses everyone for Fest without choosing it again.
-  private occasion = DEFAULT_OCCASION;
+  // One look for the whole team, so she dresses everyone for Fest without choosing it again. Garderob
+  // sets it too: Lag shows what she just put on.
+  private get occasion(): string {
+    return (this.registry.get(LOOK) as string | undefined) ?? DEFAULT_OCCASION;
+  }
 
   constructor() {
     super('AvatarEditor');
@@ -105,7 +107,7 @@ export class AvatarEditorScene extends BaseScene {
       const { width, x } = across(OCCASIONS.length, i);
       const choose = () => {
         if (o.id === occasion) return;
-        this.occasion = o.id;
+        this.registry.set(LOOK, o.id);
         this.build();
       };
       const tone = o.id === occasion ? 'main' : 'light';
@@ -230,6 +232,7 @@ export class AvatarEditorScene extends BaseScene {
       data.gymnasts.push(gymnast);
       data.activeGymnastId = gymnast.id;
     });
+    this.registry.set(LOOK, DEFAULT_OCCASION); // what she gets first is hers in every look
     this.build();
   }
 

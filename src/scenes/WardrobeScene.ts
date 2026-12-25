@@ -49,7 +49,7 @@ import {
   panelCount,
 } from '../ui/Panel';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
-import { BaseScene } from './BaseScene';
+import { BaseScene, LOOK } from './BaseScene';
 import type { ShopTrip } from './ShopScene';
 
 // The tiles, by what they show: clothes, a close look at a part of her face, a whole head.
@@ -132,6 +132,7 @@ export class WardrobeScene extends BaseScene {
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
       SaveService.activeGymnast();
     this.occasion = OCCASIONS.find((o) => o.id === data.occasion)?.id ?? DEFAULT_OCCASION;
+    this.registry.set(LOOK, this.occasion);
     this.mode = data.mode ?? 'clothes';
     this.startLook = data.visit?.start ?? snapshot(this.gymnast);
     this.past = data.visit?.past ?? [];
