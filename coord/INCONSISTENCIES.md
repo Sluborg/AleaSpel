@@ -566,3 +566,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5580 | Medalj on a yellow leotard | Round 12: the same yellow, almost invisible | r13a/c_Träning.a.png | low | Astra | Open |
 | I-5590 | Julklappar, Stickade vantar | Round 12: the picture shows one mitten | r13a/j2.png | low | Astra | Open |
 | I-5600 | Butik, Redan köpt! | Round 12: the second line nearly touched the button | r13a/t1.png | low | Lead | Fixed (T-507) |
+| I-5610 | Djur, Balans | Round 12: a second finger that lifted cancelled her hold; the ring did not fill again | r13b/v/hold-two-big.png | medium | Lead | Fixed (T-507) |
+| I-5620 | Djur, Magkli | Round 12: a thumb that trembles at the edge stopped the rubbing from counting | r13b/v/rub-thumb-big.png | low | Lead | Fixed (T-507) |
+| I-5630 | Barr, Släpp och fång | Round 12: arms go from the grip to straight down between two frames before the flight (like I-3480). Seen once | r13b/v/mv-Bars-5-F/066-release.jpg | low | Motion | Waits for go |
+| I-5640 | Djur, back from a game | Round 12: the fading Nja… lay half under the bubble Vi leker! | r13b/v/pg-dog-big/Boll-07.png | low | Lead | Fixed (T-507) |
+| I-5650 | Djur, Borsta | Round 12, from the code: the brush would jump between two fingers |  | low | Lead | Fixed (T-507) |
