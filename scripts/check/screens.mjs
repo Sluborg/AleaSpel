@@ -37,6 +37,16 @@ const STATES = [
   ['pets-adopt', 'Pets', null, `x.openAdopt()`],
   ['pets-brush', 'Pets', null, `x.startBrush()`],
   ['team', 'AvatarEditor'],
+  [
+    'team-full',
+    'AvatarEditor',
+    null,
+    `const d=__save.get(),hair=['bun_top','buns_space','curly','pigtails','bob'];
+     while(d.gymnasts.length<8){const n=d.gymnasts.length;
+       d.gymnasts.push({...structuredClone(d.gymnasts[0]),id:'x'+n,name:'Wilhelmina-Agnes',
+         outfit:{hair_front:{item:'hair_'+hair[n-3],tint:0xe8b874},eyes:{item:'eyes_green'}},looks:{}})}
+     d.activeGymnastId='x7';x.build()`,
+  ],
   ['ward', 'Wardrobe', { gymnastId: 'g1' }],
   [
     'ward-tops',
@@ -69,7 +79,19 @@ const STATES = [
     { gymnastId: 'g2', mode: 'face' },
     `x.wear(x.items.find(i=>i.id==='eyes_violet'));setTimeout(()=>x.compare(true),400)`,
   ],
+  [
+    'ward-shop',
+    'Wardrobe',
+    { gymnastId: 'g2', occasion: 'fest' },
+    `x.tab='Skor';x.renderPanel();x.toShop()`,
+  ],
   ['makeup', 'Makeup', { gymnastId: 'g1' }],
+  [
+    'makeup-spot',
+    'Makeup',
+    { gymnastId: 'g1' },
+    `x.setColour(0xff8a3d);setTimeout(()=>{x.tweens.killTweensOf(x.zoneMark);x.zoneMark.setAlpha(1)},300)`,
+  ],
   [
     'gym-game',
     'Gym',
@@ -184,10 +206,21 @@ await inParallel(Array(WORKERS).fill(0), WORKERS, async () => {
       );
       await page.waitForTimeout(800);
       if (script === START) {
-        const { width, height } = page.viewportSize();
-        // 'Kör!' on the start card: 205 design units below the middle.
-        await page.mouse.click(width / 2, height / 2 + 205 * Math.min(width / 720, height / 1280));
-        await page.waitForTimeout(1500);
+        const { width } = page.viewportSize();
+        const [px, py] = await inScene(
+          page,
+          `let r; const walk = (o) => { for (const c of o.list || []) { if (c.text === 'Kör!') {
+             const m = c.getWorldTransformMatrix(); r = [m.tx, m.ty - x.cameras.main.scrollY]; } walk(c); } };
+           walk(x.children); return r;`,
+          scene,
+        );
+        await page.mouse.click((px * width) / 720, (py * width) / 720);
+        // A slow machine takes its time over the first round.
+        for (let i = 0; i < 30; i++) {
+          await page.waitForTimeout(500);
+          if (await inScene(page, 'return x.round ?? x.roundNo ?? 1', scene)) break;
+        }
+        await page.waitForTimeout(700);
       } else if (script) await inScene(page, script, scene);
       // The helping finger comes and goes: not in the pictures.
       await inScene(

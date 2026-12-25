@@ -126,7 +126,11 @@ export const launch = () => chromium.launch();
 // Opens the game at the main menu. `save`: what is in the phone (null = a new player).
 // `problems` collects page errors and files that did not load.
 export async function openGame(browser, url, { size = 'big', save = oldSave() } = {}) {
-  const context = await browser.newContext({ viewport: SIZES[size] });
+  const context = await browser.newContext({
+    viewport: SIZES[size],
+    // A phone's screen is finer (--dpr 2.6): then the game draws finer too (src/ui/sharp.ts).
+    deviceScaleFactor: Number(arg('dpr', 1)),
+  });
   if (save)
     await context.addInitScript((v) => {
       if (!localStorage['aleaspel.save']) localStorage['aleaspel.save'] = v;
@@ -177,7 +181,8 @@ export const memory = (page) =>
   page.evaluate(() => {
     let bytes = 0;
     for (const t of Object.values(window.__game.textures.list))
-      for (const s of t.source) bytes += s.width * s.height * 4;
+      // Sides that are powers of two get smaller copies too (mipmaps): a third more.
+      for (const s of t.source) bytes += s.width * s.height * 4 * (s.isPowerOf2 ? 4 / 3 : 1);
     return Math.round(bytes / 1e6);
   });
 

@@ -50,7 +50,7 @@ src/
                      House (exterior choices), Gifts (Fredagspaket), News (NY! on what she just got), Sound (music and effects,
                      made in code from data; use Sound.play(id), never audio files),
                      Back (the phone's back button), Dress (clothing rules for a look)
-  ui/                reusable UI (Button, Panel (pop-ups), tap (onTap), toast, gameCards, IconText (text with our icons), effects (confetti, burst), GymnastView, NameInput, itemBounds, PetView, petSvg,
+  ui/                reusable UI (Button, Panel (pop-ups), tap (onTap), toast, gameCards, IconText (text with our icons), effects (confetti, burst), GymnastView, headView (her head in small), NameInput, itemBounds, PetView, petSvg,
                      ScrollList, art helpers, furnitureView, cues (rings and arrows in the games))
 public/
   assets/manifest.json   asset list, read by Preload and /preview

@@ -124,12 +124,17 @@ export class GymScene extends RoomScene {
     if (GymScene.played) this.lookAt(GymScene.played);
     GymScene.played = undefined;
     pin(this.addMedals()).setDepth(39000);
-    const button = (x: number, label: string, icon: string, run: () => void) =>
-      pin(createButton(this, x, ROW_2, label, run, { width: 334, icon, tone: 'light' })).setDepth(
-        39000,
-      );
-    button(187, 'Tävlingsdag', 'trophy_gold', () => this.scene.start('TeamCompetition', {}));
-    button(533, 'Uppvärmning', 'icon_warmup', () => this.openWarmups());
+    const button = (
+      x: number,
+      label: string,
+      icon: string,
+      tone: 'main' | 'light',
+      run: () => void,
+    ) => pin(createButton(this, x, ROW_2, label, run, { width: 334, icon, tone })).setDepth(39000);
+    button(187, 'Tävlingsdag', 'trophy_gold', 'main', () =>
+      this.scene.start('TeamCompetition', {}),
+    );
+    button(533, 'Uppvärmning', 'icon_warmup', 'light', () => this.openWarmups());
   }
 
   private play(game: MinigameDef, practice: boolean, def?: EquipmentDef): void {
@@ -146,7 +151,7 @@ export class GymScene extends RoomScene {
   private status(game: MinigameDef): string {
     const gymnast = SaveService.activeGymnast();
     const best = gymnast.bests[game.id];
-    return `Nivå ${levelOf(gymnast, game.id)}   ·   ${best ? `Rekord ${best} ⭐` : 'Inget rekord än'}`;
+    return `Nivå ${levelOf(gymnast, game.id)}${best ? `   ·   Rekord ${best} ⭐` : ''}`;
   }
 
   // What to do on an apparatus: two or three big choices with a line that says what they mean.

@@ -80,7 +80,7 @@ async function check(size, scene, list, page) {
        for (const o of x.items()) {
          const id = o.getData('id');
          if (id.startsWith('eq_') && !ids.includes(id)) o.setVisible(false).disableInteractive();
-         if (id === 'pet:gymnast') o.disableInteractive(); // only there for scale
+         if (id.startsWith('gymnast:')) o.disableInteractive(); // only there for scale
        }`,
     );
     for (const [n, thing] of group.entries()) {

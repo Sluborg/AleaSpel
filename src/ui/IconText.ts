@@ -27,6 +27,7 @@ export interface IconTextOptions {
   color?: string;
   originX?: number; // 0 left, 0.5 centre, 1 right
   pill?: boolean; // on a light pill, readable in front of any painting
+  fill?: string; // the pill's colour
   maxWidth?: number; // long texts shrink to this (the pill included)
 }
 
@@ -44,8 +45,9 @@ export class IconText extends Phaser.GameObjects.Container {
     options: IconTextOptions = {},
   ) {
     super(scene, x, y);
-    const { size = 32, color = theme.plum, originX = 0.5, pill = false, maxWidth } = options;
-    this.opt = { size, color, originX, pill, maxWidth };
+    const { size = 32, color = theme.plum, originX = 0.5, pill = false } = options;
+    const { fill = theme.paper, maxWidth } = options;
+    this.opt = { size, color, originX, pill, fill, maxWidth };
     scene.add.existing(this);
     this.setText(text);
   }
@@ -64,7 +66,7 @@ export class IconText extends Phaser.GameObjects.Container {
       this.setSize(0, 0);
       return;
     }
-    const { color, originX, pill } = this.opt;
+    const { color, originX, pill, fill } = this.opt;
     const icon = size * 1.2;
     const lineH = size * 1.32;
     const lines = text.split('\n').map((line) => {
@@ -96,7 +98,7 @@ export class IconText extends Phaser.GameObjects.Container {
       const r = Math.min(42, h / 2);
       const g = this.scene.add.graphics();
       g.fillStyle(paint(theme.shadow), 0.17).fillRoundedRect(left, 6 - h / 2, w, h, r);
-      g.fillStyle(paint(theme.paper), 0.94).fillRoundedRect(left, -h / 2, w, h, r);
+      g.fillStyle(paint(fill), 0.94).fillRoundedRect(left, -h / 2, w, h, r);
       this.add(g);
     }
     lines.forEach(({ parts, w: lw }, i) => {

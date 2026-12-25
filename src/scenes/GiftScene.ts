@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
-import { giftEvent } from '../data/events';
+import { giftEvent, type GameEvent } from '../data/events';
 import { FURNITURE } from '../data/furniture';
 import type { Tone } from '../data/gymEquipment';
 import { whereIs, type ShopItem } from '../data/shop';
@@ -22,8 +22,10 @@ import {
   backdrop,
   clothesPicture,
   followShadow,
+  groundShadow,
   hasArt,
   softGlow,
+  visibleBox,
 } from '../ui/art';
 import { createButton } from '../ui/Button';
 import { burst, confetti, CONFETTI, lightBeams, ring } from '../ui/effects';
@@ -79,6 +81,7 @@ export class GiftScene extends BaseScene {
   private left = 0; // taps until something happens
   private taps = 0; // all of them
   private busy = false; // turning, or opened
+  private around: Phaser.GameObjects.Image[] = []; // the event's own things by the present
   private now = new Date(); // which present it is does not change while she taps
 
   constructor() {
@@ -89,16 +92,19 @@ export class GiftScene extends BaseScene {
     this.cameras.main.setBackgroundColor(COLORS.wall); // seen at the edge when it shakes
     backdrop(this, 'bg_welcome');
     this.now = new Date();
-    this.addTitle(giftEvent(localDate(this.now)) ? 'Julklappar' : 'Daglig present');
+    const event = giftEvent(localDate(this.now))?.gifts;
+    const { one, many } = event?.word ?? { one: 'present', many: 'presenter' };
+    this.addTitle(event ? many[0].toUpperCase() + many.slice(1) : 'Daglig present');
     this.addBackButton();
     const waiting = waitingGifts(this.now);
     this.way = [...WAY[nextGift(this.now)?.kind ?? 'plain']];
     this.left = STAGES.plain.taps;
     this.taps = 0;
     this.busy = false;
+    this.decorate(event);
     this.drawBox(waiting > 0);
     if (!waiting) {
-      this.say(`Nästa present kommer\n${nextGiftAt(this.now)}!`);
+      this.say(`Nästa ${one} kommer\n${nextGiftAt(this.now)}!`);
       // It comes while she waits.
       this.time.addEvent({
         delay: 10000,
@@ -107,7 +113,7 @@ export class GiftScene extends BaseScene {
       });
       return;
     }
-    this.say(waiting > 1 ? `${waiting} presenter väntar!\nTryck på paketet!` : 'Tryck på paketet!');
+    this.say(waiting > 1 ? `${waiting} ${many} väntar!\nTryck på paketet!` : 'Tryck på paketet!');
   }
 
   private get stage(): Stage {
@@ -119,6 +125,21 @@ export class GiftScene extends BaseScene {
     return iconText(this, GAME_WIDTH / 2, 990, text, { size: 40, pill: true })
       .setName('say')
       .setDepth(30);
+  }
+
+  // A tree on the floor and a star in the window: behind the present, gone when it opens.
+  private decorate(event: GameEvent['gifts']): void {
+    this.around = (event?.around ?? [])
+      .filter((a) => hasArt(this, a.art))
+      .flatMap(({ art, x, y, size, stands }) => {
+        const picture = artImage(this, x, y, art, size, size);
+        if (!stands) return [picture];
+        const { bottom } = visibleBox(this, art);
+        picture.y -= (bottom - 0.5) * picture.displayHeight;
+        const shadow = groundShadow(this, x, y, size * 0.6);
+        this.children.moveBelow(shadow, picture);
+        return [shadow, picture];
+      });
   }
 
   private drawBox(active: boolean): void {
@@ -248,6 +269,8 @@ export class GiftScene extends BaseScene {
     this.tweens.killTweensOf(this.box);
     this.box.setAngle(0).setY(BOX_Y);
     this.tweens.add({ targets: this.box, scale: 1, duration: 200 });
+    // What was inside takes their place.
+    this.tweens.add({ targets: this.around, alpha: 0, duration: 300 });
     // Only the gift's own art is loaded, now that it is known (usually prefetched already).
     let waited = false;
     let loaded = false;

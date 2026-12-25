@@ -13,3 +13,9 @@ export function fitCamera(scene: Phaser.Scene): void {
   }
   cam.setScroll(cam.scrollX, -view.bleed);
 }
+
+// Runs `place` again when the screen changes its height, for what stands lower on a tall phone.
+export function onResize(scene: Phaser.Scene, place: () => void): void {
+  scene.scale.on('resize', place);
+  scene.events.once('shutdown', () => scene.scale.off('resize', place));
+}

@@ -4,6 +4,8 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, measureBleed, view } from './config';
 import { AvatarEditorScene } from './scenes/AvatarEditorScene';
 import { BootScene } from './scenes/BootScene';
 import { ClubhouseScene } from './scenes/ClubhouseScene';
+import { FriendScene } from './scenes/FriendScene';
+import { FriendsScene } from './scenes/FriendsScene';
 import { GardenScene } from './scenes/GardenScene';
 import { GiftScene } from './scenes/GiftScene';
 import { GymScene } from './scenes/GymScene';
@@ -28,6 +30,7 @@ import { PreloadScene } from './scenes/PreloadScene';
 import { TUNES } from './data/music';
 import { GymnastView } from './ui/GymnastView';
 import { SaveService } from './services/SaveService';
+import { sharpen } from './ui/sharp';
 import { renderTune, Sound } from './services/Sound';
 import { listenForBack } from './services/Back';
 import { fitCamera } from './ui/fit';
@@ -68,6 +71,9 @@ const game = new Phaser.Game({
     width: GAME_WIDTH,
     height: GAME_HEIGHT + 2 * view.bleed,
   },
+  // Icons, furniture and pets are drawn much smaller than their files: without steps in between the
+  // edges get jagged and fur gets speckled.
+  render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
   input: { activePointers: 2 },
   dom: { createContainer: true },
   scene: [
@@ -96,10 +102,13 @@ const game = new Phaser.Game({
     ShopScene,
     MoveLabScene,
     MakeupScene,
+    FriendsScene,
+    FriendScene,
   ],
 });
 
 listenForBack(game);
+game.events.once(Phaser.Core.Events.READY, () => sharpen(game));
 
 // Test hook: with ?debug in the URL the game object is reachable from the browser console and
 // from the headless test runner. Never used by game code.

@@ -52,7 +52,7 @@ function orderChallenge(ctx: ChallengeCtx, kind: 'numbers' | 'letters'): void {
   const { scene, layer } = ctx;
   const count = Math.min(12, 2 + ctx.level + ctx.step);
   const labels = orderLabels(kind, count, ctx.level, ctx.step);
-  const hint = text(scene, GAME_WIDTH / 2, ctx.top + 20, `Börja på ${labels[0]}`, 36);
+  const hint = text(scene, GAME_WIDTH / 2, ctx.top + 40, `Börja på ${labels[0]}`, 36);
   layer.add(hint);
   const cols = 4;
   const rows = 5;
@@ -183,7 +183,8 @@ export const PADS = [
   { was: 'gult', color: 0xffd84d },
 ];
 const PAD = 230;
-const DIM = 0.45;
+const DIM = 0.45; // while she watches
+const READY = 0.75; // her turn
 
 export function randomPad(): number {
   return Phaser.Math.Between(0, PADS.length - 1);
@@ -199,6 +200,7 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
   layer.add(info);
   let accepting = false;
   let pos = 0;
+  const rest = () => (accepting ? READY : DIM);
   const pads = PADS.map((p, i) => {
     const x = GAME_WIDTH / 2 + (i % 2 === 0 ? -1 : 1) * (PAD / 2 + 12);
     const y = centerY + (i < 2 ? -1 : 1) * (PAD / 2 + 12);
@@ -208,10 +210,10 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
     pad.setInteractive({ useHandCursor: true });
     pad.on('pointerdown', () => {
       if (!accepting) return;
-      flash(scene, pad);
+      flash(scene, pad, rest);
       if (i === seq[pos]) {
         pos++;
-        info.setText(`${pos} / ${seq.length}`);
+        info.setText(`Din tur! ${pos} / ${seq.length}`);
         if (pos === seq.length) {
           accepting = false;
           // Let the last colour light up before the stars come.
@@ -223,7 +225,7 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
       } else {
         accepting = false;
         info.setText(`Det var ${PADS[seq[pos]].was}!`);
-        flash(scene, pads[seq[pos]], 3);
+        flash(scene, pads[seq[pos]], rest, 3);
         scene.time.delayedCall(900, () => ctx.done(Math.floor((3 * pos) / seq.length)));
       }
     });
@@ -231,14 +233,20 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
     return pad;
   });
   const step = Math.max(380, 760 - ctx.level * 60 - ctx.step * 20);
-  seq.forEach((p, k) => scene.time.delayedCall(800 + k * step, () => flash(scene, pads[p])));
+  seq.forEach((p, k) => scene.time.delayedCall(800 + k * step, () => flash(scene, pads[p], rest)));
   scene.time.delayedCall(800 + seq.length * step, () => {
-    info.setText('Din tur!');
     accepting = true;
+    info.setText(`Din tur! 0 / ${seq.length}`);
+    pads.forEach((pad) => scene.tweens.isTweening(pad) || pad.setAlpha(READY));
   });
 }
 
-function flash(scene: Phaser.Scene, pad: Phaser.GameObjects.Rectangle, times = 1): void {
+function flash(
+  scene: Phaser.Scene,
+  pad: Phaser.GameObjects.Rectangle,
+  rest: () => number, // how bright it is afterwards
+  times = 1,
+): void {
   scene.tweens.add({
     targets: pad,
     alpha: 1,
@@ -246,7 +254,7 @@ function flash(scene: Phaser.Scene, pad: Phaser.GameObjects.Rectangle, times = 1
     duration: 180,
     yoyo: true,
     repeat: times - 1,
-    onComplete: () => pad.setAlpha(DIM).setScale(1),
+    onComplete: () => pad.setAlpha(rest()).setScale(1),
   });
 }
 
@@ -265,7 +273,7 @@ function pairsChallenge(ctx: ChallengeCtx): void {
   const deck = Phaser.Utils.Array.Shuffle([...icons, ...icons]);
   const cols = deck.length > 12 ? 4 : deck.length > 6 ? 4 : 3;
   const rows = Math.ceil(deck.length / cols);
-  const info = text(scene, GAME_WIDTH / 2, ctx.top + 20, 'Hitta paren!', 36);
+  const info = text(scene, GAME_WIDTH / 2, ctx.top + 40, 'Hitta paren!', 36);
   layer.add(info);
   const gapX = 18;
   const startX = GAME_WIDTH / 2 - ((cols - 1) * (CARD_W + gapX)) / 2;

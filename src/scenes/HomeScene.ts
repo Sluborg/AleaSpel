@@ -1,10 +1,13 @@
 import { COLORS } from '../config';
+import { SaveService, type Position } from '../services/SaveService';
 import { roomPainting } from '../ui/art';
 import { roomTabs } from '../ui/roomTabs';
 import { ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
 
 const ROOM = { left: 20, top: 90, right: ROOM_WORLD_W - 20 };
 const FLOOR_Y = 830; // where the painted floor starts
+const GYMNAST_H = 400; // 1.4 m, as in Lagrummet
+const FEET_Y = 1406; // on the free floor in front of the furniture
 
 // Huset, Mitt rum: the gymnast's own room. Furniture pieces from the save (free ones, bought ones taken
 // out of Lådan); drag to move, tap for what to do with a piece. Trädgården (GardenScene) has no way
@@ -31,10 +34,14 @@ export class HomeScene extends RoomScene {
     roomTabs(this, (key) => this.swapTo(key));
   }
 
+  // It is her room: she is in it. RoomScene saves the furniture itself; where she stands is not saved.
   protected placeables(): Placeable[] {
-    return [];
+    const g = SaveService.activeGymnast();
+    const at = this.stood('she') ?? { x: 844, y: FEET_Y - GYMNAST_H * 0.47 };
+    return [this.gymnastItem(g, GYMNAST_H, at).item];
   }
 
-  // Only furniture pieces live here; RoomScene saves those itself.
-  protected savePosition(): void {}
+  protected savePosition(_id: string, pos: Position): void {
+    this.standAt('she', pos);
+  }
 }

@@ -49,8 +49,18 @@ out to place it in the scene, drag it back to put it away (Toca Boca's character
   events. Tävling and Chill are put aside (Stefan 2026-12-23, too many to choose from); what was
   saved in them stays in the save.
 - **Garderob** (Stefan 2026-12-23): the kinds of clothes down the left side, the things to the right,
-  her above. Före is a small picture of how she looked when it opened; a tap shows both beside each
-  other. Every piece has its own first colour (`src/data/colours.ts`), never plain white.
+  her above. It opens on Dräkter: the big pieces first, what goes with them after. Every piece has its
+  own first colour (`src/data/colours.ts`), never plain white.
+  - **Före** (a small picture of how she looked when it opened) shows once something has changed. A
+    tap shows both beside each other: she taps the one she wants, Före or Nu, the button or the girl.
+    Ångra takes that back too.
+  - **Butik**, the last tile, leads to more of the same kind while there is something left to buy, and
+    back to the same girl, look, kind and Ångra. Ta på there dresses the same girl in the same look.
+- **Laget** (`AvatarEditorScene`): everyone's head down the left side (`ui/headView.ts`, made from the
+  small pictures), hidden while there is only one. Only a tap does something, no swipes. On a tall
+  phone the buttons lie lower and she is bigger.
+- **Smink**: the sheet asks from the top: what, which shape, which colour, how strong. Strength is five
+  growing dots; Sudda takes it off.
 
 ## 4. Huset
 
@@ -60,19 +70,20 @@ Decided with Alea (2026-09-30):
   team's pets live there. Built: `scenes/ClubhouseScene.ts` on the shared `RoomScene` base
   (drag-and-drop, tap, depth, saved positions, also used by Mitt rum and Gymmet): club
   furniture rows (`room: 'clubhouse'` in `data/furniture.ts`, two of them for sale), the pets
-  sit in the room (drag them, tap to care), and the active gymnast stands there (tap for Laget).
+  sit in the room (drag them, tap to care), and the active gymnast stands there with two of the team (tap for
+  Laget). She is in Mitt rum too, and can be moved there for as long as the room is open.
   Positions in `SaveData.clubhouse` (v9).
   **Lagfest** (built): a 🎉 Fest button, unlocked by the team's first cup from Tävlingsdag, turns
-  the room into a party (lights down, disco spots, confetti); the gymnast switches to her Fest look
-  and dances, the pets hop. Tap Fest again to stop.
+  the room into a party (lights down, disco spots, confetti); the gymnast switches to her Fest look,
+  all who are there dance and the pets hop. The same button, now Stoppa, ends it.
 - **Each gymnast has her own house.** A new gymnast gets a house.
 - **Rooms, built (Stefan's feedback 2026-09-30):** every room (Mitt rum, Lagrummet, Gymmet)
   is about two screens wide; drag the floor to look around, dragging an item to the screen edge
   scrolls along (‹ › arrows show there is more). Depth follows where things stand (lower on
   screen = in front); flat things (rug, mat, pet bed, wall items: `flat: true`) are always
   behind. Tap a thing to pick it: it reacts and a bar says what
-  she can do (furniture: Framåt, Bakåt, Lägg undan; a pet: Lek med ...; the gymnast: Klä om ...),
-  Klar lets go. Framåt/Bakåt step past the next piece it touches, and the chosen layer follows the
+  she can do (furniture: Framför, Bakom, Lägg undan; a pet: Lek med ...; the gymnast: Klä om ...),
+  Klar lets go. Framför/Bakom step past the next piece it touches, and the chosen layer follows the
   piece when it is dragged. Dropping a piece on Lådan puts it away. Furniture is a list
   of pieces (`SaveData.furniture`, v12): several of a kind, each placed or stored. The 📦
   Lådan button lists stored pieces of that room; tap one to put it in the middle of the view.
@@ -105,6 +116,20 @@ Decided with Alea (2026-09-30):
   drag an item from the menu into the room.
 - **Snap slots**: beds, chairs, sofas and equipment have slots; a gymnast or pet dropped near a slot
   snaps to it (sit, lie, stand on beam).
+
+### Vänner and the copy in the cloud
+
+`cloud/` (server), `src/services/Cloud.ts`, only in a build with `VITE_CLOUD_URL`. The save on the phone
+is always the one that counts, and nothing goes to the cloud before she presses Börja.
+
+- **New phone:** the secret code reads the game, puts it in place, and only then takes over from the
+  old phone. The game that was there is sent first and stays on the phone as a dated copy (five).
+- **Two phones:** the one that lost the game shows a ! on Vänner and two choices: Hämta hit laget or
+  Spela vidare här. Both say what goes away.
+- **Friends:** a friend code, a yes, and ten ready-made pictures; no free text. After a no or Ta bort
+  the other one cannot ask again for 30 days. Byt vänkod makes the old code useless.
+- **Names:** others see a name when the daily check has said ok, or when it is plainly a name (letters,
+  a number of two digits at most). Who asks to be a friend is a code until the check has said ok.
 
 ## 5. Gymmet
 
@@ -164,7 +189,8 @@ right" at an arrow. No swipes in these games.
     1-5 per game, starting at 1. 75 % of the stars or more moves her up, under 40 % down, so she
     mostly wins but is challenged. Apparatus: lower levels play slower (time scale 0.7-1.1) and use
     easier moves; Uppvärmning: longer rows, faster markers, longer colour rows. Practice in Mitt
-    gym does not change the level. Level shows on the cards, the intro and the result.
+    gym does not change the level. Level shows on the intro card, and a new one on a
+    green pill on the result card.
   - Drawing: a stroke may start as soon as the card shows; stray taps (under 60 px) do not count
     as an attempt.
 - Scoring: 0 to 3 stars per round, 15 in a game. Medals per star follow the level (0.6 to 0.9, so a
@@ -173,7 +199,8 @@ right" at an arrow. No swipes in these games.
 - **Tävlingsdag** (built): every gymnast in the team performs one routine (apparatus rotate
   through the lineup) in team mode of the same minigame scenes (stars go to the team, no medals
   per routine). The total meets three rival clubs (`src/data/competition.ts`, random share of the
-  same maximum), placement gives 12/8/5/2 medals. Wins and podiums are saved (`team`).
+  same maximum), placement gives 12/8/5/2 medals. Whose turn it is stands beside Kör!, and the result
+  card names the next one. Wins and podiums are saved (`team`).
   Every top-three place adds a cup (gold, silver, bronze) to `team.trophies` (save v14); the
   Prisskåp in Lagrummet shows the count and, when tapped, "Visa pokaler" opens the shelf. So do Pokalhylla in Mitt rum and the result board of Tävlingsdag.
   A day under way is kept beside the save (`aleaspel.teamday` in localStorage), so it goes on after
@@ -188,11 +215,11 @@ Built:
 
 - Step 1: adoption (species + colour + name), care (Mata, Borsta, Klappa, Leka), gentle needs.
 - Step 2 (Alea's feedback): sitting placeholder pets; six games, each with a small interaction
-  (Boll: throw; Hopplek: tap fast; Trick: swipe the arrows; Balans: hold; Magkli: rub circles;
+  (Boll: throw, or just tap the ball; Hopplek: tap fast; Trick: tap the arrows in turn; Balans: hold; Magkli: rub circles;
   Kurragömma: find the box; later Fånga musen: tap the running mouse; Frisbee: tap to throw; Bubblor: pop six rising soap bubbles);
   eight foods; a **secret personality** per pet (loves, likes or
   dislikes each game and food, species favourite foods always loved), discovered by trying and
-  shown in "Om <namn>". Games and foods are data rows in `src/data/petActivities.ts`.
+  shown in "Om mig". Games and foods are data rows in `src/data/petActivities.ts`.
 - Art: `pet_<species>_fur` (tinted with the pet colour) + `pet_<species>_face` from the manifest,
   drawn by `src/ui/PetView.ts`; SVG placeholder (`src/ui/petSvg.ts`) when the ids are missing.
 
@@ -233,8 +260,10 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
   for sale are manifest ids in `CLOTHES_PRICES`: a wardrobe item without a row is a free starter,
   every row is sold in Butiken (the wardrobe hides it until owned). Rows with `gift: true` are
   also Daglig present surprises (T-403: they used to be gift-only). The Kläder tab has filter
-  chips by wardrobe category (`CLOTHES_GROUPS`: Alla, Skor, Väskor, Kläder, Pynt, Smink, Hår;
-  chips without items are hidden), and Alla lists shoes first. Owned ids in `SaveData.owned` (v6).
+  chips by wardrobe category in one row (`CLOTHES_GROUPS`: Alla, Skor, Väskor, Plagg, Hattar, Pynt;
+  chips without items are hidden), and Alla lists shoes first. What is bought once and for all lies
+  last, without NY!. Before she buys it the pop-up says where a thing ends up ("Hamnar i ...").
+  Owned ids in `SaveData.owned` (v6).
 
 ## 9. Retention without pressure
 
@@ -246,7 +275,8 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
   brighter and higher in pitch. Things come from Butiken (clothes and apparatus only if not owned);
   during an event the first is one of the event's that the team lacks. 5 medals in the day's first
   present, 2 in the others. Which kind it is comes from the present itself, so leaving the scene
-  changes nothing. `gifts.claimed` = last day fully opened; the rest is counted in `GiftCount.ts`.
+  changes nothing. At Christmas they are called julklappar, with a tree and a star around them (`word`
+  and `around` in `events.ts`). `gifts.claimed` = last day fully opened; the rest is counted in `GiftCount.ts`.
   Half of the gifts are **gift-only surprises** while any are left: colour variants of furniture
   (`giftOnly` + `hue` rows in `furniture.ts`, e.g. Mintsäng, Blå soffa, Rosa träd) that Butiken
   never sells.

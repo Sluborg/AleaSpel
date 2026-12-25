@@ -5,7 +5,7 @@ import { News } from '../services/News';
 import Phaser from 'phaser';
 import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, view } from '../config';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
-import { SaveService, type Position } from '../services/SaveService';
+import { SaveService, type Gymnast, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
 import { applyHue, artImage, groundShadow, iconOrEmoji, type VisibleBox } from '../ui/art';
 import { burst } from '../ui/effects';
@@ -13,6 +13,7 @@ import theme from '../ui/theme.json';
 import { arrowButton, createButton } from '../ui/Button';
 import { panelCount, openPanel, PANEL_DEPTH, panelText, tileShape } from '../ui/Panel';
 import { pin } from '../ui/pin';
+import { GymnastView } from '../ui/GymnastView';
 import { ScrollList } from '../ui/ScrollList';
 import { cancelTap, isTap, onTap } from '../ui/tap';
 import { toast } from '../ui/toast';
@@ -142,9 +143,10 @@ export abstract class RoomScene extends BaseScene {
     const count = def.action === 'trophies' ? SaveService.get().team.trophies.length : 0;
     if (!count) return [];
     return [
-      iconText(this, def.width / 2 - 14, -60, String(count), {
+      iconText(this, def.width / 2 - 14, -60, `🏆 ${count}`, {
         size: 24 / this.lens.scale,
         pill: true,
+        originX: 0.35, // the cup beside the shelf's own, the number outside
       }),
     ];
   }
@@ -158,6 +160,44 @@ export abstract class RoomScene extends BaseScene {
         openTrophies(this);
       },
     };
+  }
+
+  // Where the gymnasts stand in the rooms, until the game closes.
+  private static stood = new Map<string, Position>();
+  protected stood = (key: string) => RoomScene.stood.get(`${this.scene.key}/${key}`);
+  protected standAt(key: string, pos: Position): void {
+    RoomScene.stood.set(`${this.scene.key}/${key}`, pos);
+  }
+
+  // A gymnast in the room: drag her, tap her and she is happy, and can be dressed.
+  protected gymnastItem(g: Gymnast, height: number, at: Position) {
+    let view: GymnastView | undefined;
+    const item: Placeable = {
+      id: `gymnast:${g.id}`,
+      width: height * 0.47,
+      height,
+      ...at,
+      foot: height * 0.47,
+      shadow: height * 0.375,
+      build: () => {
+        view = new GymnastView(this, 0, 0, height, g);
+        void view.play('idle');
+        this.children.remove(view); // the room container owns it
+        return [view];
+      },
+      onSelect: () => {
+        Sound.play('sparkle');
+        void view?.play('happy').then(() => view?.play('idle'));
+      },
+      action: {
+        label: `Klä om ${g.name}`,
+        run: () => {
+          SaveService.update((d) => (d.activeGymnastId = g.id));
+          this.visit('AvatarEditor');
+        },
+      },
+    };
+    return { item, view: () => view };
   }
 
   // From room units to where it is drawn, and back.
@@ -192,7 +232,7 @@ export abstract class RoomScene extends BaseScene {
     this.sortByDepth();
     this.outline = this.add.graphics().setDepth(STANDING * 3);
     this.afterBuild();
-    if (this.furnitureRoom) this.addStoreButton();
+    if (this.furnitureRoom && !SaveService.visiting) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
     const fresh = SaveService.get().furniture.some((f) => f.stored && f.def === data?.show);
     if (fresh) this.time.delayedCall(450, () => panelCount(this) || this.openStore(data?.show));
@@ -212,7 +252,11 @@ export abstract class RoomScene extends BaseScene {
   protected lookAt(id: string, duration = 0): void {
     const shown = this.items().find((o) => o.getData('id') === id);
     if (!shown) return;
-    const to = Phaser.Math.Clamp(shown.x - GAME_WIDTH / 2, 0, this.maxScroll());
+    this.lookTo(shown.x, duration);
+  }
+
+  protected lookTo(x: number, duration = 0): void {
+    const to = Phaser.Math.Clamp(x - GAME_WIDTH / 2, 0, this.maxScroll());
     const cam = this.cameras.main;
     if (duration) this.tweens.add({ targets: cam, scrollX: to, duration, ease: 'Sine.inOut' });
     else cam.scrollX = to;
@@ -430,7 +474,19 @@ export abstract class RoomScene extends BaseScene {
     if (!target) return;
     RoomScene.fingerShown.add(this.scene.key);
     const home = { x: target.x, y: target.y };
-    const dx = home.x - cam.scrollX > GAME_WIDTH / 2 ? -150 : 150;
+    // Towards the middle, but not into the thing next to it.
+    const inward = home.x - cam.scrollX > GAME_WIDTH / 2 ? -150 : 150;
+    const own = this.drawnRect(target);
+    const crowded = (by: number) => {
+      const path = Phaser.Geom.Rectangle.Clone(own);
+      path.width += Math.abs(by);
+      path.x += Math.min(0, by);
+      Phaser.Geom.Rectangle.Inflate(path, 60, 0); // names are wider than small pets
+      return this.items().some(
+        (o) => o !== target && Phaser.Geom.Rectangle.Overlaps(path, this.drawnRect(o)),
+      );
+    };
+    const dx = crowded(inward) && !crowded(-inward) ? -inward : inward;
     // Low on the piece, so she sees what the finger holds.
     // Higher where a name stands under it.
     const low = home.y + target.height * (target.getData('sign') ? -0.12 : 0.12) * this.lens.scale;
@@ -557,12 +613,21 @@ export abstract class RoomScene extends BaseScene {
     const touch = MIN_TOUCH / this.lens.scale;
     const w = Math.max(touch, v.width),
       h = Math.max(touch, v.height);
+    // At a friend's she looks around and taps things, but moves nothing.
+    const guest = SaveService.visiting;
     container.setInteractive({
-      draggable: true,
+      draggable: !guest,
       useHandCursor: true,
       hitArea: new Phaser.Geom.Rectangle(v.centerX - w / 2, v.centerY - h / 2, w, h),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
     });
+    if (guest) {
+      container.setData('door', true); // the floor can be dragged from here too
+      onTap(container, () => {
+        this.react(container);
+        if (FURNITURE.find((f) => f.id === item.def)?.action === 'trophies') openTrophies(this);
+      });
+    }
     return container;
   }
 
@@ -666,8 +731,8 @@ export abstract class RoomScene extends BaseScene {
       ? [
           ...(action ? [[{ ...action, w: 688, tone: 'main' as const }]] : []),
           [
-            { label: 'Framåt', w: 164, tone: light, run: () => this.layer(obj, 1) },
-            { label: 'Bakåt', w: 150, tone: light, run: () => this.layer(obj, -1) },
+            { label: 'Framför', w: 164, tone: light, run: () => this.layer(obj, 1) },
+            { label: 'Bakom', w: 150, tone: light, run: () => this.layer(obj, -1) },
             { label: 'Lägg undan', w: 222, tone: light, run: () => this.store(obj) },
             done,
           ],
@@ -677,7 +742,8 @@ export abstract class RoomScene extends BaseScene {
     const h = rows.length * CARD_ROW + 8;
     const low = GAME_HEIGHT + view.bleed - h - 16;
     const r = this.drawnRect(obj);
-    const top = r.bottom > low - 8 ? CARD_TOP : low;
+    const sign = (obj.getData('sign') as number) * this.lens.scale; // its name stays in sight too
+    const top = r.bottom + sign > low - 8 ? CARD_TOP : low;
     const bar = this.add
       .container(0, 0)
       .setScrollFactor(0, 1)

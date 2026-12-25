@@ -7,13 +7,14 @@ import { medalsFor, moveById, type MinigameDef, type MoveDef } from '../../data/
 import { accuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { TeamDays } from '../../services/TeamDay';
-import { introCard, resultCard } from '../../ui/gameCards';
+import { introCard, PRACTISED, resultCard, wonText } from '../../ui/gameCards';
+import { artImage } from '../../ui/art';
 import { tileShape } from '../../ui/Panel';
 import { scorePop } from '../../ui/effects';
 import { iconText, type IconText } from '../../ui/IconText';
 import theme from '../../ui/theme.json';
 import { GymnastView } from '../../ui/GymnastView';
-import { LEVEL_TIME_SCALE, adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
+import { LEVEL_TIME_SCALE, adjustLevel, levelNews, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
 import { Sound } from '../../services/Sound';
 
@@ -54,6 +55,8 @@ export abstract class PatternGameScene extends BaseScene {
   private cardName!: Phaser.GameObjects.Text;
   private cardHint!: Phaser.GameObjects.Text;
   private progress!: IconText;
+  private score!: IconText;
+  private teacher?: Phaser.GameObjects.Image; // shows how to draw, until her first line
   private stroke: Pt[] = [];
   private drawing = false;
   private live = false; // a round's card is showing: strokes may start
@@ -130,7 +133,9 @@ export abstract class PatternGameScene extends BaseScene {
     void this.view.prepareRig(); // cut the rig now, so the first pose starts on time
     this.trail = this.add.graphics().setDepth(200);
     this.buildCard();
+    this.score = iconText(this, GAME_WIDTH / 2, 79, '', { size: 32, pill: true });
     this.progress = iconText(this, GAME_WIDTH - 20, 79, '', { size: 32, pill: true, originX: 1 });
+    this.teacher = undefined;
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
@@ -152,7 +157,12 @@ export abstract class PatternGameScene extends BaseScene {
       })
       .setOrigin(0.5);
     this.cardHint = this.add
-      .text(CARD_TEXT_X, 35, '', { fontFamily: FONT, fontSize: '32px', color: theme.secondaryKey })
+      .text(CARD_TEXT_X, 38, '', {
+        fontFamily: FONT,
+        fontSize: '36px',
+        color: theme.plum,
+        fontStyle: 'bold',
+      })
       .setOrigin(0.5);
     this.card = this.add.container(GAME_WIDTH / 2, 250, [
       bg,
@@ -184,7 +194,7 @@ export abstract class PatternGameScene extends BaseScene {
     introCard(this, {
       title: this.def.name,
       how: this.introText.replace('{name}', this.gymnast.name),
-      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
+      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord ${best} ⭐` : 'Första gången!'}`,
       go: () => this.time.delayedCall(300, () => this.nextRound()),
     });
   }
@@ -212,6 +222,7 @@ export abstract class PatternGameScene extends BaseScene {
     this.ending = false;
     this.move = this.pickMove();
     this.progress.setText(`${this.round} / ${this.def.rounds}`);
+    this.score.setText(`⭐ ${this.total}`);
     this.maxTotal += 3;
     if (!this.draws) return this.playRound();
     const shape = shapeById(this.move.shape);
@@ -219,7 +230,11 @@ export abstract class PatternGameScene extends BaseScene {
     // Long names shrink to stay right of the pattern preview.
     this.cardName.setText(this.move.name).setScale(1);
     this.cardName.setScale(Math.min(1, CARD_TEXT_W / this.cardName.width));
-    this.cardHint.setText(`Rita: ${shape.name.length > 1 ? shape.name.toLowerCase() : shape.name}`);
+    this.cardHint
+      .setText(`Rita: ${shape.name.length > 1 ? shape.name.toLowerCase() : shape.name}`)
+      .setScale(1);
+    this.cardHint.setScale(Math.min(1, CARD_TEXT_W / this.cardHint.width));
+    if (this.round === 1) this.showHow(shape.points);
     this.card.setVisible(true).setScale(0.6);
     this.tweens.add({ targets: this.card, scale: 1, duration: 250, ease: 'Back.out' });
     this.stroke = [];
@@ -230,6 +245,39 @@ export abstract class PatternGameScene extends BaseScene {
     this.pending = false;
     this.live = true;
     this.playRound();
+  }
+
+  // A hand draws the first pattern over her, again and again until she tries.
+  private showHow(points: Pt[]): void {
+    const size = 300;
+    const at = (p: Pt) => ({ x: GAME_WIDTH / 2 + (p.x - 0.5) * size, y: 640 + (p.y - 0.5) * size });
+    const path = new Phaser.Curves.Path(at(points[0]).x, at(points[0]).y);
+    points.slice(1).forEach((p) => path.lineTo(at(p).x, at(p).y));
+    // The tip of the finger on the line.
+    const hand = artImage(this, 0, 0, 'icon_hand', 110, 110).setDepth(210);
+    this.teacher = hand;
+    const line = this.add.graphics().setDepth(205);
+    hand.once('destroy', () => line.destroy());
+    this.tweens.add({
+      targets: { t: 0 },
+      t: 1,
+      duration: 1500,
+      repeat: -1,
+      repeatDelay: 300,
+      onUpdate: (tween) => {
+        if (!hand.active) return void tween.remove();
+        const t = tween.progress;
+        const tip = path.getPoint(t);
+        hand.setPosition(tip.x + 20, tip.y + 40);
+        line.clear().lineStyle(14, 0xff4f7b, 0.45).beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const p = path.getPoint((t * i) / 40);
+          if (i) line.lineTo(p.x, p.y);
+          else line.moveTo(p.x, p.y);
+        }
+        line.strokePath();
+      },
+    });
   }
 
   protected openWindow(): void {
@@ -269,6 +317,7 @@ export abstract class PatternGameScene extends BaseScene {
   protected award(got: number): void {
     this.total += got;
     this.lastGot = got;
+    this.score.setText(`⭐ ${this.total}`);
     this.say();
     Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[got]);
     this.popup(`${'⭐'.repeat(got)} ${['Nästan!', 'Bra!', 'Jättebra!', 'Perfekt!'][got]}`.trim());
@@ -296,6 +345,7 @@ export abstract class PatternGameScene extends BaseScene {
     if (this.ending) return; // once per round, however many timers end it
     this.ending = true;
     this.closeWindow();
+    this.teacher?.destroy();
     this.live = false;
     // Between rounds the gymnast reacts with a whole-body move (her apparatus move is done).
     const cheered = this.react(this.lastGot);
@@ -325,6 +375,7 @@ export abstract class PatternGameScene extends BaseScene {
   // she can simply draw again.
   private onDown(p: Phaser.Input.Pointer): void {
     if (!this.live || this.evaluated) return;
+    this.teacher?.destroy();
     this.drawing = true;
     this.pending = false;
     this.stroke = [{ x: p.x, y: p.worldY }];
@@ -380,13 +431,13 @@ export abstract class PatternGameScene extends BaseScene {
     const earned = this.practice || this.team ? 0 : medalsFor(this.def, this.total, this.level);
     const prev = this.gymnast.bests[this.def.id] ?? 0;
     const record = !this.practice && this.total > prev;
-    let levelLine = `Nivå ${this.level}`;
+    let level = levelNews(this.level, this.level);
     if (!this.practice) {
       SaveService.update((d) => {
         d.medals += earned;
         this.gymnast.bests[this.def.id] = Math.max(prev, this.total);
         const after = adjustLevel(this.gymnast, this.def.id, this.total, this.maxTotal);
-        levelLine = levelMessage(this.level, after);
+        level = levelNews(this.level, after);
       });
     }
 
@@ -399,26 +450,18 @@ export abstract class PatternGameScene extends BaseScene {
       max: this.maxTotal,
     };
     if (this.team) TeamDays.add(result);
-    const performed = new Set(TeamDays.get().results.map((r) => r.gymnastId));
-    const more = SaveService.get().gymnasts.some((g) => !performed.has(g.id));
+    const next = TeamDays.next();
     resultCard(this, {
       title: record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Bra kämpat!',
       stars: this.total,
       max: this.maxTotal,
-      reward: this.practice
-        ? 'Bra tränat!'
+      ...(this.practice
+        ? { status: PRACTISED }
         : this.team
-          ? `${this.total} ⭐ till laget`
-          : earned
-            ? `+${earned} 🏅`
-            : 'Snart går det!',
-      status: this.practice
-        ? 'Välj Tävla för att vinna 🏅'
-        : this.team
-          ? `${levelLine}   ·   ${more ? 'Nu är det nästa i laget' : 'Alla i laget är klara'}`
-          : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
-      note: this.practice || this.team || this.total >= this.maxTotal ? '' : 'Fler ⭐ ger fler 🏅!',
-      // On Tävlingsdag every gymnast performs once, and Klar takes her result to the team.
+          ? { ...level, reward: next ? `Nu kör ${next.name}!` : 'Nu räknar vi ⭐!' }
+          : wonText(earned, level, this.total >= this.maxTotal)),
+      doneLabel: this.team ? (next ? 'Nästa' : 'Se resultat') : undefined,
+      // On Tävlingsdag every gymnast performs once.
       again: this.team
         ? undefined
         : () =>

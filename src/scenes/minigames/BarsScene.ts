@@ -5,6 +5,8 @@ import { artImage, backdrop, followShadow } from '../../ui/art';
 import { burst } from '../../ui/effects';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { paint } from '../../ui/Button';
+import theme from '../../ui/theme.json';
 import { Sound } from '../../services/Sound';
 
 const BAR_X = GAME_WIDTH / 2;
@@ -163,20 +165,18 @@ export class BarsScene extends PatternGameScene {
   // The path around the bar with arrows on it, a dot for each lap, and the time as a bar.
   private drawGuide(laps: number): void {
     const g = this.guide.clear();
-    g.lineStyle(16, 0xffffff, 0.55).strokeCircle(BAR_X, BAR_Y, RING);
-    g.fillStyle(0xff4f9a, 1);
+    g.lineStyle(16, 0xffffff, 0.8).strokeCircle(BAR_X, BAR_Y, RING);
+    g.lineStyle(14, paint(theme.berry), 1);
     for (const at of [0, 120, 240]) {
       const a = Phaser.Math.DegToRad(at + 30 + ((this.limit - this.left) / 14) * this.side * 0.4);
       const [x, y] = [BAR_X + Math.cos(a) * RING, BAR_Y + Math.sin(a) * RING];
       const [tx, ty] = [-Math.sin(a) * this.side, Math.cos(a) * this.side];
-      g.fillTriangle(
-        x + tx * 34,
-        y + ty * 34,
-        x - tx * 16 + ty * 26,
-        y - ty * 16 - tx * 26,
-        x - tx * 16 - ty * 26,
-        y - ty * 16 + tx * 26,
-      );
+      // 60 from its point to its ends.
+      g.beginPath()
+        .moveTo(x - tx * 24 + ty * 30, y - ty * 24 - tx * 30)
+        .lineTo(x + tx * 24, y + ty * 24)
+        .lineTo(x - tx * 24 - ty * 30, y - ty * 24 + tx * 30)
+        .strokePath();
     }
     for (let i = 0; i < LAPS; i++) {
       const x = BAR_X + (i - 1) * 70;

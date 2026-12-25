@@ -1,3 +1,4 @@
+import type { Result } from '../ui/gameCards';
 import type { Gymnast } from './SaveService';
 
 // Adaptive difficulty: every gymnast has a level (1-5) per game. A good game (75 % of the stars
@@ -29,9 +30,12 @@ export function adjustLevel(gymnast: Gymnast, gameId: string, stars: number, max
 // Game speed per level for the apparatus games (animation and drawing window): slower is easier.
 export const LEVEL_TIME_SCALE = [0.7, 0.8, 0.9, 1, 1.1];
 
-// Result line for the end panel.
-export function levelMessage(before: number, after: number): string {
-  if (after > before) return `Ny nivå: ${after}!`;
-  if (after < before) return `Nivå ${after}, lite lättare nästa gång`;
-  return `Nivå ${after}`;
+// What the end card says about it.
+export function levelNews(
+  before: number,
+  after: number,
+): Pick<Result, 'badge' | 'status' | 'note'> {
+  if (after > before) return { badge: `Ny nivå: ${after}!` };
+  if (after < before) return { status: `Nivå ${after}`, note: 'Nästa gång blir det lättare!' };
+  return { status: `Nivå ${after}` };
 }
