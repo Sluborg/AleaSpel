@@ -392,67 +392,67 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3840 | Meny | The girl's zone took taps meant for a place (found in review, never live) |  | medium | Lead | Live (Dixi) |
 | I-3850 | Lag | A double tap on the way in went on into Garderob |  | medium | Lead | Live (Dixi) |
 | I-3860 | Presenter | After 16 a new player had twelve presents but the menu said eleven |  | low | Lead | Live (Dixi) |
-| I-3870 | Ansikte | Closer eyes, brows, mouths (debate face-001) |  | high | Lead | T-495, built |
+| I-3870 | Ansikte | Closer eyes, brows, mouths (debate face-001) |  | high | Lead | Live (Elsa) |
 | I-3880 | Ansikte | Före covers her ponytail (debate face-002) |  | low | Lead | Not a fault (measured) |
-| I-3890 | Presenter | Make it Christmas (debate gift-001) |  | medium | Lead | T-495, built |
-| I-3900 | Presenter | One word (debate gift-002) |  | low | Lead | T-495, built |
-| I-3910 | Lag | Pictures on Garderob and Ansikte (debate lag-001) |  | medium | Lead | T-495, built |
-| I-3920 | Lag | Show my whole team (debate lag-002) |  | medium | Lead | T-495, built |
-| I-3930 | Lag | Old swipe changes the look (debate lag-003) |  | low | Lead | T-495, built |
-| I-3940 | Lag | Use the tall phone (debate lag-004) |  | medium | Lead | T-495, built |
-| I-3950 | Smink | Order: kind, shape, colour, strength (debate makeup-001) |  | high | Lead | T-495, built |
-| I-3960 | Smink | Mark each cheek (debate makeup-002) |  | medium | Lead | T-495, built |
-| I-3970 | Smink | Same undo (debate makeup-003) |  | low | Lead | T-495, built |
-| I-3980 | Smink | Same colour dots (debate makeup-004) |  | low | Lead | T-495, built |
+| I-3890 | Presenter | Make it Christmas (debate gift-001) |  | medium | Lead | Live (Elsa) |
+| I-3900 | Presenter | One word (debate gift-002) |  | low | Lead | Live (Elsa) |
+| I-3910 | Lag | Pictures on Garderob and Ansikte (debate lag-001) |  | medium | Lead | Live (Elsa) |
+| I-3920 | Lag | Show my whole team (debate lag-002) |  | medium | Lead | Live (Elsa) |
+| I-3930 | Lag | Old swipe changes the look (debate lag-003) |  | low | Lead | Live (Elsa) |
+| I-3940 | Lag | Use the tall phone (debate lag-004) |  | medium | Lead | Live (Elsa) |
+| I-3950 | Smink | Order: kind, shape, colour, strength (debate makeup-001) |  | high | Lead | Live (Elsa) |
+| I-3960 | Smink | Mark each cheek (debate makeup-002) |  | medium | Lead | Live (Elsa) |
+| I-3970 | Smink | Same undo (debate makeup-003) |  | low | Lead | Live (Elsa) |
+| I-3980 | Smink | Same colour dots (debate makeup-004) |  | low | Lead | Live (Elsa) |
 | I-3990 | Smink | Ansikte inside Ansikte (debate makeup-005) |  | medium | Lead | Waits for Stefan (name) |
-| I-4000 | Smink | Two ways to erase (debate makeup-006) |  | low | Lead | T-495, built |
-| I-4010 | Meny, rum | The menu girl looks like decoration (debate places-001) |  | medium | Lead | T-494, built |
-| I-4020 | Meny, rum | Nobody lives in Mitt rum (debate places-002) |  | high | Lead | T-494, built |
-| I-4030 | Meny, rum | Framåt/Bakåt sound like walking (debate places-003) |  | medium | Lead | T-494, built |
-| I-4040 | Meny, rum | The arrow leads to nothing (debate places-004) |  | medium | Lead | T-494, built |
-| I-4050 | Meny, rum | Pet names collide and get covered (debate places-005) |  | medium | Lead | T-494, built |
-| I-4060 | Meny, rum | Cup dates look like points (debate places-006) |  | high | Lead | T-494, built |
+| I-4000 | Smink | Two ways to erase (debate makeup-006) |  | low | Lead | Live (Elsa) |
+| I-4010 | Meny, rum | The menu girl looks like decoration (debate places-001) |  | medium | Lead | Live (Elsa) |
+| I-4020 | Meny, rum | Nobody lives in Mitt rum (debate places-002) |  | high | Lead | Live (Elsa) |
+| I-4030 | Meny, rum | Framåt/Bakåt sound like walking (debate places-003) |  | medium | Lead | Live (Elsa) |
+| I-4040 | Meny, rum | The arrow leads to nothing (debate places-004) |  | medium | Lead | Live (Elsa) |
+| I-4050 | Meny, rum | Pet names collide and get covered (debate places-005) |  | medium | Lead | Live (Elsa) |
+| I-4060 | Meny, rum | Cup dates look like points (debate places-006) |  | high | Lead | Live (Elsa) |
 | I-4070 | Meny, rum | Five games hide behind a dull word (debate places-007) |  | medium | Lead | Not a fault (she found them) |
-| I-4080 | Meny, rum | Inget rekord än, five times (debate places-008) |  | low | Lead | T-494, built |
-| I-4090 | Meny, rum | Two codes, easy to give away the secret one (debate places-009) |  | high | Lead | T-494, built |
-| I-4100 | Meny, rum | Hälsa på and Hälsa mixed up (debate places-010) |  | high | Lead | T-494, built |
-| I-4110 | Meny, rum | Lagrum holds one of three (debate places-011) |  | medium | Lead | T-494, built |
-| I-4120 | Meny, rum | The gym has no main button (debate places-012) |  | low | Lead | T-494, built |
-| I-4130 | Meny, rum | The friend is the smallest thing in Vänner (debate places-013) |  | medium | Lead | T-494, built |
-| I-4140 | Meny, rum | Tab pictures hit the edge (debate places-014) |  | low | Lead | T-494, built |
-| I-4150 | Meny, rum | The party dims its own guests (debate places-015) |  | medium | Lead | T-494, built |
-| I-4160 | Spel, Djur, Tävlingsdag | Klar ends the pet game with nothing (debate play-001) |  | high | Lead | T-494, built |
-| I-4170 | Spel, Djur, Tävlingsdag | Bars arrows all point right (debate play-002) |  | high | Lead | T-494, built |
-| I-4180 | Spel, Djur, Tävlingsdag | Whose turn now? (debate play-003) |  | high | Lead | T-494, built |
-| I-4190 | Spel, Djur, Tävlingsdag | New level is hidden (debate play-004) |  | high | Lead | T-494, built |
-| I-4200 | Spel, Djur, Tävlingsdag | Spring fort, but how? (debate play-005) |  | high | Lead | T-494, built |
-| I-4210 | Spel, Djur, Tävlingsdag | Where do I draw? (debate play-006) |  | medium | Lead | T-494, built |
-| I-4220 | Spel, Djur, Tävlingsdag | Trick still wants a swipe (debate play-007) |  | medium | Lead | T-494, built |
-| I-4230 | Spel, Djur, Tävlingsdag | Färgminne is pale (debate play-008) |  | medium | Lead | T-494, built |
-| I-4240 | Spel, Djur, Tävlingsdag | Three kinds of top row (debate play-009) |  | medium | Lead | T-494, built |
-| I-4250 | Spel, Djur, Tävlingsdag | Om Morris is three empty boxes (debate play-010) |  | medium | Lead | T-494, built |
-| I-4260 | Spel, Djur, Tävlingsdag | Practice says it twice (debate play-011) |  | low | Lead | T-494, built |
-| I-4270 | Spel, Djur, Tävlingsdag | Small layout faults (debate play-012) |  | low | Lead | T-494, built |
-| I-4280 | Spel, Djur, Tävlingsdag | Tävlingsdag rows look like buttons (debate play-013) |  | low | Lead | T-494, built |
-| I-4290 | Spel, Djur, Tävlingsdag | Tiny gymnast in the corner (debate play-014) |  | medium | Lead | T-494, built |
-| I-4300 | Spel, Djur, Tävlingsdag | Pads cover the apparatus (debate play-015) |  | medium | Lead | T-494, built |
-| I-4310 | Spel, Djur, Tävlingsdag | Empty foot in Djur (debate play-016) |  | medium | Lead | T-494, built |
-| I-4320 | Spel, Djur, Tävlingsdag | Tävlingsdag shows no girls (debate play-017) |  | medium | Lead | T-494, built |
-| I-4330 | Spel, Djur, Tävlingsdag | Prize text says it twice (debate play-018) |  | low | Lead | T-494, built |
-| I-4340 | Spel, Djur, Tävlingsdag | Uneven tile gaps (debate play-019) |  | low | Lead | T-494, built |
-| I-4350 | Spel, Djur, Tävlingsdag | Tapping the ball does nothing (debate play-020) |  | medium | Lead | T-494, built |
-| I-4360 | Butik | One filter row (debate shop-001) |  | medium | Lead | T-495, built |
-| I-4370 | Butik | Köpt last (debate shop-002) |  | low | Lead | T-495, built |
-| I-4380 | Butik | Say where it goes (debate shop-003) |  | medium | Lead | T-495, built |
-| I-4390 | Garderob | Open on Dräkter (debate ward-001) |  | medium | Lead | T-495, built |
-| I-4400 | Garderob | Way to more clothes (debate ward-002) |  | high | Lead | T-495, built |
-| I-4410 | Garderob | Bigger clothes tiles (debate ward-003) |  | medium | Lead | T-495, built |
-| I-4420 | Garderob | Tap the one you want (debate ward-004) |  | medium | Lead | T-495, built |
-| I-4430 | Garderob | Klar instead of Plagg/Frisyr (debate ward-005) |  | low | Lead | T-495, built |
-| I-4440 | Garderob | Straight right column (debate ward-006) |  | low | Lead | T-495, built |
-| I-4450 | Garderob | Före before anything changed (debate ward-007) |  | medium | Lead | T-495, built |
-| I-4460 | Alla skärmar | Icons, furniture and pets had jagged edges and speckled fur: big files drawn small without steps in between |  | medium | Lead | T-494, built |
-| I-4470 | Alla skärmar | The game was drawn at 720 pixels and stretched to the phone: text and edges a little soft |  | medium | Lead | T-497, built |
+| I-4080 | Meny, rum | Inget rekord än, five times (debate places-008) |  | low | Lead | Live (Elsa) |
+| I-4090 | Meny, rum | Two codes, easy to give away the secret one (debate places-009) |  | high | Lead | Live (Elsa) |
+| I-4100 | Meny, rum | Hälsa på and Hälsa mixed up (debate places-010) |  | high | Lead | Live (Elsa) |
+| I-4110 | Meny, rum | Lagrum holds one of three (debate places-011) |  | medium | Lead | Live (Elsa) |
+| I-4120 | Meny, rum | The gym has no main button (debate places-012) |  | low | Lead | Live (Elsa) |
+| I-4130 | Meny, rum | The friend is the smallest thing in Vänner (debate places-013) |  | medium | Lead | Live (Elsa) |
+| I-4140 | Meny, rum | Tab pictures hit the edge (debate places-014) |  | low | Lead | Live (Elsa) |
+| I-4150 | Meny, rum | The party dims its own guests (debate places-015) |  | medium | Lead | Live (Elsa) |
+| I-4160 | Spel, Djur, Tävlingsdag | Klar ends the pet game with nothing (debate play-001) |  | high | Lead | Live (Elsa) |
+| I-4170 | Spel, Djur, Tävlingsdag | Bars arrows all point right (debate play-002) |  | high | Lead | Live (Elsa) |
+| I-4180 | Spel, Djur, Tävlingsdag | Whose turn now? (debate play-003) |  | high | Lead | Live (Elsa) |
+| I-4190 | Spel, Djur, Tävlingsdag | New level is hidden (debate play-004) |  | high | Lead | Live (Elsa) |
+| I-4200 | Spel, Djur, Tävlingsdag | Spring fort, but how? (debate play-005) |  | high | Lead | Live (Elsa) |
+| I-4210 | Spel, Djur, Tävlingsdag | Where do I draw? (debate play-006) |  | medium | Lead | Live (Elsa) |
+| I-4220 | Spel, Djur, Tävlingsdag | Trick still wants a swipe (debate play-007) |  | medium | Lead | Live (Elsa) |
+| I-4230 | Spel, Djur, Tävlingsdag | Färgminne is pale (debate play-008) |  | medium | Lead | Live (Elsa) |
+| I-4240 | Spel, Djur, Tävlingsdag | Three kinds of top row (debate play-009) |  | medium | Lead | Live (Elsa) |
+| I-4250 | Spel, Djur, Tävlingsdag | Om Morris is three empty boxes (debate play-010) |  | medium | Lead | Live (Elsa) |
+| I-4260 | Spel, Djur, Tävlingsdag | Practice says it twice (debate play-011) |  | low | Lead | Live (Elsa) |
+| I-4270 | Spel, Djur, Tävlingsdag | Small layout faults (debate play-012) |  | low | Lead | Live (Elsa) |
+| I-4280 | Spel, Djur, Tävlingsdag | Tävlingsdag rows look like buttons (debate play-013) |  | low | Lead | Live (Elsa) |
+| I-4290 | Spel, Djur, Tävlingsdag | Tiny gymnast in the corner (debate play-014) |  | medium | Lead | Live (Elsa) |
+| I-4300 | Spel, Djur, Tävlingsdag | Pads cover the apparatus (debate play-015) |  | medium | Lead | Live (Elsa) |
+| I-4310 | Spel, Djur, Tävlingsdag | Empty foot in Djur (debate play-016) |  | medium | Lead | Live (Elsa) |
+| I-4320 | Spel, Djur, Tävlingsdag | Tävlingsdag shows no girls (debate play-017) |  | medium | Lead | Live (Elsa) |
+| I-4330 | Spel, Djur, Tävlingsdag | Prize text says it twice (debate play-018) |  | low | Lead | Live (Elsa) |
+| I-4340 | Spel, Djur, Tävlingsdag | Uneven tile gaps (debate play-019) |  | low | Lead | Live (Elsa) |
+| I-4350 | Spel, Djur, Tävlingsdag | Tapping the ball does nothing (debate play-020) |  | medium | Lead | Live (Elsa) |
+| I-4360 | Butik | One filter row (debate shop-001) |  | medium | Lead | Live (Elsa) |
+| I-4370 | Butik | Köpt last (debate shop-002) |  | low | Lead | Live (Elsa) |
+| I-4380 | Butik | Say where it goes (debate shop-003) |  | medium | Lead | Live (Elsa) |
+| I-4390 | Garderob | Open on Dräkter (debate ward-001) |  | medium | Lead | Live (Elsa) |
+| I-4400 | Garderob | Way to more clothes (debate ward-002) |  | high | Lead | Live (Elsa) |
+| I-4410 | Garderob | Bigger clothes tiles (debate ward-003) |  | medium | Lead | Live (Elsa) |
+| I-4420 | Garderob | Tap the one you want (debate ward-004) |  | medium | Lead | Live (Elsa) |
+| I-4430 | Garderob | Klar instead of Plagg/Frisyr (debate ward-005) |  | low | Lead | Live (Elsa) |
+| I-4440 | Garderob | Straight right column (debate ward-006) |  | low | Lead | Live (Elsa) |
+| I-4450 | Garderob | Före before anything changed (debate ward-007) |  | medium | Lead | Live (Elsa) |
+| I-4460 | Alla skärmar | Icons, furniture and pets had jagged edges and speckled fur: big files drawn small without steps in between |  | medium | Lead | Live (Elsa) |
+| I-4470 | Alla skärmar | The game was drawn at 720 pixels and stretched to the phone: text and edges a little soft |  | medium | Lead | Live (Elsa) |
 | I-4480 | Vänner | A save sent while a game was being brought to a new phone overwrote the other game (found in review, never live) |  | high | Lead | T-496, fixed, not live until the cloud is on |
 | I-4490 | Vänner | A lost answer while bringing a game swapped the identity of the phone (found in review, never live) |  | high | Lead | T-496, fixed, not live until the cloud is on |
 | I-4500 | Vänner | "Hämta hit laget" threw away all she had played since, with no other choice (found in review, never live) |  | high | Lead | T-496, fixed, not live until the cloud is on |
@@ -463,14 +463,14 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4550 | Vänner | Greetings from more than six friends were lost unseen (found in review, never live) |  | medium | Lead | T-496, fixed, not live until the cloud is on |
 | I-4560 | Vänner | An erased account left the phone stuck (found in review, never live) |  | medium | Lead | T-496, fixed, not live until the cloud is on |
 | I-4570 | Vänner | Names and codes too wide for their boxes (found in review, never live) |  | medium | Lead | T-496, fixed, not live until the cloud is on |
-| I-4580 | Smink | The marks for the rouge lay over her eyes |  | medium | Lead | T-495, built |
-| I-4590 | Smink | Held four whole layers extra in memory, 24 MB, for a soft edge on the face |  | medium | Lead | T-497, built |
-| I-4600 | Bakåtpilen | Hus, Klä om, Garderob, Butik, Gå dit: the arrow went round and round, never to the menu (found in review, never live) |  | high | Lead | Fixed, in test |
-| I-4610 | Smink | The marks for the rouge lay half outside her cheeks (found in review, never live) |  | medium | Lead | Fixed, in test |
-| I-4620 | Meny | She could stand before the sign Gym, and a long name went off the screen |  | medium | Lead | Fixed, in test |
-| I-4630 | Hus | The words on Mitt rum and Lagrum touched the lower edge of the tabs |  | low | Lead | Fixed, in test |
-| I-4640 | Garderob | Klar and Nu side by side did the same thing |  | low | Lead | Fixed, in test |
+| I-4580 | Smink | The marks for the rouge lay over her eyes |  | medium | Lead | Live (Elsa) |
+| I-4590 | Smink | Held four whole layers extra in memory, 24 MB, for a soft edge on the face |  | medium | Lead | Live (Elsa) |
+| I-4600 | Bakåtpilen | Hus, Klä om, Garderob, Butik, Gå dit: the arrow went round and round, never to the menu (found in review, never live) |  | high | Lead | Live (Elsa) |
+| I-4610 | Smink | The marks for the rouge lay half outside her cheeks (found in review, never live) |  | medium | Lead | Live (Elsa) |
+| I-4620 | Meny | She could stand before the sign Gym, and a long name went off the screen |  | medium | Lead | Live (Elsa) |
+| I-4630 | Hus | The words on Mitt rum and Lagrum touched the lower edge of the tabs |  | low | Lead | Live (Elsa) |
+| I-4640 | Garderob | Klar and Nu side by side did the same thing |  | low | Lead | Live (Elsa) |
 | I-4650 | Spel | The stars stand left in games with a title, in the middle in the others |  | low | Lead | By design (the title needs the middle) |
-| I-4660 | Spel | "Rekord: 7" on one card, "Rekord 7" on another |  | low | Lead | Fixed, in test |
+| I-4660 | Spel | "Rekord: 7" on one card, "Rekord 7" on another |  | low | Lead | Live (Elsa) |
 | I-4670 | Lagrum | Only the chosen girl wears her Fest look at a party |  | low | Lead | Open (memory: every worn layer is 6 MB) |
-| I-4680 | Listor | A small listener was left behind for every visit to a scene with a list |  | low | Lead | Fixed, in test |
+| I-4680 | Listor | A small listener was left behind for every visit to a scene with a list |  | low | Lead | Live (Elsa) |

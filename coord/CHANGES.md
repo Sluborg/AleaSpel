@@ -3,6 +3,25 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Elsa, 25 december
+
+Alla skärmar har gåtts igenom av tre röster: ett barn, en formgivare och en kritiker. Det här blev det:
+
+- **Skarpare bild:** hela spelet ritas med telefonens egna bildpunkter. Djur, ikoner och möbler har mjuka kanter.
+- **Lag:** hela laget syns som ansikten till vänster. Pilarna är borta, och flickan är större på höga telefoner.
+- **Garderob:** större klädrutor och Dräkter först. Sist i varje lista finns en väg till Butik, och man kommer tillbaka till samma flicka och plagg.
+- **Före och Nu:** två knappar över två flickor. Tryck på den man vill ha.
+- **Ansikte:** ögon, bryn och munnar visas mycket närmare.
+- **Smink:** ordningen är sort, form, färg, styrka. En mjuk ring på varje kind visar var man gnider. Styrkan är prickar som växer.
+- **Butik:** en rad med val i stället för två. Kortet säger var saken hamnar. Köpta saker ligger sist.
+- **Julklappar:** en gran och en stjärna vid paketet.
+- **Hus:** flickan är hemma i Mitt rum och laget i Lagrum. Festens ljus lyser bakom gästerna, inte på dem. Namnen krockar inte.
+- **Spelen:** en hand visar första mönstret i Fristående. Fotavtryck visar hur man springer i Hopp. Barrens pilar syns bättre.
+- **Efter en gren:** "9 av 12 ⭐", en egen skylt för ny nivå, och "Nu kör Bea!" på Tävlingsdag.
+- **Djurens spel:** Trick görs genom att trycka på pilarna. Bollen rullar om man trycker på den. Alla spel räknar "1 / 3".
+- **Pilen tillbaka** går alltid till stället hon kom från, och slutar alltid i menyn.
+- **Lättare för telefonen:** Smink tar mindre minne.
+
 ## Dixi, 24 december
 
 - Från en present kommer man direkt till saken: "Gå dit" eller "Ta på". Är det flera saker trycker man på den man vill till.
