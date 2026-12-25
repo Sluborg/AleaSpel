@@ -81,7 +81,7 @@ export const PRACTISED = 'Välj Tävla för att vinna 🏅';
 export function wonText(
   earned: number,
   level: Pick<Result, 'badge' | 'status' | 'note'>,
-  full: boolean, // all the stars there are
+  full: boolean, // more stars would not give more
 ): Pick<Result, 'reward' | 'badge' | 'status' | 'note'> {
   const has = `Du har ${SaveService.get().medals} 🏅`;
   return {

@@ -1,6 +1,7 @@
 import { BLEED } from '../config';
 import { SaveService } from '../services/SaveService';
-import { artImage, backdrop, followShadow, groundShadow, iconOrEmoji } from '../ui/art';
+import { applyHue, artImage, backdrop, followShadow, groundShadow, iconOrEmoji } from '../ui/art';
+import { GYM_EQUIPMENT } from '../data/gymEquipment';
 import { FEET } from '../data/wardrobe';
 import { iconText } from '../ui/IconText';
 import { GymnastView } from '../ui/GymnastView';
@@ -17,7 +18,8 @@ export class SkyScene extends BaseScene {
   constructor() {
     super('Sky');
   }
-  create() {
+  // `apparatus`: the trampoline she tapped in Gymmet, with its own colours.
+  create(data: { apparatus?: string }) {
     backdrop(this, 'bg_trampoline_field');
     this.addBackButton();
     const text = (x: number, y: number, originX = 0.5) =>
@@ -28,7 +30,8 @@ export class SkyScene extends BaseScene {
     const points = text(30, 178, 0);
     const progress = text(690, 178, 1);
     groundShadow(this, 360, 1085, 560);
-    artImage(this, 360, 956, 'equip_trampoline', 520, 303);
+    const own = GYM_EQUIPMENT.find((e) => e.id === data.apparatus);
+    applyHue(artImage(this, 360, 956, 'equip_trampoline', 520, 303), own?.hue);
     const ring = this.add.circle(360, STARS[0], 85, 0xffef88, 0.42).setStrokeStyle(10, 0xffbc28);
     const star = iconOrEmoji(this, 360, STARS[0], 'icon_star', '⭐', 104);
     const hands = () => hero.y - hero.gripOffsetY();

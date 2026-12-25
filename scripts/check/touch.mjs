@@ -707,15 +707,23 @@ const TESTS = {
   finger: async (open) => {
     const p = await open('MainMenu');
     await toScene(p, 'Gym', {});
-    const spot = () =>
-      p.x(`const o=x.items().find(o=>o.getData('id')==='eq_trampoline');return[o.x,o.y]`);
+    // The piece the finger chose: the one that moves.
+    const spots = () => p.x(`return x.items().map(o=>[o.x,o.y,o.getData('id')])`);
     await p.waitForFunction(() => window.__game.scene.isActive('Gym'), null, { timeout: 60000 });
-    const home = await spot();
-    let now = home;
-    for (let i = 0; i < 80 && Math.abs(now[0] - home[0]) < 60; i++) {
+    const homes = await spots();
+    let at = 0;
+    const spot = async () => (await spots())[at];
+    let now = homes[0];
+    for (let i = 0; i < 80 && Math.abs(now[0] - homes[at][0]) < 60; i++) {
       await p.waitForTimeout(60);
-      now = await spot();
+      const all = await spots();
+      at = Math.max(
+        0,
+        all.findIndex((o, k) => Math.abs(o[0] - homes[k][0]) >= 60),
+      );
+      now = all[at];
     }
+    const home = homes[at];
     ok('gym: the finger moves it', Math.abs(now[0] - home[0]) >= 60, now);
     p.oy = await p.x('return -x.cameras.main.scrollY');
     await p.tap(now[0], now[1], 500);
@@ -1874,6 +1882,86 @@ const TESTS = {
       'list: a tap works beside a thumb',
       await p.x('return x.children.list.some((o)=>o.depth===60000)'),
     );
+  },
+  // A room follows one finger: a thumb on the floor does not throw it about, a pinch does not shake it.
+  roomthumb: async (open) => {
+    const p = await open('Home');
+    await p.waitForTimeout(400);
+    const slide = (steps) =>
+      p.x(`const c=x.cameras.main,f=x.__f??=[{},{}];c.scrollX=300;const at=[];
+        for(const [i,px] of ${JSON.stringify(steps)}){const q=f[i];
+          const type=px===null?'pointerup':q.isDown?'pointermove':'pointerdown';
+          Object.assign(q,{id:i,isDown:px!==null,velocity:{x:0,y:0},downTime:q.downTime??1,moveTime:0,upTime:900});
+          if(px!==null)Object.assign(q,{x:px,worldX:px+c.scrollX,y:1230,worldY:1230});
+          x.input.emit(type,q,[]);at.push(Math.round(c.scrollX))}
+        return at`);
+    const line = (i, from, to) =>
+      Array.from({ length: 11 }, (_, k) => [i, from + ((to - from) * k) / 10]);
+    const up = [
+      [0, null],
+      [1, null],
+    ];
+    const rest = await slide([[0, 60], ...line(1, 620, 420), [0, 62], [0, 60], ...up]);
+    ok('room: a resting thumb does not throw it', rest.at(-1) === 500, rest.slice(-5));
+    const hands = await slide([
+      ...line(0, 600, 400),
+      [1, 620],
+      [0, null],
+      ...line(1, 620, 520),
+      up[1],
+    ]);
+    ok('room: hand over hand goes on', hands.at(-1) === 600, hands.at(-1));
+    const a = line(0, 150, 290);
+    const pinch = await slide([...a.flatMap((s, k) => [s, line(1, 570, 430)[k]]), ...up]);
+    const jump = Math.max(...pinch.slice(1).map((v, k) => Math.abs(v - pinch[k])));
+    ok('room: a pinch does not shake it', jump < 40, pinch);
+  },
+  // A quick flick rolls on the way it went, also after a tap high up on the screen.
+  flickway: async (open) => {
+    const p = await open('Shop');
+    await p.waitForTimeout(400);
+    // The same finger as the game sees it: its own steps, and Phaser's velocity still pointing down.
+    const speed =
+      await p.x(`const list=x.list,f={id:9,x:360,worldX:360,velocity:{y:30},downTime:5000};
+      const send=(type,y,t)=>{Object.assign(f,{y,worldY:y,isDown:type!=='pointerup'});
+        if(type==='pointermove')f.moveTime=t;if(type==='pointerup')f.upTime=t;x.input.emit(type,f,[])};
+      list.offset=300;send('pointerdown',1000,5000);
+      for(let i=1;i<=6;i++)send('pointermove',1000-i*33,5000+i*16);
+      send('pointerup',802,5100);return list.speed`);
+    await p.waitForTimeout(900);
+    const end = await p.x('return x.list.offset');
+    ok('list: a flick rolls on the way it went', speed < -1.5 && end > 560, [speed, end]);
+    // Up, and then back down before it lets go: it does not go on up.
+    const back =
+      await p.x(`const list=x.list,f={id:9,x:360,worldX:360,velocity:{y:0},downTime:9000};
+      const send=(type,y,t)=>{Object.assign(f,{y,worldY:y,isDown:type!=='pointerup'});
+        if(type==='pointermove')f.moveTime=t;if(type==='pointerup')f.upTime=t;x.input.emit(type,f,[])};
+      list.offset=300;send('pointerdown',1000,9000);
+      [960,920,880,840,855,870,880].forEach((y,i)=>send('pointermove',y,9016+i*16));
+      send('pointerup',880,9116);return list.speed`);
+    ok('list: a flick that turns back goes back', back > 0, back);
+  },
+  // The phone put away in the middle of a round costs no star.
+  putaway: async (open) => {
+    const p = await open('OrderGame', { gymnastId: 'g1', gameId: 'numbers' });
+    await p.press('Kör!', 900);
+    const away = (hidden) =>
+      p.x(`Object.defineProperty(document,'hidden',{configurable:true,get:()=>${hidden}});
+        x.game.events.emit(${hidden}?'hidden':'visible')`);
+    const press = (from, to) =>
+      p.x(`const n=(c)=>Number(c.list[1].text);
+        x.layer.list.filter((c)=>c.input?.enabled&&c.list?.[1]?.text).sort((a,b)=>n(a)-n(b))
+          .slice(${from},${to}).forEach((c)=>c.emit('pointerdown'))`);
+    const count = await p.x(
+      'return x.layer.list.filter((c)=>c.input?.enabled&&c.list?.[1]?.text).length',
+    );
+    await press(0, 1);
+    await away(true);
+    await p.waitForTimeout(12000);
+    await away(false);
+    await press(0, count);
+    await p.waitForTimeout(300);
+    ok('games: the phone put away costs no star', (await p.x('return x.total')) === 3);
   },
   // While a list rolls after a flick, the buttons beside it work.
   rolling: async (open) => {

@@ -78,7 +78,7 @@ export class TeamCompetitionScene extends BaseScene {
       const name = iconText(this, 152, y, `${l.gymnast.name}  ·  ${l.game.name}`, {
         size: 33,
         originX: 0,
-        maxWidth: GAME_WIDTH - 152 - 150, // room for the result on the right
+        maxWidth: GAME_WIDTH - 152 - 178, // room for the result on the right
       });
       names.push(name);
       if (done || current)
