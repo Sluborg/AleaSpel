@@ -205,7 +205,7 @@ export class ShopScene extends BaseScene {
         ribbon(
           this,
           -TILE_W / 2 + 8,
-          top + 24,
+          top + 6,
           item.event ?? 'NY!',
           0,
           item.event ? 'mint' : 'berry',
@@ -213,7 +213,7 @@ export class ShopScene extends BaseScene {
       );
     // How many the team already has (furniture can be bought again, extra ones go to Lådan).
     const have = SaveService.get().furniture.filter((f) => f.def === item.id).length;
-    if (have > 0) c.add(ribbon(this, TILE_W / 2 - 8, top + 24, `×${have}`, 1, 'secondaryKey'));
+    if (have > 0) c.add(ribbon(this, TILE_W / 2 - 8, top + 6, `×${have}`, 1, 'secondaryKey'));
 
     c.add([
       iconText(this, 0, 16, item.name, { size: 26, maxWidth: TILE_W - 20 }),

@@ -146,10 +146,10 @@ export abstract class RoomScene extends BaseScene {
     const count = def.action === 'trophies' ? SaveService.get().team.trophies.length : 0;
     if (!count) return [];
     return [
-      iconText(this, def.width / 2 - 14, -60, `🏆 ${count}`, {
+      // Above the shelf, where nothing that stands beside it hides the number.
+      iconText(this, 0, -def.height / 2 - 26, `🏆 ${count}`, {
         size: 24 / this.lens.scale,
         pill: true,
-        originX: 0.35, // the cup beside the shelf's own, the number outside
       }),
     ];
   }
@@ -1070,7 +1070,7 @@ export abstract class RoomScene extends BaseScene {
     list.setContentHeight(rows * (tileH + 24) + 10);
   }
 
-  // Take a piece out of the Förråd and put it on the floor in the middle of the view.
+  // Take a piece out of the Förråd and put it on the floor, in the middle of the view if it is free.
   private unstore(uid: string, def: FurnitureDef): void {
     Sound.play('lift');
     News.seen(def.id);
@@ -1082,7 +1082,6 @@ export abstract class RoomScene extends BaseScene {
       b.right - width / 2,
     );
     const y = def.hangs ? def.defaultY : this.unitY(900) - (def.flat ? 0 : height / 2 - 60);
-    this.saveFurniture(uid, (f) => Object.assign(f, { stored: false, x, y, z: undefined }));
     const obj = this.place({
       id: `furn:${uid}`,
       width,
@@ -1094,6 +1093,9 @@ export abstract class RoomScene extends BaseScene {
       box: furnitureBox(this, def),
       build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],
     });
+    this.toFreeSpot(obj, x, y);
+    const at = { x: this.unitX(obj.x), y: this.unitY(obj.y) };
+    this.saveFurniture(uid, (f) => Object.assign(f, { stored: false, ...at, z: undefined }));
     this.sortByDepth();
     obj.setScale(this.lens.scale * 0.3);
     this.tweens.add({
@@ -1103,6 +1105,47 @@ export abstract class RoomScene extends BaseScene {
       ease: 'Back.out',
     });
     this.select(obj);
+  }
+
+  // Near (x, y), where it hides the least of the other things and is hidden the least itself.
+  private toFreeSpot(obj: Phaser.GameObjects.Container, x: number, y: number): void {
+    const { hangs, flat } = obj.data.values as { hangs: boolean; flat: boolean };
+    const { scrollX } = this.cameras.main;
+    const arrows = this.arrows
+      .filter((a) => a.visible)
+      .map((a) => new Phaser.Geom.Rectangle(scrollX + a.x - 55, a.y - 55, 110, 110));
+    const area = (r: Phaser.Geom.Rectangle) => Math.max(0, r.width) * Math.max(0, r.height);
+    const others = this.items().filter((o) => o !== obj);
+    const thick = (o: Phaser.GameObjects.Container) =>
+      FURNITURE.some((f) => f.id === o.getData('def') && f.thick);
+    let best: { x: number; y: number; cost: number } | undefined;
+    for (const down of hangs ? [0] : [0, 90, -90, 180, -180, 270, -270])
+      for (const side of [0, 80, -80, 160, -160, 240, -240]) {
+        this.clampInto(obj, x + this.unitX(side), y + down / this.lens.scale);
+        const own = this.drawnRect(obj);
+        const whole = own.x >= scrollX + 8 && own.right <= scrollX + GAME_WIDTH - 8;
+        const onWall = !hangs && this.footOf(obj) < this.floorRow;
+        if ((side && !whole) || onWall) continue;
+        let cost = Math.hypot(side, down) / 4000;
+        for (const o of others) {
+          const r = this.drawnRect(o);
+          const both =
+            area(Phaser.Geom.Rectangle.Intersection(own, r)) / Math.min(area(own), area(r));
+          // Things may stand on a rug, and it is worse to be hidden than to hide.
+          // A corner does not matter much, nearly all of it does.
+          const under = o.getData('flat') && !flat && !thick(o);
+          cost +=
+            both *
+            (1 + 2 * both) *
+            (under ? 0.3 : this.floorDepth(o) > this.floorDepth(obj) ? 2 : 1);
+        }
+        // Nobody ends up standing on it, and it does not end up on something.
+        if (this.carrier(obj) || others.some((o) => this.carrier(o) === obj)) cost += 0.5;
+        for (const a of arrows) cost += area(Phaser.Geom.Rectangle.Intersection(own, a)) / area(a);
+        if (!best || cost < best.cost) best = { x: obj.x, y: obj.y, cost };
+      }
+    if (best) obj.setPosition(best.x, best.y);
+    else this.clampInto(obj, x, y);
   }
 }
 
