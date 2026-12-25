@@ -9,7 +9,7 @@ import {
   PET_SPECIES,
   petSpecies,
 } from '../data/pets';
-import { ensureArt, petArt } from '../services/AssetStream';
+import { ensureArt, letGoOfPetLooks, petArt } from '../services/AssetStream';
 import { applyDecay, care, react, rollTraits, wish } from '../services/PetCare';
 import { SaveService, type Pet, type PetNeeds } from '../services/SaveService';
 import { arrowButton, createButton, paint } from '../ui/Button';
@@ -609,7 +609,14 @@ export class PetsScene extends BaseScene {
     const modal = openPanel(this, 'Välj stil');
     // All her patterns and accessories at once, so a tab shows them without waiting.
     const looks = [...PET_PATTERNS, ...PET_ACCESSORIES].map(({ id }) => `pet_${species}_${id}`);
-    ensureArt(this, looks, () => {});
+    letGoOfPetLooks(this, species);
+    let shown = true;
+    // Once more when they are here: something of the others may have been on its way.
+    ensureArt(this, looks, () => shown && letGoOfPetLooks(this, species));
+    modal.onDestroy(() => {
+      shown = false;
+      this.time.delayedCall(0, () => letGoOfPetLooks(this));
+    });
     const glow = this.add.graphics();
     glow.fillStyle(0xffffff, 0.55).fillCircle(360, 442, 178);
     const shadow = groundShadow(this, 360, 606, 300);

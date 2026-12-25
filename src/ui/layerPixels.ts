@@ -5,7 +5,7 @@ import BOXES from '../data/layerBoxes.json';
 // of each is empty. The game loads only the part with something on it (scripts/art/thumbs.mjs), a
 // twentieth on average, and its frame says where on the master that part lies. So Phaser draws,
 // scales and crops such a picture just like the whole one: `img.width` is 1024. Code that reads the
-// pixels itself uses `drawLayer`.
+// pixels itself uses `drawLayer`. The pets' pictures (1024x1024) are cut the same way.
 const MASTER = { w: 1024, h: 1536 };
 interface Box {
   x: number;
@@ -13,6 +13,7 @@ interface Box {
   w: number;
   h: number;
   version: string;
+  of?: number[]; // a pet: the size of the whole picture, when it is not the master's
 }
 const boxes: Partial<Record<string, Box>> = BOXES;
 
@@ -32,7 +33,7 @@ function placeOn(tex: Phaser.Textures.Texture, w: number, h: number, x: number, 
 export function placeLayers(textures: Phaser.Textures.TextureManager): void {
   textures.on(Phaser.Textures.Events.ADD, (key: string, tex: Phaser.Textures.Texture) => {
     const box = boxes[key];
-    if (box) placeOn(tex, MASTER.w, MASTER.h, box.x, box.y);
+    if (box) placeOn(tex, box.of?.[0] ?? MASTER.w, box.of?.[1] ?? MASTER.h, box.x, box.y);
   });
 }
 

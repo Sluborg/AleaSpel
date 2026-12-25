@@ -8,7 +8,7 @@
 // on the master goes to src/data/layerBoxes.json. A phone keeps files by name, so a changed picture
 // gets a new name. The PNG files stay the originals.
 //
-// Usage: npm run art:thumbs
+// Usage: npm run art:thumbs [-- --pets]   (--pets: only the pets, the clothes take two minutes)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -60,11 +60,13 @@ function filled(png) {
 }
 
 const manifest = JSON.parse(readFileSync(`${ROOT}/manifest.json`, 'utf-8'));
-const boxes = {};
+const petsOnly = process.argv.includes('--pets');
+const boxes = petsOnly ? JSON.parse(readFileSync('src/data/layerBoxes.json', 'utf-8')) : {};
+const clothes = (dirs) => (petsOnly ? [] : manifest.assets.filter((x) => dirs.test(x.file)));
 const sha = (file) => createHash('sha1').update(readFileSync(file)).digest('hex');
-rmSync(`${ROOT}/layers`, { recursive: true, force: true });
+if (!petsOnly) rmSync(`${ROOT}/layers`, { recursive: true, force: true });
 mkdirSync(`${ROOT}/layers`, { recursive: true });
-for (const a of manifest.assets.filter((x) => /^(wardrobe|base)\//.test(x.file))) {
+for (const a of clothes(/^(wardrobe|base)\//)) {
   const src = `${ROOT}/${a.file}`;
   const [x, y, w, h] = filled(readPng(src));
   const version = sha(src).slice(0, 6);
@@ -73,12 +75,33 @@ for (const a of manifest.assets.filter((x) => /^(wardrobe|base)\//.test(x.file))
   const crop = ['-crop', `${w}x${h}+${x}+${y}`, '+repage'];
   execFileSync('convert', [src, ...crop, ...lossless, `${ROOT}/layers/${a.id}.${version}.webp`]);
 }
+// The pets too: their pictures are 1024x1024, and most of that is empty. The sides are powers of two (512,
+// 1024 ...): of such pictures the graphics chip makes small copies, so a pet far away is still smooth.
+const side = (n) => 2 ** Math.ceil(Math.log2(n));
+for (const a of manifest.assets.filter((x) => x.file.startsWith('pets/'))) {
+  const src = `${ROOT}/${a.file}`;
+  const text = (...args) => execFileSync('convert', [src, ...args, 'info:'], { encoding: 'utf-8' });
+  const of = text('-format', '%w %h').split(' ').map(Number);
+  const seen = text('-alpha', 'extract', '-threshold', '1%', '-format', '%@');
+  const [w0, h0, x0, y0] = seen.match(/\d+/g).map(Number);
+  // Air on every side: such a picture goes on at its other edge, and that must not be seen.
+  const [w, h] = [side(w0 + 32), side(h0 + 32)].map((n, i) => Math.min(n, of[i]));
+  const middle = (from, size, to, whole) =>
+    Math.min(Math.max(0, from - ((to - size) >> 1)), whole - to);
+  const [x, y] = [middle(x0, w0, w, of[0]), middle(y0, h0, h, of[1])];
+  const version = sha(src).slice(0, 6);
+  if (petsOnly) rmSync(`${ROOT}/layers/${a.id}.${boxes[a.id]?.version}.webp`, { force: true });
+  boxes[a.id] = { x, y, w, h, version, of };
+  const crop = ['-crop', `${w}x${h}+${x}+${y}`, '+repage', '-quality', '95'];
+  const webp = ['-define', 'webp:alpha-quality=100', '-define', 'webp:method=6'];
+  execFileSync('convert', [src, ...crop, ...webp, `${ROOT}/layers/${a.id}.${version}.webp`]);
+}
 writeFileSync('src/data/layerBoxes.json', JSON.stringify(boxes, null, 2) + '\n');
 mkdirSync(`${ROOT}/thumbs`, { recursive: true });
 const made = {};
 // Where on her a shoe or the sun hat was cut out, to show the foot in it or its inside (ui/art.ts).
 const worn = {};
-for (const a of manifest.assets.filter((x) => x.file.startsWith('wardrobe/'))) {
+for (const a of clothes(/^wardrobe\//)) {
   const src = `${ROOT}/${a.file}`;
   const r = a.category.startsWith('hair_')
     ? hairRegion
@@ -94,6 +117,7 @@ for (const a of manifest.assets.filter((x) => x.file.startsWith('wardrobe/'))) {
   execFileSync('convert', [...args, `${ROOT}/thumbs/${a.id}.webp`]);
   made[a.id] = sha(src).slice(0, 12);
 }
+if (petsOnly) process.exit();
 writeFileSync('assets/source/thumbs.json', JSON.stringify(made, null, 2) + '\n');
 writeFileSync('src/data/pictureBoxes.json', JSON.stringify(worn, null, 2) + '\n');
 console.log(`${Object.keys(made).length} small pictures`);

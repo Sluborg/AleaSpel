@@ -62,7 +62,7 @@ function artVersions(): Record<string, string> {
   const dir = new URL('./public/assets/', import.meta.url);
   const files = readdirSync(dir, { recursive: true, encoding: 'utf-8' })
     .map((f) => f.replaceAll('\\', '/'))
-    .filter((f) => /\.(png|webp|mp3|ogg)$/.test(f) && !/^(layers|wardrobe)\//.test(f));
+    .filter((f) => /\.(png|webp|mp3|ogg)$/.test(f) && !/^(layers|wardrobe|pets)\//.test(f));
   const hash = (f: string) =>
     createHash('md5')
       .update(readFileSync(new URL(f, dir)))

@@ -22,7 +22,14 @@ const FLOOR_Y = 655; // the floor in room units (spots in the save)
 // The same wall as in Mitt rum (its floor starts at row 830). The things here are 230 px per metre
 // and those in Mitt rum 290 (data/furniture.ts): drawn that much bigger, a sofa is as big in both.
 const PAINTED_FLOOR = 830;
-const { wall: WALL, things: THINGS } = biggerThings(290 / 230, FLOOR_Y, PAINTED_FLOOR);
+const BIGGER = 290 / 230;
+const { wall: WALL, things: THINGS } = biggerThings(BIGGER, FLOOR_Y, PAINTED_FLOOR);
+const SILLS = {
+  row: FLOOR_Y - (PAINTED_FLOOR - 676) / BIGGER,
+  from: 115 / BIGGER,
+  to: 605 / BIGGER,
+  every: 720 / BIGGER,
+};
 const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecies.roomSize)
 // Where the pets sit until she moves them: the floor under each one's feet. Clear of the first
 // furniture, and the front ones far enough down that a pony's ears stay under the names behind it.
@@ -34,10 +41,16 @@ const PET_SPOTS = [
   [1240, 1060],
   [975, 1450],
 ];
-const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
-// The two others (teamInRoom): beside her, so all three are in sight when they dance.
-const MATE_SPOTS = [980, 1170];
-const MATE_FEET = 1000;
+// Where the gymnasts stand until she moves them: side by side, so all three are in sight when they dance.
+// Their own spots are kept with the pets', by id.
+const SPOTS: Position[] = [
+  { x: 790, y: 900 },
+  { x: 980, y: 850 },
+  { x: 1170, y: 850 },
+];
+const NEAR = 110; // closer than this one hides the other
+// Before each had a spot of her own there was one, for the active gymnast.
+const OLD_KEY = 'gymnast';
 
 // Huset, Lagrummet: the team's room, next door to Mitt rum. The team's pets live here (drag them
 // around, tap one to say hi and visit it), the active gymnast hangs out, the cups stand here and it
@@ -47,6 +60,7 @@ export class ClubhouseScene extends RoomScene {
   protected readonly floorRow = FLOOR_Y;
   protected readonly furnitureRoom = 'clubhouse' as const;
   protected readonly lens = THINGS;
+  protected readonly sills = SILLS;
 
   constructor() {
     super('Clubhouse');
@@ -218,16 +232,30 @@ export class ClubhouseScene extends RoomScene {
     }
   }
 
+  // Each where she was put. The others side by side in the order of the team, so nobody changes place
+  // because another one is active now, and never on top of one another.
+  private gymnastSpots(): Map<string, Position> {
+    const { clubhouse, gymnasts, activeGymnastId } = SaveService.get();
+    const old = clubhouse.pets[OLD_KEY];
+    if (old && !clubhouse.pets[activeGymnastId]) clubhouse.pets[activeGymnastId] = old;
+    delete clubhouse.pets[OLD_KEY]; // saved with the next thing that is
+    const here = teamInRoom().sort((a, b) => gymnasts.indexOf(a) - gymnasts.indexOf(b));
+    const at = new Map(
+      here.flatMap((g) => (clubhouse.pets[g.id] ? [[g.id, clubhouse.pets[g.id]] as const] : [])),
+    );
+    here.forEach((g, i) => {
+      if (at.has(g.id)) return;
+      const free = (s: Position) =>
+        [...at.values()].every((p) => Math.hypot(p.x - s.x, p.y - s.y) > NEAR);
+      at.set(g.id, [SPOTS[i], ...SPOTS].find(free) ?? SPOTS[i]);
+    });
+    return at;
+  }
+
   protected placeables(): Placeable[] {
     const { clubhouse, pets } = SaveService.get();
-    // The team hangs out here: the active gymnast and the next two.
-    const team = teamInRoom().map((g, i) => {
-      const at =
-        i === 0
-          ? (clubhouse.pets[GYMNAST_KEY] ?? { x: 790, y: 900 })
-          : (this.stood(g.id) ?? { x: MATE_SPOTS[i - 1], y: MATE_FEET - GYMNAST_H * 0.47 });
-      return this.gymnastItem(g, GYMNAST_H, at);
-    });
+    const spots = this.gymnastSpots();
+    const team = teamInRoom().map((g) => this.gymnastItem(g, GYMNAST_H, spots.get(g.id)!));
     this.gymnasts = team.map((g) => g.view);
     const gymnastItems = team.map(({ item }) => ({
       ...item,
@@ -272,11 +300,6 @@ export class ClubhouseScene extends RoomScene {
   }
 
   protected savePosition(id: string, pos: Position): void {
-    const [kind, who] = id.split(':');
-    const active = who === SaveService.get().activeGymnastId;
-    if (kind === 'gymnast' && !active) return this.standAt(who, pos);
-    SaveService.update((data) => {
-      data.clubhouse.pets[kind === 'gymnast' ? GYMNAST_KEY : who] = pos;
-    });
+    this.standAt(id.split(':')[1], pos);
   }
 }
