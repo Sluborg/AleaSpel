@@ -548,3 +548,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5400 | Julklappar, Snökängor | Round 11: stair-stepped edges when shown big | r12a/z1.png | low | Astra | Open |
 | I-5410 | Butik, January | Round 11: the Vinterlov ribbon covered the top of the clothes | r12a/b1s_03_kl.png | low | Lead | Fixed (T-506) |
 | I-5420 | Garderob, Skor | Round 11: with many shoes the ones she wears are further down than the screen shows | r12a/a7s_t_Skor.png | low | Lead | Closed: every tab opens at the top, where the new things are |
+| I-5430 | Fristående, Barr | Round 11: a thumb that slides on the glass while the other hand draws ruined the line: no stars for a right circle, one lap of three | r12b/s20.png | medium | Lead | Fixed (T-506) |
+| I-5440 | Result card | Round 11: fast taps as a game ends could press Igen before she saw her stars | r12b/s10.png | low | Lead | Fixed (T-506): no taps for 0.8 s |
+| I-5450 | Djur, mat | Round 11: a second food while the pet still eats did nothing and said nothing |  | low | Lead | Fixed (T-506): it says ... äter redan! |
+| I-5460 | Djur, Borsta | Round 11: Klar and Borsta again within 0.7 s after Så fin! threw her out of brushing (from the code) |  | low | Lead | Fixed (T-506) |
+| I-5470 | Para ihop, level 3 to 5 | Round 11: with a perfect memory about 12.5 of 15 stars, the rest is luck (simulated) |  | low | Stefan | Open: difficulty is not changed without a yes |
+| I-5480 | Pricka rätt, level 5 | Round 11: three stars needs about 25 ms from round 3 (calculated) |  | low | Stefan | Open: difficulty is not changed without a yes |
+| I-5490 | Stjärnhopp | Round 11: its record is the team's, every other record is the gymnast's own (from the code) |  | low | Stefan | Open |
