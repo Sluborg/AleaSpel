@@ -15,6 +15,7 @@ import { roomTabs, ROW_2 } from '../ui/roomTabs';
 import { toast } from '../ui/toast';
 import { SOUNDS, type SoundId } from '../data/sounds';
 import { Sound } from '../services/Sound';
+import { VISITED } from './BaseScene';
 import { biggerThings, ROOM_WORLD_W, RoomScene, type Placeable } from './RoomScene';
 
 const ROOM = { left: 20, top: 90, right: ROOM_WORLD_W - 20 };
@@ -117,6 +118,13 @@ export class ClubhouseScene extends RoomScene {
     const icon = this.festButton?.list[2] as Phaser.GameObjects.Image | undefined;
     text?.setText(word).setX(icon && word === 'Fest' ? (icon.displayWidth + 8) / 2 : 0);
     icon?.setVisible(word === 'Fest');
+  }
+
+  // Back from a pet the room opens at the pet.
+  protected opensAt(): string {
+    const id = this.registry.get(VISITED) as string | undefined;
+    this.registry.remove(VISITED);
+    return id && this.items().some((o) => o.getData('id') === id) ? id : super.opensAt();
   }
 
   protected get look(): string {
@@ -344,7 +352,10 @@ export class ClubhouseScene extends RoomScene {
         },
         action: {
           label: `Lek med ${pet.name}`,
-          run: () => this.visit('Pets', { petId: pet.id }),
+          run: () => {
+            this.registry.set(VISITED, `pet:${pet.id}`);
+            this.visit('Pets', { petId: pet.id });
+          },
         },
       };
     });

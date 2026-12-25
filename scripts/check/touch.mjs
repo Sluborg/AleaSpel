@@ -1851,7 +1851,29 @@ const TESTS = {
       Math.abs(jump.at(-1) - jump.at(-4)) < 5,
       jump.slice(-5),
     );
+    const together = await slide([
+      [0, 690, 900],
+      [1, 300, 900],
+      ...line(0, 690, 900, 740).flatMap((s, k) => [s, line(1, 300, 900, 732)[k]]),
+      [0, 690, null],
+      [1, 300, null],
+    ]);
+    const twice = together.at(-1) - 300;
+    ok('list: two together move it once', twice > 150 && twice < 185, twice);
     ok('list: nothing opens', !(await p.x('return x.children.list.some((o)=>o.depth===60000)')));
+  },
+  // A thumb that has slid and lies still: a tap with the other hand works.
+  thumbtap: async (open) => {
+    const p = await open('Shop');
+    await p.waitForTimeout(400);
+    await p.x(`const t={id:9,isDown:true,x:690,worldX:690,velocity:{y:0},downTime:1};
+      for(const y of [900,890,880]){t.y=t.worldY=y;x.input.emit(y===900?'pointerdown':'pointermove',t,[])}`);
+    await p.waitForTimeout(400);
+    await p.tap(180, 800, 1200);
+    ok(
+      'list: a tap works beside a thumb',
+      await p.x('return x.children.list.some((o)=>o.depth===60000)'),
+    );
   },
   // Klä om during the party opens the party clothes, and the room opens where the active girl is.
   dressparty: async (open) => {

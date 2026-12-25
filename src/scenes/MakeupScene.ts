@@ -333,6 +333,7 @@ export class MakeupScene extends BaseScene {
         const hit = this.add.zone(x, STRENGTH_Y, theme.touch, theme.touch).setInteractive();
         onTap(hit, () => {
           if (chosen) return;
+          this.endStroke();
           this.undo.push({ layer, before: { ...cur } });
           this.apply(layer, { ...cur, amount });
         });
@@ -399,6 +400,7 @@ export class MakeupScene extends BaseScene {
     // Only the shapes she uses are in memory whole; the tiles are small pictures.
     ensureArt(this, [id], () => {
       if (!this.textures.exists(id)) return;
+      this.endStroke();
       const now = this.layers.get(layer)!;
       this.undo.push({ layer, before: { ...now } });
       // A new shape shows at once, even before any rubbing.
@@ -408,6 +410,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private setColour(c: number): void {
+    this.endStroke();
     if (!this.tool) return;
     const layer = this.tool.layer;
     this.undo.push({ layer, before: { ...this.layers.get(layer)! } });
@@ -416,6 +419,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private clearTool(): void {
+    this.endStroke();
     if (!this.tool) return;
     const layer = this.tool.layer;
     const cur = this.layers.get(layer)!;

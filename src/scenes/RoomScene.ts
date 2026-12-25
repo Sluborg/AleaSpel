@@ -206,6 +206,11 @@ export abstract class RoomScene extends BaseScene {
     return { item, view: () => view };
   }
 
+  // Whom the room opens at.
+  protected opensAt(): string {
+    return `gymnast:${SaveService.get().activeGymnastId}`;
+  }
+
   // The clothes the room shows her in.
   protected get look(): string {
     return DEFAULT_OCCASION;
@@ -245,9 +250,8 @@ export abstract class RoomScene extends BaseScene {
     this.outline = this.add.graphics().setDepth(STANDING * 3);
     this.afterBuild();
     // The active girl is in the picture, and as much of the room as there is place for.
-    const her = this.items().find(
-      (o) => o.getData('id') === `gymnast:${SaveService.get().activeGymnastId}`,
-    );
+    const first = this.opensAt();
+    const her = this.items().find((o) => o.getData('id') === first);
     if (her) this.lookTo(her.x + 100 - GAME_WIDTH / 2);
     if (this.furnitureRoom && !SaveService.visiting) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
@@ -713,7 +717,7 @@ export abstract class RoomScene extends BaseScene {
     return !!under && (under === what || this.isOn(under, what));
   }
 
-  private items(): Phaser.GameObjects.Container[] {
+  protected items(): Phaser.GameObjects.Container[] {
     return this.children.list.filter(
       (o): o is Phaser.GameObjects.Container =>
         o instanceof Phaser.GameObjects.Container && !!o.getData('id'),
