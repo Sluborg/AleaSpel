@@ -4,7 +4,7 @@ import { artImage, backdrop, followShadow, groundShadow, iconOrEmoji } from '../
 import { FEET } from '../data/wardrobe';
 import { iconText } from '../ui/IconText';
 import { GymnastView } from '../ui/GymnastView';
-import { introCard, resultCard } from '../ui/gameCards';
+import { introCard, recordText, resultCard } from '../ui/gameCards';
 import { BaseScene } from './BaseScene';
 import { Sound } from '../services/Sound';
 
@@ -130,7 +130,7 @@ export class SkyScene extends BaseScene {
     introCard(this, {
       title: 'Stjärnhopp',
       how: 'Tryck på skärmen\nnär hon når stjärnan!',
-      status: best ? `Rekord ${best} ⭐` : 'Första gången!',
+      status: recordText(SaveService.get().skyBest),
       go: jump,
     });
   }

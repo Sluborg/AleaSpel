@@ -72,6 +72,9 @@ export interface Result {
   doneLabel?: string;
 }
 
+// On the start card. A record of 0 is one too: she has been here.
+export const recordText = (best?: number) =>
+  best === undefined ? 'Första gången!' : `Rekord ${best} ⭐`;
 export const PRACTISED = 'Välj Tävla för att vinna 🏅';
 
 // The lines about medals and level after a game that counts.

@@ -211,12 +211,19 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
     pad.setInteractive({ useHandCursor: true });
     pad.on('pointerdown', () => {
       if (!accepting) return;
-      flash(scene, pad, rest);
-      if (i === seq[pos]) {
+      const right = i === seq[pos];
+      // The last one, or a wrong one: only the colour that counts is bright now.
+      accepting = right && pos + 1 < seq.length;
+      if (!accepting)
+        for (const other of pads) {
+          scene.tweens.killTweensOf(other);
+          other.setAlpha(DIM);
+        }
+      if (right) flash(scene, pad, rest);
+      if (right) {
         pos++;
         info.setText(`Din tur! ${pos} / ${seq.length}`);
         if (pos === seq.length) {
-          accepting = false;
           // Let the last colour light up before the stars come.
           scene.time.delayedCall(550, () => {
             info.setText('Rätt!');
@@ -224,7 +231,6 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
           });
         }
       } else {
-        accepting = false;
         info.setText(`Det var ${PADS[seq[pos]].was}!`);
         flash(scene, pads[seq[pos]], rest, 3);
         scene.time.delayedCall(900, () => ctx.done(Math.floor((3 * pos) / seq.length)));

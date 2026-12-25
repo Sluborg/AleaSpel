@@ -10,6 +10,7 @@ export interface ShapeDef {
   name: string; // Swedish
   closed: boolean; // closed shapes may start anywhere along the path
   points: Pt[];
+  also?: Pt[][]; // other lines that are as good, matched like `points`
   // Other pictures of it that count, each as its lines. Only how it looks matters, not the order.
   looks?: Pt[][][];
   unlike?: Pt[][][]; // pictures on the way there that do not count yet
@@ -27,6 +28,19 @@ const circle = (x: number, y: number, r: number) =>
 const oval = (w: number, h: number) =>
   param(40, (t) => [w * Math.cos(t * Math.PI * 2), h * Math.sin(t * Math.PI * 2)]);
 
+const peaks = (n: number, h = 1): Pt[] =>
+  Array.from({ length: 2 * n + 1 }, (_, i) => ({ x: i / (2 * n), y: i % 2 ? 0 : h }));
+// An S as she writes it, with a hook at each end; `w` wide.
+const bow = (cy: number, w: number, from: number, to: number) =>
+  param(24, (t) => {
+    const a = ((from + (to - from) * t) * Math.PI) / 180;
+    return [0.5 + (w / 2) * Math.cos(a), cy + 0.25 * Math.sin(a)];
+  });
+const letterS = (w: number, hook: number) => [
+  ...bow(0.25, w, -hook, -270),
+  ...bow(0.75, w, -90, 180 - hook),
+];
+
 export const SHAPES: ShapeDef[] = [
   {
     id: 'circle',
@@ -42,7 +56,8 @@ export const SHAPES: ShapeDef[] = [
     id: 'zigzag',
     name: 'Sicksack',
     closed: false,
-    points: poly([0, 1], [0.25, 0], [0.5, 1], [0.75, 0], [1, 1]),
+    points: peaks(2),
+    also: [peaks(3, 0.4), peaks(3, 0.8)], // one more is as good
   },
   {
     id: 'triangle',
@@ -60,7 +75,13 @@ export const SHAPES: ShapeDef[] = [
     id: 's',
     name: 'S',
     closed: false,
-    points: param(40, (t) => [0.5 - 0.5 * Math.sin(t * Math.PI * 2), t]),
+    points: letterS(0.7, 25),
+    also: [
+      letterS(0.55, 25),
+      letterS(1, 25),
+      letterS(0.7, 60),
+      param(40, (t) => [0.5 - 0.5 * Math.sin(t * Math.PI * 2), t]), // with no hooks
+    ],
   },
   {
     id: 'star',

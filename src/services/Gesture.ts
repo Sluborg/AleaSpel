@@ -121,8 +121,14 @@ export function matchDistance(raw: Pt[], shapeId: string): number {
       best = Math.min(best, avgDistance(stroke, t), avgDistance(reversed, t));
     }
   } else {
-    const t = normalize(resample(shape.points));
-    best = Math.min(avgDistance(stroke, t), avgDistance(reversed, t));
+    // As much line as in `also`: a straight one is not a narrow S.
+    const also = (shape.also ?? []).filter(
+      (line) => pathLength(stroke) > 0.7 * pathLength(normalize(resample(line))),
+    );
+    for (const line of [shape.points, ...also]) {
+      const t = normalize(resample(line));
+      best = Math.min(best, avgDistance(stroke, t), avgDistance(reversed, t));
+    }
   }
   return best;
 }
