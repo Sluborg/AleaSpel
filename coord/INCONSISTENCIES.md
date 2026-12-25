@@ -346,7 +346,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3380 | Ansikte, Mun | Round 7: the tiles are whole faces with small mouths |  | low | Lead | Open |
 | I-3390 | Loading | Round 7: dark purple at the start and starry night between places in a pastel game |  | low | Astra | Open |
 | I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Open |
-| I-3410 | Present | Round 7: says where the thing is, but has no "Gå dit" as Butiken has |  | low | Lead | Open |
+| I-3410 | Present | Round 7: says where the thing is, but has no "Gå dit" as Butiken has |  | low | Lead | Live: one thing has the button Gå dit, several are tapped |
 | I-3420 | Djuren, Fånga musen | Round 7: no counter, no reaction to a miss, hard to hit; the speed is unchanged |  | medium | Lead | Live (Cleo), speed is a question for Stefan |
 | I-3430 | Djuren | Round 7: the bowl stays when she changes pet or brushes |  | medium | Lead | Live (Cleo) |
 | I-3440 | Minitramp | Round 7: looks the same as the free Studsmatta |  | medium | Lead | Live (Cleo) |
@@ -490,8 +490,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4820 | Julklappar | Clothes have jagged edges (small pictures enlarged) |  | low | Lead | Live (Fia) |
 | I-4830 | Smink | Rouge tiles are cut straight at the sides |  | low | Lead | Live (Fia) |
 | I-4840 | Julklappar, Garderob | Julhalsduk ends in two dark cut stumps at the top in its picture; worn it is fine |  | low | Astra | Ordered (T-499) |
-| I-4850 | Gym | The sign of a mat moved to the back wall is hidden behind Barr and Bom |  | low | Lead | Open |
-| I-4860 | Spel | A long name leaves one word alone on a line on two start cards |  | low | Lead | Open |
+| I-4850 | Gym | The sign of a mat moved to the back wall is hidden behind Barr and Bom |  | low | Lead | By design: she put the bars in front of it, and can drag either |
+| I-4860 | Spel | A long name leaves one word alone on a line on two start cards |  | low | Lead | Built (lines of even length) |
 | I-4870 | Butik, julklappar | "Gå dit" is berry in one card and lavender in the other |  | low | Lead | By design (one main button in each view) |
 | I-4880 | Fristående | Review: almost any closed shape passed as Hus, and a box ended the drawing before the roof |  | medium | Lead | Live (Fia): known by the picture, never came out |
 | I-4890 | Fristående | A box with any mark above it gives 3 stars for Hus; two boxes give 3 for åtta |  | low | Lead | By design (kind) |
