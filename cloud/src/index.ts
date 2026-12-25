@@ -1,7 +1,7 @@
 // AleaSpel's cloud: keeps a copy of the save, lets friends look at each other's team, house and pets
 // and leave each other one of ten pictures. A Cloudflare Worker with a D1 database (schema.sql).
 // The game works without it. Tested by `npm run test:cloud`.
-import { CODE_WORDS, HELLOS, isBad } from './words.ts';
+import { CODE_WORDS, HELLOS, isBad, isPlain } from './words.ts';
 
 export interface Statement {
   bind(...values: unknown[]): Statement;
@@ -12,7 +12,7 @@ export interface Statement {
 export interface Env {
   DB: { prepare(sql: string): Statement; batch(list: Statement[]): Promise<unknown> };
   OWNER_KEY?: string; // Stefan: everything, the secret codes too
-  CHECK_KEY?: string; // the daily check: names only
+  CHECK_KEY?: string; // the daily check: reads and judges names, and may shut a player off
   ORIGINS?: string; // the pages the game may run on, with spaces between
 }
 interface Player {
@@ -20,11 +20,7 @@ interface Player {
   secret: string;
   code: string;
   device: string;
-  created: number;
-  seen: number;
   off: number;
-  day: string;
-  asks: number;
 }
 type Json = Record<string, unknown>;
 
@@ -35,6 +31,9 @@ const NEW_PER_DAY = 100; // new players a day in all, so that nobody can fill th
 const ASKS_PER_DAY = 20; // friend codes one player may try in a day
 const MAX_FRIENDS = 50;
 const HELLOS_WAITING = 3; // from one friend, until they are seen
+const QUIET = 30 * DAY; // after a no or a goodbye the same player may not ask again
+const MAX_NAME = 16; // as in the game (src/ui/NameInput.ts)
+const MOST = { gymnasts: 12, pets: 60 }; // what the game shows of a friend (src/services/Guest.ts)
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTVWXYZ'; // none that look like another
 
 class Refuse extends Error {
@@ -85,10 +84,18 @@ async function same(given: string, wanted: string | undefined): Promise<boolean>
 const isRow = (x: unknown): x is Json => !!x && typeof x === 'object' && !Array.isArray(x);
 const rows = (x: unknown): Json[] => (Array.isArray(x) ? x.filter(isRow) : []);
 
+const tidyName = (x: unknown): string =>
+  typeof x === 'string'
+    ? x
+        .replace(/[\s\p{C}]+/gu, ' ')
+        .trim()
+        .slice(0, MAX_NAME)
+    : '';
+
 interface Copy {
   json: string;
   names: string[];
-  face: string;
+  name: string; // of the gymnast she plays with
 }
 
 function checkSave(save: unknown): Copy {
@@ -96,29 +103,31 @@ function checkSave(save: unknown): Copy {
     throw new Refuse(400, 'save');
   const json = JSON.stringify(save);
   if (json.length > MAX_SAVE) throw new Refuse(413, 'big');
-  const names = [...rows(save.gymnasts), ...rows(save.pets)]
-    .map((x) => x.name)
-    .filter((n): n is string => typeof n === 'string' && !!n.trim())
-    .map((n) => n.slice(0, 40));
   const gymnasts = rows(save.gymnasts);
   const active = gymnasts.find((g) => g.id === save.activeGymnastId) ?? gymnasts[0];
-  const { id, name, outfit, looks } = active;
-  const face = JSON.stringify({ id, name, outfit, looks, bests: {} });
-  return { json, names: [...new Set(names)].slice(0, 100), face };
+  const names = [active, ...gymnasts, ...rows(save.pets)].map((x) => tidyName(x.name));
+  return { json, names: [...new Set(names)].filter(Boolean).slice(0, 100), name: names[0] };
 }
 
+// A name as others may see it. The daily check knows best; before it has looked, only what is
+// plainly a name is shown.
+const shown = (name: string, state: string | null | undefined, instead: string) =>
+  state === 'ok' || (state !== 'bad' && isPlain(name) && !isBad(name)) ? name : instead;
+
 // The save as a friend may see it: no presents, nothing that lies in Låda, and no bad names.
-function forFriends(json: string, bad: Set<string>): Json {
+function forFriends(json: string, states: Map<string, string>): Json {
   const save = JSON.parse(json) as Json;
-  const clean = (list: unknown, instead: string) =>
-    rows(list).map((x) => {
-      const name = String(x.name ?? '').slice(0, 40);
-      return { ...x, name: bad.has(name) || isBad(name) ? instead : name };
-    });
+  const clean = (list: unknown, most: number, instead: string) =>
+    rows(list)
+      .slice(0, most)
+      .map((x) => {
+        const name = tidyName(x.name);
+        return { ...x, name: shown(name, states.get(name), instead) };
+      });
   return {
     version: save.version,
-    gymnasts: clean(save.gymnasts, 'Gymnast'),
-    pets: clean(save.pets, 'Djur'),
+    gymnasts: clean(save.gymnasts, MOST.gymnasts, 'Gymnast'),
+    pets: clean(save.pets, MOST.pets, 'Djur'),
     furniture: rows(save.furniture).filter((f) => !f.stored),
     activeGymnastId: save.activeGymnastId,
     gym: save.gym,
@@ -150,21 +159,32 @@ class Cloud {
     return p;
   }
 
+  // Only the phone that has the game writes (`device`), also when two do it at the same moment.
   // One statement for all names: a free account may ask the database 50 times per visit.
-  private keep(player: number, { json, names, face }: Copy): Statement[] {
+  private keep(player: number, device: string, { json, names, name }: Copy): Statement[] {
+    const list = JSON.stringify(names);
     return [
       this.sql(
-        `INSERT INTO save (player, day, at, json) VALUES (?1, ?2, ?3, ?4)
+        `INSERT INTO save (player, day, at, json) SELECT ?1, ?2, ?3, ?4
+         WHERE EXISTS (SELECT 1 FROM player WHERE id = ?1 AND device = ?5)
          ON CONFLICT (player, day) DO UPDATE SET at = ?3, json = ?4`,
         player,
         day(this.now),
         this.now,
         json,
+        device,
       ),
       this.sql(
         `DELETE FROM save WHERE player = ?1 AND day NOT IN
          (SELECT day FROM save WHERE player = ?1 ORDER BY day DESC LIMIT ${COPIES})`,
         player,
+      ),
+      // Names she no longer has need no check, so nobody can fill the list with them.
+      this.sql(
+        `DELETE FROM name WHERE player = ?1 AND state = 'new'
+         AND name NOT IN (SELECT value FROM json_each(?2))`,
+        player,
+        list,
       ),
       // A name that has been checked once, whoever had it, needs no second look.
       this.sql(
@@ -172,40 +192,53 @@ class Cloud {
          COALESCE((SELECT state FROM name WHERE name = j.value AND state <> 'new' LIMIT 1), 'new'), ?3
          FROM json_each(?2) j`,
         player,
-        JSON.stringify(names),
+        list,
         this.now,
       ),
-      this.sql('UPDATE player SET seen = ?, face = ? WHERE id = ?', this.now, face, player),
+      this.sql('UPDATE player SET seen = ?, name = ? WHERE id = ?', this.now, name, player),
     ];
   }
 
+  // Runs until the codes it makes up are free.
+  private async unique<T>(run: () => Promise<T>): Promise<T> {
+    for (let i = 0; ; i++)
+      try {
+        return await run();
+      } catch (err) {
+        if (i === 8) throw err;
+      }
+  }
+
+  // The answer may get lost on its way: the same phone asking again gets the player it has.
   async create(body: Json): Promise<Json> {
     const save = checkSave(body.save);
     const device = this.device(body);
-    const today = await this.sql(
-      'SELECT COUNT(*) AS n FROM player WHERE created > ?',
-      this.now - DAY,
-    ).first<{ n: number }>();
-    if ((today?.n ?? 0) >= NEW_PER_DAY) throw new Refuse(429, 'full');
-    for (let i = 0; ; i++) {
-      const [secret, code] = [newSecret(), newCode()];
-      try {
-        await this.sql(
-          'INSERT INTO player (secret, code, device, created, seen) VALUES (?, ?, ?, ?, ?)',
-          secret,
-          code,
-          device,
-          this.now,
-          this.now,
-        ).run();
-      } catch (err) {
-        if (i < 8) continue; // the code was taken
-        throw err;
-      }
-      const { id } = await this.player(secret);
-      await this.env.DB.batch(this.keep(id, save));
-      return { secret, code };
-    }
+    await this.unique(() =>
+      this.sql(
+        `INSERT INTO player (secret, code, device, created, seen) SELECT ?1, ?2, ?3, ?4, ?4
+         WHERE (SELECT COUNT(*) FROM player WHERE created > ?5) < ${NEW_PER_DAY}
+         AND NOT EXISTS (SELECT 1 FROM player WHERE device = ?3)`,
+        newSecret(),
+        newCode(),
+        device,
+        this.now,
+        this.now - DAY,
+      ).run(),
+    );
+    const p = await this.sql('SELECT * FROM player WHERE device = ?', device).first<Player>();
+    if (!p) throw new Refuse(429, 'full');
+    await this.env.DB.batch(this.keep(p.id, device, save));
+    return { secret: p.secret, code: p.code };
+  }
+
+  // A new friend code; the old one leads nowhere.
+  async renew(p: Player): Promise<Json> {
+    const code = await this.unique(async () => {
+      const next = newCode();
+      await this.sql('UPDATE player SET code = ? WHERE id = ?', next, p.id).run();
+      return next;
+    });
+    return { code };
   }
 
   private device(body: Json): string {
@@ -215,83 +248,108 @@ class Cloud {
     return device;
   }
 
-  // Only the phone that has the game now may save: another one would write over it.
+  // Only the phone that has the game now may save: another one would write over it. Another phone
+  // takes over when it has the latest save (`at`, from `read`), or when she chose that its own game
+  // is the one that counts (`mine`).
   async save(p: Player, body: Json): Promise<Json> {
-    if (this.device(body) !== p.device) throw new Refuse(409, 'moved');
-    await this.env.DB.batch(this.keep(p.id, checkSave(body.save)));
+    const device = this.device(body);
+    const copy = checkSave(body.save);
+    const batch = this.keep(p.id, device, copy);
+    if (device !== p.device) {
+      const { at } = await this.latest(p.id);
+      if (!body.mine && body.at !== at) throw new Refuse(409, 'moved');
+      batch.unshift(
+        this.sql(
+          `UPDATE player SET device = ?2 WHERE id = ?1
+           AND ?3 = (SELECT at FROM save WHERE player = ?1 ORDER BY day DESC LIMIT 1)`,
+          p.id,
+          device,
+          at,
+        ),
+      );
+      // What the other phone sent today stays as a copy of its own, after yesterday's.
+      if (body.mine)
+        batch.unshift(
+          this.sql(
+            `UPDATE save SET day = ?3 || ' ' || at WHERE player = ?1 AND day = ?2`,
+            p.id,
+            day(this.now),
+            day(this.now - DAY),
+          ),
+        );
+    }
+    await this.env.DB.batch(batch);
+    // The other phone may have saved in the same moment.
+    if (device !== p.device && (await this.player(p.secret)).device !== device)
+      throw new Refuse(409, 'moved');
     return { at: this.now };
   }
 
-  // The game comes to this phone, and this phone saves from now on.
-  async restore(p: Player, body: Json): Promise<Json> {
-    const device = this.device(body);
-    const last = await this.latest(p.id);
-    if (!last) throw new Refuse(404, 'save');
-    await this.sql(
-      'UPDATE player SET device = ?, seen = ? WHERE id = ?',
-      device,
-      this.now,
-      p.id,
-    ).run();
-    return { save: JSON.parse(last), code: p.code };
+  // The game for another phone. Nothing changes here before that phone has it and saves.
+  async read(p: Player): Promise<Json> {
+    const { json, at } = await this.latest(p.id);
+    return { save: JSON.parse(json), at, secret: p.secret, code: p.code };
   }
 
-  private async latest(player: number): Promise<string | undefined> {
+  private async latest(player: number): Promise<{ json: string; at: number }> {
     const row = await this.sql(
-      'SELECT json FROM save WHERE player = ? ORDER BY day DESC LIMIT 1',
+      'SELECT json, at FROM save WHERE player = ? ORDER BY day DESC LIMIT 1',
       player,
-    ).first<{ json: string }>();
-    return row?.json;
-  }
-
-  private async badNames(player: number): Promise<Set<string>> {
-    const { results } = await this.sql(
-      `SELECT name FROM name WHERE player = ? AND state = 'bad'`,
-      player,
-    ).all<{ name: string }>();
-    return new Set(results.map((r) => r.name));
+    ).first<{ json: string; at: number }>();
+    if (!row) throw new Refuse(404, 'save');
+    return row;
   }
 
   async home(p: Player): Promise<Json> {
+    if (p.off) return { code: p.code, friends: [], hellos: [] };
     const { results } = await this.sql(
-      `SELECT p.id, p.code, p.face, f.yes, f.a = ?1 AS mine,
-       EXISTS (SELECT 1 FROM name n WHERE n.player = p.id AND n.state = 'bad'
-         AND n.name = json_extract(p.face, '$.name')) AS bad
+      `SELECT p.id, p.code, p.name, f.yes, f.a = ?1 AS mine,
+       (SELECT state FROM name n WHERE n.player = p.id AND n.name = p.name) AS state
        FROM friend f JOIN player p ON p.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END
        WHERE (f.a = ?1 OR f.b = ?1) AND p.off = 0 ORDER BY f.at`,
       p.id,
-    ).all<{ id: number; code: string; face: string; yes: number; mine: number; bad: number }>();
+    ).all<{
+      id: number;
+      code: string;
+      name: string;
+      yes: number;
+      mine: number;
+      state: string | null;
+    }>();
     const hellos = await this.sql(
-      `SELECT h.id, h.sender, h.emoji, h.at FROM hello h JOIN player p ON p.id = h.sender
-       WHERE h.receiver = ? AND p.off = 0 ORDER BY h.id`,
+      'SELECT id, sender, emoji FROM hello WHERE receiver = ? ORDER BY id',
       p.id,
-    ).all<{ id: number; sender: number; emoji: string; at: number }>();
-    const who = p.off ? [] : results;
+    ).all<{ id: number; sender: number; emoji: string }>();
+    const friends = new Set(results.filter((f) => f.yes).map((f) => f.id));
+    // Who she has asked is only a code until there is a yes. Who asks her can write anything as a
+    // name, so she sees it only when it has been checked.
+    const nameOf = (f: (typeof results)[number]) => {
+      if (f.yes) return shown(f.name, f.state, 'Gymnast');
+      return !f.mine && f.state === 'ok' ? f.name : undefined;
+    };
     return {
       code: p.code,
-      off: !!p.off,
-      friends: who.map((f) => ({
+      friends: results.map((f) => ({
         id: f.id,
         code: f.code,
         state: f.yes ? 'friend' : f.mine ? 'asked' : 'asks',
-        // The one who is asked sees who it is; the one who asks sees nothing until there is a yes.
-        ...(f.yes || !f.mine ? { gymnast: this.face(f) } : {}),
+        name: nameOf(f),
       })),
-      hellos: p.off ? [] : hellos.results,
+      hellos: hellos.results.filter((h) => friends.has(h.sender)),
     };
   }
 
-  private face({ face, bad }: { face: string; bad: number }): Json {
-    const g = JSON.parse(face) as Json;
-    return bad || isBad(String(g.name)) ? { ...g, name: 'Gymnast' } : g;
-  }
-
+  // The state is what became of it: `asked`, `again` (had asked before), `friend` (both have asked:
+  // that is a yes) or `already`.
   async ask(p: Player, body: Json): Promise<Json> {
     this.social(p);
-    const today = day(this.now);
-    const asks = p.day === today ? p.asks : 0;
-    if (asks >= ASKS_PER_DAY) throw new Refuse(429, 'asks');
-    await this.sql('UPDATE player SET day = ?, asks = ? WHERE id = ?', today, asks + 1, p.id).run();
+    const counted = await this.sql(
+      `UPDATE player SET asks = CASE day WHEN ?2 THEN asks + 1 ELSE 1 END, day = ?2
+       WHERE id = ?1 AND (day <> ?2 OR asks < ${ASKS_PER_DAY}) RETURNING id`,
+      p.id,
+      day(this.now),
+    ).first();
+    if (!counted) throw new Refuse(429, 'asks');
     const code = tidyCode(body.code);
     if (code === p.code) throw new Refuse(400, 'self');
     const other = await this.sql(
@@ -299,35 +357,34 @@ class Cloud {
       code,
     ).first<Player>();
     if (!other) throw new Refuse(404, 'code');
+    const count = (id: string) =>
+      `(SELECT COUNT(*) FROM friend WHERE a = ${id} OR b = ${id}) < ${MAX_FRIENDS}`;
+    const asked = await this.sql(
+      `INSERT INTO friend (a, b, at) SELECT ?1, ?2, ?3
+       WHERE NOT EXISTS (SELECT 1 FROM friend WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1))
+       AND NOT EXISTS (SELECT 1 FROM refusal WHERE a = ?1 AND b = ?2 AND at > ?4)
+       AND ${count('?1')} AND ${count('?2')} RETURNING a`,
+      p.id,
+      other.id,
+      this.now,
+      this.now - QUIET,
+    ).first();
+    if (asked) return { state: 'asked' };
     const old = await this.between(p.id, other.id);
-    // Both have asked: that is a yes.
-    if (old && (old.yes || old.a === other.id)) {
-      if (!old.yes) await this.answer(p, { id: other.id, yes: true });
-      return { state: 'friend' };
-    }
-    if (!old) {
-      for (const id of [p.id, other.id])
-        if ((await this.count(id)) >= MAX_FRIENDS) throw new Refuse(409, 'many');
-      await this.sql(
-        'INSERT INTO friend (a, b, at) VALUES (?, ?, ?)',
-        p.id,
-        other.id,
-        this.now,
-      ).run();
-    }
-    return { state: 'asked' };
+    if (old?.yes) return { state: 'already' };
+    if (old?.a === p.id) return { state: 'again' };
+    if (old) return this.answer(p, { id: other.id, yes: true });
+    const no = await this.sql(
+      'SELECT 1 FROM refusal WHERE a = ? AND b = ? AND at > ?',
+      p.id,
+      other.id,
+      this.now - QUIET,
+    ).first();
+    throw new Refuse(409, no ? 'no' : 'many');
   }
 
   private social(p: Player): void {
     if (p.off) throw new Refuse(403, 'off');
-  }
-
-  private async count(id: number): Promise<number> {
-    const row = await this.sql(
-      'SELECT COUNT(*) AS n FROM friend WHERE a = ?1 OR b = ?1',
-      id,
-    ).first<{ n: number }>();
-    return row?.n ?? 0;
   }
 
   private between(a: number, b: number) {
@@ -343,20 +400,26 @@ class Cloud {
     const id = Number(body.id);
     if (!body.yes) return this.part(p, id);
     // Only the one who was asked can say yes.
-    await this.sql(
-      'UPDATE friend SET yes = 1, at = ? WHERE a = ? AND b = ?',
-      this.now,
-      id,
-      p.id,
-    ).run();
+    await this.env.DB.batch([
+      this.sql('UPDATE friend SET yes = 1, at = ? WHERE a = ? AND b = ?', this.now, id, p.id),
+      this.sql('DELETE FROM refusal WHERE a = ? AND b = ?', p.id, id),
+    ]);
     const now = await this.between(p.id, id);
     if (!now?.yes) throw new Refuse(404, 'friend');
     return { state: 'friend' };
   }
 
-  // No to a question, or no longer friends.
+  // No to a question, or no longer friends: the other one may not ask again for a while. Taking back
+  // a question of her own is neither.
   async part(p: Player, id: number): Promise<Json> {
     await this.env.DB.batch([
+      this.sql(
+        `INSERT OR REPLACE INTO refusal (a, b, at) SELECT ?2, ?1, ?3 FROM friend
+         WHERE (a = ?2 AND b = ?1) OR (a = ?1 AND b = ?2 AND yes = 1)`,
+        p.id,
+        id,
+        this.now,
+      ),
       this.sql('DELETE FROM friend WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)', p.id, id),
       this.sql(
         'DELETE FROM hello WHERE (sender = ?1 AND receiver = ?2) OR (sender = ?2 AND receiver = ?1)',
@@ -379,36 +442,37 @@ class Cloud {
 
   async visit(p: Player, id: number): Promise<Json> {
     await this.friend(p, id);
-    const json = await this.latest(id);
-    if (!json) throw new Refuse(404, 'save');
-    return { save: forFriends(json, await this.badNames(id)) };
+    const { json } = await this.latest(id);
+    const { results } = await this.sql(
+      `SELECT name, state FROM name WHERE player = ? AND state <> 'new'`,
+      id,
+    ).all<{ name: string; state: string }>();
+    return { save: forFriends(json, new Map(results.map((r) => [r.name, r.state]))) };
   }
 
   async hello(p: Player, body: Json): Promise<Json> {
     const { id } = await this.friend(p, Number(body.id));
-    if (!HELLOS.includes(String(body.emoji))) throw new Refuse(400, 'emoji');
-    const waiting = await this.sql(
-      'SELECT COUNT(*) AS n FROM hello WHERE sender = ? AND receiver = ?',
+    const { emoji } = body;
+    if (typeof emoji !== 'string' || !HELLOS.includes(emoji)) throw new Refuse(400, 'emoji');
+    const sent = await this.sql(
+      `INSERT INTO hello (sender, receiver, emoji, at) SELECT ?1, ?2, ?3, ?4
+       WHERE (SELECT COUNT(*) FROM hello WHERE sender = ?1 AND receiver = ?2) < ${HELLOS_WAITING}
+       RETURNING id`,
       p.id,
       id,
-    ).first<{ n: number }>();
-    if ((waiting?.n ?? 0) >= HELLOS_WAITING) throw new Refuse(429, 'waiting');
-    await this.sql(
-      'INSERT INTO hello (sender, receiver, emoji, at) VALUES (?, ?, ?, ?)',
-      p.id,
-      id,
-      body.emoji,
+      emoji,
       this.now,
-    ).run();
+    ).first();
+    if (!sent) throw new Refuse(429, 'waiting');
     return {};
   }
 
-  // She has seen them, up to and with this one.
+  // She has seen these.
   async seen(p: Player, body: Json): Promise<Json> {
     await this.sql(
-      'DELETE FROM hello WHERE receiver = ? AND id <= ?',
+      'DELETE FROM hello WHERE receiver = ? AND id IN (SELECT value FROM json_each(?))',
       p.id,
-      Number(body.id) || 0,
+      JSON.stringify(Array.isArray(body.ids) ? body.ids.slice(0, 200).map(Number) : []),
     ).run();
     return {};
   }
@@ -418,6 +482,7 @@ class Cloud {
     await this.env.DB.batch([
       this.sql('DELETE FROM hello WHERE sender = ?1 OR receiver = ?1', id),
       this.sql('DELETE FROM friend WHERE a = ?1 OR b = ?1', id),
+      this.sql('DELETE FROM refusal WHERE a = ?1 OR b = ?1', id),
       this.sql('DELETE FROM name WHERE player = ?', id),
       this.sql('DELETE FROM save WHERE player = ?', id),
       this.sql('DELETE FROM player WHERE id = ?', id),
@@ -426,17 +491,20 @@ class Cloud {
   }
 
   async old(): Promise<void> {
+    await this.sql('DELETE FROM refusal WHERE at < ?', this.now - QUIET).run();
     const { results } = await this.sql(
-      'SELECT id FROM player WHERE seen < ? LIMIT 8',
+      'SELECT id FROM player WHERE seen < ? LIMIT 7',
       this.now - 365 * DAY,
     ).all<{ id: number }>();
     for (const { id } of results) await this.erase(id);
   }
 
-  // The daily check: names nobody has looked at. No codes and no saves.
+  // The daily check: names nobody has looked at. No codes and no saves. One from each player at a
+  // time, so that one with a hundred names does not hide the others.
   async names(): Promise<Json> {
     const { results } = await this.sql(
-      `SELECT player, name FROM name WHERE state = 'new' ORDER BY at LIMIT 500`,
+      `SELECT player, name FROM name WHERE state = 'new'
+       ORDER BY ROW_NUMBER() OVER (PARTITION BY player ORDER BY at), at LIMIT 500`,
     ).all<{ player: number; name: string }>();
     return { names: results.map((r) => ({ ...r, stopped: isBad(r.name) })) };
   }
@@ -509,8 +577,10 @@ export async function answer(request: Request, env: Env, now = Date.now()): Prom
       return cloud.erase(p.id);
     case 'PUT /save':
       return cloud.save(p, body);
-    case 'POST /restore':
-      return cloud.restore(p, body);
+    case 'GET /save':
+      return cloud.read(p);
+    case 'POST /code':
+      return cloud.renew(p);
     case 'POST /friend':
       return what === 'answer' ? cloud.answer(p, body) : cloud.ask(p, body);
     case 'GET /friend':
