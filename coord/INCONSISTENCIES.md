@@ -600,22 +600,22 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5920 | Butik, a rolling list | Review of T-508: the arrow and Kläder were dead while the list rolled |  | medium | Lead (Astra's file) | Live (Kiki), with a check |
 | I-5930 | Smink, rubbing and a new colour at once | Review of T-508: Ångra came in the wrong order |  | low | Lead (Astra's file) | Live (Kiki) |
 | I-5940 | Lagrum, back from a pet | Review of T-508: the pet could be outside the picture | r14r/R2a.png | low | Lead | Live (Kiki): opens at the pet |
-| I-5950 | Lagrum, the hand on the first visit | Picture for Kiki: with girl 2 active it pulls Morris to the edge of the screen | kiki.png | low | Lead | Fixed (T-509) |
-| I-5960 | Mitt rum, Lagrum: two fingers on the floor | Round 14: a pinch, or a thumb that trembles, threw the room 400 units back and forth; hand over hand stopped it | r15a/O1.png | medium | Lead | Fixed (T-509): one rule with the lists |
-| I-5970 | Smink, the colour she already has | Round 14: each tap on it made an Ångra that did nothing |  | low | Lead (Astra's file) | Fixed (T-509) |
-| I-5980 | Mitt rum, the hand for a new player | Round 14: it dragged the bed into the lamp and the table | r15a/c1_home.png | low | Lead | Fixed (T-509): only a little when it is crowded |
+| I-5950 | Lagrum, the hand on the first visit | Picture for Kiki: with girl 2 active it pulls Morris to the edge of the screen | kiki.png | low | Lead | Live (Lova) |
+| I-5960 | Mitt rum, Lagrum: two fingers on the floor | Round 14: a pinch, or a thumb that trembles, threw the room 400 units back and forth; hand over hand stopped it | r15a/O1.png | medium | Lead | Live (Lova): one rule with the lists |
+| I-5970 | Smink, the colour she already has | Round 14: each tap on it made an Ångra that did nothing |  | low | Lead (Astra's file) | Live (Lova) |
+| I-5980 | Mitt rum, the hand for a new player | Round 14: it dragged the bed into the lamp and the table | r15a/c1_home.png | low | Lead | Live (Lova): only a little when it is crowded |
 | I-5990 | Ansikte, Hår: Hela | Round 14: hat and glasses are off under Hår, also in Hela | r15a/R1.png | low | Lead | By design (I-5370): the hair is what she chooses there |
 | I-6000 | Pärlarmband shown big | Round 14: blurry, the outer beads cut flat, holes where the glints should be; the art is 59x33 px | r15a/Q1z.png | low | Astra | Ordered (T-474) |
-| I-6010 | Meny, logo | Round 14: a finger resting on it for a second opened Rörelselabbet | r15a/m2_lab.png | low | Lead (Astra's file) | Fixed (T-509): four seconds |
-| I-6020 | Stjärnhopp from a bought Minitramp | Round 14: she jumped on the free pink one, not on the one she tapped | r15b/S.png | medium | Lead (Astra's file) | Fixed (T-509) |
-| I-6030 | Tävlingsdag, list | Round 14: a 16-letter name on Fristående and a two-digit score touch each other | r15b/mid2.png | low | Lead | Fixed (T-509) |
-| I-6040 | Sifferhopp, Hopp: phone put away | Round 14: the time away counted, so the speed star was lost |  | low | Lead | Fixed (T-509), with a check |
-| I-6050 | Färgminne | Round 14: after quick taps one pad stayed a little too big | r15b/col_r2.png | low | Lead | Fixed (T-509) |
-| I-6060 | Djur, Om mig | Round 14: all known, but an empty group still showed a question mark | r15b/p1s_about5.png | low | Lead | Fixed (T-509): Inget |
-| I-6070 | Djur, Mata and Leka | Round 14: the white mark lay on the picture like a bite out of it | r15b/foods2.png | low | Lead | Fixed (T-509): it hangs on the corner |
-| I-6080 | Uppvärmning, result | Round 14: 14 of 15 said more stars give more medals, but 15 gives the same | r15b/ | low | Lead | Fixed (T-509) |
-| I-6090 | Djur, Leka | Review of T-509: the mark on the third game touches the X | r15b/M3.png | low | Lead | Fixed (T-509) |
-| I-6100 | Lists, a quick flick | Review of T-509: it could roll back to the top, the wrong way, when the finger had last touched higher up (also in Kiki and before) |  | medium | Lead (Astra's file) | Fixed (T-509), with a check |
-| I-6110 | Mitt rum, the hand in a crowded room | Review of T-509: it lay on the sofa while the bed behind it moved |  | low | Lead | Fixed (T-509) |
-| I-6120 | Rooms, up-and-down slide on the floor | Review of T-509: it let go of the chosen thing like a tap |  | low | Lead | Fixed (T-509) |
+| I-6010 | Meny, logo | Round 14: a finger resting on it for a second opened Rörelselabbet | r15a/m2_lab.png | low | Lead (Astra's file) | Live (Lova): four seconds |
+| I-6020 | Stjärnhopp from a bought Minitramp | Round 14: she jumped on the free pink one, not on the one she tapped | r15b/S.png | medium | Lead (Astra's file) | Live (Lova) |
+| I-6030 | Tävlingsdag, list | Round 14: a 16-letter name on Fristående and a two-digit score touch each other | r15b/mid2.png | low | Lead | Live (Lova) |
+| I-6040 | Sifferhopp, Hopp: phone put away | Round 14: the time away counted, so the speed star was lost |  | low | Lead | Live (Lova), with a check |
+| I-6050 | Färgminne | Round 14: after quick taps one pad stayed a little too big | r15b/col_r2.png | low | Lead | Live (Lova) |
+| I-6060 | Djur, Om mig | Round 14: all known, but an empty group still showed a question mark | r15b/p1s_about5.png | low | Lead | Live (Lova): Inget |
+| I-6070 | Djur, Mata and Leka | Round 14: the white mark lay on the picture like a bite out of it | r15b/foods2.png | low | Lead | Live (Lova): it hangs on the corner |
+| I-6080 | Uppvärmning, result | Round 14: 14 of 15 said more stars give more medals, but 15 gives the same | r15b/ | low | Lead | Live (Lova) |
+| I-6090 | Djur, Leka | Review of T-509: the mark on the third game touches the X | r15b/M3.png | low | Lead | Live (Lova) |
+| I-6100 | Lists, a quick flick | Review of T-509: it could roll back to the top, the wrong way, when the finger had last touched higher up (also in Kiki and before) |  | medium | Lead (Astra's file) | Live (Lova), with a check |
+| I-6110 | Mitt rum, the hand in a crowded room | Review of T-509: it lay on the sofa while the bed behind it moved |  | low | Lead | Live (Lova) |
+| I-6120 | Rooms, up-and-down slide on the floor | Review of T-509: it let go of the chosen thing like a tap |  | low | Lead | Live (Lova) |
 | I-6130 | Rooms, one finger on a thing | Review of T-509: while a finger holds a thing the room does not slide with another |  | low | Lead | By design: the thing in her hand goes first |

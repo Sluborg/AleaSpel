@@ -3,6 +3,17 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Lova, 26 december
+
+- **Listor:** en snabb bläddring rullar alltid åt rätt håll. Förut kunde den hoppa tillbaka till början.
+- **Mitt rum, Lagrum och Gym:** rummet hoppar inte när man rör golvet med två fingrar eller vilar en tumme där.
+- **Stjärnhopp:** hon hoppar på den studsmatta man tryckte på, även den köpta Minitrampen.
+- **Uppvärmning och Hopp:** lägger man undan telefonen mitt i en runda förlorar man ingen stjärna.
+- **Mata och Leka:** hjärtat sitter på hörnet i stället för ovanpå bilden.
+- **Om mig:** visar "Inget" när man redan vet allt.
+- **Smink:** Ångra fungerar direkt när man tryckt flera gånger på samma färg.
+- **Handen som visar hur man drar** krockar inte med andra saker.
+
 ## Kiki, 25 december
 
 - **Listor** i Butik, Garderob, Lag och Låda: en tumme som håller i telefonen stoppar inte längre listan, och råkar inte trycka på något.
