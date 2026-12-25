@@ -269,7 +269,8 @@ export class PetsScene extends BaseScene {
 
   private feed(food: PetFood): void {
     const pet = this.current();
-    if (!pet || this.busy) return;
+    if (!pet) return;
+    if (this.busy) return this.say(`${pet.name} äter redan!`);
     this.busy = true;
     // The bowl belongs to this picture of this pet: it goes when she looks at another or brushes.
     const { layer, pet: eater } = this;
@@ -373,6 +374,7 @@ export class PetsScene extends BaseScene {
     let last: Phaser.Math.Vector2 | null = null;
     let dist = 0;
     let strokes = 0; // even a clean one likes a few
+    let done: Phaser.Time.TimerEvent | undefined;
     const move = (p: Phaser.Input.Pointer) => {
       if (brush && p.isDown) this.holdBrush(brush, p.x, p.worldY, 0.3);
       if (!p.isDown) return (last = null);
@@ -393,12 +395,15 @@ export class PetsScene extends BaseScene {
           this.sparkle(PET_X, PET_Y - 120, 'heart', 5);
           this.say('Så fin!');
           Sound.play('sparkle');
-          this.time.delayedCall(700, () => this.backToIdle());
+          done = this.time.delayedCall(700, () => this.backToIdle());
         }
       }
     };
     this.input.on('pointermove', move);
-    this.cleanup = () => this.input.off('pointermove', move);
+    this.cleanup = () => {
+      done?.remove();
+      this.input.off('pointermove', move);
+    };
   }
 
   private startGame(game: PetGame): void {

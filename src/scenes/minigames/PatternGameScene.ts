@@ -63,6 +63,7 @@ export abstract class PatternGameScene extends BaseScene {
   private best = 0; // accuracy so far
   private lifted?: Phaser.Time.TimerEvent; // counts when she does not go on
   private drawing = false;
+  private drawer?: Phaser.Input.Pointer; // the finger that draws; a thumb that holds the phone does nothing
   private live = false; // a round's card is showing: strokes may start
   private pending = false; // a full stroke was drawn before the window opened
   private accepting = false;
@@ -143,7 +144,7 @@ export abstract class PatternGameScene extends BaseScene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
-    this.input.on('pointerup', () => this.onUp());
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.onUp(p));
     this.showIntro();
   }
 
@@ -385,8 +386,14 @@ export abstract class PatternGameScene extends BaseScene {
   // she can simply draw again.
   private onDown(p: Phaser.Input.Pointer): void {
     if (!this.live || this.evaluated) return;
+    // A new finger takes over from one that only rests, not from one in the middle of a line.
+    const other = this.drawing && this.drawer !== p && this.drawer?.isDown;
+    const [from] = this.stroke;
+    if (other && this.stroke.some((q) => Math.hypot(q.x - from.x, q.y - from.y) > MIN_STROKE))
+      return;
     this.teacher?.destroy();
     this.drawing = true;
+    this.drawer = p;
     this.pending = false;
     this.lifted?.remove();
     this.stroke = [{ x: p.x, y: p.worldY }];
@@ -394,7 +401,7 @@ export abstract class PatternGameScene extends BaseScene {
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
-    if (!this.drawing || this.evaluated) return;
+    if (!this.drawing || this.evaluated || p !== this.drawer) return;
     const last = this.stroke[this.stroke.length - 1];
     if (!last) {
       this.stroke.push({ x: p.x, y: p.worldY });
@@ -406,8 +413,8 @@ export abstract class PatternGameScene extends BaseScene {
     this.trail.beginPath().moveTo(last.x, last.y).lineTo(p.x, p.worldY).strokePath();
   }
 
-  private onUp(): void {
-    if (!this.drawing) return;
+  private onUp(p: Phaser.Input.Pointer): void {
+    if (!this.drawing || p !== this.drawer) return;
     this.drawing = false;
     if (this.evaluated) return;
     if (strokeLength(this.stroke) < MIN_STROKE) {

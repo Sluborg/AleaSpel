@@ -10,8 +10,8 @@ const cancelled = new WeakMap<Phaser.Input.Pointer, number>();
 const SETTLE_MS = 350;
 let settled = 0;
 
-export function settleTaps(): void {
-  settled = performance.now() + SETTLE_MS;
+export function settleTaps(ms = SETTLE_MS): void {
+  settled = performance.now() + ms;
 }
 
 export function cancelTap(p: Phaser.Input.Pointer): void {

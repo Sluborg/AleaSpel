@@ -96,6 +96,7 @@ export function wonText(
 // the right.
 export function resultCard(scene: Phaser.Scene, r: Result): void {
   const panel = openPanel(scene, '', { top: 240, bottom: 1020, closable: false });
+  settleTaps(800); // the last taps of the game do not press Igen before she sees how it went
   const share = r.stars / Math.max(1, r.max);
   const lit = share >= 0.8 ? 3 : share >= 0.45 ? 2 : share > 0 ? 1 : 0;
   [-1, 0, 1].forEach((i) => {

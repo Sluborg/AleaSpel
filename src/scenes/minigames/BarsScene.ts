@@ -32,6 +32,8 @@ export class BarsScene extends PatternGameScene {
   private turned = 0; // where she is
   private left = 0; // ms
   private finger?: number; // its angle around the bar
+  private turner?: Phaser.Input.Pointer; // the finger that turns her; a thumb that holds the phone does nothing
+  private path = 0; // how far it has turned, in degrees
   private touched = false;
   private guide!: Phaser.GameObjects.Graphics;
   private hand!: Phaser.GameObjects.Image;
@@ -81,10 +83,18 @@ export class BarsScene extends PatternGameScene {
     this.hand = artImage(this, 0, 0, 'icon_hand', 110, 110);
     this.hand.setDepth(200).setVisible(false);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      // A new finger takes over from one that only rests, not from one that turns her.
+      if (this.turner !== p && this.turner?.isDown && Math.abs(this.path) > 45) return;
+      this.turner = p;
+      this.path = 0;
       this.finger = this.angleOf(p);
     });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => p.isDown && this.follow(p));
-    this.input.on('pointerup', () => (this.finger = undefined));
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (p.isDown && p === this.turner) this.follow(p);
+    });
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (p === this.turner) this.turner = this.finger = undefined;
+    });
   }
 
   // Between rounds she keeps hold of the bar: a happy little swing instead of a cheer.
@@ -111,6 +121,7 @@ export class BarsScene extends PatternGameScene {
     this.wanted = this.turned = 0;
     this.left = this.limit;
     this.finger = undefined;
+    this.path = 0;
     this.touched = false;
     this.spinning = true;
     this.say('Snurra med fingret!');
@@ -127,7 +138,9 @@ export class BarsScene extends PatternGameScene {
     if (!this.spinning) return;
     const now = this.angleOf(p);
     if (now !== undefined && this.finger !== undefined) {
-      this.wanted += Phaser.Math.Angle.WrapDegrees(now - this.finger);
+      const by = Phaser.Math.Angle.WrapDegrees(now - this.finger);
+      this.wanted += by;
+      this.path += by;
       // She can only be a little behind: a very quick finger does not store up laps.
       this.wanted = Phaser.Math.Clamp(this.wanted, this.turned - 170, this.turned + 170);
       this.touched = true;
