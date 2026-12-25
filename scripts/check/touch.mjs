@@ -1733,7 +1733,7 @@ const TESTS = {
         Math.abs(laps) > 1070,
         laps,
       );
-      await q.close(); // its picture does not take the next one's time
+      await q.evaluate(() => window.__game.loop.stop()); // it does not take the next one's time
     }
 
     const r = await open('Pets');
