@@ -9,6 +9,7 @@ import { localDate, SaveService } from '../services/SaveService';
 import { GymnastView } from '../ui/GymnastView';
 import { artImage, groundShadow, medalLabel } from '../ui/art';
 import { friendsNews } from '../ui/friendsNews';
+import { iconText } from '../ui/IconText';
 import { meadow } from '../ui/meadow';
 import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
@@ -116,16 +117,24 @@ export class MainMenuScene extends BaseScene {
       go(x, y - width * 0.4, width, width * 0.86 + 20, scene, piece);
     };
     MEADOW_PLACES.forEach(place);
-    const heroAt = { x: 515, y: 935 };
-    const heroH = 230;
-    const underHer = groundShadow(this, heroAt.x, heroAt.y + heroH * 0.47, 96);
+    // As far down as she goes: her name stays above the bar at the bottom.
+    const heroAt = { x: 400, y: 867 };
+    const heroH = 300;
+    const underHer = groundShadow(this, heroAt.x, heroAt.y + heroH * 0.47, 124);
     const hero = new GymnastView(this, heroAt.x, heroAt.y, heroH, SaveService.activeGymnast());
     void hero.play('idle');
+    const name = iconText(this, 0, 0, SaveService.activeGymnast().name, {
+      size: 32,
+      pill: true,
+      maxWidth: 220,
+    });
+    const sign = () => name.setPosition(hero.x, hero.y + heroH * 0.47 + 32);
+    sign();
     // She is who one wants to tap: to her clothes, hair and face.
     // Under the places, over the grass. She walks to the finger, so the next tap there only pleases her.
     let arrived = -Infinity;
     const her = this.add
-      .zone(hero.x, hero.y, 96, heroH)
+      .zone(hero.x, hero.y + 20, 120, heroH + 60)
       .setDepth(-0.5)
       .setInteractive({ useHandCursor: true });
     onTap(her, () => {
@@ -145,7 +154,8 @@ export class MainMenuScene extends BaseScene {
         onUpdate: (t) => {
           hero.angle = 6 * Math.sin(t.progress * Math.PI * 6);
           underHer.setPosition(hero.x, hero.y + heroH * 0.47);
-          her.setPosition(hero.x, hero.y);
+          her.setPosition(hero.x, hero.y + 20);
+          sign();
         },
         onComplete: () => {
           hero.angle = 0;
@@ -157,7 +167,7 @@ export class MainMenuScene extends BaseScene {
       .zone(360, 685, 720, 800)
       .setDepth(-1)
       .setInteractive()
-      .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, p.worldY - 60));
+      .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, Math.min(heroAt.y, p.worldY - 60)));
     pill(360, 1164, 580, 175);
     for (const { scene, label: name, art: id, x, y, width } of MENU_ROW) {
       const picture = art(x, y - 76, id, width, 106);

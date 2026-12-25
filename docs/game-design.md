@@ -71,8 +71,8 @@ Decided with Alea (2026-09-30):
   scrolls along (‹ › arrows show there is more). Depth follows where things stand (lower on
   screen = in front); flat things (rug, mat, pet bed, wall items: `flat: true`) are always
   behind. Tap a thing to pick it: it reacts and a bar says what
-  she can do (furniture: Framåt, Bakåt, Lägg undan; a pet: Lek med ...; the gymnast: Klä om ...),
-  Klar lets go. Framåt/Bakåt step past the next piece it touches, and the chosen layer follows the
+  she can do (furniture: Framför, Bakom, Lägg undan; a pet: Lek med ...; the gymnast: Klä om ...),
+  Klar lets go. Framför/Bakom step past the next piece it touches, and the chosen layer follows the
   piece when it is dragged. Dropping a piece on Lådan puts it away. Furniture is a list
   of pieces (`SaveData.furniture`, v12): several of a kind, each placed or stored. The 📦
   Lådan button lists stored pieces of that room; tap one to put it in the middle of the view.

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
+import { teamInRoom } from '../services/AssetStream';
 import { SaveService, type Position } from '../services/SaveService';
 import { roomPainting } from '../ui/art';
 import { createButton, paint } from '../ui/Button';
@@ -34,6 +35,9 @@ const PET_SPOTS = [
   [975, 1450],
 ];
 const GYMNAST_KEY = 'gymnast'; // her spot is kept with the pets' spots
+// The two others (teamInRoom): beside her, so all three are in sight when they dance.
+const MATE_SPOTS = [980, 1170];
+const MATE_FEET = 1000;
 
 // Huset, Lagrummet: the team's room, next door to Mitt rum. The team's pets live here (drag them
 // around, tap one to say hi and visit it), the active gymnast hangs out, the cups stand here and it
@@ -57,7 +61,7 @@ export class ClubhouseScene extends RoomScene {
       this.plainRoom(FLOOR_Y, 0xe3d3f5, 0xf2bd92);
   }
 
-  private gymnastView?: GymnastView;
+  private gymnasts: (() => GymnastView | undefined)[] = []; // the active one first
   private party?: Phaser.GameObjects.Container;
   private festButton?: Phaser.GameObjects.Container;
 
@@ -102,15 +106,20 @@ export class ClubhouseScene extends RoomScene {
   private toggleParty(): void {
     if (this.party) return this.endParty();
     const gymnast = SaveService.activeGymnast();
-    this.gymnastView?.refresh(gymnast, 'fest');
+    this.gymnasts[0]?.()?.refresh(gymnast, 'fest');
     const party = this.add.container(0, 0).setDepth(30000);
     this.party = party;
     this.festWord('Stoppa');
-    this.lookAt(`pet:${GYMNAST_KEY}`, 450);
+    // All of the team in the middle, or her alone when the others stand far away.
+    const at = this.gymnasts.map((find) => find()?.parentContainer?.x ?? 0);
+    const [from, to] = [Math.min(...at), Math.max(...at)];
+    this.lookTo(to - from < GAME_WIDTH - 200 ? (from + to) / 2 : at[0], 450);
     const dark = this.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.45)
-      .setOrigin(0);
-    party.add(dark);
+      .setOrigin(0)
+      .setDepth(9999); // behind everything that stands: the guests are in the light
+    pin(dark);
+    party.once('destroy', () => dark.destroy());
     CONFETTI.forEach((c, i) => {
       const spot = this.add.image(120 + i * 120, 500, this.spotlight()).setTint(c);
       spot.setDisplaySize(400, 260).setAlpha(0.4).setBlendMode('ADD');
@@ -134,12 +143,15 @@ export class ClubhouseScene extends RoomScene {
     pin(party);
     // Dance: the gymnast cycles happy moves, pets hop to the beat.
     const dance = ['happy', 'arms_up', 'star', 'jump'];
-    let step = 0;
-    const next = (): void => {
-      if (this.party !== party || !this.gymnastView?.scene) return;
-      void this.gymnastView.play(dance[step++ % dance.length]).then(next);
-    };
-    next();
+    this.gymnasts.forEach((find, i) => {
+      let step = i;
+      const next = (): void => {
+        const view = find();
+        if (this.party !== party || !view?.scene) return;
+        void view.play(dance[step++ % dance.length]).then(next);
+      };
+      next();
+    });
     // The animal hops inside its place in the room, so the place can be moved and saved meanwhile.
     for (const pet of this.dancers()) {
       this.tweens.add({
@@ -185,9 +197,11 @@ export class ClubhouseScene extends RoomScene {
     // Looping disco and confetti tweens outlive their targets unless killed first.
     if (party) this.tweens.killTweensOf(party.list);
     party?.destroy();
-    this.gymnastView?.stopMove();
-    void this.gymnastView?.play('idle');
-    this.gymnastView?.refresh(SaveService.activeGymnast(), 'chill');
+    for (const find of this.gymnasts) {
+      find()?.stopMove();
+      void find()?.play('idle');
+    }
+    this.gymnasts[0]?.()?.refresh(SaveService.activeGymnast());
     for (const pet of this.dancers()) {
       this.tweens.killTweensOf(pet);
       pet.setY(0);
@@ -196,31 +210,19 @@ export class ClubhouseScene extends RoomScene {
 
   protected placeables(): Placeable[] {
     const { clubhouse, pets } = SaveService.get();
-    // The active gymnast hangs out here too: drag her, tap her to change her clothes.
-    const gymnast = SaveService.activeGymnast();
-    const gPos = clubhouse.pets[GYMNAST_KEY] ?? { x: 790, y: 900 };
-    const gymnastItem: Placeable = {
-      id: `pet:${GYMNAST_KEY}`,
-      width: 150,
-      height: GYMNAST_H,
-      x: gPos.x,
-      y: gPos.y,
-      foot: GYMNAST_H * 0.47,
-      shadow: 120,
-      build: () => {
-        const view = new GymnastView(this, 0, 0, GYMNAST_H, gymnast, 'chill');
-        this.gymnastView = view;
-        void view.play('idle');
-        this.children.remove(view); // the room container owns it
-        return [view];
-      },
-      onSelect: () => {
-        if (this.party) return;
-        Sound.play('sparkle');
-        void this.gymnastView?.play('happy').then(() => this.gymnastView?.play('idle'));
-      },
-      action: { label: `Klä om ${gymnast.name}`, run: () => this.visit('AvatarEditor') },
-    };
+    // The team hangs out here: the active gymnast and the next two.
+    const team = teamInRoom().map((g, i) => {
+      const at =
+        i === 0
+          ? (clubhouse.pets[GYMNAST_KEY] ?? { x: 790, y: 900 })
+          : (this.stood(g.id) ?? { x: MATE_SPOTS[i - 1], y: MATE_FEET - GYMNAST_H * 0.47 });
+      return this.gymnastItem(g, GYMNAST_H, at);
+    });
+    this.gymnasts = team.map((g) => g.view);
+    const gymnastItems = team.map(({ item }) => ({
+      ...item,
+      onSelect: () => this.party || item.onSelect?.(), // she is dancing
+    }));
     const petItems = pets.map((pet, i): Placeable => {
       const size = Math.round(GYMNAST_H * petSpecies(pet.species).roomSize);
       const [spotX, spotY] = PET_SPOTS[i % PET_SPOTS.length];
@@ -256,12 +258,15 @@ export class ClubhouseScene extends RoomScene {
         },
       };
     });
-    return [gymnastItem, ...petItems];
+    return [...gymnastItems, ...petItems];
   }
 
   protected savePosition(id: string, pos: Position): void {
+    const [kind, who] = id.split(':');
+    const active = who === SaveService.get().activeGymnastId;
+    if (kind === 'gymnast' && !active) return this.standAt(who, pos);
     SaveService.update((data) => {
-      if (id.startsWith('pet:')) data.clubhouse.pets[id.slice(4)] = pos;
+      data.clubhouse.pets[kind === 'gymnast' ? GYMNAST_KEY : who] = pos;
     });
   }
 }

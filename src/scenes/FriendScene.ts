@@ -77,7 +77,10 @@ export class FriendScene extends BaseScene {
           }),
         );
     layer.add([
-      createButton(this, MID - 170, 1060, 'Hälsa på', () => this.goIn(save), { width: 320 }),
+      createButton(this, MID - 170, 1060, 'Gå in', () => this.goIn(save), {
+        width: 320,
+        icon: 'icon_my_room',
+      }),
       createButton(this, MID + 170, 1060, 'Skicka', () => openHellos(this, friend), {
         width: 320,
         tone: 'light',

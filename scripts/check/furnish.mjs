@@ -1,4 +1,4 @@
-// Mitt rum furnished at random, then used: Framåt and Bakåt, real drags, Lägg undan. After each thing
+// Mitt rum furnished at random, then used: Framför and Bakom, real drags, Lägg undan. After each thing
 // the room is opened again and must look the same: same places, same order, nothing big in the air, no
 // button that does nothing. `npm run check:furnish -- [--rooms 12] [--seed 1] [--size big,small]`
 import {
@@ -103,7 +103,7 @@ async function run(size) {
     for (let k = 0; k < 3; k++) {
       const o = pick(now);
       const dir = random() < 0.5 ? 1 : -1;
-      const word = dir > 0 ? 'Framåt' : 'Bakåt';
+      const word = dir > 0 ? 'Framför' : 'Bakom';
       const said = await inScene(
         page,
         `const n = x.children.list.length; x.layer(${find(o.id)}, ${dir}); return x.children.list.length > n`,

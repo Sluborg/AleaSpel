@@ -15,7 +15,7 @@ import { BaseScene } from './BaseScene';
 
 const MID = GAME_WIDTH / 2;
 const ROW = 150;
-const LIST_TOP = 470;
+const LIST_TOP = 330;
 const LIST_BOTTOM = 1090;
 
 // Vänner: her friend code, the friends and what they have sent. Nothing is saved in the cloud before
@@ -133,8 +133,7 @@ export class FriendsScene extends BaseScene {
     layer.add([
       panelText(this, MID, 188, 'Min vänkod', 28),
       panelText(this, MID, 252, Cloud.code, 58),
-      createButton(this, MID, 385, 'Ny vän', () => this.askCode(), { icon: 'icon_plus' }),
-      createButton(this, MID, 1175, 'Hemlig kod', () => this.showSecret(), {
+      createButton(this, MID, 1175, 'Byt telefon', () => this.showSecret(), {
         width: 300,
         tone: 'light',
       }),
@@ -142,12 +141,18 @@ export class FriendsScene extends BaseScene {
     const order = { asks: 0, friend: 1, asked: 2 };
     const friends = [...Cloud.friends].sort((a, b) => order[a.state] - order[b.state]);
     if (!friends.length) {
+      layer.add(
+        createButton(this, MID, 385, 'Ny vän', () => this.askCode(), { icon: 'icon_plus' }),
+      );
       this.card(layer, 560, 800);
       layer.add(
         panelText(this, MID, 680, 'Ge din vänkod till en vän,\neller skriv in din väns kod!', 36),
       );
       return;
     }
+    layer.add(
+      createButton(this, 621, 75, '+ Ny', () => this.askCode(), { width: 170, tone: 'light' }),
+    );
     this.list = new ScrollList(this, LIST_TOP, LIST_BOTTOM);
     friends.forEach((f, i) => this.list!.content.add(this.row(f, 75 + i * ROW)));
     this.list.setContentHeight(friends.length * ROW + 10);
@@ -267,7 +272,7 @@ export class FriendsScene extends BaseScene {
         this,
         MID,
         965,
-        'Hämta ett annat spel',
+        'Hämta mitt gamla spel',
         () => {
           panel.close();
           this.askSecret();

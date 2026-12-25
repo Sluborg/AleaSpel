@@ -216,7 +216,7 @@ const TESTS = {
     await p.tap(410, 79, 1500);
     ok('house: the tab opens Lagrummet', (await p.scene()) === 'Clubhouse', await p.scene());
     const g = await p.x(
-      `const o=x.items().find(o=>o.getData('id')==='pet:gymnast');return[o.x-x.cameras.main.scrollX,o.y]`,
+      `const o=x.items().find(o=>o.getData('id')==='gymnast:g1');return[o.x-x.cameras.main.scrollX,o.y]`,
     );
     await p.tap(...g);
     ok(
@@ -284,7 +284,7 @@ const TESTS = {
       );
     await p.x(`x.select(x.items().find(o=>o.getData('def')==='plush_teddy'))`);
     await p.tap(263, 1360, 400);
-    ok('home: Bakåt says when it is last', await p.x(`return !!x.children.getByName('toast')`));
+    ok('home: Bakom says when it is last', await p.x(`return !!x.children.getByName('toast')`));
     ok('home: the toy stays on the sofa', await order());
   },
   home: async (open) => {
@@ -303,7 +303,7 @@ const TESTS = {
     await p.screenshot({ path: OUT + 'edit.png' });
     await p.tap(263, 1360, 400);
     const z0 = (await f()).z;
-    ok('home: Bakåt goes one step back', z0 !== undefined, z0);
+    ok('home: Bakom goes one step back', z0 !== undefined, z0);
     await p.tap(98, 1360, 300);
     await p.tap(98, 1360, 300);
     const y1 = (await f()).y,
@@ -924,7 +924,7 @@ const TESTS = {
       await p.x(`x.toggleParty();
         const t = performance.now();
         const wait = setInterval(() => {
-          const v = x.gymnastView;
+          const v = x.gymnasts[0]?.();
           if (!(v?.rigReady && !v.rig) && performance.now() - t < 6000) return;
           clearInterval(wait);
           window.__left = !v?.rig;

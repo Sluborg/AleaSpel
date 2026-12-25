@@ -64,6 +64,13 @@ function shownArt(scene: Phaser.Scene): string[] {
   return gymnastArt(gymnast, data.occasion ?? everyday);
 }
 
+// Who is in Lagrummet: the active gymnast and the two after her. Not the whole team, a dressed gymnast
+// takes a lot of memory.
+export function teamInRoom(): Gymnast[] {
+  const { gymnasts } = SaveService.get();
+  const first = Math.max(0, gymnasts.indexOf(SaveService.activeGymnast()));
+  return [0, 1, 2].slice(0, gymnasts.length).map((i) => gymnasts[(first + i) % gymnasts.length]);
+}
 const ROOM_TAB_ICONS = ['icon_my_room', 'icon_team_room'];
 const furnitureArt = (f: FurnitureDef) => f.art ?? `furn_${f.id}`;
 const TROPHIES = ['trophy_gold', 'trophy_silver', 'trophy_bronze'];
@@ -147,7 +154,7 @@ const SCENE_ART: Record<string, Pick> = {
     ids('bg_team_room', ...ROOM_TAB_ICONS, ...ROOM_FUN),
     () => ownedFurniture('clubhouse'),
     () => (SaveService.get().pets.length ? petArt() : []),
-    () => SaveService.get().gymnasts.flatMap((g) => gymnastArt(g, DEFAULT_OCCASION)),
+    () => teamInRoom().flatMap((g) => gymnastArt(g, DEFAULT_OCCASION)),
   ),
   Gym: join(
     ids('bg_gym_hall', 'icon_hand', 'icon_train', 'icon_compete', 'icon_warmup', 'trophy_gold'),
@@ -175,7 +182,7 @@ const SCENE_ART: Record<string, Pick> = {
   }),
   Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
   Friends: ids('bg_welcome', 'icon_menu_team', 'icon_plus', ...HELLOS.map((h) => h.art)),
-  Friend: ids('bg_welcome', ...HELLOS.map((h) => h.art)),
+  Friend: ids('bg_welcome', 'icon_my_room', ...HELLOS.map((h) => h.art)),
   TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
   Trampoline: join(GYM_HALL, ids('equip_trampoline', 'icon_star')),
