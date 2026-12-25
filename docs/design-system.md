@@ -44,6 +44,9 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
   enough for its word; alone it is 440 wide, two side by side are 290 each. An `icon` is optional.
 - **Colours:** berry is the main thing to do or the selected tab, violet goes back, lavender is
   everything else.
+- **Back:** the arrow leads to the place she just came from. From inside a place go on with `visit`
+  (`BaseScene`), never `scene.start`: it keeps every place only once on the way back, so the arrow
+  always ends at the menu.
 - **One more:** a new gymnast or pet is `+ Ny` in the upper right corner, apart from the buttons for
   the one she sees.
 - **Shadows:** what stands on a floor has a `groundShadow` (`ui/art.ts`); RoomScene adds it.
@@ -61,10 +64,16 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
   such as 🏅 and ⭐ in a text as our art; a new sign is a row in `SIGNS`. The same thing has the same
   picture everywhere.
 - **More this way:** `arrowButton`. **Change a name:** `nameTag` (tap the name with the pencil).
+- **A gymnast in small:** her head, `headView` (`ui/headView.ts`): round with a light rim, on a tile or
+  on a button. Never a whole GymnastView just to say who.
+- **Tall phones:** what she taps most lies lower (`view.bleed`, `onResize` in `ui/fit.ts`), and what
+  she looks at gets the space.
 - **Joy:** `burst`, `confetti` and `scorePop` (`ui/effects.ts`), in one set of pastel colours.
 - **Short messages:** `toast` (`ui/toast.ts`), a light pill, never loose text over a picture.
 - **Games:** `introCard` and `resultCard` (`ui/gameCards.ts`): Kör! to start, Igen to the left and
-  Klar to the right at the end.
+  Klar to the right at the end. ⭐ so far and the round (2 / 5) stand in the top row, from the first
+  round on. A new level is good news: a green pill (`badge`). A hand (`icon_hand`) shows a drawing
+  or a turn until her first try. Two arrows mean left and right, two footprints mean a step each.
 - **Back:** the arrow and the phone's back button do the same (`BaseScene.goBack`). Enter a place
   from inside another with `visit`, then back returns there; from the menu it returns to the menu.
   Leaving an editor keeps the work.

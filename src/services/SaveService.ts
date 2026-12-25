@@ -9,6 +9,7 @@ const STORAGE_KEY = 'aleaspel.save';
 // The last save this version could not use as it was: before a migration, from a newer version
 // (after a rollback) or unreadable. One copy per version, never deleted by the game.
 const BACKUP_KEY = 'aleaspel.save.backup';
+const COPIES = 5; // of games that another one from the cloud took the place of
 
 export interface Position {
   x: number;
@@ -250,29 +251,81 @@ function migrate(raw: Record<string, unknown>): SaveData {
 
 class SaveServiceImpl {
   private data: SaveData;
+  private guest?: SaveData;
+  private listeners: (() => void)[] = [];
 
   constructor() {
     this.data = this.load();
   }
 
+  // The save that is on the screen: her own, or a friend's while she visits.
   get(): Readonly<SaveData> {
+    return this.guest ?? this.data;
+  }
+
+  own(): Readonly<SaveData> {
     return this.data;
   }
 
+  // A friend's save for the rooms to show (services/Guest.ts); nothing done there is kept. Without one
+  // she is home again. BaseScene ends the visit when she goes anywhere but the friend's rooms.
+  visit(guest?: SaveData, host = ''): void {
+    this.guest = guest;
+    this.host = host;
+  }
+  host = ''; // whose rooms she is in
+  get visiting(): boolean {
+    return !!this.guest;
+  }
+
+  // After every change of her own save.
+  onChange(run: () => void): void {
+    this.listeners.push(run);
+  }
+
   update(mutator: (data: SaveData) => void): void {
+    if (this.guest) return mutator(this.guest);
     mutator(this.data);
     this.persist();
+    for (const run of this.listeners) run();
   }
 
   // The active gymnast, falling back to the first one.
   activeGymnast(): Gymnast {
-    const { gymnasts, activeGymnastId } = this.data;
+    const { gymnasts, activeGymnastId } = this.get();
     return gymnasts.find((g) => g.id === activeGymnastId) ?? gymnasts[0];
   }
 
   reset(): void {
     this.data = createDefault();
     this.persist();
+  }
+
+  // Another save instead of hers, from the cloud. Hers is kept first, as a copy with the time in its
+  // name. Returns what stopped it, and then nothing has changed.
+  replace(save: object): 'newer' | 'broken' | 'room' | undefined {
+    const version = Number((save as { version?: unknown }).version);
+    if (version > SAVE_VERSION) return 'newer';
+    try {
+      if (version !== SAVE_VERSION && !MIGRATIONS[version]) return 'broken';
+      migrate(structuredClone(save) as Record<string, unknown>);
+    } catch {
+      return 'broken';
+    }
+    const copy = `before-cloud.${new Date().toISOString()}`;
+    if (!this.backup(copy, JSON.stringify(this.data))) return 'room';
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+    } catch {
+      localStorage.removeItem(`${BACKUP_KEY}.${copy}`);
+      return 'room';
+    }
+    this.data = this.load();
+    const copies = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '')
+      .filter((key) => key.startsWith(`${BACKUP_KEY}.before-cloud.`))
+      .sort();
+    for (const key of copies.slice(0, -COPIES)) localStorage.removeItem(key);
+    return undefined;
   }
 
   private load(): SaveData {
@@ -297,11 +350,13 @@ class SaveServiceImpl {
     }
   }
 
-  private backup(name: string, json: string): void {
+  private backup(name: string, json: string): boolean {
     try {
       localStorage.setItem(`${BACKUP_KEY}.${name}`, json);
+      return true;
     } catch (err) {
       console.warn('SaveService: could not back up save', err);
+      return false;
     }
   }
 
@@ -333,3 +388,7 @@ class SaveServiceImpl {
 }
 
 export const SaveService = new SaveServiceImpl();
+
+// For a save that is not on this phone (services/Guest.ts).
+export const freshSave = createDefault;
+export const upgradeSave = migrate;

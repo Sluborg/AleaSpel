@@ -1,6 +1,6 @@
 import { newDot, ribbon } from '../ui/ribbon';
 import { News } from '../services/News';
-import { createButton, paint } from '../ui/Button';
+import { createButton, paint, type ButtonOptions } from '../ui/Button';
 import theme from '../ui/theme.json';
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
@@ -23,41 +23,65 @@ import {
 import { HAIR_DEFAULT, HAIR_DEFAULT_TINT, HAIR_LAYER } from '../data/hair';
 import { colourOf, nearestColour } from '../data/colours';
 import { ensureArt, gymnastArt, letGoOfLayers, thumbId } from '../services/AssetStream';
-import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occasions';
-import { isLockedClothing } from '../data/shop';
+import { DEFAULT_OCCASION, OCCASIONS, headLook, lookTarget, outfitFor } from '../data/occasions';
+import { isLockedClothing, shopItems } from '../data/shop';
 import { SaveService, type Gymnast } from '../services/SaveService';
 
 import { putOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
-import { backdrop, clothesPicture, groundShadow } from '../ui/art';
-import { iconText, type IconText } from '../ui/IconText';
+import { backdrop, clothesPicture, groundShadow, iconOrEmoji } from '../ui/art';
+import type { IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
-import { cross, panelText, PICTURE_BG, roundedFrame, tileRing, tileShape } from '../ui/Panel';
+import {
+  cross,
+  panelText,
+  PICTURE_BG,
+  roundedFrame,
+  tileRing,
+  tileShape,
+  panelCount,
+} from '../ui/Panel';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
 import { BaseScene } from './BaseScene';
+import type { ShopTrip } from './ShopScene';
 
-const TILE = 126;
+// The tiles, by what they show: clothes, a close look at a part of her face, a whole head.
+interface Tiles {
+  cols: number;
+  w: number;
+  h: number;
+}
+const CLOTHES: Tiles = { cols: 3, w: 172, h: 172 };
+const NEAR: Tiles = { cols: 3, w: 172, h: 110 };
+const HEADS: Tiles = { cols: 4, w: 126, h: 126 };
+const TILE_GAP = 10;
 // The kinds of clothes down the left side, the figure and her choices to the right of them.
 const SIDE_W = 164;
 const SIDE_TOP = 142;
 const LIST_TOP = 706;
 const FIGURE_X = 402;
-const RIGHT_X = 642;
-const BEFORE = [114, 150] as const;
+// The buttons to the right of her, all as wide.
+const RIGHT_X = 631;
+const RIGHT_W = 150;
+const BEFORE = [134, 150] as const;
+// Före and Nu beside each other.
+const PAIR_X = [303, 581] as const;
+const PAIR_Y = 190;
 const WHITE = 0xffffff;
-const INK = theme.plum;
 export type WardrobeMode = 'clothes' | 'face' | 'all';
-// What she did before Sminkbordet, so Före and the bent arrow still know when she comes back.
+// What she did before Sminkbordet or a trip to Butiken, so Före and Ångra still know when she comes back.
 export interface WardrobeVisit {
   start: Gymnast;
   past: Gymnast[];
+  future?: Gymnast[];
 }
-interface WardrobeData {
+export interface WardrobeData {
   gymnastId?: string;
   occasion?: string;
   mode?: WardrobeMode;
   visit?: WardrobeVisit;
-  wear?: string; // just bought in Butiken: comes on at once, and back leads to Butiken
+  tab?: string;
+  wear?: string; // just bought or unpacked: comes on at once, and back leads to where she got it
 }
 
 const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Hår', 'Smink']);
@@ -106,9 +130,9 @@ export class WardrobeScene extends BaseScene {
     this.past = data.visit?.past ?? [];
     // The paint from Sminkbordet is one step back.
     const last = this.past.at(-1);
-    const seen = (g: Gymnast) => JSON.stringify(Object.entries(outfitFor(g, this.occasion)).sort());
-    if (last && seen(last) === seen(this.gymnast)) this.past.pop();
-    this.future = [];
+    if (last && this.seen(last) === this.seen(this.gymnast)) this.past.pop();
+    this.future = data.visit?.future ?? [];
+    if (!this.origin) this.leadBack('Wardrobe', 'AvatarEditor');
     this.items = wardrobeItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest).filter(
       (i) =>
         this.textures.exists(thumbId(i.id)) && !isLockedClothing(i.id, SaveService.get().owned),
@@ -122,13 +146,12 @@ export class WardrobeScene extends BaseScene {
     this.palette = false;
     this.comparing = false;
     this.chosen.clear();
-    for (const w of Object.values(this.look()))
-      if (w.tint !== undefined) this.chosen.set(w.item, w.tint);
-    const first = this.tabs()[0];
+    this.remember();
+    const start = this.tabs().find((t) => t.label === data.tab) ?? this.tabs()[0];
     const bought = this.items.find((i) => i.id === data.wear);
     this.tab =
       this.tabs().find((t) => bought && t.categories.includes(bought.category))?.label ??
-      first?.label ??
+      start?.label ??
       '';
     // Starts on the whole of her; Zooma shows the feet.
     this.zoom = this.mode === 'face';
@@ -154,7 +177,7 @@ export class WardrobeScene extends BaseScene {
       this.sign = this.addTitle(this.gymnast.name, 330, 300);
     }
     this.placeTitle();
-    this.addBackButton(data.wear ? undefined : 'AvatarEditor');
+    this.addBackButton();
   }
   private tabs() {
     return CATEGORY_TABS.filter(
@@ -173,20 +196,15 @@ export class WardrobeScene extends BaseScene {
   private look() {
     return outfitFor(this.gymnast, this.occasion);
   }
-  // Undo and redo, as bent arrows.
-  private historyButton(y: number, dir: -1 | 1, from: Gymnast[], to: Gymnast[]) {
-    const b = createButton(this, RIGHT_X, y, '', () => this.restore(from, to), {
-      width: theme.touch,
-      tone: 'light',
-    });
-    const g = this.add.graphics();
-    g.lineStyle(9, paint(INK))
-      .beginPath()
-      .arc(0, 6, 20, Math.PI, Math.PI * 2.35)
-      .strokePath();
-    g.fillStyle(paint(INK)).fillTriangle(-36, 2, -4, 2, -20, 24);
-    b.add(g.setScale(-dir, 1));
-    return b;
+  // What she has on keeps its colour when it comes back.
+  private remember() {
+    for (const { item, tint } of Object.values(this.look()))
+      if (tint === undefined) this.chosen.delete(item);
+      else this.chosen.set(item, tint);
+  }
+  // Everything on her, to compare two moments.
+  private seen(g: Gymnast) {
+    return JSON.stringify(Object.entries(outfitFor(g, this.occasion)).sort());
   }
   // What she looked like when Garderob opened, in small. A tap shows both beside each other.
   private snapBefore() {
@@ -223,14 +241,15 @@ export class WardrobeScene extends BaseScene {
       return;
     }
     const face = this.mode === 'face';
-    const scale = face ? 1.7 : 0.8;
-    const at = face ? 430 - (((HEAD_CENTRE_Y + 30 - MASTER_H / 2) * 640) / MASTER_H) * scale : 442;
-    this.beforeView = new GymnastView(this, 303, at, 640, this.startLook, this.occasion)
+    const scale = face ? 1.7 : 0.75;
+    const at = face ? 430 - (((HEAD_CENTRE_Y + 30 - MASTER_H / 2) * 640) / MASTER_H) * scale : 465;
+    const [before, now] = PAIR_X;
+    this.beforeView = new GymnastView(this, before, at, 640, this.startLook, this.occasion)
       .setScale(scale)
       .setMask(this.view.mask as Phaser.Display.Masks.GeometryMask);
-    this.view.setPosition(581, at).setScale(scale);
-    shadow(0, 303, at, scale);
-    shadow(1, 581, at, scale);
+    this.view.setPosition(now, at).setScale(scale);
+    shadow(0, before, at, scale);
+    shadow(1, now, at, scale);
   }
   // The room comes closer with her when her feet are in the picture, so she stands on the floor.
   private placeRoom(feet: number) {
@@ -249,14 +268,18 @@ export class WardrobeScene extends BaseScene {
     const ui = this.add.container(0, 0);
     this.panel = ui;
     const button = (
-      x: number,
       y: number,
-      width: number,
       label: string,
       action: () => void,
-      tone: 'main' | 'light' = 'light',
+      options: ButtonOptions = {},
+      x = RIGHT_X,
     ) => {
-      const b = createButton(this, x, y, label, action, { width, tone });
+      const b = createButton(this, x, y, label, action, {
+        width: RIGHT_W,
+        size: 'tab',
+        tone: 'light',
+        ...options,
+      });
       ui.add(b);
       return b;
     };
@@ -310,49 +333,63 @@ export class WardrobeScene extends BaseScene {
       factor,
       this.zoom ? middle - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : 407,
     );
+    const changed = this.seen(this.gymnast) !== this.seen(this.startLook);
     // On the card that renderPanel draws again each time.
-    this.before?.setVisible(!this.comparing).setDepth(1);
+    this.before?.setVisible(changed && !this.comparing).setDepth(1);
     if (this.comparing) {
-      const back = () => this.compare(false);
-      button(621, 75, 170, 'Klar', back, 'main');
-      const area = this.add.zone(442, 420, 556, 560).setInteractive({ useHandCursor: true });
-      ui.add([
-        onTap(area, back),
-        iconText(this, 303, 176, 'Före', { size: 32, pill: true }),
-        iconText(this, 581, 176, 'Nu', { size: 32, pill: true }),
-      ]);
+      const keep = () => this.compare(false);
+      const putBack = () => this.putBack();
+      // The button and the girl under it do the same: she taps the one she wants.
+      const [before, now] = PAIR_X;
+      const top = PAIR_Y + theme.touch / 2;
+      for (const [x, label, run] of [
+        [before, 'Före', putBack],
+        [now, 'Nu', keep],
+      ] as const) {
+        const girl = this.add
+          .zone(x, (top + LIST_TOP) / 2, now - before - 8, LIST_TOP - top)
+          .setInteractive({ useHandCursor: true });
+        ui.add(onTap(girl, run));
+        button(PAIR_Y, label, run, { size: 'normal', tone: run === keep ? 'main' : 'light' }, x);
+      }
     } else {
-      button(621, 75, 170, this.zoom ? 'Hela' : 'Zooma', () => {
-        this.zoom = !this.zoom;
-        this.renderPanel();
-      });
-      const [w, h] = BEFORE;
-      const hit = this.add
-        .zone(RIGHT_X, 238, w + 16, h + 44)
-        .setInteractive({ useHandCursor: true });
-      ui.add([
-        tileShape(this, RIGHT_X, 238, w + 16, h + 44, { shadow: true }),
-        onTap(hit, () => this.compare(true)),
-        panelText(this, RIGHT_X, 226 + h / 2 + 14, 'Före', 24),
-      ]);
-      if (this.past.length) ui.add(this.historyButton(405, -1, this.past, this.future));
-      if (this.future.length) ui.add(this.historyButton(523, 1, this.future, this.past));
+      button(
+        75,
+        this.zoom ? 'Hela' : 'Zooma',
+        () => {
+          this.zoom = !this.zoom;
+          this.renderPanel();
+        },
+        { size: 'normal' },
+      );
+      if (changed) {
+        const h = BEFORE[1];
+        const hit = this.add
+          .zone(RIGHT_X, 238, RIGHT_W, h + 44)
+          .setInteractive({ useHandCursor: true });
+        ui.add([
+          tileShape(this, RIGHT_X, 238, RIGHT_W, h + 44, { shadow: true }),
+          onTap(hit, () => this.compare(true)),
+          panelText(this, RIGHT_X, 226 + h / 2 + 14, 'Före', 24),
+        ]);
+      }
+      if (this.past.length) button(405, 'Ångra', () => this.restore(this.past, this.future));
+      if (this.future.length) button(521, 'Gör om', () => this.restore(this.future, this.past));
       if (tintable) {
         const toggle = button(
-          618,
           637,
-          184,
-          !this.palette ? 'Färg' : hair ? 'Frisyr' : 'Plagg',
+          this.palette ? 'Klar' : 'Färg',
           () => {
             this.palette = !this.palette;
             this.list!.offset = 0;
             this.renderPanel();
           },
-          this.palette ? 'main' : 'light',
+          { tone: this.palette ? 'main' : 'light' },
         );
         if (!this.palette) {
-          (toggle.getAt(1) as Phaser.GameObjects.Text).setX(24);
-          toggle.add(this.add.circle(-51, 0, 23, colour).setStrokeStyle(4, paint(theme.plum)));
+          const word = toggle.getAt<Phaser.GameObjects.Text>(1).setX(28);
+          const dot = this.add.circle(-36, word.y, 22, colour);
+          toggle.add(dot.setStrokeStyle(4, paint(theme.plum)));
         }
       }
     }
@@ -364,9 +401,9 @@ export class WardrobeScene extends BaseScene {
       .fillRoundedRect(SIDE_W + 4, LIST_TOP, 720, 600 + BLEED, theme.panelRadius);
     ui.addAt(sheet, 0);
     this.list = new ScrollList(this, LIST_TOP + 8, bottom, GAME_WIDTH - 8, SIDE_W, GAME_WIDTH);
-    const cell = (i: number, cols: number, pitch: number) => ({
-      x: (SIDE_W + GAME_WIDTH) / 2 + ((i % cols) - (cols - 1) / 2) * pitch,
-      y: 10 + pitch * (Math.floor(i / cols) + 0.5),
+    const cell = (i: number, cols: number, w: number, h = w) => ({
+      x: (SIDE_W + GAME_WIDTH) / 2 + ((i % cols) - (cols - 1) / 2) * w,
+      y: 10 + h * (Math.floor(i / cols) + 0.5),
     });
     if (this.palette && tintable) {
       const palette = paletteFor(this.focusLayer);
@@ -382,15 +419,19 @@ export class WardrobeScene extends BaseScene {
       this.list.setContentHeight(30 + Math.ceil(palette.length / 5) * theme.touch);
     } else {
       const list = hair ? options : [null, ...options];
+      const size = tab?.near ? NEAR : hair ? HEADS : CLOTHES;
+      const at = (i: number) => cell(i, size.cols, size.w + TILE_GAP, size.h + TILE_GAP);
       list.forEach((item, i) => {
-        const { x, y } = cell(i, 4, TILE + 10);
         const on = (l: string) => this.look()[l]?.item;
         const selected = item
           ? layers.some((l) => on(l) === item.id) || item.id === worn?.item
           : !layers.some(on);
-        this.list!.content.add(this.tile(x, y, item, selected));
+        this.list!.content.add(this.tile(at(i), size, item, selected));
       });
-      this.list.setContentHeight(30 + Math.ceil(list.length / 4) * (TILE + 10));
+      const more = this.isMoreInShop(tab?.categories ?? []);
+      if (more) this.list.content.add(this.shopTile(at(list.length), size));
+      const rows = Math.ceil((list.length + Number(more)) / size.cols);
+      this.list.setContentHeight(30 + rows * (size.h + TILE_GAP));
     }
     this.list.offset = keep;
     this.renderSide(bottom, sideKeep);
@@ -442,9 +483,46 @@ export class WardrobeScene extends BaseScene {
     side.setContentHeight(row * tabs.length + 8);
     side.offset = keep;
   }
+  // The arrow leaves the two girls first, with the new look on.
+  goBack(): boolean {
+    if (!this.comparing || panelCount(this)) return super.goBack();
+    this.compare(false);
+    return true;
+  }
   private compare(on: boolean) {
     this.comparing = on;
     this.renderPanel();
+  }
+  // The old look on again, as a copy: what she changes after that does not reach Före.
+  private putBack() {
+    const { outfit, looks } = snapshot(this.startLook);
+    this.save((g) => {
+      g.outfit = outfit;
+      g.looks = looks;
+    });
+  }
+  private isMoreInShop(categories: string[]) {
+    const { owned } = SaveService.get();
+    return shopItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest).some(
+      (i) => categories.includes(i.category ?? '') && !owned.includes(i.id),
+    );
+  }
+  // To Butiken for more of this kind. Everything here is as she left it when she comes back.
+  private toShop() {
+    const closet: WardrobeData = {
+      gymnastId: this.gymnast.id,
+      occasion: this.occasion,
+      mode: this.mode,
+      tab: this.tab,
+      visit: { start: this.startLook, past: this.past, future: this.future },
+    };
+    const trip: ShopTrip = {
+      gymnastId: this.gymnast.id,
+      occasion: this.occasion,
+      categories: this.currentTab()?.categories ?? [],
+      closet,
+    };
+    this.visit('Shop', trip);
   }
   private makeup() {
     this.scene.start('Makeup', {
@@ -477,6 +555,7 @@ export class WardrobeScene extends BaseScene {
   private waitSign?: Phaser.GameObjects.Container;
   private changed() {
     this.comparing = false;
+    this.remember();
     this.view.refresh(this.gymnast, this.occasion);
     this.renderPanel();
     // The small heads down the side show what she wears now, as soon as it is here.
@@ -513,11 +592,10 @@ export class WardrobeScene extends BaseScene {
   }
   // Her own head in `r` (master pixels) with these parts on it, or as it is.
   private head(items: AssetEntry[], r: typeof FACE_REGION, s: number, without = '') {
-    const parts = Object.entries(this.look()).filter(
-      ([key]) => key !== without && (FACE_CATEGORIES.has(key) || key === HAIR_LAYER),
-    );
+    const parts = headLook(this.gymnast, this.occasion);
+    delete parts[without];
     const look = {
-      ...Object.fromEntries(parts),
+      ...parts,
       ...Object.fromEntries(
         items.map((i) => [layerOfCategory(i.category) ?? '', { item: i.id, tint: this.colour(i) }]),
       ),
@@ -556,32 +634,44 @@ export class WardrobeScene extends BaseScene {
     if (FACE_CATEGORIES.has(item.category)) return DEFAULT_TINT;
     return colourOf(item.id, this.chosen.get(item.id));
   }
-  private tile(x: number, y: number, item: AssetEntry | null, selected: boolean) {
+  private tile(
+    { x, y }: { x: number; y: number },
+    { w, h }: Tiles,
+    item: AssetEntry | null,
+    selected: boolean,
+  ) {
     const c = this.add.container(x, y);
     c.add([
-      tileShape(this, 0, 0, TILE, TILE, { selected }),
-      tileShape(this, 0, 0, TILE - 16, TILE - 16, { radius: 20, fill: PICTURE_BG }),
+      tileShape(this, 0, 0, w, h, { selected }),
+      tileShape(this, 0, 0, w - 16, h - 16, { radius: 20, fill: PICTURE_BG }),
     ]);
-    const whole = item && (FACE_CATEGORIES.has(item.category) || item.category === HAIR_LAYER);
-    const near = this.currentTab()?.near ?? FACE_REGION;
+    const near = this.currentTab()?.near;
+    const whole = near ?? item?.category === HAIR_LAYER;
     // Her own eyes, brows or mouth, instead of a cross that says 'no eyes'.
-    const plain =
-      !item && this.currentTab()?.region
-        ? this.head([], near, (TILE - 18) / Math.max(near.w, near.h), this.focusLayer)
-        : undefined;
-    if (item) c.add(this.itemPicture(item, whole ? TILE - 18 : TILE - 30));
-    else if (plain) c.add(plain);
+    if (!item && near)
+      c.add(this.head([], near, Math.min((w - 18) / near.w, (h - 18) / near.h), this.focusLayer));
+    else if (item) c.add(this.itemPicture(item, h - (whole ? 18 : 30), w - (whole ? 18 : 30)));
     else c.add(cross(this, 18, theme.secondaryKey));
-    if (whole || plain) {
-      c.add(roundedFrame(this, 0, 0, TILE - 18, TILE - 18, 20));
+    if (whole) {
+      c.add(roundedFrame(this, 0, 0, w - 18, h - 18, 20));
       // The frame's corners lie over the ring of a chosen tile.
-      if (selected) c.add(tileRing(this, 0, 0, TILE, TILE));
+      if (selected) c.add(tileRing(this, 0, 0, w, h));
     }
     if (item && News.has(item.id))
-      c.add(ribbon(this, -2 - TILE / 2, 12 - TILE / 2, 'NY!', 0).setScale(0.85));
-    c.setSize(TILE, TILE).setInteractive({ useHandCursor: true });
+      c.add(ribbon(this, -2 - w / 2, 12 - h / 2, 'NY!', 0).setScale(0.85));
+    c.setSize(w, h).setInteractive({ useHandCursor: true });
     onTap(c, () => this.wear(item));
     return c;
+  }
+  // Last in the list: more of this kind to buy.
+  private shopTile({ x, y }: { x: number; y: number }, { w, h }: Tiles) {
+    const c = this.add.container(x, y, [
+      tileShape(this, 0, 0, w, h),
+      iconOrEmoji(this, 0, -18, 'icon_menu_shop', '🛍️', h * 0.6),
+      panelText(this, 0, h / 2 - 28, 'Butik', theme.type.tab),
+    ]);
+    c.setSize(w, h).setInteractive({ useHandCursor: true });
+    return onTap(c, () => this.toShop());
   }
 
   private wear(item: AssetEntry | null): void {

@@ -80,6 +80,7 @@ export class ScrollList {
     ];
     for (const [event, fn] of this.handlers) scene.input.on(event, fn);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.roll);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.still);
   }
 
   // Call after filling `content`: sets how far it scrolls and limits taps to the visible part.
@@ -114,11 +115,17 @@ export class ScrollList {
 
   destroy(): void {
     for (const [event, fn] of this.handlers) this.scene.input.off(event, fn);
-    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.roll);
+    this.still();
+    this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.still);
     this.content.destroy();
     this.maskShape.destroy();
     this.bar.destroy();
   }
+
+  // The scene's own events outlive its lists.
+  private readonly still = (): void => {
+    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.roll);
+  };
 
   private readonly roll = (_time: number, delta: number): void => {
     if (!this.speed) return;

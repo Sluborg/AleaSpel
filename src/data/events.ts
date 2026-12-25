@@ -14,7 +14,24 @@ export interface GameEvent {
   // During the event every present holds one of its own things (or of `also`, though those are not in
   // Butiken yet), for as long as the team lacks some. `pile`: extra presents that wait from `from`
   // until she opens them or the event ends.
-  gifts?: { pile: number; from: string; also?: string[] };
+  // `word`: what a present is called then. `around`: what stands and hangs around it until it opens.
+  gifts?: {
+    pile: number;
+    from: string;
+    also?: string[];
+    word: { one: string; many: string };
+    around: GiftDecor[];
+  };
+}
+
+// A picture (manifest id) `size` high by the present, with its middle at `y`. One that stands has its
+// foot there.
+export interface GiftDecor {
+  art: string;
+  x: number;
+  y: number;
+  size: number;
+  stands?: boolean;
 }
 
 export const EVENTS: GameEvent[] = [
@@ -50,6 +67,11 @@ export const EVENTS: GameEvent[] = [
       pile: 10,
       from: '2026-12-24',
       also: ['hat_frost', 'mittens_frost', 'scarf_frost', 'skates_frost'],
+      word: { one: 'julklapp', many: 'julklappar' },
+      around: [
+        { art: 'furn_julgran', x: 130, y: 800, size: 340, stands: true },
+        { art: 'furn_julstjarna', x: 610, y: 410, size: 130 },
+      ],
     },
   },
   {

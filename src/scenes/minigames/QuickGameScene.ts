@@ -1,15 +1,15 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_HEIGHT, GAME_WIDTH } from '../../config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, view } from '../../config';
 import { medalsFor, MINIGAMES, type MinigameDef } from '../../data/minigames';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { FEET } from '../../data/wardrobe';
 import { backdrop, followShadow } from '../../ui/art';
 import { scorePop } from '../../ui/effects';
 import { iconText, type IconText } from '../../ui/IconText';
-import { introCard, resultCard } from '../../ui/gameCards';
+import { introCard, PRACTISED, resultCard, wonText } from '../../ui/gameCards';
 import { cardShape } from '../../ui/Panel';
 import { GymnastView } from '../../ui/GymnastView';
-import { adjustLevel, levelMessage, levelOf } from '../../services/Difficulty';
+import { adjustLevel, levelNews, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
 import { Sound } from '../../services/Sound';
 
@@ -62,11 +62,15 @@ export abstract class QuickGameScene extends BaseScene {
     this.addTitle(this.def.name);
     this.addBackButton(this.returnTo);
     this.progress = iconText(this, GAME_WIDTH - 30, 178, '', { size: 32, pill: true, originX: 1 });
-    this.score = iconText(this, 30, 178, '⭐ 0', { size: 32, pill: true, originX: 0 });
-    this.view = new GymnastView(this, 110, GAME_HEIGHT - 122, 226, this.gymnast, 'traning');
+    this.score = iconText(this, 30, 178, '', { size: 32, pill: true, originX: 0 });
+    // Taller and further down where the phone has room for it.
+    const more = Math.min(view.bleed, 90);
+    const height = 226 + more;
+    const feet = GAME_HEIGHT - 24 + more;
+    this.view = new GymnastView(this, 110, feet - height * FEET, height, this.gymnast, 'traning');
     // In front of the round's card, so a jump for joy is seen whole.
     this.view.setDepth(20);
-    followShadow(this, this.view, 226 * FEET, 100);
+    followShadow(this, this.view, height * FEET, 100);
     void this.view.prepareRig();
     void this.view.play('idle');
     this.layer = this.add.container(0, 0);
@@ -83,7 +87,7 @@ export abstract class QuickGameScene extends BaseScene {
     introCard(this, {
       title: this.def.name,
       how: this.def.intro ?? '',
-      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord: ${best} ⭐` : 'Första gången!'}`,
+      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord ${best} ⭐` : 'Första gången!'}`,
       go: () => this.nextRound(),
     });
   }
@@ -92,6 +96,7 @@ export abstract class QuickGameScene extends BaseScene {
     if (this.roundNo >= this.def.rounds) return this.finish();
     this.roundNo++;
     this.progress.setText(`${this.roundNo} / ${this.def.rounds}`);
+    this.score.setText(`⭐ ${this.total}`);
     this.layer.removeAll(true);
     this.layer.add(cardShape(this, PLAY_TOP - 20, PLAY_BOTTOM));
     this.playRound(this.roundNo);
@@ -119,15 +124,12 @@ export abstract class QuickGameScene extends BaseScene {
     const earned = this.practice ? 0 : medalsFor(this.def, this.total, this.level);
     const prev = this.gymnast.bests[this.def.id] ?? 0;
     const record = !this.practice && this.total > prev;
-    let levelLine = `Nivå ${this.level}`;
+    let level = levelNews(this.level, this.level);
     if (!this.practice) {
       SaveService.update((d) => {
         d.medals += earned;
         this.gymnast.bests[this.def.id] = Math.max(prev, this.total);
-        levelLine = levelMessage(
-          this.level,
-          adjustLevel(this.gymnast, this.def.id, this.total, max),
-        );
+        level = levelNews(this.level, adjustLevel(this.gymnast, this.def.id, this.total, max));
       });
     }
     Sound.play(record ? 'win' : 'done');
@@ -136,11 +138,7 @@ export abstract class QuickGameScene extends BaseScene {
       title: record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Bra kämpat!',
       stars: this.total,
       max,
-      reward: this.practice ? 'Bra tränat!' : earned ? `+${earned} 🏅` : 'Snart går det!',
-      status: this.practice
-        ? 'Välj Tävla för att vinna 🏅'
-        : `${levelLine}   ·   Du har ${SaveService.get().medals} 🏅`,
-      note: this.practice || this.total >= max ? '' : 'Fler ⭐ ger fler 🏅!',
+      ...(this.practice ? { status: PRACTISED } : wonText(earned, level, this.total >= max)),
       again: () =>
         this.scene.restart({
           gymnastId: this.gymnast.id,

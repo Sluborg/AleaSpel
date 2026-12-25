@@ -1,15 +1,18 @@
 import Phaser from 'phaser';
 import { ASSET_MANIFEST_KEY, type AssetEntry, type AssetManifest } from '../data/assets';
+import { giftEvent } from '../data/events';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { GYM_EQUIPMENT, equipmentArtId } from '../data/gymEquipment';
+import { HELLOS } from '../data/hellos';
 import { MEADOW_PLACES, MENU_ROW } from '../data/menu';
 import { PAIR_ART } from '../data/minigames';
 import { PET_SPECIES } from '../data/pets';
 import { SHOP_TABS, shopItems } from '../data/shop';
 import { BALD_BASE_ID } from '../data/hair';
-import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
+import { DEFAULT_OCCASION, headLook, outfitFor } from '../data/occasions';
 import { BASE_BODY_ID, itemArt } from '../data/wardrobe';
-import { SaveService, type Gymnast } from './SaveService';
+import { TeamDays } from './TeamDay';
+import { localDate, SaveService, type Gymnast } from './SaveService';
 
 // Art loading. Preload waits for the core (the main menu and the gymnasts); every other scene
 // loads only what it draws (SCENE_ART) before it shows. Once the main menu is up, the rest of the
@@ -42,6 +45,11 @@ export function gymnastArt(g: Gymnast, occasion: string): string[] {
   const worn = Object.values(outfitFor(g, occasion)).flatMap((w) => itemArt(w.item));
   return [...new Set([BASE_BODY_ID, ...worn])];
 }
+// Her head as a small picture (ui/headView.ts): the body and small pictures, never whole layers.
+export function headArt(g: Gymnast, occasion = DEFAULT_OCCASION): string[] {
+  const parts = Object.values(headLook(g, occasion)).flatMap((w) => itemArt(w.item));
+  return [BASE_BODY_ID, ...parts.map((id) => (id === BALD_BASE_ID ? id : thumbId(id)))];
+}
 // Places where she wears her training clothes.
 const TRAINING = new Set([
   'Sky',
@@ -63,6 +71,13 @@ function shownArt(scene: Phaser.Scene): string[] {
   return gymnastArt(gymnast, data.occasion ?? everyday);
 }
 
+// Who is in Lagrummet: the active gymnast and the two after her. Not the whole team, a dressed gymnast
+// takes a lot of memory.
+export function teamInRoom(): Gymnast[] {
+  const { gymnasts } = SaveService.get();
+  const first = Math.max(0, gymnasts.indexOf(SaveService.activeGymnast()));
+  return [0, 1, 2].slice(0, gymnasts.length).map((i) => gymnasts[(first + i) % gymnasts.length]);
+}
 const ROOM_TAB_ICONS = ['icon_my_room', 'icon_team_room'];
 const furnitureArt = (f: FurnitureDef) => f.art ?? `furn_${f.id}`;
 const TROPHIES = ['trophy_gold', 'trophy_silver', 'trophy_bronze'];
@@ -136,7 +151,9 @@ const MAKEUP = new Set(['eyeshadow', 'blush', 'lips', 'facepaint']);
 // that is missing here loads everything but the wardrobe, so a new scene never lacks its art.
 const SCENE_ART: Record<string, Pick> = {
   MainMenu: MENU,
-  AvatarEditor: ids('bg_welcome'),
+  AvatarEditor: join(ids('bg_welcome', 'icon_tab_clothes'), () =>
+    SaveService.get().gymnasts.flatMap((g) => headArt(g)),
+  ),
   MoveLab: ids(),
   Home: join(ids('bg_house_room', ...ROOM_TAB_ICONS, ...ROOM_FUN), () => ownedFurniture('house')),
   Garden: join(ids('bg_trampoline_field', ...ROOM_FUN), inFolder('exterior'), () =>
@@ -146,7 +163,7 @@ const SCENE_ART: Record<string, Pick> = {
     ids('bg_team_room', ...ROOM_TAB_ICONS, ...ROOM_FUN),
     () => ownedFurniture('clubhouse'),
     () => (SaveService.get().pets.length ? petArt() : []),
-    () => SaveService.get().gymnasts.flatMap((g) => gymnastArt(g, DEFAULT_OCCASION)),
+    () => teamInRoom().flatMap((g) => gymnastArt(g, DEFAULT_OCCASION)),
   ),
   Gym: join(
     ids('bg_gym_hall', 'icon_hand', 'icon_train', 'icon_compete', 'icon_warmup', 'trophy_gold'),
@@ -165,21 +182,28 @@ const SCENE_ART: Record<string, Pick> = {
       return item.art ?? (def ? furnitureArt(def) : thumbId(item.id));
     }),
   ),
-  Wardrobe: join(ids('bg_dressing_room', 'ui_tile', BALD_BASE_ID), CLOSET),
+  Wardrobe: join(ids('bg_dressing_room', 'ui_tile', 'icon_menu_shop', BALD_BASE_ID), CLOSET),
   // Small pictures of every shape, and whole only the first of each kind (what she rubs on).
   Makeup: join(ids('bg_dressing_room', 'ui_tile'), (all) => {
     const paint = all.filter((a) => isLayer(a) && MAKEUP.has(a.category));
     const first = paint.filter((a) => paint.find((b) => b.category === a.category) === a);
     return [...paint.map((a) => thumbId(a.id)), ...first.map((a) => a.id)];
   }),
-  Gift: ids('bg_welcome', 'ui_gift', 'ui_gift_open'),
-  TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_')),
+  Gift: join(ids('bg_welcome', 'ui_gift', 'ui_gift_open'), () =>
+    (giftEvent(localDate())?.gifts?.around ?? []).map((a) => a.art),
+  ),
+  Friends: ids('bg_welcome', 'icon_menu_team', 'icon_plus', ...HELLOS.map((h) => h.art)),
+  Friend: ids('bg_welcome', 'icon_my_room', ...HELLOS.map((h) => h.art)),
+  TeamCompetition: join(GYM_HALL, GAME_ICONS, ids(...TROPHIES), prefixed('badge_'), () => {
+    const next = TeamDays.next();
+    return next ? gymnastArt(next, 'tavling') : [];
+  }),
   Sky: ids('bg_trampoline_field', 'equip_trampoline'),
   Trampoline: join(GYM_HALL, ids('equip_trampoline', 'icon_star')),
   Beam: join(GYM_HALL, ids('equip_beam', 'equip_mat')),
   Bars: join(GYM_HALL, ids('equip_mat', 'icon_hand', 'icon_star')),
   Vault: join(GYM_HALL, ids('equip_vault', 'equip_mat')),
-  Floor: join(GYM_HALL, ids('equip_mat')),
+  Floor: join(GYM_HALL, ids('equip_mat', 'icon_hand')),
   OrderGame: join(GYM_HALL, PAIRS),
   TimingGame: GYM_HALL,
   ColorMemory: GYM_HALL,

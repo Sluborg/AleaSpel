@@ -102,8 +102,8 @@ export const GIFT_CLOTHES: Record<string, ClothesRow> = Object.fromEntries(
   Object.entries(CLOTHES_PRICES).filter(([, c]) => c.gift),
 );
 
-// Filter chips in the Kläder tab, by wardrobe category. Chips without items are hidden; 'Alla'
-// (no categories) lists everything, grouped in this order so shoes come first.
+// Filter chips in the Kläder tab, by wardrobe category: one row, so at most six. Chips without items
+// are hidden; 'Alla' (no categories) lists everything, grouped in this order so shoes come first.
 export interface ClothesGroup {
   label: string;
   categories?: string[];
@@ -113,12 +113,8 @@ export const CLOTHES_GROUPS: ClothesGroup[] = [
   { label: 'Skor', categories: ['shoes'] },
   { label: 'Väskor', categories: ['acc_bag'] },
   { label: 'Plagg', categories: ['onepiece', 'tops', 'bottoms', 'outerwear', 'socks'] },
-  // The same words and kinds as in Garderob.
   { label: 'Hattar', categories: ['acc_head'] },
-  { label: 'Glasögon', categories: ['acc_face'] },
-  { label: 'Pynt', categories: ['accessories', 'acc_neck', 'acc_wrist'] },
-  { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },
-  { label: 'Hår', categories: ['hair_front', 'hair_back'] },
+  { label: 'Pynt', categories: ['acc_face', 'accessories', 'acc_neck', 'acc_wrist'] },
 ];
 
 // Index of the chip a category belongs to (unknown categories sort last).
@@ -190,17 +186,24 @@ export function isForSale(id: string): boolean {
 export interface Whereabouts {
   place: string;
   text: string; // without 'den' or 'de': it is said about one thing and about a pair of shoes
+  later: string; // the same before she buys it
   scene: string;
 }
 export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
   if (item.kind === 'gym') {
     const { flat } = GYM_EQUIPMENT.find((e) => e.id === item.id) ?? {};
-    return { place: 'Gym', text: `${flat ? 'Ligger' : 'Står'} i gymmet.`, scene: 'Gym' };
+    return {
+      place: 'Gym',
+      text: `${flat ? 'Ligger' : 'Står'} i gymmet.`,
+      later: 'Hamnar i gymmet.',
+      scene: 'Gym',
+    };
   }
   if (item.kind === 'clothes')
     return {
       place: 'Garderob',
       text: 'Finns i garderoben.',
+      later: 'Hamnar i garderoben.',
       scene: 'Wardrobe',
     };
   const room = FURNITURE.find((f) => f.id === item.id)?.room ?? 'house';
@@ -210,5 +213,6 @@ export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
     clubhouse: ['Lagrum', 'lagrummet', 'Clubhouse'],
     house: ['Mitt rum', 'mitt rum', 'Home'],
   }[room];
-  return { place, scene, text: `Ligger i lådan i ${said}.` };
+  const box = `i lådan i ${said}.`;
+  return { place, scene, text: `Ligger ${box}`, later: `Hamnar ${box}` };
 }

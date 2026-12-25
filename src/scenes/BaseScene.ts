@@ -15,12 +15,15 @@ import { isTap, settleTaps } from '../ui/tap';
 
 // Registry key: the place she came from when she entered a scene from somewhere else than the menu.
 const cameFrom = (key: string) => `from.${key}`;
+const GUEST_ROOMS = new Set(['Home', 'Clubhouse']);
 
 export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   private back?: () => void;
 
   // Runs on every start, before preload and create: centre the design area on tall screens.
   init(): void {
+    // A visit to a friend lasts as long as she is in the friend's rooms.
+    if (!GUEST_ROOMS.has(this.scene.key)) SaveService.visit(undefined);
     fitCamera(this);
     letGoOfLayers(this); // the scene before is gone, and so are its clothes
     Sound.enter(this);
@@ -82,10 +85,29 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     });
   }
 
+  // The place she came here from with `visit`.
+  protected get origin(): string | undefined {
+    return this.registry.get(cameFrom(this.scene.key)) as string | undefined;
+  }
+
   // Go somewhere from inside a place (a door, a pet, Gå dit): its back arrow returns here.
   protected visit(key: string, data?: object): void {
-    this.registry.set(cameFrom(key), this.scene.key);
+    this.leadBack(key, this.scene.key);
     this.scene.start(key, data);
+  }
+
+  // The back arrow in `key` leads to `parent`. A place is on the way back only once: if she has been
+  // there before on this walk, the way goes past the old visit. Otherwise the arrow could lead round
+  // and round (Hus, Lag, Garderob, Butik, Hus ...) and never to the menu.
+  protected leadBack(key: string, parent = 'MainMenu'): void {
+    if (parent === key) return;
+    const up = (k: string) => this.registry.get(cameFrom(k)) as string | undefined;
+    for (let at: string | undefined = parent; at; at = up(at)) {
+      if (up(at) !== key) continue;
+      this.registry.set(cameFrom(at), up(key) ?? 'MainMenu');
+      break;
+    }
+    this.registry.set(cameFrom(key), parent);
   }
 
   // To a thing she has got: clothes come on in Garderob, a piece of furniture lies first in Låda.
@@ -98,7 +120,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
 
   // To the room next door (the tabs in Huset): the back arrow there leads where this one leads.
   protected swapTo(key: string): void {
-    this.registry.set(cameFrom(key), this.registry.get(cameFrom(this.scene.key)));
+    this.leadBack(key, this.origin);
     this.scene.start(key);
   }
 
@@ -115,11 +137,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
 
   // Always in the upper left. Without a target it goes back to where she came from.
   protected addBackButton(target?: string, data?: object): Phaser.GameObjects.Container {
-    this.back ??= () =>
-      this.scene.start(
-        target ?? (this.registry.get(cameFrom(this.scene.key)) as string | undefined) ?? 'MainMenu',
-        data,
-      );
+    this.back ??= () => this.scene.start(target ?? this.origin ?? 'MainMenu', data);
     const pad = 20;
     const button = createButton(
       this,

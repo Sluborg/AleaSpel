@@ -21,11 +21,11 @@ const LAST_MS = 900; // from the last step to the board
 const FLIGHT_MS = 1600;
 const EARLY_MS = GOOD_MS * 1.4; // this long before the board a tap begins to count
 
-// Hopp: run with left, right, left, right (the arrow that shines), then tap when the rings meet on
+// Hopp: run with left, right, left, right (the foot that shines), then tap when the rings meet on
 // the board. A quick run gives a star, the right moment on the board two.
 export class VaultScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'vault')!;
-  protected readonly introText = `Spring med ◀ ▶ ◀ ▶!\nTryck när ringarna möts\npå hoppbrädan.`;
+  protected readonly introText = `Spring fort!\nTryck vänster, höger, vänster.\nTryck när ringarna möts\npå hoppbrädan.`;
   private gotStars = 0;
   private pads!: SidePads;
   private cue!: Phaser.GameObjects.Graphics;
@@ -79,7 +79,7 @@ export class VaultScene extends PatternGameScene {
   create(data: { gymnastId?: string }): void {
     super.create(data);
     this.mode = 'wait';
-    this.pads = new SidePads(this);
+    this.pads = new SidePads(this, 'feet');
     this.pads.onPress = (side) => this.press(side);
     this.cue = this.add.graphics().setDepth(90);
     this.children.moveBelow(followShadow(this, this.view, 136, 130), this.view);
@@ -96,9 +96,9 @@ export class VaultScene extends PatternGameScene {
     this.steps = 0;
     this.next = -1;
     this.mode = 'run';
-    this.say('Spring fort!');
+    this.say('Spring fort: vänster, höger!');
     this.pads.show(true);
-    this.pads.light(this.next);
+    this.pads.light(this.next, true);
   }
 
   private press(side: Side): void {

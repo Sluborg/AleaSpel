@@ -1,7 +1,9 @@
 import { openTrophies } from '../ui/trophyShelf';
 import Phaser from 'phaser';
-import { COLORS, GAME_WIDTH } from '../config';
-import { backdrop, iconOrEmoji } from '../ui/art';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, view } from '../config';
+import { backdrop, followShadow, iconOrEmoji } from '../ui/art';
+import { FEET } from '../data/wardrobe';
+import { GymnastView } from '../ui/GymnastView';
 import {
   PLACEMENT_ICONS,
   PLACEMENT_MEDALS,
@@ -48,7 +50,7 @@ export class TeamCompetitionScene extends BaseScene {
       gymnast: g,
       game: APPARATUS_GAMES[i % APPARATUS_GAMES.length],
     }));
-    const next = lineup.find((l) => !day.results.some((r) => r.gymnastId === l.gymnast.id));
+    const next = lineup.find((l) => l.gymnast === TeamDays.next());
 
     if (!next) {
       day.finished = true;
@@ -61,7 +63,7 @@ export class TeamCompetitionScene extends BaseScene {
       this,
       GAME_WIDTH / 2,
       190,
-      `Du möter ${RIVAL_TEAMS.length} lag!\nAlla i laget tävlar en gång`,
+      `Du möter ${RIVAL_TEAMS.length} lag!` + (gymnasts.length > 1 ? '\nAlla tävlar en gång!' : ''),
       { size: 30, pill: true },
     );
 
@@ -84,16 +86,21 @@ export class TeamCompetitionScene extends BaseScene {
         });
     });
 
-    this.rivals(ROW_Y + lineup.length * ROW_H + 30);
-
-    if (next) {
-      createButton(this, GAME_WIDTH / 2, 1170, 'Kör!', () =>
-        this.scene.start(next.game.scene, {
-          gymnastId: next.gymnast.id,
-          team: true,
-          returnTo: 'TeamCompetition',
-        }),
-      );
+    const end = this.rivals(ROW_Y + lineup.length * ROW_H + 30);
+    const low = Math.min(view.bleed, 90);
+    createButton(this, GAME_WIDTH / 2, 1170 + low, 'Kör!', () =>
+      this.scene.start(next.game.scene, {
+        gymnastId: next.gymnast.id,
+        team: true,
+        returnTo: 'TeamCompetition',
+      }),
+    );
+    // Whose turn it is, waving beside the button, where a big team leaves room for her.
+    const feet = GAME_HEIGHT - 50 + low;
+    if (feet - 226 > end) {
+      const who = new GymnastView(this, 72, feet - 226 * FEET, 226, next.gymnast, 'tavling');
+      this.children.moveBelow(followShadow(this, who, 226 * FEET, 90), who);
+      void who.play('wave').then(() => void (who.scene && who.play('idle')));
     }
   }
 
@@ -102,9 +109,9 @@ export class TeamCompetitionScene extends BaseScene {
   }
 
   // The rival clubs as badges, so a small team still has something to look at. Skipped when a
-  // big team's line-up leaves no room above the Kör! button.
-  private rivals(top: number): void {
-    if (top + 230 > 1090) return;
+  // big team's line-up leaves no room above the Kör! button. Returns where the last thing ends.
+  private rivals(top: number): number {
+    if (top + 230 > 1090) return top;
     iconText(this, GAME_WIDTH / 2, top, 'Dagens motståndare', { size: 28, pill: true });
     RIVAL_TEAMS.forEach((t, i) => {
       const x = GAME_WIDTH / 2 + (i - (RIVAL_TEAMS.length - 1) / 2) * 220;
@@ -122,6 +129,7 @@ export class TeamCompetitionScene extends BaseScene {
         ease: 'Sine.inOut',
       });
     });
+    return top + 250;
   }
 
   private badge(x: number, y: number, size: number, team?: RivalTeam) {
@@ -183,13 +191,13 @@ export class TeamCompetitionScene extends BaseScene {
     });
     if (place < 3) confetti(this, 5);
 
-    const save = SaveService.get();
     iconText(
       this,
       GAME_WIDTH / 2,
       860,
-      `+${reward} 🏅 till laget\n` +
-        (place < 3 ? 'Ny pokal i prisskåpet i lagrummet!' : `Ni har ${save.medals} 🏅`),
+      place < 3
+        ? `+${reward} 🏅 och en ny pokal!`
+        : `+${reward} 🏅 till laget\nNi har ${SaveService.get().medals} 🏅`,
       { size: 32, pill: true, maxWidth: GAME_WIDTH - 60 },
     );
 

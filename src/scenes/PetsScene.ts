@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, FONT, GAME_WIDTH } from '../config';
+import { COLORS, FONT, GAME_WIDTH, view } from '../config';
 import { PET_FOODS, PET_GAMES, type PetFood, type PetGame } from '../data/petActivities';
 import {
   PET_PATTERNS,
@@ -66,6 +66,7 @@ export class PetsScene extends BaseScene {
   private layer?: Phaser.GameObjects.Container;
   private pet?: PetView;
   private bars: Phaser.GameObjects.Graphics[] = [];
+  private barY = 978;
   private bubble?: Phaser.GameObjects.Container;
   private busy = false;
   private cleanup?: () => void;
@@ -150,18 +151,23 @@ export class PetsScene extends BaseScene {
       this.layer.add(arrowButton(this, GAME_WIDTH - 75, PET_Y, 1, () => go(1)));
     }
 
+    // A tall phone shows more of the sheet: spread out over it.
+    const more = Math.min(1, view.bleed / 160);
     this.layer.add(bottomSheet(this, SHEET_TOP));
     this.layer.add(
-      nameTag(this, 360, 868, pet.name, 440, () =>
+      nameTag(this, 360, 868 + 15 * more, pet.name, 440, () =>
         openNameInput(this, pet.name, (n) => this.save(() => (pet.name = n), true), {
           title: 'Vad heter djuret?',
         }),
       ),
     );
 
+    this.barY = 978 + 30 * more;
     NEEDS.forEach((need, i) => {
       const x = 130 + i * 230;
-      this.layer!.add(this.text(x - 86, 956, need.label, 28, theme.plum).setOrigin(0, 0.5));
+      this.layer!.add(
+        this.text(x - 86, this.barY - 22, need.label, 28, theme.plum).setOrigin(0, 0.5),
+      );
       const bar = this.add.graphics();
       bar.setData({ x: x - 90, key: need.key, color: need.color });
       this.bars.push(bar);
@@ -178,11 +184,11 @@ export class PetsScene extends BaseScene {
       tone: 'main' | 'light' = 'main',
       icon?: string,
     ) => this.layer!.add(createButton(this, x, y, label, fn, { width, tone, icon }));
-    action(127, 1085, 'Mata', () => this.openFoods(), 224, 'main', 'pet_bowl');
-    action(360, 1085, 'Borsta', () => this.startBrush(), 224, 'main', 'pet_brush');
-    action(593, 1085, 'Leka', () => this.openGames(), 224, 'main', 'toy_ball');
-    action(245, 1208, 'Stil', () => this.editLook(pet.species, pet), 200, 'light');
-    action(475, 1208, 'Om mig', () => this.openAbout(), 200, 'light');
+    action(127, 1085 + 50 * more, 'Mata', () => this.openFoods(), 224, 'main', 'pet_bowl');
+    action(360, 1085 + 50 * more, 'Borsta', () => this.startBrush(), 224, 'main', 'pet_brush');
+    action(593, 1085 + 50 * more, 'Leka', () => this.openGames(), 224, 'main', 'toy_ball');
+    action(245, 1208 + 80 * more, 'Stil', () => this.editLook(pet.species, pet), 200, 'light');
+    action(475, 1208 + 80 * more, 'Om mig', () => this.openAbout(), 200, 'light');
     // In the corner, like a new gymnast in Laget: it is not about this pet.
     action(621, 75, '+ Nytt', () => this.openAdopt(), 170, 'light');
     this.showWish();
@@ -199,12 +205,14 @@ export class PetsScene extends BaseScene {
     if (!pet) return;
     for (const bar of this.bars) {
       const x = bar.getData('x') as number;
+      const w = (bar.getData('w') as number | undefined) ?? 180;
+      const y = this.barY;
       const v = pet.needs[bar.getData('key') as keyof PetNeeds];
       bar.clear();
-      bar.fillStyle(paint(theme.line)).fillRoundedRect(x, 978, 180, 26, 13);
+      bar.fillStyle(paint(theme.line)).fillRoundedRect(x, y, w, 26, 13);
       bar
         .fillStyle(bar.getData('color') as number, 1)
-        .fillRoundedRect(x, 978, Math.max(26, 1.8 * v), 26, 13);
+        .fillRoundedRect(x, y, Math.max(26, (w * v) / 100), 26, 13);
     }
   }
 
@@ -343,7 +351,20 @@ export class PetsScene extends BaseScene {
     this.build();
     this.heading.setText('Borsta');
     this.layer!.add(this.addPill(`Dra fingret över ${pet.name}`, GAME_WIDTH / 2, 215, 560));
-    this.layer!.add(createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle()));
+    this.layer!.add(
+      createButton(this, GAME_WIDTH / 2, 1090, 'Klar', () => this.backToIdle(), { tone: 'light' }),
+    );
+    // How clean it is, filling up as she brushes.
+    this.barY = 960;
+    const ren = NEEDS.find((n) => n.key === 'clean')!;
+    const bar = this.add.graphics();
+    bar.setData({ x: GAME_WIDTH / 2 - 220, w: 440, key: ren.key, color: ren.color });
+    this.bars.push(bar);
+    this.layer!.add([
+      iconText(this, GAME_WIDTH / 2, 915, ren.label, { size: 30, pill: true }),
+      bar,
+    ]);
+    this.drawBars();
     const brush = hasArt(this, 'pet_brush_side')
       ? artImage(this, 0, 0, 'pet_brush_side', BRUSH_SIZE, BRUSH_SIZE).setDepth(60)
       : null;
@@ -367,6 +388,7 @@ export class PetsScene extends BaseScene {
         this.sparkle(p.x, p.worldY, 'star', 1);
         void this.pet?.reactToCare('brush', { interrupt: false });
         SaveService.update(() => care(pet, 'clean', 4));
+        this.drawBars();
         if (pet.needs.clean >= 100 && strokes >= 8) {
           this.input.off('pointermove', move); // done once
           void this.pet?.reactToCare('pet');
@@ -393,7 +415,6 @@ export class PetsScene extends BaseScene {
       hint = t ? this.addPill(t, GAME_WIDTH / 2, 215, 640) : undefined;
       if (hint) this.layer?.add(hint);
     };
-    this.layer!.add(createButton(this, GAME_WIDTH / 2, 1070, 'Klar', () => this.backToIdle()));
     const { layer } = this;
     let ended = false;
     const finish = () => {
@@ -511,15 +532,21 @@ export class PetsScene extends BaseScene {
       return { ...g, items, h: Math.max(1, Math.ceil(items.length / perRow)) * cell + 24 };
     });
     const top = 150;
-    const bottom = top + 340 + groups.reduce((sum, g) => sum + g.h + 74, 0);
-    const modal = openPanel(this, `Om ${pet.name}`, { top, bottom });
-    let y = top + 170;
+    const bottom = top + 204 + groups.reduce((sum, g) => sum + g.h + 74, 0);
+    const modal = openPanel(this, 'Om mig', { top, bottom });
+    let y = top + 226;
     for (const g of groups) {
       modal.add(iconText(this, 74, y, g.label, { size: 34, originX: 0 }));
       y += 32;
       modal.add(tileShape(this, GAME_WIDTH / 2, y + g.h / 2, GAME_WIDTH - 116, g.h));
       if (!g.items.length)
-        modal.add(panelText(this, GAME_WIDTH / 2, y + g.h / 2, 'Inget än', 28, theme.secondaryKey));
+        modal.add(
+          this.add
+            .graphics()
+            .fillStyle(paint(theme.lavender))
+            .fillRoundedRect(73, y + 19, 70, 70, 18),
+          panelText(this, 108, y + 54, '?', 40, theme.secondaryKey),
+        );
       g.items.forEach((a, i) => {
         const x = 108 + (i % perRow) * cell;
         modal.add(
@@ -533,7 +560,7 @@ export class PetsScene extends BaseScene {
       iconText(
         this,
         GAME_WIDTH / 2,
-        bottom - 80,
+        top + 148,
         secrets
           ? `${secrets} hemligheter kvar!\nMata och lek för att hitta dem.`
           : `🎉 Du vet allt om ${pet.name}!`,
@@ -555,10 +582,10 @@ export class PetsScene extends BaseScene {
   }
 
   private showAdopt(): void {
-    const modal = openPanel(this, 'Välj ett djur', { bottom: 870 });
+    const modal = openPanel(this, 'Välj ett djur', { bottom: 846 });
     PET_SPECIES.forEach((sp, i) => {
       const x = 160 + (i % 3) * 200;
-      const y = 420 + Math.floor(i / 3) * 290;
+      const y = 420 + Math.floor(i / 3) * 266;
       const tile = tileShape(this, x, y + 5, 184, 250);
       const view = new PetView(this, x, y - 20, 170, sp.id, firstColor(sp.id));
       const label = this.text(x, y + 85, sp.name, 30, theme.plum);

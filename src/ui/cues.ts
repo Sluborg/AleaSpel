@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
-import { BLEED, GAME_WIDTH, GAME_HEIGHT } from '../config';
+import { BLEED, GAME_WIDTH, GAME_HEIGHT, view } from '../config';
 import { createButton, paint } from './Button';
 import theme from './theme.json';
 
 // What the apparatus games show her to do. The same look means the same thing in every game:
-// a ring that closes in on another = tap when they meet; two big arrows = left and right.
+// a ring that closes in on another = tap when they meet; two big arrows = lean left and right,
+// two footprints = a step with each foot.
 
 const GOLD = 0xffbc28;
 const GREEN = 0x17865e;
@@ -36,6 +37,29 @@ export function drawCue(
     );
 }
 
+// A right foot around (0, 0), seen from above.
+const SOLE = [
+  [-24, -10],
+  [-10, -21],
+  [10, -17],
+  [23, -3],
+  [21, 13],
+  [15, 29],
+  [11, 43],
+  [-3, 48],
+  [-13, 39],
+  [-13, 23],
+  [-20, 7],
+  [-24, -10],
+];
+const TOES = [
+  [-19, -35, 11],
+  [0, -36, 7.5],
+  [14, -30, 6.5],
+  [25, -21, 6],
+  [33, -10, 5.5],
+];
+
 export type Side = -1 | 1;
 
 // The left and right button: big, low on the screen, but anywhere on that half counts. `down`
@@ -45,7 +69,12 @@ export class SidePads {
   private readonly pads: Phaser.GameObjects.Container[];
   private readonly held = new Map<number, Side>();
 
-  constructor(scene: Phaser.Scene) {
+  private pulse?: Phaser.Tweens.Tween;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    look: 'arrows' | 'feet' = 'arrows',
+  ) {
     const sideOf = (p: Phaser.Input.Pointer): Side => (p.x < GAME_WIDTH / 2 ? -1 : 1);
     const down = (p: Phaser.Input.Pointer) => {
       const side = sideOf(p);
@@ -60,15 +89,21 @@ export class SidePads {
       const pad = createButton(
         scene,
         GAME_WIDTH / 2 + side * 180,
-        GAME_HEIGHT - 105,
+        GAME_HEIGHT - 105 + Math.min(view.bleed, 90), // nearer her thumbs on a tall phone
         '',
         () => {},
         { width: 320, size: 'huge', tone: 'light' },
       );
-      const arrow = scene.add.graphics().fillStyle(paint(theme.plum), 1);
-      arrow.fillTriangle(-26 * side, -38, -26 * side, 38, 34 * side, 0);
-      arrow.y = -theme.buttons.depth / 2;
-      pad.add(arrow);
+      const sign = scene.add.graphics().fillStyle(paint(theme.plum), 1);
+      if (look === 'feet') {
+        // Bare, the big toe on the inside.
+        sign.fillPoints(
+          new Phaser.Curves.Spline(SOLE.map(([x, y]) => [x * side, y])).getPoints(60),
+        );
+        TOES.forEach(([x, y, r]) => sign.fillCircle(x * side, y, r));
+      } else sign.fillTriangle(-26 * side, -38, -26 * side, 38, 34 * side, 0);
+      sign.y = -theme.buttons.depth / 2;
+      pad.add(sign);
       return pad.on('pointerdown', down).setDepth(150).setVisible(false);
     });
     // A thumb that slides over to the other side presses there.
@@ -87,11 +122,22 @@ export class SidePads {
     this.pads.forEach((p) => p.setVisible(on));
   }
 
-  // Lights up the side to press now (0 none).
-  light(side: -1 | 0 | 1): void {
+  // Lights up the side to press now (0 none). `call`: it pulses until the next change.
+  light(side: -1 | 0 | 1, call = false): void {
+    this.pulse?.remove();
+    this.pulse = undefined;
     this.pads.forEach((p, i) => {
       const on = side === (i ? 1 : -1);
       p.setAlpha(on || !side ? 1 : 0.55).setScale(on ? 1.05 : 1);
+      if (on && call)
+        this.pulse = this.scene.tweens.add({
+          targets: p,
+          scale: { from: 1, to: 1.08 },
+          duration: 380,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.inOut',
+        });
     });
   }
 }

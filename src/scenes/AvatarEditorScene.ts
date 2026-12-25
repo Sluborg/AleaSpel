@@ -1,35 +1,48 @@
-import { isTap } from '../ui/tap';
-import { COLORS, GAME_WIDTH } from '../config';
+import Phaser from 'phaser';
+import { onTap } from '../ui/tap';
+import theme from '../ui/theme.json';
+import { COLORS, GAME_WIDTH, view as screen } from '../config';
 import { SaveService, createGymnast } from '../services/SaveService';
 import { backdrop, groundShadow } from '../ui/art';
-import { arrowButton, createButton } from '../ui/Button';
+import { createButton } from '../ui/Button';
+import { onResize } from '../ui/fit';
 import { GymnastView } from '../ui/GymnastView';
+import { headView } from '../ui/headView';
 import { nameTag } from '../ui/IconText';
 import { openNameInput } from '../ui/NameInput';
+import { panelText, tileShape } from '../ui/Panel';
+import { ScrollList } from '../ui/ScrollList';
 import { toast } from '../ui/toast';
 import { DEFAULT_OCCASION, OCCASIONS } from '../data/occasions';
 import { FEET } from '../data/wardrobe';
 import { BaseScene } from './BaseScene';
 
 const MAX_GYMNASTS = 8;
-const VIEW_Y = 640;
+const LEFT = 24; // both rows of buttons and the team share this edge
+const GAP = 12;
+const FEET_Y = 944;
 const VIEW_H = 700;
-const LOOKS_Y = 1065;
-const BUTTONS_Y = 1190;
+const LOOKS_Y = 1045;
+const BUTTONS_Y = 1195;
+// The team down the left side.
+const SIDE_W = 148;
+const SIDE_TOP = 146;
+const NAME_W = SIDE_W - 20;
+const NAME_MIN = 0.85;
+const FIGURE_X = 436; // she stands to the right of it
+const HEAD_ON_BUTTON = 72;
 
-// "Lag": the team's selection screen. Choose a gymnast (the arrows beside her name), browse her looks (one per
-// occasion, data/occasions.ts) by tapping a look or swiping her, and "Ändra"
-// opens Garderob for that look. The shown gymnast is the active one (used in Tävlingar).
+// "Lag": the team's selection screen. Choose a gymnast (their heads down the left side), browse her
+// looks (one per occasion, data/occasions.ts) and dress her: Garderob and Ansikte open for that look.
+// The shown gymnast is the active one (used in Tävlingar).
 export class AvatarEditorScene extends BaseScene {
   private layer?: Phaser.GameObjects.Container;
+  private side?: ScrollList;
 
   // The scene survives editor round trips. Keep navigation out of saved looks.
   private readonly occasions = new Map<string, string>();
-  private get shownOccasion(): string {
-    return this.occasions.get(SaveService.activeGymnast().id) ?? DEFAULT_OCCASION;
-  }
-  private set shownOccasion(id: string) {
-    this.occasions.set(SaveService.activeGymnast().id, id);
+  private occasionOf(id: string): string {
+    return this.occasions.get(id) ?? DEFAULT_OCCASION;
   }
 
   constructor() {
@@ -40,7 +53,9 @@ export class AvatarEditorScene extends BaseScene {
     if (!backdrop(this, 'bg_welcome')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Lag', 330, 300);
     this.addBackButton();
+    this.side = undefined;
     this.build();
+    onResize(this, () => this.build());
   }
 
   private build(): void {
@@ -49,12 +64,17 @@ export class AvatarEditorScene extends BaseScene {
     this.layer = layer;
     const save = SaveService.get();
     const gymnast = SaveService.activeGymnast();
-    const index = save.gymnasts.indexOf(gymnast);
+    const occasion = this.occasionOf(gymnast.id);
     const n = save.gymnasts.length;
+    // A tall phone: the buttons go down towards the thumb, and she grows into the space.
+    const lower = Math.max(0, screen.bleed - 40);
+    const height = VIEW_H + Math.min(150, lower * 1.25);
+    const x = n > 1 ? FIGURE_X : GAME_WIDTH / 2;
+    this.team(LOOKS_Y + lower - theme.touch / 2 - GAP);
 
-    // The gymnast's name (tap to change it) between the arrows to the others.
+    // The gymnast's name (tap to change it).
     layer.add(
-      nameTag(this, GAME_WIDTH / 2, 215, gymnast.name, 400, () =>
+      nameTag(this, x, 215, gymnast.name, 400, () =>
         openNameInput(this, gymnast.name, (name) => {
           // gymnast is the object inside the save data.
           SaveService.update(() => (gymnast.name = name));
@@ -62,65 +82,49 @@ export class AvatarEditorScene extends BaseScene {
         }),
       ),
     );
-    if (n > 1) {
-      const go = (d: number) => {
-        const next = save.gymnasts[(index + d + n) % n];
-        SaveService.update((data) => (data.activeGymnastId = next.id));
-        this.build();
-      };
-      layer.add(arrowButton(this, 75, 215, -1, () => go(-1)));
-      layer.add(arrowButton(this, GAME_WIDTH - 75, 215, 1, () => go(1)));
-    }
 
-    // The gymnast, big, wearing the chosen look. Tap = Ändra; swipe = next/previous look.
-    layer.add(groundShadow(this, GAME_WIDTH / 2, VIEW_Y + VIEW_H * FEET + 8, 270));
-    const view = new GymnastView(this, GAME_WIDTH / 2, VIEW_Y, VIEW_H, gymnast, this.shownOccasion);
-    view.setSize(420, VIEW_H).setInteractive({ useHandCursor: true });
-    let down: { x: number; y: number } | undefined;
-    view.on('pointerdown', (p: Phaser.Input.Pointer) => (down = { x: p.x, y: p.y }));
-    view.on('pointerup', (p: Phaser.Input.Pointer) => {
-      const dx = down ? p.x - down.x : 0;
-      const dy = down ? p.y - down.y : 0;
-      down = undefined;
-      if (!isTap(p)) return;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) this.stepLook(dx < 0 ? 1 : -1);
-      else if (p.getDistance() < 24) this.openWardrobe(gymnast.id, 'clothes');
-    });
+    // The gymnast, big, wearing the chosen look. A tap opens Garderob.
+    layer.add(groundShadow(this, x, FEET_Y + lower + 8, 270));
+    const view = new GymnastView(
+      this,
+      x,
+      FEET_Y + lower - height * FEET,
+      height,
+      gymnast,
+      occasion,
+    );
+    view.setSize(420, height).setInteractive({ useHandCursor: true });
+    onTap(view, (p) => p.getDistance() < 24 && this.openWardrobe('clothes'));
     // Keep the original continuous drawing in the studio, including the neck and shoulders.
     layer.add(view);
 
     // Look cards, one per occasion.
-    const w = (GAME_WIDTH - 40) / OCCASIONS.length;
+    const across = (count: number, i: number) => {
+      const width = (GAME_WIDTH - 2 * LEFT - GAP * (count - 1)) / count;
+      return { width, x: LEFT + width / 2 + i * (width + GAP) };
+    };
     OCCASIONS.forEach((o, i) => {
-      const selected = o.id === this.shownOccasion;
-      const x = 20 + w * (i + 0.5);
-      const c = createButton(
-        this,
-        x,
-        LOOKS_Y,
-        o.name,
-        () => {
-          if (o.id === this.shownOccasion) return;
-          this.shownOccasion = o.id;
-          this.build();
-        },
-        {
-          width: w - 10,
-          tone: selected ? 'main' : 'light',
-          size: 'tab',
-        },
+      const { width, x } = across(OCCASIONS.length, i);
+      const choose = () => {
+        if (o.id === occasion) return;
+        this.occasions.set(gymnast.id, o.id);
+        this.build();
+      };
+      const tone = o.id === occasion ? 'main' : 'light';
+      layer.add(
+        createButton(this, x, LOOKS_Y + lower, o.name, choose, { width, tone, size: 'tab' }),
       );
-      layer.add(c);
     });
 
     // Keep face and clothing actions separate.
+    const [clothes, face] = [across(2, 0), across(2, 1)];
     const edit = createButton(
       this,
-      187,
-      BUTTONS_Y,
+      clothes.x,
+      BUTTONS_Y + lower,
       'Garderob',
-      () => this.openWardrobe(gymnast.id, 'clothes'),
-      { width: 334 },
+      () => this.openWardrobe('clothes'),
+      { width: clothes.width, icon: 'icon_tab_clothes' },
     );
     layer.add(edit);
     // A gymnast with no saved look yet: Garderob pulses so a new player sees where to dress her.
@@ -135,11 +139,24 @@ export class AvatarEditorScene extends BaseScene {
       });
       edit.once('destroy', () => pulse.remove());
     }
-    layer.add(
-      createButton(this, 533, BUTTONS_Y, 'Ansikte', () => this.openWardrobe(gymnast.id, 'face'), {
-        width: 334,
-      }),
+    // Her own head says what Ansikte is.
+    const own = createButton(
+      this,
+      face.x,
+      BUTTONS_Y + lower,
+      'Ansikte',
+      () => this.openWardrobe('face'),
+      { width: face.width },
     );
+    const word = own.getAt<Phaser.GameObjects.Text>(1);
+    word.setX((HEAD_ON_BUTTON + GAP) / 2);
+    own.add(
+      headView(this, gymnast, HEAD_ON_BUTTON, { occasion }).setPosition(
+        -(word.width + GAP) / 2,
+        word.y,
+      ),
+    );
+    layer.add(own);
     // In the corner, apart from what changes the gymnast she sees.
     const add = () =>
       n < MAX_GYMNASTS
@@ -148,10 +165,48 @@ export class AvatarEditorScene extends BaseScene {
     layer.add(createButton(this, 621, 75, '+ Ny', add, { width: 170, tone: 'light' }));
   }
 
-  private stepLook(d: number): void {
-    const i = OCCASIONS.findIndex((o) => o.id === this.shownOccasion);
-    this.shownOccasion = OCCASIONS[(i + d + OCCASIONS.length) % OCCASIONS.length].id;
-    this.build();
+  // Everyone's head down the left side, down to `bottom`. One gymnast is not a team yet.
+  private team(bottom: number): void {
+    const keep = this.side?.offset ?? 0;
+    this.side?.destroy();
+    this.side = undefined;
+    const { gymnasts } = SaveService.get();
+    if (gymnasts.length < 2) return;
+    const active = SaveService.activeGymnast();
+    const room = bottom - SIDE_TOP;
+    // As high as there is room for, so that a full team shows on a tall phone.
+    const row = Phaser.Math.Clamp(room / gymnasts.length, theme.touch + 8, 124);
+    const x = LEFT + SIDE_W / 2;
+    const side = new ScrollList(this, SIDE_TOP, bottom, LEFT / 2, 0, LEFT + SIDE_W + GAP);
+    this.side = side;
+    gymnasts.forEach((g, i) => {
+      const c = this.add.container(x, row * (i + 0.5));
+      const name = panelText(this, 0, row / 2 - 24, g.name, 24);
+      // A long name a little smaller, and then cut: her whole name stands beside her when chosen.
+      for (let n = g.name.length - 1; name.width * NAME_MIN > NAME_W; n--)
+        name.setText(`${g.name.slice(0, n)}…`);
+      name.setScale(Math.min(1, NAME_W / name.width));
+      c.add([
+        tileShape(this, 0, 0, SIDE_W, row - 8, {
+          selected: g === active,
+          radius: 24,
+          shadow: true,
+        }),
+        headView(this, g, row - 44, { occasion: this.occasionOf(g.id) }).setY(-16),
+        name,
+      ]);
+      c.setSize(SIDE_W, row).setInteractive({ useHandCursor: true });
+      onTap(c, () => {
+        if (g === active) return;
+        SaveService.update((data) => (data.activeGymnastId = g.id));
+        this.build();
+      });
+      side.content.add(c);
+    });
+    side.setContentHeight(row * gymnasts.length);
+    // The chosen one is always in the picture.
+    const top = row * gymnasts.indexOf(active);
+    side.offset = Phaser.Math.Clamp(keep, top + row - room, top);
   }
 
   private addGymnast(): void {
@@ -178,9 +233,10 @@ export class AvatarEditorScene extends BaseScene {
     this.build();
   }
 
-  // Garderob opens on the look shown here (Art reads `occasion`; older builds ignore it).
+  // Garderob opens on the look shown here.
   // Garderob (clothes) and Ansikte (eyes, brows, mouth, hair and Smink) are two modes of Wardrobe.
-  private openWardrobe(gymnastId: string, mode: 'clothes' | 'face'): void {
-    this.scene.start('Wardrobe', { gymnastId, occasion: this.shownOccasion, mode });
+  private openWardrobe(mode: 'clothes' | 'face'): void {
+    const { id } = SaveService.activeGymnast();
+    this.visit('Wardrobe', { gymnastId: id, occasion: this.occasionOf(id), mode });
   }
 }
