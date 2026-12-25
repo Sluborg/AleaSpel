@@ -497,19 +497,19 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4890 | Fristående | A box with any mark above it gives 3 stars for Hus; two boxes give 3 for åtta |  | low | Lead | By design (kind) |
 | I-4900 | Garderob | Review: jagged edges on small tiles, eyeshadow tiles smaller |  | low | Lead | Live (Fia): never came out |
 | I-4910 | Julklappar | The inside of Solhatt is a rough dark patch |  | low | Astra | Ordered (T-499) |
-| I-4920 | Hela spelet | Round 9: does not start without network: the service worker listed one file twice and never kept anything (high) |  | high | Lead | Built (T-500b) |
-| I-4930 | Hela spelet | Round 9: a new release reloads the page in the middle of a game or a name (high) |  | high | Lead | Built (T-500b) |
-| I-4940 | Fristående | Round 9: the teaching hand stands still (I-4210 was marked Live) |  | medium | Lead | Built (T-500b) |
-| I-4950 | Djur, Hopplek | Round 9: fast taps leave the pet squashed |  | medium | Lead | Built (T-500b) |
-| I-4960 | Pricka rätt | Round 9: two quick taps on Kör! stop the first round at once |  | medium | Lead | Built (T-500b) |
-| I-4970 | Menyn | Round 9: left open, it does not show new presents |  | medium | Lead | Built (T-500b) |
-| I-4980 | Hela spelet | Round 9: open in two windows, one writes over the other's save |  | medium | Lead | Built (T-500b) |
-| I-4990 | Hela spelet | Round 9: network lost after the first start: black and green boxes, no word about it |  | low | Lead | Built (T-500b) |
-| I-5000 | Djur, Bubblor | Round 9: the counter replaces the hint, no 0 / 6 |  | low | Lead | Built (T-500b) |
-| I-5010 | Djur, Borsta | Round 9: Klar is lavender |  | low | Lead | Built (T-500b) |
-| I-5020 | Djur, Välj stil | Round 9: hard-edged shadow |  | low | Lead | Built (T-500b) |
-| I-5030 | Stjärnhopp | Round 9: Rekord 3 av 5, others say Rekord 7 ⭐ |  | low | Lead | Built (T-500b) |
-| I-5040 | Tävlingsdag | Round 9: letter sizes differ in one list when a name is long |  | low | Lead | Built (T-500b) |
-| I-5050 | Mitt rum, Mintsäng | Round 9: grass green, not mint |  | low | Lead | Built (T-500b) |
-| I-5060 | Hopp, Djur | Round 9: three full stops, elsewhere … |  | low | Lead | Built (T-500b) |
-| I-5070 | Presenter | Round 9: the title is Daglig present over 19 presenter väntar |  | low | Lead | Built (T-500b) |
+| I-4920 | Hela spelet | Round 9: does not start without network: the service worker listed one file twice and never kept anything (high) |  | high | Lead | Built (T-504) |
+| I-4930 | Hela spelet | Round 9: a new release reloads the page in the middle of a game or a name (high) |  | high | Lead | Built (T-504) |
+| I-4940 | Fristående | Round 9: the teaching hand stands still (I-4210 was marked Live) |  | medium | Lead | Built (T-504) |
+| I-4950 | Djur, Hopplek | Round 9: fast taps leave the pet squashed |  | medium | Lead | Built (T-504) |
+| I-4960 | Pricka rätt | Round 9: two quick taps on Kör! stop the first round at once |  | medium | Lead | Built (T-504) |
+| I-4970 | Menyn | Round 9: left open, it does not show new presents |  | medium | Lead | Built (T-504) |
+| I-4980 | Hela spelet | Round 9: open in two windows, one writes over the other's save |  | medium | Lead | Built (T-504) |
+| I-4990 | Hela spelet | Round 9: network lost after the first start: black and green boxes, no word about it |  | low | Lead | Built (T-504) |
+| I-5000 | Djur, Bubblor | Round 9: the counter replaces the hint, no 0 / 6 |  | low | Lead | Built (T-504) |
+| I-5010 | Djur, Borsta | Round 9: Klar is lavender |  | low | Lead | Built (T-504) |
+| I-5020 | Djur, Välj stil | Round 9: hard-edged shadow |  | low | Lead | Built (T-504) |
+| I-5030 | Stjärnhopp | Round 9: Rekord 3 av 5, others say Rekord 7 ⭐ |  | low | Lead | Built (T-504) |
+| I-5040 | Tävlingsdag | Round 9: letter sizes differ in one list when a name is long |  | low | Lead | Built (T-504) |
+| I-5050 | Mitt rum, Mintsäng | Round 9: grass green, not mint |  | low | Lead | Built (T-504) |
+| I-5060 | Hopp, Djur | Round 9: three full stops, elsewhere … |  | low | Lead | Built (T-504) |
+| I-5070 | Presenter | Round 9: the title is Daglig present over 19 presenter väntar |  | low | Lead | Built (T-504) |
