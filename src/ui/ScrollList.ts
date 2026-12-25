@@ -15,7 +15,14 @@ export class ScrollList {
   private readonly maskShape: Phaser.GameObjects.Graphics;
   private readonly bar: Phaser.GameObjects.Graphics;
   private contentHeight = 0;
-  private finger?: { id: number; y: number; scroll: number; moved: boolean };
+  // Every finger in the list: where it is, and how far it has gone since the last finger came or
+  // went. The one that has gone the farthest moves the list, so a thumb that holds the phone does not.
+  private readonly fingers = new Map<Phaser.Input.Pointer, { y: number; gone: number }>();
+  private driver?: Phaser.Input.Pointer;
+  private movedAt = 0;
+  // How far the list has moved in all, and what that was when each finger on the screen came down.
+  private went = 0;
+  private readonly landed = new Map<Phaser.Input.Pointer, number>();
   private speed = 0;
   private readonly level: number;
   private readonly handlers: [string, (...args: never[]) => void][];
@@ -42,34 +49,50 @@ export class ScrollList {
       [
         'pointerdown',
         (p: Phaser.Input.Pointer) => {
-          if (this.finger || panelCount(scene) !== this.level) return;
+          this.landed.set(p, this.went);
+          if (panelCount(scene) !== this.level) return;
           if (p.worldY < top || p.worldY > bottom || p.worldX < left || p.worldX > right) return;
-          if (Math.abs(this.speed) > 0.05) cancelTap(p); // this touch only stops the roll
+          // A finger the phone lost never let go.
+          if (this.driver === p || !this.driver?.isDown) this.driver = undefined;
+          // This touch only stops the roll, or lands on a list that another finger moves.
+          const sliding = this.driver && performance.now() - this.movedAt < 150;
+          if (Math.abs(this.speed) > 0.05 || sliding) cancelTap(p);
           this.speed = 0;
-          this.finger = { id: p.id, y: p.worldY, scroll: this.content.y, moved: false };
+          this.fingers.set(p, { y: p.worldY, gone: 0 });
+          this.again();
         },
       ],
       [
         'pointermove',
         (p: Phaser.Input.Pointer) => {
-          const f = this.finger;
-          if (!f || f.id !== p.id || !p.isDown) return;
-          if (!f.moved && Math.abs(p.worldY - f.y) > theme.dragThreshold) {
-            f.moved = true;
-            cancelTap(p);
-          }
-          if (f.moved) this.scrollTo(f.scroll + (p.worldY - f.y));
+          const f = this.fingers.get(p);
+          if (!f || !p.isDown) return;
+          const by = p.worldY - f.y;
+          f.y = p.worldY;
+          if (panelCount(scene) !== this.level) return;
+          f.gone += by;
+          const lead = this.driver && this.fingers.get(this.driver);
+          // Clearly ahead: two that slide side by side do not take turns.
+          if (
+            this.driver !== p &&
+            Math.abs(f.gone) > Math.abs(lead?.gone ?? 0) + theme.dragThreshold
+          ) {
+            // What she has slid so far counts, but never twice.
+            const start = this.driver ? by : f.gone;
+            this.driver = p;
+            this.move(start);
+          } else if (this.driver === p) this.move(by);
         },
       ],
       [
         'pointerup',
         (p: Phaser.Input.Pointer) => {
-          if (this.finger?.id !== p.id) return;
+          if (!this.fingers.delete(p) || this.driver !== p) return;
           // Pointer velocity is per move event (about 16 ms); a finger that rested gives none.
           const fresh = p.upTime - p.moveTime < 60;
-          if (this.finger.moved && fresh)
-            this.speed = Phaser.Math.Clamp(p.velocity.y / 16, -3.2, 3.2);
-          this.finger = undefined;
+          if (fresh) this.speed = Phaser.Math.Clamp(p.velocity.y / 16, -3.2, 3.2);
+          this.driver = undefined;
+          this.again();
         },
       ],
       [
@@ -82,6 +105,21 @@ export class ScrollList {
     for (const [event, fn] of this.handlers) scene.input.on(event, fn);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.roll);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.still);
+  }
+
+  private again(): void {
+    for (const [p, f] of this.fingers)
+      if (p.isDown) f.gone = 0;
+      else this.fingers.delete(p);
+  }
+
+  // The tiles move under every finger on the screen: once it shows, none of them is a tap any more.
+  private move(by: number): void {
+    this.went += Math.abs(by);
+    this.movedAt = performance.now();
+    for (const [p, then] of this.landed)
+      if (p.isDown && (p === this.driver || this.went - then > theme.dragThreshold)) cancelTap(p);
+    this.scrollTo(this.content.y + by);
   }
 
   // Call after filling `content`: sets how far it scrolls and limits taps to the visible part.
@@ -131,6 +169,8 @@ export class ScrollList {
   private readonly roll = (_time: number, delta: number): void => {
     if (!this.speed) return;
     const before = this.content.y;
+    // Only what lies in the list moves: the buttons beside it can be pressed.
+    for (const p of this.fingers.keys()) cancelTap(p);
     this.scrollTo(before + this.speed * delta);
     this.speed *= Math.exp(-FRICTION * delta);
     if (Math.abs(this.speed) < 0.02 || this.content.y === before) this.speed = 0;

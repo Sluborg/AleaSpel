@@ -150,7 +150,9 @@ export class TeamCompetitionScene extends BaseScene {
       1,
       day.results.reduce((s, r) => s + r.max, 0),
     );
-    const rng = new Phaser.Math.RandomDataGenerator([day.results.map((r) => r.stars).join(',')]);
+    // A new day gives the rivals other scores, also when ours are the same.
+    const luck = [SaveService.get().team.days, ...day.results.map((r) => r.stars)].join(',');
+    const rng = new Phaser.Math.RandomDataGenerator([luck]);
     const rows: { name: string; score: number; team?: RivalTeam }[] = RIVAL_TEAMS.map((t) => ({
       name: t.name,
       score: Math.round(max * rng.realInRange(t.skill[0], t.skill[1])),

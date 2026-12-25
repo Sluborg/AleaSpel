@@ -1706,6 +1706,11 @@ const TESTS = {
     const { vardag } = (await q.save()).gymnasts[0].looks;
     ok('face: ...and still hers', !!vardag.acc_head && !!vardag.acc_face);
     const small = `x.children.list.filter((o) => o.type === 'RenderTexture').length`;
+    await q.press('Ögon');
+    await q.press('Hela');
+    ok('face: ...on again when she looks at all of her', await wait(q, 2), await onHer(q));
+    await q.press('Zooma');
+    ok('face: ...and off close up', await wait(q, 0), await onHer(q));
     ok('face: one small picture of before', (await q.x(`return ${small}`)) === 1);
   },
   // A thumb that holds the phone does not take part, whether it was there first or comes later.
@@ -1809,6 +1814,87 @@ const TESTS = {
     ok('pets: a word came', seen.some((s) => s[0]) && !seen.at(-1)[0], seen.length);
     ok('pets: never over the bubble', !seen.some((s) => s[0] && s[1]));
     ok('pets: ...which then comes back', (await e.x(both))[1]);
+  },
+  // One finger rests in a list: the other scrolls it, and nothing under them is pressed.
+  listthumb: async (open) => {
+    const p = await open('Shop');
+    await p.waitForTimeout(400);
+    // [finger, x, y] in turn; a finger not seen before comes down, y undefined lifts it.
+    const slide = (steps) =>
+      p.x(`const list=x.list,down=x.__f??=[{},{}];list.offset=300;const at=[];
+        for(const [i,px,y] of ${JSON.stringify(steps)}){const f=down[i];
+          const type=y===null?'pointerup':f.isDown?'pointermove':'pointerdown';
+          Object.assign(f,{id:i,isDown:y!==null,velocity:{y:0},downTime:f.downTime??1,moveTime:0,upTime:900});
+          if(y!==null)Object.assign(f,{x:px,worldX:px,y,worldY:y});
+          x.input.emit(type,f,[]);at.push(Math.round(list.offset))}
+        return at`);
+    const line = (i, px, from, to) =>
+      Array.from({ length: 11 }, (_, k) => [i, px, from + ((to - from) * k) / 10]);
+    const past = async (thumb) => {
+      const at = await slide([...thumb, ...line(1, 300, 900, 600), [0, 690, null], [1, 300, null]]);
+      return at.at(-1) - 300;
+    };
+    const still = await past([[0, 690, 900]]);
+    ok('list: a finger scrolls past a resting thumb', still === 300, still);
+    const slid = await past(line(0, 690, 900, 880));
+    ok('list: ...and past one that slid a little', slid > 250 && slid < 330, slid);
+    const jump = await slide([
+      [0, 690, 900],
+      [1, 300, 900],
+      ...line(0, 690, 900, 650).flatMap((a, k) => [a, line(1, 300, 900, 650)[k]]),
+      [0, 690, null],
+      [1, 300, 648],
+      [1, 300, null],
+    ]);
+    ok(
+      'list: no jump when one of two lifts',
+      Math.abs(jump.at(-1) - jump.at(-4)) < 5,
+      jump.slice(-5),
+    );
+    const together = await slide([
+      [0, 690, 900],
+      [1, 300, 900],
+      ...line(0, 690, 900, 740).flatMap((s, k) => [s, line(1, 300, 900, 732)[k]]),
+      [0, 690, null],
+      [1, 300, null],
+    ]);
+    const twice = together.at(-1) - 300;
+    ok('list: two together move it once', twice > 150 && twice < 185, twice);
+    ok('list: nothing opens', !(await p.x('return x.children.list.some((o)=>o.depth===60000)')));
+  },
+  // A thumb that has slid and lies still: a tap with the other hand works.
+  thumbtap: async (open) => {
+    const p = await open('Shop');
+    await p.waitForTimeout(400);
+    await p.x(`const t={id:9,isDown:true,x:690,worldX:690,velocity:{y:0},downTime:1};
+      for(const y of [900,890,880]){t.y=t.worldY=y;x.input.emit(y===900?'pointerdown':'pointermove',t,[])}`);
+    await p.waitForTimeout(400);
+    await p.tap(180, 800, 1200);
+    ok(
+      'list: a tap works beside a thumb',
+      await p.x('return x.children.list.some((o)=>o.depth===60000)'),
+    );
+  },
+  // While a list rolls after a flick, the buttons beside it work.
+  rolling: async (open) => {
+    const p = await open('Shop');
+    await p.waitForTimeout(400);
+    const roll = `for(let i=0;i<400;i++)setTimeout(()=>{x.list.offset=300;x.list.speed=-1},i*20)`;
+    await p.x(roll);
+    await p.tap(75, 75, 1500);
+    ok('list: the arrow works while it rolls', (await p.scene()) === 'MainMenu', await p.scene());
+  },
+  // Klä om during the party opens the party clothes, and the room opens where the active girl is.
+  dressparty: async (open) => {
+    const p = await open('Clubhouse', {}, (s) => (s.activeGymnastId = 'g2'));
+    await p.waitForTimeout(500);
+    const seen = await p.x(`const o=x.items().find((i)=>i.getData('id')==='gymnast:g2');
+      return o.x-x.cameras.main.scrollX`);
+    ok('room: opens where she is', seen > 90 && seen < 630, seen);
+    await p.x('x.toggleParty()');
+    ok('party: Klä om is for Fest', (await p.x('return x.look')) === 'fest');
+    await p.x('x.toggleParty()');
+    ok('party: ...and Vardag after it', (await p.x('return x.look')) === 'vardag');
   },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {

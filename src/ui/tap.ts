@@ -19,7 +19,8 @@ export function cancelTap(p: Phaser.Input.Pointer): void {
 }
 
 export function isTap(p: Phaser.Input.Pointer): boolean {
-  return cancelled.get(p) !== p.downTime && p.downTime >= settled;
+  // The phone took the touch away (a call, a swipe from the edge): not a tap either.
+  return cancelled.get(p) !== p.downTime && p.downTime >= settled && !p.wasCanceled;
 }
 
 // Runs `run` on a real tap on an interactive object.

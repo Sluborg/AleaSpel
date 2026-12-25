@@ -19,6 +19,7 @@ const cameFrom = (key: string) => `from.${key}`;
 export const OFFLINE = 'offline';
 // The look she works on (Vardag, Träning, Fest), until she is back in the menu.
 export const LOOK = 'look';
+export const VISITED = 'visited'; // the pet she went to from Lagrummet, on the same walk
 const GUEST_ROOMS = new Set(['Home', 'Clubhouse']);
 
 export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
@@ -36,7 +37,8 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     this.input.on('gameobjectup', (p: Phaser.Input.Pointer) => isTap(p) && Sound.tap());
     if (this.scene.key === 'MainMenu') {
       for (const key of Object.keys(this.registry.getAll()))
-        if (key === LOOK || key.startsWith(cameFrom(''))) this.registry.remove(key);
+        if ([LOOK, VISITED].includes(key) || key.startsWith(cameFrom('')))
+          this.registry.remove(key);
       this.events.once(Phaser.Scenes.Events.CREATE, () => {
         soundToggle(this, 654, 186);
         // Set by Preload when a picture did not come.
