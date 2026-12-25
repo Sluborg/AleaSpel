@@ -37,6 +37,16 @@ const STATES = [
   ['pets-adopt', 'Pets', null, `x.openAdopt()`],
   ['pets-brush', 'Pets', null, `x.startBrush()`],
   ['team', 'AvatarEditor'],
+  [
+    'team-full',
+    'AvatarEditor',
+    null,
+    `const d=__save.get(),hair=['bun_top','buns_space','curly','pigtails','bob'];
+     while(d.gymnasts.length<8){const n=d.gymnasts.length;
+       d.gymnasts.push({...structuredClone(d.gymnasts[0]),id:'x'+n,name:'Wilhelmina-Agnes',
+         outfit:{hair_front:{item:'hair_'+hair[n-3],tint:0xe8b874},eyes:{item:'eyes_green'}},looks:{}})}
+     d.activeGymnastId='x7';x.build()`,
+  ],
   ['ward', 'Wardrobe', { gymnastId: 'g1' }],
   [
     'ward-tops',
@@ -69,7 +79,19 @@ const STATES = [
     { gymnastId: 'g2', mode: 'face' },
     `x.wear(x.items.find(i=>i.id==='eyes_violet'));setTimeout(()=>x.compare(true),400)`,
   ],
+  [
+    'ward-shop',
+    'Wardrobe',
+    { gymnastId: 'g2', occasion: 'fest' },
+    `x.tab='Skor';x.renderPanel();x.toShop()`,
+  ],
   ['makeup', 'Makeup', { gymnastId: 'g1' }],
+  [
+    'makeup-spot',
+    'Makeup',
+    { gymnastId: 'g1' },
+    `x.setColour(0xff8a3d);setTimeout(()=>{x.tweens.killTweensOf(x.zoneMark);x.zoneMark.setAlpha(1)},300)`,
+  ],
   [
     'gym-game',
     'Gym',

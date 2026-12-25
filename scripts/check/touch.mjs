@@ -399,6 +399,174 @@ const TESTS = {
         await p.evaluate(() => document.querySelector('input')?.value),
       ]),
     );
+    // Everyone's head down the left side; a tap chooses her.
+    const heads = () => p.x('return x.side.content.list.length');
+    ok('team: a head for everyone', (await heads()) === 4, await heads());
+    const head = (i) => p.x(`const t=x.side.content.list[${i}];return[t.x,x.side.content.y+t.y]`);
+    await p.tap(...(await head(1)));
+    ok('team: a tap on a head chooses her', (await p.save()).activeGymnastId === 'g2');
+    const whole = await p.x(
+      `return Object.keys(x.textures.list).filter((k) => /^hair_(?!ponytail)/.test(k)).join()`,
+    );
+    ok('team: the others are small pictures only', !whole, whole);
+    const look = () => p.x('return x.occasionOf(window.__save.activeGymnast().id)');
+    const before = await look();
+    await p.drag(520, 600, 320, 600);
+    ok(
+      'team: a drag on her changes nothing',
+      (await look()) === before && (await p.scene()) === 'AvatarEditor',
+    );
+    await p.tap(360, 1045 + (await p.x('return Math.max(0, -x.cameras.main.scrollY - 40)')));
+    ok('team: a tap on Träning does', (await look()) === 'traning', await look());
+    await p.tap(436, 600, 1500);
+    ok('team: a tap on her opens Garderob', (await p.scene()) === 'Wardrobe', await p.scene());
+    ok('team: ...on that look', (await p.x('return x.occasion+x.gymnast.id')) === 'traningg2');
+  },
+  // From Garderob to Butiken for more of the same kind, and back to everything as it was.
+  trip: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g2', occasion: 'fest' }, (s) => {
+      s.medals = 100;
+    });
+    const state = () =>
+      p.x(`return [x.gymnast.id, x.occasion, x.tab, x.past.length, x.future.length].join()`);
+    const row = (l) =>
+      p.x(
+        `const t=x.side.content.list[x.tabs().findIndex(t=>t.label==='${l}')];return x.side.content.y+t.y`,
+      );
+    const cell = (i) =>
+      p.x(`const t=x.list.content.list.at(${i});return[t.x,x.list.content.y+t.y]`);
+    ok('trip: Garderob opens on Dräkter', (await p.x('return x.tab')) === 'Dräkter');
+    await p.tap(82, await row('Tröjor'));
+    await p.tap(...(await cell(1)));
+    await p.tap(...(await cell(2)));
+    await p.tap(631, 405); // Ångra
+    const left = await state();
+    ok('trip: what she leaves', left === 'g2,fest,Tröjor,1,1', left);
+    await p.tap(...(await cell(-1)), 1500);
+    await p.settle('Shop');
+    ok('trip: the last tile leads to Butiken', (await p.scene()) === 'Shop', await p.scene());
+    ok(
+      'trip: ...at Kläder, Plagg',
+      (await p.x('return x.tab+x.group')) === 'clothes3',
+      await p.x('return x.tab+x.group'),
+    );
+    const names = () =>
+      p.x(
+        `return x.list.content.list.slice(0,3).map(t=>t.list.find(o=>o.type==='Container'&&o.list[0]?.text)?.list[0].text).join()`,
+      );
+    ok('trip: ...with the tops first', /tröja|blus|linne/i.test(await names()), await names());
+    await p.screenshot({ path: OUT + 'trip.png' });
+    // Out to the gym for medals, and the way back is still there.
+    await p.x(`x.visit('Gym')`);
+    await p.settle('Gym');
+    await p.tap(75, 75, 1500);
+    await p.settle('Shop');
+    await p.tap(75, 75, 1500);
+    await p.settle('Wardrobe');
+    ok('trip: back returns to all of it', (await state()) === left, await state());
+    await p.tap(631, 405);
+    ok('trip: Ångra still works', (await state()) === 'g2,fest,Tröjor,0,2', await state());
+    await p.tap(631, 521);
+    await p.tap(...(await cell(-1)), 1500);
+    await p.settle('Shop');
+    await p.tap(...(await p.x(`const t=x.list.content.list[0];return[t.x,x.list.content.y+t.y]`)));
+    ok(
+      'trip: she tries it on, the same girl in the same look',
+      await p.x(`const v=[];const walk=(o)=>{if(o.layers)v.push(o);o.list?.forEach(walk)};
+        x.children.list.forEach(walk);return v[0].layers.some(l=>l.key==='hair_ponytail')`),
+    );
+    await p.screenshot({ path: OUT + 'trip-try.png' });
+    await p.tap(360, 1095, 900);
+    await p.tap(205, 1105, 1500);
+    await p.settle('Wardrobe');
+    const got = await p.save();
+    const [g1, g2] = got.gymnasts;
+    const top = g2.looks.fest?.tops?.item;
+    ok('trip: Ta på dresses her in that look', got.owned.includes(top), top);
+    ok('trip: ...and nobody else', !g1.looks.fest && !g2.looks.vardag?.tops);
+    ok('trip: one more thing to undo', (await state()) === 'g2,fest,Tröjor,2,0', await state());
+    await p.screenshot({ path: OUT + 'trip-back.png' });
+    await p.tap(75, 75, 1500);
+    ok('trip: then back to Lag', (await p.scene()) === 'AvatarEditor', await p.scene());
+    // From the menu Butiken is just Butiken.
+    await p.x(`x.scene.start('MainMenu')`);
+    await p.settle('MainMenu');
+    await p.x(`x.scene.start('Shop')`);
+    await p.settle('Shop');
+    await p.tap(75, 75, 1500);
+    ok('trip: from the menu back leads to the menu', (await p.scene()) === 'MainMenu');
+    // Butik, Ta på, Butik, back and back: not round and round.
+    await p.x(`x.scene.start('Shop')`);
+    await p.settle('Shop');
+    await p.x(`x.goTo({ id: 'shoes_boots', kind: 'clothes' })`);
+    await p.settle('Wardrobe');
+    await p.x('x.toShop()');
+    await p.settle('Shop');
+    for (const key of ['Wardrobe', 'AvatarEditor', 'MainMenu']) {
+      await p.tap(75, 75, 1500);
+      ok('trip: back, step by step, to ' + key, (await p.scene()) === key, await p.scene());
+    }
+    // Nothing left to buy of the kind: no tile.
+    const q = await open('Wardrobe', { gymnastId: 'g1' }, (s) => {
+      s.owned = ['bag_heart', 'bag_bunny'];
+    });
+    ok('trip: no Butik when she has every bag', !(await q.x(`return x.isMoreInShop(['acc_bag'])`)));
+    ok('trip: Butik when she has not', await q.x(`return x.isMoreInShop(['shoes'])`));
+  },
+  // Före and Nu: she taps the one she wants, the button or the girl.
+  before: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g2' });
+    const top = async () => (await p.save()).gymnasts[1].looks?.vardag?.tops;
+    const card = () => p.x('return x.before.visible');
+    ok('before: no Före until something has changed', !(await card()));
+    await p.tap(631, 238, 500);
+    ok('before: ...and nothing to tap there', !(await p.x('return x.comparing')));
+    const wear = (id) =>
+      p.x(`x.tab='Tröjor';x.renderPanel();x.wear(x.items.find(i=>i.id==='${id}'))`);
+    await wear('tshirt_basic');
+    ok('before: then Före shows', await card());
+    const both = async () => {
+      await p.tap(631, 238, 900);
+      return p.x('return x.comparing');
+    };
+    ok('before: a tap shows both', await both());
+    await p.screenshot({ path: OUT + 'before.png' });
+    const apart =
+      await p.x(`const box=(o)=>[o.x-o.width/2,o.y-o.height/2,o.x+o.width/2,o.y+o.height/2];
+      const all=x.panel.list.filter(o=>o.input&&(o.type==='Zone'||o.type==='Container')).map(box);
+      let n=0;
+      all.forEach((a,i)=>all.slice(i+1).forEach(b=>{
+        if(Math.min(a[2],b[2])>Math.max(a[0],b[0])&&Math.min(a[3],b[3])>Math.max(a[1],b[1]))n++}));
+      return all.length+','+n`);
+    ok('before: no two touch areas overlap', apart === '5,0', apart);
+    await p.tap(581, 500);
+    ok('before: the girl under Nu keeps it', !!(await top()) && !(await p.x('return x.comparing')));
+    await both();
+    await p.tap(303, 500);
+    ok('before: the girl under Före puts the old look on', !(await top()));
+    ok('before: ...and Före is gone again', !(await card()));
+    await p.tap(631, 405);
+    ok('before: Ångra takes that back', !!(await top()) && (await card()));
+    await both();
+    await p.tap(581, 190);
+    ok('before: the button Nu keeps it', !!(await top()));
+    await both();
+    await p.tap(303, 190);
+    ok('before: the button Före does as the girl', !(await top()));
+    // A colour she picks after that does not reach the old look.
+    await p.x(`x.setTint('onepiece', 0xffd84d)`);
+    ok(
+      'before: the old look keeps its colour',
+      (await card()) &&
+        (await p.x(`return JSON.stringify(x.startLook)`)).includes(String(0x5aa9ff)),
+    );
+    await both();
+    await p.tap(303, 190);
+    const suit = (await p.save()).gymnasts[1];
+    ok(
+      'before: ...and comes back with it',
+      (suit.looks.vardag ?? suit.outfit).onepiece.tint === 0x5aa9ff,
+    );
   },
   // The phone may throw the app out between two routines: the day goes on where it was.
   teamday: async (open) => {
@@ -586,6 +754,21 @@ const TESTS = {
       'makeup: it is kept at once',
       JSON.stringify((await p.save()).gymnasts[0]).includes('"amount":0.8'),
     );
+    // Strength is five dots; Sudda takes it off, and then none of them is ringed.
+    const low = await p.x('return x.lower');
+    const amount = () => p.x('return x.layers.get(x.tool.layer).amount');
+    await p.tap(360, 1088 + low);
+    ok('makeup: the third dot', (await amount()) === 0.6, await amount());
+    await p.tap(360, 1216 + low);
+    ok('makeup: Sudda takes it off', (await amount()) === 0);
+    await p.tap(130, 1216 + low);
+    await p.tap(130, 1216 + low);
+    ok('makeup: Ångra twice', (await amount()) === 0.8, await amount());
+    // Rubbing still counts between the two cheeks, on the lower face of a tall phone.
+    const z = await p.x('const z=x.zone(x.tool.layer);return[z.left,z.right,z.centerY]');
+    await p.drag(z[0] + 20, z[2], z[1] - 20, z[2]);
+    ok('makeup: rubbing makes it stronger', (await amount()) === 1, await amount());
+    await p.x(`x.apply(x.tool.layer,{...x.layers.get(x.tool.layer),amount:0.8})`);
     await p.tap(75, 75, 1500);
     const g = (await p.save()).gymnasts[0];
     ok(
@@ -648,6 +831,8 @@ const TESTS = {
     await p.tap(621, 75, 600);
     ok('full: + Ny says the team is full', await p.x(`return !!x.children.getByName('toast')`));
     ok('full: ...and adds nobody', (await p.save()).gymnasts.length === 8);
+    ok('full: a head for all eight', (await p.x('return x.side.content.list.length')) === 8);
+    ok('full: heads take hardly any memory', (await memory(p)) < 120, (await memory(p)) + ' MB');
     const q = await open('Clubhouse', {}, fill);
     await q.x(`x.furnitureAction({ action: 'trophies' }).run()`);
     await q.waitForTimeout(400);
@@ -799,8 +984,8 @@ const TESTS = {
     ok('found: the sign Djur works behind her', (await settled(m)) === 'Pets', await m.scene());
     await m.x(`x.scene.start('MainMenu')`);
     await m.waitForTimeout(1200);
-    await m.tap(515, 935, 80);
-    await m.tap(515, 935, 1500);
+    await m.tap(400, 900, 80);
+    await m.tap(400, 900, 1500);
     ok(
       'found: a tap on her, or two, opens Lag',
       (await settled(m)) === 'AvatarEditor',
@@ -889,23 +1074,23 @@ const TESTS = {
       'ward: drawn on her',
       await p.x(`return x.view.layers.some(l=>l.layer==='tops'&&l.tint!==0xffffff)`),
     );
-    await p.tap(618, 637);
+    await p.tap(631, 637);
     ok('ward: Färg', await p.x('return x.palette'));
     await p.tap(...(await cell(0)), 900);
     const col = (await worn()).tops.tint;
     ok('ward: colour saved', col > 0, col);
-    await p.tap(618, 637);
+    await p.tap(631, 637);
     await p.tap(...(await cell(0)), 600);
     ok('ward: ✕ takes it off', !(await worn()).tops);
     await p.tap(...(await cell(1)), 900);
     ok('ward: it keeps her colour when it comes back', (await worn()).tops?.tint === col);
-    await p.tap(642, 226, 900);
+    await p.tap(631, 238, 900);
     ok('ward: Före shows both', await p.x('return x.comparing&&!!x.beforeView'));
-    await p.tap(621, 75, 500);
+    await p.tap(631, 75, 500);
     ok('ward: Klar ends it', await p.x('return !x.comparing&&!x.beforeView'));
-    await p.tap(642, 405, 700);
+    await p.tap(631, 405, 700);
     ok('ward: undo', !(await worn()).tops);
-    await p.tap(642, 523, 700);
+    await p.tap(631, 521, 700);
     ok('ward: redo', (await worn()).tops?.tint === col);
     await p.tap(82, await row('Skor'));
     const s0 = await p.x('return x.side.offset');
@@ -917,7 +1102,12 @@ const TESTS = {
     for (const l of ['Byxor', 'Dräkter', 'Jackor', 'Hattar', 'Strumpor'])
       for (let i = 1; i < 6; i++) {
         if (await p.x(`return x.tab!=='${l}'`)) await p.tap(82, await row(l), 250);
-        if (await p.x(`return x.list.content.list.length>${i}`))
+        // The last one may be the way to Butiken.
+        if (
+          await p.x(
+            `return x.list.content.list.length-x.isMoreInShop(x.currentTab().categories)>${i}`,
+          )
+        )
           await p.tap(...(await cell(i)), 350);
       }
     await p.waitForTimeout(800);

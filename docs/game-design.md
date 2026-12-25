@@ -49,8 +49,18 @@ out to place it in the scene, drag it back to put it away (Toca Boca's character
   events. Tävling and Chill are put aside (Stefan 2026-12-23, too many to choose from); what was
   saved in them stays in the save.
 - **Garderob** (Stefan 2026-12-23): the kinds of clothes down the left side, the things to the right,
-  her above. Före is a small picture of how she looked when it opened; a tap shows both beside each
-  other. Every piece has its own first colour (`src/data/colours.ts`), never plain white.
+  her above. It opens on Dräkter: the big pieces first, what goes with them after. Every piece has its
+  own first colour (`src/data/colours.ts`), never plain white.
+  - **Före** (a small picture of how she looked when it opened) shows once something has changed. A
+    tap shows both beside each other: she taps the one she wants, Före or Nu, the button or the girl.
+    Ångra takes that back too.
+  - **Butik**, the last tile, leads to more of the same kind while there is something left to buy, and
+    back to the same girl, look, kind and Ångra. Ta på there dresses the same girl in the same look.
+- **Laget** (`AvatarEditorScene`): everyone's head down the left side (`ui/headView.ts`, made from the
+  small pictures), hidden while there is only one. Only a tap does something, no swipes. On a tall
+  phone the buttons lie lower and she is bigger.
+- **Smink**: the sheet asks from the top: what, which shape, which colour, how strong. Strength is five
+  growing dots; Sudda takes it off.
 
 ## 4. Huset
 
@@ -236,8 +246,10 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
   for sale are manifest ids in `CLOTHES_PRICES`: a wardrobe item without a row is a free starter,
   every row is sold in Butiken (the wardrobe hides it until owned). Rows with `gift: true` are
   also Daglig present surprises (T-403: they used to be gift-only). The Kläder tab has filter
-  chips by wardrobe category (`CLOTHES_GROUPS`: Alla, Skor, Väskor, Kläder, Pynt, Smink, Hår;
-  chips without items are hidden), and Alla lists shoes first. Owned ids in `SaveData.owned` (v6).
+  chips by wardrobe category in one row (`CLOTHES_GROUPS`: Alla, Skor, Väskor, Plagg, Hattar, Pynt;
+  chips without items are hidden), and Alla lists shoes first. What is bought once and for all lies
+  last, without NY!. Before she buys it the pop-up says where a thing ends up ("Hamnar i ...").
+  Owned ids in `SaveData.owned` (v6).
 
 ## 9. Retention without pressure
 
@@ -249,7 +261,8 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
   brighter and higher in pitch. Things come from Butiken (clothes and apparatus only if not owned);
   during an event the first is one of the event's that the team lacks. 5 medals in the day's first
   present, 2 in the others. Which kind it is comes from the present itself, so leaving the scene
-  changes nothing. `gifts.claimed` = last day fully opened; the rest is counted in `GiftCount.ts`.
+  changes nothing. At Christmas they are called julklappar, with a tree and a star around them (`word`
+  and `around` in `events.ts`). `gifts.claimed` = last day fully opened; the rest is counted in `GiftCount.ts`.
   Half of the gifts are **gift-only surprises** while any are left: colour variants of furniture
   (`giftOnly` + `hue` rows in `furniture.ts`, e.g. Mintsäng, Blå soffa, Rosa träd) that Butiken
   never sells.

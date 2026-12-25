@@ -85,6 +85,11 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     });
   }
 
+  // The place she came here from with `visit`.
+  protected get origin(): string | undefined {
+    return this.registry.get(cameFrom(this.scene.key)) as string | undefined;
+  }
+
   // Go somewhere from inside a place (a door, a pet, Gå dit): its back arrow returns here.
   protected visit(key: string, data?: object): void {
     this.registry.set(cameFrom(key), this.scene.key);
@@ -101,7 +106,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
 
   // To the room next door (the tabs in Huset): the back arrow there leads where this one leads.
   protected swapTo(key: string): void {
-    this.registry.set(cameFrom(key), this.registry.get(cameFrom(this.scene.key)));
+    this.registry.set(cameFrom(key), this.origin);
     this.scene.start(key);
   }
 
@@ -118,11 +123,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
 
   // Always in the upper left. Without a target it goes back to where she came from.
   protected addBackButton(target?: string, data?: object): Phaser.GameObjects.Container {
-    this.back ??= () =>
-      this.scene.start(
-        target ?? (this.registry.get(cameFrom(this.scene.key)) as string | undefined) ?? 'MainMenu',
-        data,
-      );
+    this.back ??= () => this.scene.start(target ?? this.origin ?? 'MainMenu', data);
     const pad = 20;
     const button = createButton(
       this,

@@ -1,34 +1,37 @@
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { GAME_WIDTH } from '../config';
+import { GAME_WIDTH, view } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occasions';
 import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, backdrop, visibleBox } from '../ui/art';
+import { onResize } from '../ui/fit';
 import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
 import { createButton, paint } from '../ui/Button';
 import { burst } from '../ui/effects';
 import type { IconText } from '../ui/IconText';
-import { bottomSheet, cross, panelText, tileShape } from '../ui/Panel';
+import { bottomSheet, panelText, tileShape } from '../ui/Panel';
 import { ensureArt, thumbId } from '../services/AssetStream';
 import { BaseScene } from './BaseScene';
 import type { WardrobeVisit } from './WardrobeScene';
 
 // Sminkbordet: make-up by rubbing. The face fills the screen; she picks a kind of make-up and a
 // colour and rubs the right spot with her finger. The longer she rubs the stronger it gets (amount
-// 0-1 on the worn item, five steps), Ångra takes back the last stroke, Klar saves into the look.
+// 0-1 on the worn item, five steps), Ångra takes back the last stroke, Sudda takes it all off, Klar
+// goes back. The sheet asks from the top: what, which shape, which colour, how strong.
 // The spot to rub is where the make-up art is drawn (its visible box), so new make-up art needs
 // no new code. Opened from Mitt lag with { gymnastId, occasion }.
 interface Tool {
   layer: string;
   name: string;
   hint: string;
+  pair?: boolean; // one on each side of her face
 }
 const TOOLS: Tool[] = [
-  { layer: 'blush', name: 'Rouge', hint: 'Gnid på kinderna!' },
-  { layer: 'eyeshadow', name: 'Ögon', hint: 'Gnid på ögonlocken!' },
+  { layer: 'blush', name: 'Rouge', hint: 'Gnid på kinderna!', pair: true },
+  { layer: 'eyeshadow', name: 'Ögon', hint: 'Gnid på ögonlocken!', pair: true },
   { layer: 'lips', name: 'Läppar', hint: 'Gnid på läpparna!' },
   { layer: 'facepaint', name: 'Ansikte', hint: 'Gnid på kinden!' },
 ];
@@ -41,9 +44,15 @@ const FACE_Y = 474;
 const RUB_STEP = 32; // px of rubbing for the first step of a stroke
 const RUB_MORE = 170; // and for each step after it, about once across the cheeks
 const STEP = 0.2; // strength added per step
-const PANEL_TOP = 814;
+const RUB_TOP = 210;
 const SHEET_TOP = 646;
-const STRENGTH_Y = 754;
+const KINDS_Y = 716;
+const SHAPES_Y = 828;
+const COLOURS_Y = 940;
+const STRENGTH_Y = 1088;
+const BUTTONS_Y = 1216;
+const ZONE_ROOM = 20; // rubbing just beside the paint counts too
+const PAIR_SHARE = 0.38; // of the painted part's width, for each cheek or eyelid
 const VARIANT_W = 120;
 const SWATCHES = 4;
 
@@ -127,7 +136,7 @@ export class MakeupScene extends BaseScene {
     const toggle = () => {
       const button = createButton(
         this,
-        621,
+        631,
         75,
         this.zoomed ? 'Hela' : 'Zooma',
         () => {
@@ -136,12 +145,21 @@ export class MakeupScene extends BaseScene {
           button.destroy();
           toggle();
         },
-        { width: 170, tone: 'light' },
+        { width: 150, tone: 'light' },
       ).setDepth(30);
     };
     toggle();
 
     this.pick(this.tools[0]);
+    onResize(this, () => this.pick(this.tool));
+  }
+
+  // A tall phone: the sheet lies lower, nearer her thumb, and the face goes half as far.
+  private get lower(): number {
+    return Math.max(0, view.bleed - 24);
+  }
+  private get sheetTop(): number {
+    return SHEET_TOP + this.lower;
   }
 
   // The face, big: the body and the worn layers, scaled around the face region.
@@ -199,7 +217,7 @@ export class MakeupScene extends BaseScene {
         .setScale(scale)
         .setPosition(
           FACE_X + (MASTER_W / 2 - cx) * scale,
-          (this.zoomed ? 430 : FACE_Y) + (MASTER_H / 2 - cy) * scale,
+          (this.zoomed ? 430 : FACE_Y) + this.lower / 2 + (MASTER_H / 2 - cy) * scale,
         );
   }
 
@@ -215,7 +233,7 @@ export class MakeupScene extends BaseScene {
       (b.right - b.left) * img.displayWidth,
       (b.bottom - b.top) * img.displayHeight,
     );
-    return Phaser.Geom.Rectangle.Inflate(r, 20, 20);
+    return Phaser.Geom.Rectangle.Inflate(r, ZONE_ROOM, ZONE_ROOM);
   }
 
   private pick(tool: Tool | undefined): void {
@@ -227,12 +245,16 @@ export class MakeupScene extends BaseScene {
     this.hint?.setText(tool ? tool.hint : 'Inget smink än');
     this.drawUi();
     if (!tool) return;
-    // Show where to rub: a soft blinking outline over the spot.
+    // Show where to rub: a soft blinking outline over the spot, one on each cheek or eyelid.
     this.focus(tool.layer);
     const z = this.zone(tool.layer);
-    this.zoneMark!.clear()
-      .lineStyle(6, 0xffffff, 0.9)
-      .strokeRoundedRect(z.x, z.y, z.width, z.height, 30);
+    const mark = this.zoneMark!.clear().lineStyle(4, 0xffffff, 0.8).fillStyle(0xffffff, 0.3);
+    if (tool.pair) {
+      const w = z.width * PAIR_SHARE;
+      const h = z.height - ZONE_ROOM; // clear of her eyes
+      for (const x of [z.left + w / 2, z.right - w / 2])
+        mark.fillEllipse(x, z.centerY, w, h).strokeEllipse(x, z.centerY, w, h);
+    } else mark.strokeRoundedRect(z.x, z.y, z.width, z.height, 30);
     this.tweens.killTweensOf(this.zoneMark!);
     this.zoneMark!.setAlpha(1);
     this.tweens.add({ targets: this.zoneMark, alpha: 0, duration: 500, yoyo: true, repeat: 2 });
@@ -241,13 +263,13 @@ export class MakeupScene extends BaseScene {
   private colourPage = 0;
   private drawUi(): void {
     this.ui?.destroy();
-    const ui = this.add.container(0, 0).setDepth(30);
+    const ui = this.add.container(0, this.lower).setDepth(30);
     this.ui = ui;
     ui.add(bottomSheet(this, SHEET_TOP)); // taps on it are not rubbing
     const w = (GAME_WIDTH - 40) / Math.max(1, this.tools.length);
     this.tools.forEach((t, i) =>
       ui.add(
-        createButton(this, 20 + w * (i + 0.5), PANEL_TOP + 62, t.name, () => this.pick(t), {
+        createButton(this, 20 + w * (i + 0.5), KINDS_Y, t.name, () => this.pick(t), {
           width: w - 10,
           size: 'tab',
           tone: t === this.tool ? 'main' : 'light',
@@ -260,7 +282,7 @@ export class MakeupScene extends BaseScene {
       const variants = this.variants(this.tool.layer);
       variants.forEach((id, i) => {
         const x = GAME_WIDTH / 2 + (i - (variants.length - 1) / 2) * (VARIANT_W + 12);
-        const y = PANEL_TOP + 174;
+        const y = SHAPES_Y;
         const tile = tileShape(this, x, y, VARIANT_W, 90, {
           selected: id === cur.item,
           radius: 20,
@@ -276,31 +298,36 @@ export class MakeupScene extends BaseScene {
     }
     if (cur && this.tool) {
       const layer = this.tool.layer;
-      ui.add(panelText(this, GAME_WIDTH / 2, SHEET_TOP + 36, 'Styrka', 28));
-      for (let i = 0; i <= 5; i++) {
-        const x = 75 + i * 114,
+      ui.add(panelText(this, GAME_WIDTH / 2, STRENGTH_Y - 70, 'Styrka', 28));
+      for (let i = 1; i <= 5; i++) {
+        const x = 18 + i * 114,
           amount = i / 5,
           chosen = Math.abs(cur.amount - amount) < 0.01;
-        // Her colour, stronger for every step; the first one takes it off.
+        // Her colour, bigger and stronger for every step. Without make-up none is chosen.
         const tile = tileShape(this, x, STRENGTH_Y, 88, 88, { selected: chosen, radius: 44 });
-        const label = i
-          ? this.add.circle(x, STRENGTH_Y, 30, cur.tint ?? DEFAULT_TINT, 0.12 + amount * 0.88)
-          : cross(this, 13, theme.secondaryKey).setPosition(x, STRENGTH_Y);
+        const dot = this.add.circle(
+          x,
+          STRENGTH_Y,
+          7.5 + i * 4.5,
+          cur.tint ?? DEFAULT_TINT,
+          0.12 + amount * 0.88,
+        );
         const hit = this.add.zone(x, STRENGTH_Y, theme.touch, theme.touch).setInteractive();
         onTap(hit, () => {
           if (chosen) return;
           this.undo.push({ layer, before: { ...cur } });
           this.apply(layer, { ...cur, amount });
         });
-        ui.add([tile, label, hit]);
+        ui.add([tile, dot, hit]);
       }
     }
     const swatches = SWATCHES;
-    const rowY = PANEL_TOP + 286;
+    const rowY = COLOURS_Y;
     COLOURS.slice(this.colourPage * swatches, (this.colourPage + 1) * swatches).forEach((c, i) => {
       const x = 88 + i * 142;
-      const dot = this.add.circle(x, rowY, 34, c);
-      if (cur?.tint === c) dot.setStrokeStyle(6, paint(theme.plum));
+      // The same dots as in Garderob.
+      const dot = this.add.circle(x, rowY, 38, c).setStrokeStyle(4, 0xffffff);
+      if (cur?.tint === c) ui.add(this.add.circle(x, rowY, 47, paint(theme.accent)));
       const hit = this.add.zone(x, rowY, theme.touch, theme.touch).setInteractive();
       onTap(hit, () => this.setColour(c));
       ui.add([dot, hit]);
@@ -320,19 +347,19 @@ export class MakeupScene extends BaseScene {
         ),
       );
     ui.add(
-      createButton(this, 130, PANEL_TOP + 402, 'Ångra', () => this.doUndo(), {
+      createButton(this, 130, BUTTONS_Y, 'Ångra', () => this.doUndo(), {
         width: 220,
         tone: 'light',
       }),
     );
     ui.add(
-      createButton(this, 360, PANEL_TOP + 402, 'Sudda', () => this.clearTool(), {
+      createButton(this, 360, BUTTONS_Y, 'Sudda', () => this.clearTool(), {
         width: 200,
         tone: 'light',
       }),
     );
     ui.add(
-      createButton(this, 590, PANEL_TOP + 402, 'Klar', () => this.leave(), {
+      createButton(this, 590, BUTTONS_Y, 'Klar', () => this.leave(), {
         width: 220,
       }),
     );
@@ -383,8 +410,8 @@ export class MakeupScene extends BaseScene {
     if (
       !this.tool ||
       this.stroke ||
-      p.worldY >= SHEET_TOP ||
-      p.worldY < 210 ||
+      p.worldY >= this.sheetTop ||
+      p.worldY < RUB_TOP ||
       !this.zone(this.tool.layer).contains(p.x, p.worldY)
     )
       return;
@@ -395,7 +422,8 @@ export class MakeupScene extends BaseScene {
 
   private rub(p: Phaser.Input.Pointer): void {
     const s = this.stroke;
-    if (!s || s.pointer !== p.id || !p.isDown || p.worldY >= SHEET_TOP || p.worldY < 210) return;
+    if (!s || s.pointer !== p.id || !p.isDown || p.worldY >= this.sheetTop || p.worldY < RUB_TOP)
+      return;
     if (!this.zone(s.layer).contains(p.x, p.worldY)) return;
     this.rubbed += Phaser.Math.Distance.Between(p.prevPosition.x, p.prevPosition.y, p.x, p.y);
     if (this.rubbed < (s.changed ? RUB_MORE : RUB_STEP)) return;
