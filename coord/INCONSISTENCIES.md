@@ -540,22 +540,22 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5320 | Bom, very slow phone | Review T-505: Saxhopp hangs 0.2 s over the beam at 13 pictures a second |  | low | Lead | Open |
 | I-5330 | Rooms | Review T-505: a pet let go above a sofa lands behind it |  | low | Lead | Open |
 | I-5340 | Lagrummet, Fest | Release Hilma: the pointing hand seemed to go on in the middle of Fest |  | low | Lead | Closed: only in the check, which started Fest without a tap; every real tap stops the hand |
-| I-5350 | Mitt rum, Lagrum: Låda | Round 11: everything taken out of Lådan landed on the same spot, so one tree stood hidden behind the other | r12a/a6s_two.png | medium | Lead | Fixed (T-506) |
-| I-5360 | Lagrum, Prisskåp | Round 11: the sign with the number of cups was cut off by the board beside it, 14 read as 1 | r12a/b6s_14.png | medium | Lead | Fixed (T-506) |
-| I-5370 | Ansikte, Hår | Round 11: with a hat on, several hairstyles look the same, so a tap seemed to do nothing | r12a/a9s_00.png | medium | Lead (Astra's file) | Fixed (T-506) |
-| I-5380 | Lag, + Ny | Round 11: every new gymnast was the same girl in the same leotard | r12a/a5s_lag3.png | low | Lead | Fixed (T-506) |
-| I-5390 | Lag, + Ny, eight girls | Round 11: the sign Laget är fullt! lay over the last girl, far from the button | r12a/b8_c.png | low | Lead (Astra's file) | Fixed (T-506): under the name; covers a tile for two seconds |
+| I-5350 | Mitt rum, Lagrum: Låda | Round 11: everything taken out of Lådan landed on the same spot, so one tree stood hidden behind the other | r12a/a6s_two.png | medium | Lead | Live (Idun) |
+| I-5360 | Lagrum, Prisskåp | Round 11: the sign with the number of cups was cut off by the board beside it, 14 read as 1 | r12a/b6s_14.png | medium | Lead | Live (Idun) |
+| I-5370 | Ansikte, Hår | Round 11: with a hat on, several hairstyles look the same, so a tap seemed to do nothing | r12a/a9s_00.png | medium | Lead (Astra's file) | Live (Idun) |
+| I-5380 | Lag, + Ny | Round 11: every new gymnast was the same girl in the same leotard | r12a/a5s_lag3.png | low | Lead | Live (Idun) |
+| I-5390 | Lag, + Ny, eight girls | Round 11: the sign Laget är fullt! lay over the last girl, far from the button | r12a/b8_c.png | low | Lead (Astra's file) | Live (Idun): under the name; covers a tile for two seconds |
 | I-5400 | Julklappar, Snökängor | Round 11: stair-stepped edges when shown big | r12a/z1.png | low | Astra | Open |
-| I-5410 | Butik, January | Round 11: the Vinterlov ribbon covered the top of the clothes | r12a/b1s_03_kl.png | low | Lead | Fixed (T-506) |
+| I-5410 | Butik, January | Round 11: the Vinterlov ribbon covered the top of the clothes | r12a/b1s_03_kl.png | low | Lead | Live (Idun) |
 | I-5420 | Garderob, Skor | Round 11: with many shoes the ones she wears are further down than the screen shows | r12a/a7s_t_Skor.png | low | Lead | Closed: every tab opens at the top, where the new things are |
-| I-5430 | Fristående, Barr | Round 11: a thumb that slides on the glass while the other hand draws ruined the line: no stars for a right circle, one lap of three | r12b/s20.png | medium | Lead | Fixed (T-506) |
-| I-5440 | Result card | Round 11: fast taps as a game ends could press Igen before she saw her stars | r12b/s10.png | low | Lead | Fixed (T-506): no taps for 0.8 s |
-| I-5450 | Djur, mat | Round 11: a second food while the pet still eats did nothing and said nothing |  | low | Lead | Fixed (T-506): it says ... äter redan! |
-| I-5460 | Djur, Borsta | Round 11: Klar and Borsta again within 0.7 s after Så fin! threw her out of brushing (from the code) |  | low | Lead | Fixed (T-506) |
+| I-5430 | Fristående, Barr | Round 11: a thumb that slides on the glass while the other hand draws ruined the line: no stars for a right circle, one lap of three | r12b/s20.png | medium | Lead | Live (Idun) |
+| I-5440 | Result card | Round 11: fast taps as a game ends could press Igen before she saw her stars | r12b/s10.png | low | Lead | Live (Idun): no taps for 0.8 s |
+| I-5450 | Djur, mat | Round 11: a second food while the pet still eats did nothing and said nothing |  | low | Lead | Live (Idun): it says ... äter redan! |
+| I-5460 | Djur, Borsta | Round 11: Klar and Borsta again within 0.7 s after Så fin! threw her out of brushing (from the code) |  | low | Lead | Live (Idun) |
 | I-5470 | Para ihop, level 3 to 5 | Round 11: with a perfect memory about 12.5 of 15 stars, the rest is luck (simulated) |  | low | Stefan | Open: difficulty is not changed without a yes |
 | I-5480 | Pricka rätt, level 5 | Round 11: three stars needs about 25 ms from round 3 (calculated) |  | low | Stefan | Open: difficulty is not changed without a yes |
 | I-5490 | Stjärnhopp | Round 11: its record is the team's, every other record is the gymnast's own (from the code) |  | low | Stefan | Open |
-| I-5500 | Ansikte, Före | Review of T-506: two small pictures of before on top of each other after Hår | r12d/c_new_small_4compare.png | medium | Lead | Fixed before release |
-| I-5510 | Fristående, Barr | Review of T-506: the first fix let a thumb that slid far, or came early, take the line |  | medium | Lead | Fixed before release |
-| I-5520 | Lagrum, full | Review of T-506: two sofas nearly on top of each other when all of Lådan is taken out | r12d/mf2.png | low | Lead | Fixed before release |
+| I-5500 | Ansikte, Före | Review of T-506: two small pictures of before on top of each other after Hår | r12d/c_new_small_4compare.png | medium | Lead | Live (Idun): fixed before release |
+| I-5510 | Fristående, Barr | Review of T-506: the first fix let a thumb that slid far, or came early, take the line |  | medium | Lead | Live (Idun): fixed before release |
+| I-5520 | Lagrum, full | Review of T-506: two sofas nearly on top of each other when all of Lådan is taken out | r12d/mf2.png | low | Lead | Live (Idun): fixed before release |
 | I-5530 | Fristående | Review of T-506: a thumb that slid 100 units beats a drawing smaller than that (the guides are about 300) |  | low | Lead | Open |

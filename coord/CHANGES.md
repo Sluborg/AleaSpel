@@ -3,6 +3,17 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Idun, 25 december
+
+- **Låda:** det man tar fram ställer sig på en ledig plats. Förut hamnade allt på samma ställe och gömde det förra.
+- **Prisskåp:** skylten med antalet pokaler sitter ovanför hyllan, så siffran alltid syns.
+- **Fristående och Barr:** en tumme som håller i telefonen stör inte längre strecket.
+- **Ansikte:** mössan tas av medan man väljer frisyr, och sitter på igen efteråt.
+- **Lag:** nya gymnaster ser olika ut från början: eget hår och egen färg på dräkten.
+- **Butik:** banden täcker inte kläderna.
+- **Efter ett spel:** snabba tryck råkar inte starta om innan man sett sina stjärnor.
+- **Djur:** ett djur som äter säger till om man ger mer mat.
+
 ## Hilma, 25 december
 
 - **Lagrummet och Mitt rum:** varje flicka står kvar där man ställde henne, även nästa dag. Förut bytte de plats eller hamnade i varandra.
