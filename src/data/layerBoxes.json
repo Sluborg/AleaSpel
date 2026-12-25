@@ -1,0 +1,856 @@
+{
+  "base_body": {
+    "x": 256,
+    "y": 112,
+    "w": 512,
+    "h": 1336,
+    "version": "1ca622"
+  },
+  "leotard_basic": {
+    "x": 400,
+    "y": 392,
+    "w": 224,
+    "h": 408,
+    "version": "7c15e6"
+  },
+  "eyes_round": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "2cee0d"
+  },
+  "eyes_almond": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "ae2510"
+  },
+  "eyes_doe": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "8f24e2"
+  },
+  "eyes_blue": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "926130"
+  },
+  "eyes_green": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "2585f9"
+  },
+  "eyes_sleepy": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "5f9ee2"
+  },
+  "eyes_wink": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "89d4d9"
+  },
+  "tshirt_basic": {
+    "x": 336,
+    "y": 384,
+    "w": 352,
+    "h": 384,
+    "version": "4599f5"
+  },
+  "shorts_gym": {
+    "x": 384,
+    "y": 640,
+    "w": 256,
+    "h": 192,
+    "version": "ac53d6"
+  },
+  "dress_basic": {
+    "x": 344,
+    "y": 384,
+    "w": 344,
+    "h": 616,
+    "version": "c919c8"
+  },
+  "jacket_track": {
+    "x": 272,
+    "y": 352,
+    "w": 480,
+    "h": 440,
+    "version": "f7321f"
+  },
+  "slippers_gym": {
+    "x": 384,
+    "y": 1328,
+    "w": 256,
+    "h": 128,
+    "version": "1938c1"
+  },
+  "socks_ankle": {
+    "x": 392,
+    "y": 1288,
+    "w": 248,
+    "h": 160,
+    "version": "4d757b"
+  },
+  "brows_thin": {
+    "x": 424,
+    "y": 216,
+    "w": 176,
+    "h": 48,
+    "version": "12d902"
+  },
+  "mouth_smile": {
+    "x": 472,
+    "y": 304,
+    "w": 88,
+    "h": 56,
+    "version": "4c563e"
+  },
+  "mouth_open": {
+    "x": 456,
+    "y": 304,
+    "w": 104,
+    "h": 56,
+    "version": "206f15"
+  },
+  "shadow_soft": {
+    "x": 432,
+    "y": 240,
+    "w": 160,
+    "h": 48,
+    "version": "a2ef00"
+  },
+  "blush_round": {
+    "x": 424,
+    "y": 264,
+    "w": 176,
+    "h": 80,
+    "version": "dca7bf"
+  },
+  "lips_gloss": {
+    "x": 480,
+    "y": 304,
+    "w": 64,
+    "h": 48,
+    "version": "868e2c"
+  },
+  "paint_hearts": {
+    "x": 528,
+    "y": 280,
+    "w": 56,
+    "h": 56,
+    "version": "ae239a"
+  },
+  "brows_soft": {
+    "x": 424,
+    "y": 216,
+    "w": 176,
+    "h": 48,
+    "version": "53e568"
+  },
+  "leggings_basic": {
+    "x": 384,
+    "y": 640,
+    "w": 256,
+    "h": 688,
+    "version": "7e82a3"
+  },
+  "leotard_longsleeve": {
+    "x": 272,
+    "y": 392,
+    "w": 480,
+    "h": 408,
+    "version": "6e97a2"
+  },
+  "leotard_sleeveless": {
+    "x": 408,
+    "y": 392,
+    "w": 208,
+    "h": 408,
+    "version": "9d7329"
+  },
+  "shorts_bike": {
+    "x": 384,
+    "y": 640,
+    "w": 256,
+    "h": 264,
+    "version": "039284"
+  },
+  "skirt_tutu": {
+    "x": 296,
+    "y": 616,
+    "w": 432,
+    "h": 216,
+    "version": "1a13f5"
+  },
+  "skirt_tutu_low": {
+    "x": 296,
+    "y": 704,
+    "w": 432,
+    "h": 216,
+    "version": "5f08ff"
+  },
+  "top_crop": {
+    "x": 416,
+    "y": 400,
+    "w": 192,
+    "h": 200,
+    "version": "dc5188"
+  },
+  "brows_bold": {
+    "x": 424,
+    "y": 216,
+    "w": 176,
+    "h": 48,
+    "version": "4d6d1b"
+  },
+  "eyes_grey": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "a4b2cb"
+  },
+  "eyes_hazel": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "11a6b0"
+  },
+  "eyes_violet": {
+    "x": 424,
+    "y": 240,
+    "w": 184,
+    "h": 72,
+    "version": "539612"
+  },
+  "mouth_grin": {
+    "x": 456,
+    "y": 304,
+    "w": 104,
+    "h": 56,
+    "version": "1ec5fc"
+  },
+  "mouth_o": {
+    "x": 456,
+    "y": 304,
+    "w": 104,
+    "h": 56,
+    "version": "c27bfb"
+  },
+  "mouth_tongue": {
+    "x": 456,
+    "y": 304,
+    "w": 104,
+    "h": 56,
+    "version": "e91b49"
+  },
+  "bag_small": {
+    "x": 432,
+    "y": 392,
+    "w": 240,
+    "h": 400,
+    "version": "83b5a6"
+  },
+  "bow_hair": {
+    "x": 536,
+    "y": 152,
+    "w": 88,
+    "h": 88,
+    "version": "0294e9"
+  },
+  "glasses_round": {
+    "x": 408,
+    "y": 240,
+    "w": 208,
+    "h": 80,
+    "version": "5a65e7"
+  },
+  "medal_gold": {
+    "x": 448,
+    "y": 368,
+    "w": 128,
+    "h": 232,
+    "version": "685c91"
+  },
+  "wristbands": {
+    "x": 264,
+    "y": 704,
+    "w": 496,
+    "h": 88,
+    "version": "52ab34"
+  },
+  "headband_basic": {
+    "x": 408,
+    "y": 120,
+    "w": 208,
+    "h": 136,
+    "version": "1fc17b"
+  },
+  "bracelet_beads": {
+    "x": 264,
+    "y": 736,
+    "w": 496,
+    "h": 56,
+    "version": "a067ad"
+  },
+  "clip_star": {
+    "x": 392,
+    "y": 184,
+    "w": 232,
+    "h": 72,
+    "version": "72877b"
+  },
+  "hat_beanie": {
+    "x": 400,
+    "y": 56,
+    "w": 232,
+    "h": 232,
+    "version": "d70f48"
+  },
+  "hat_sun": {
+    "x": 304,
+    "y": 88,
+    "w": 424,
+    "h": 248,
+    "version": "75a0c4"
+  },
+  "headband_cat": {
+    "x": 408,
+    "y": 112,
+    "w": 208,
+    "h": 144,
+    "version": "766ae6"
+  },
+  "necklace_heart": {
+    "x": 456,
+    "y": 384,
+    "w": 112,
+    "h": 88,
+    "version": "70c1f2"
+  },
+  "socks_frill": {
+    "x": 392,
+    "y": 1280,
+    "w": 248,
+    "h": 168,
+    "version": "4bd2b1"
+  },
+  "socks_knee": {
+    "x": 384,
+    "y": 1016,
+    "w": 256,
+    "h": 432,
+    "version": "6f0eef"
+  },
+  "blush_heart": {
+    "x": 432,
+    "y": 272,
+    "w": 160,
+    "h": 72,
+    "version": "a1197c"
+  },
+  "blush_sun": {
+    "x": 424,
+    "y": 256,
+    "w": 176,
+    "h": 80,
+    "version": "750a4f"
+  },
+  "lips_heart": {
+    "x": 488,
+    "y": 304,
+    "w": 48,
+    "h": 48,
+    "version": "2bc50d"
+  },
+  "paint_freckles": {
+    "x": 440,
+    "y": 288,
+    "w": 144,
+    "h": 32,
+    "version": "df0142"
+  },
+  "paint_rainbow": {
+    "x": 520,
+    "y": 288,
+    "w": 56,
+    "h": 48,
+    "version": "4118b2"
+  },
+  "paint_star": {
+    "x": 440,
+    "y": 288,
+    "w": 40,
+    "h": 40,
+    "version": "c5fe44"
+  },
+  "shadow_wing": {
+    "x": 424,
+    "y": 240,
+    "w": 168,
+    "h": 40,
+    "version": "1f8487"
+  },
+  "bag_heart": {
+    "x": 432,
+    "y": 392,
+    "w": 232,
+    "h": 376,
+    "version": "eb32f9"
+  },
+  "glasses_heart": {
+    "x": 408,
+    "y": 232,
+    "w": 208,
+    "h": 88,
+    "version": "78959a"
+  },
+  "headband_bunny": {
+    "x": 376,
+    "y": 16,
+    "w": 256,
+    "h": 224,
+    "version": "19bc6d"
+  },
+  "shoes_ballet": {
+    "x": 384,
+    "y": 1320,
+    "w": 248,
+    "h": 136,
+    "version": "404d41"
+  },
+  "shoes_boots": {
+    "x": 384,
+    "y": 1256,
+    "w": 256,
+    "h": 200,
+    "version": "b36646"
+  },
+  "shoes_boots_front": {
+    "x": 384,
+    "y": 1272,
+    "w": 256,
+    "h": 184,
+    "version": "8f0f11"
+  },
+  "shoes_gym": {
+    "x": 384,
+    "y": 1336,
+    "w": 256,
+    "h": 120,
+    "version": "3b6916"
+  },
+  "shoes_sandals": {
+    "x": 392,
+    "y": 1304,
+    "w": 240,
+    "h": 144,
+    "version": "9803be"
+  },
+  "shoes_sneakers": {
+    "x": 384,
+    "y": 1280,
+    "w": 256,
+    "h": 168,
+    "version": "4c336e"
+  },
+  "top_jul": {
+    "x": 264,
+    "y": 384,
+    "w": 488,
+    "h": 416,
+    "version": "3d3e21"
+  },
+  "dress_lucia": {
+    "x": 272,
+    "y": 360,
+    "w": 480,
+    "h": 984,
+    "version": "e002c8"
+  },
+  "hat_tomte": {
+    "x": 384,
+    "y": 64,
+    "w": 312,
+    "h": 256,
+    "version": "5f2353"
+  },
+  "shoes_snow": {
+    "x": 384,
+    "y": 1256,
+    "w": 256,
+    "h": 192,
+    "version": "d9a1f2"
+  },
+  "shoes_snow_front": {
+    "x": 384,
+    "y": 1264,
+    "w": 256,
+    "h": 184,
+    "version": "59af0a"
+  },
+  "scarf_jul": {
+    "x": 408,
+    "y": 344,
+    "w": 208,
+    "h": 224,
+    "version": "ea6263"
+  },
+  "top_sailor": {
+    "x": 320,
+    "y": 368,
+    "w": 384,
+    "h": 432,
+    "version": "6bcdec"
+  },
+  "top_bow": {
+    "x": 336,
+    "y": 376,
+    "w": 352,
+    "h": 336,
+    "version": "fc4f3d"
+  },
+  "top_sport": {
+    "x": 384,
+    "y": 384,
+    "w": 256,
+    "h": 416,
+    "version": "ed8ca2"
+  },
+  "pants_denim": {
+    "x": 384,
+    "y": 648,
+    "w": 264,
+    "h": 680,
+    "version": "30eb5a"
+  },
+  "pants_jogger": {
+    "x": 376,
+    "y": 648,
+    "w": 272,
+    "h": 680,
+    "version": "95aa9c"
+  },
+  "shorts_ruffle": {
+    "x": 368,
+    "y": 656,
+    "w": 288,
+    "h": 192,
+    "version": "0ffa31"
+  },
+  "dress_party": {
+    "x": 328,
+    "y": 392,
+    "w": 368,
+    "h": 640,
+    "version": "07864d"
+  },
+  "dress_pleated": {
+    "x": 312,
+    "y": 368,
+    "w": 400,
+    "h": 560,
+    "version": "bab2dc"
+  },
+  "dress_rose": {
+    "x": 336,
+    "y": 392,
+    "w": 352,
+    "h": 800,
+    "version": "7ab208"
+  },
+  "jacket_cloud": {
+    "x": 264,
+    "y": 336,
+    "w": 496,
+    "h": 456,
+    "version": "b3c964"
+  },
+  "jacket_varsity": {
+    "x": 264,
+    "y": 352,
+    "w": 496,
+    "h": 432,
+    "version": "5e007e"
+  },
+  "shoes_strap": {
+    "x": 392,
+    "y": 1296,
+    "w": 240,
+    "h": 160,
+    "version": "c83a86"
+  },
+  "shoes_high": {
+    "x": 384,
+    "y": 1272,
+    "w": 256,
+    "h": 176,
+    "version": "840e11"
+  },
+  "bag_bunny": {
+    "x": 424,
+    "y": 392,
+    "w": 264,
+    "h": 464,
+    "version": "dd2111"
+  },
+  "hat_frost": {
+    "x": 392,
+    "y": 64,
+    "w": 232,
+    "h": 224,
+    "version": "2b4e08"
+  },
+  "mittens_frost": {
+    "x": 232,
+    "y": 720,
+    "w": 560,
+    "h": 200,
+    "version": "b5f896"
+  },
+  "scarf_frost": {
+    "x": 408,
+    "y": 328,
+    "w": 208,
+    "h": 136,
+    "version": "b55302"
+  },
+  "skates_frost": {
+    "x": 376,
+    "y": 1280,
+    "w": 272,
+    "h": 192,
+    "version": "d8c0f3"
+  },
+  "jacket_frost": {
+    "x": 256,
+    "y": 336,
+    "w": 512,
+    "h": 448,
+    "version": "96b06a"
+  },
+  "base_bald": {
+    "x": 256,
+    "y": 128,
+    "w": 512,
+    "h": 1320,
+    "version": "b3664a"
+  },
+  "hat_sun_front": {
+    "x": 312,
+    "y": 88,
+    "w": 360,
+    "h": 144,
+    "version": "09dbcf"
+  },
+  "hair_bun": {
+    "x": 400,
+    "y": 112,
+    "w": 224,
+    "h": 168,
+    "version": "c69d70"
+  },
+  "hair_bun_back": {
+    "x": 544,
+    "y": 296,
+    "w": 56,
+    "h": 56,
+    "version": "aff0f6"
+  },
+  "hair_bun_top": {
+    "x": 400,
+    "y": 112,
+    "w": 224,
+    "h": 208,
+    "version": "a12563"
+  },
+  "hair_bun_top_back": {
+    "x": 456,
+    "y": 48,
+    "w": 112,
+    "h": 96,
+    "version": "67611d"
+  },
+  "hair_ponytail": {
+    "x": 400,
+    "y": 104,
+    "w": 224,
+    "h": 232,
+    "version": "2a61e8"
+  },
+  "hair_ponytail_back": {
+    "x": 488,
+    "y": 56,
+    "w": 192,
+    "h": 424,
+    "version": "09d539"
+  },
+  "hair_ponytail_low": {
+    "x": 400,
+    "y": 112,
+    "w": 248,
+    "h": 472,
+    "version": "c100d3"
+  },
+  "hair_ponytail_low_back": {
+    "x": 448,
+    "y": 192,
+    "w": 200,
+    "h": 392,
+    "version": "858d46"
+  },
+  "hair_buns_space": {
+    "x": 400,
+    "y": 112,
+    "w": 224,
+    "h": 248,
+    "version": "8f2b6f"
+  },
+  "hair_buns_space_back": {
+    "x": 384,
+    "y": 80,
+    "w": 256,
+    "h": 88,
+    "version": "962ece"
+  },
+  "hair_buns_low": {
+    "x": 400,
+    "y": 112,
+    "w": 224,
+    "h": 224,
+    "version": "d407fb"
+  },
+  "hair_buns_low_back": {
+    "x": 384,
+    "y": 288,
+    "w": 248,
+    "h": 80,
+    "version": "a5b50a"
+  },
+  "hair_pigtails": {
+    "x": 400,
+    "y": 112,
+    "w": 224,
+    "h": 168,
+    "version": "6a8d7b"
+  },
+  "hair_pigtails_back": {
+    "x": 336,
+    "y": 240,
+    "w": 352,
+    "h": 232,
+    "version": "b41da8"
+  },
+  "hair_braids": {
+    "x": 384,
+    "y": 112,
+    "w": 256,
+    "h": 480,
+    "version": "06033d"
+  },
+  "hair_braids_back": {
+    "x": 384,
+    "y": 280,
+    "w": 256,
+    "h": 312,
+    "version": "8792f4"
+  },
+  "hair_braid_side": {
+    "x": 400,
+    "y": 112,
+    "w": 248,
+    "h": 520,
+    "version": "10cede"
+  },
+  "hair_braid_side_back": {
+    "x": 448,
+    "y": 192,
+    "w": 200,
+    "h": 440,
+    "version": "6de381"
+  },
+  "hair_long": {
+    "x": 384,
+    "y": 112,
+    "w": 256,
+    "h": 480,
+    "version": "706598"
+  },
+  "hair_long_back": {
+    "x": 392,
+    "y": 152,
+    "w": 240,
+    "h": 432,
+    "version": "e0e9f9"
+  },
+  "hair_long_fringe": {
+    "x": 384,
+    "y": 112,
+    "w": 248,
+    "h": 488,
+    "version": "f1c047"
+  },
+  "hair_long_fringe_back": {
+    "x": 392,
+    "y": 152,
+    "w": 240,
+    "h": 432,
+    "version": "b1b7ac"
+  },
+  "hair_bob": {
+    "x": 384,
+    "y": 112,
+    "w": 256,
+    "h": 272,
+    "version": "967058"
+  },
+  "hair_bob_back": {
+    "x": 392,
+    "y": 152,
+    "w": 240,
+    "h": 240,
+    "version": "bcb598"
+  },
+  "hair_wavy": {
+    "x": 360,
+    "y": 112,
+    "w": 304,
+    "h": 464,
+    "version": "948f10"
+  },
+  "hair_wavy_back": {
+    "x": 384,
+    "y": 192,
+    "w": 248,
+    "h": 400,
+    "version": "e3a446"
+  },
+  "hair_curly": {
+    "x": 352,
+    "y": 112,
+    "w": 320,
+    "h": 352,
+    "version": "91055a"
+  },
+  "hair_curly_back": {
+    "x": 368,
+    "y": 192,
+    "w": 288,
+    "h": 296,
+    "version": "bd9fa0"
+  }
+}

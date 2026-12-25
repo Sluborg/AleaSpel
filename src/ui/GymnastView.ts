@@ -378,7 +378,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
       const small = smallTexture(this.scene, key, scale);
       const img = this.scene.add
         .image(0, offY, small)
-        .setScale((scale * MASTER_H) / this.scene.textures.getFrame(small).height);
+        .setScale((scale * MASTER_H) / this.scene.textures.getFrame(small).realHeight);
       const alpha = d.amount === undefined ? undefined : Math.max(0, Math.min(1, d.amount));
       if (tint !== undefined) wornTint(img, tint);
       if (alpha !== undefined) img.setAlpha(alpha);

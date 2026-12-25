@@ -27,6 +27,7 @@ export class VaultScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'vault')!;
   protected readonly introText = `Spring fort!\nTryck vänster, höger, vänster.\nTryck när ringarna möts\npå hoppbrädan.`;
   private gotStars = 0;
+  private slow = false; // the last run missed the star for speed
   private pads!: SidePads;
   private cue!: Phaser.GameObjects.Graphics;
   private steps = 0;
@@ -78,6 +79,7 @@ export class VaultScene extends PatternGameScene {
 
   create(data: { gymnastId?: string }): void {
     super.create(data);
+    this.slow = false;
     this.mode = 'wait';
     this.pads = new SidePads(this, 'feet');
     this.pads.onPress = (side) => this.press(side);
@@ -96,7 +98,7 @@ export class VaultScene extends PatternGameScene {
     this.steps = 0;
     this.next = -1;
     this.mode = 'run';
-    this.say('Spring fort: vänster, höger!');
+    this.say(this.slow ? 'Spring ännu fortare!' : 'Spring fort: vänster, höger!');
     this.pads.show(true);
     this.pads.light(this.next, true);
   }
@@ -121,7 +123,8 @@ export class VaultScene extends PatternGameScene {
   private toBoard(): void {
     // Two and a half steps a second is a quick run on level 1, four on level 5.
     const quick = (STEPS - 1) * [400, 360, 320, 285, 250][this.level - 1];
-    if (this.time.now - this.startedAt <= quick) this.gotStars = 1;
+    this.slow = this.time.now - this.startedAt > quick;
+    if (!this.slow) this.gotStars = 1;
     this.say('Vänta på ringarna ...');
     this.ready = false;
     this.boardIn = LAST_MS; // not the 0 of the round before: a double tap on the last step is too early

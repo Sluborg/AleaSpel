@@ -416,6 +416,7 @@ export class PetsScene extends BaseScene {
       if (hint) this.layer?.add(hint);
     };
     const { layer } = this;
+    const player = this.pet!;
     let ended = false;
     const finish = () => {
       // Once, and never after she has left the game.
@@ -433,9 +434,9 @@ export class PetsScene extends BaseScene {
       SaveService.update(() => care(pet, 'fun', r.game));
       this.time.delayedCall(1400, () => this.layer === layer && this.backToIdle());
     };
-    this.cleanup = PET_GAME_RUNNERS[game.kind]({
+    const stop = PET_GAME_RUNNERS[game.kind]({
       scene: this,
-      pet: this.pet!,
+      pet: player,
       name: pet.name,
       home: { x: PET_X, y: PET_Y },
       floorY: FLOOR_Y,
@@ -445,6 +446,12 @@ export class PetsScene extends BaseScene {
       sparkle: (x, y, kind, count) => this.sparkle(x, y, kind, count),
       finish,
     });
+    // She may leave in the middle of a throw: the pet's run and what comes after it stop there.
+    this.cleanup = () => {
+      ended = true;
+      this.tweens.killTweensOf(player);
+      stop();
+    };
   }
 
   private backToIdle(): void {

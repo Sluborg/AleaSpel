@@ -144,13 +144,13 @@ is always the one that counts, and nothing goes to the cloud before she presses 
 gets strange when they change"). No round turns into another game. Drawing patterns, which Alea
 likes, is a game of its own: Fristående.
 
-| Game       | What she does                                                                            |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| Fristående | Draw the pattern on the card; 13 moves, each with its own pattern, a new one each round  |
-| Studsmatta | Tap when she lands, three times: higher every time, then her move                        |
-| Bom        | She walks and leans: hold the arrow on the other side to keep her straight               |
-| Barr       | Circle the bar with a finger, either way: she swings along, three laps before time is up |
-| Hopp       | Left, right, left, right to run, then tap when the rings meet on the board               |
+| Game       | What she does                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| Fristående | Draw the pattern on the card, in one line or several; 13 moves, each with its own pattern, a new one each round |
+| Studsmatta | Tap when she lands, three times: higher every time, then her move                                               |
+| Bom        | She walks and leans: hold the arrow on the other side to keep her straight                                      |
+| Barr       | Circle the bar with a finger, either way: she swings along, three laps before time is up                        |
+| Hopp       | Left, right, left, right to run, then tap when the rings meet on the board                                      |
 
 The same sign means the same thing in all of them (`src/ui/cues.ts`): a ring closing in on another =
 tap when they meet, two big arrows = left and right.
@@ -197,7 +197,7 @@ right" at an arrow. No swipes in these games.
   whole game pays 9 to 14). Personal bests saved per gymnast per minigame.
 - Unlocks: practising a move unlocks the next one in that apparatus track.
 - **Tävlingsdag** (built): every gymnast in the team performs one routine (apparatus rotate
-  through the lineup) in team mode of the same minigame scenes (stars go to the team, no medals
+  through the lineup and start one further on each day) in team mode of the same minigame scenes (stars go to the team, no medals
   per routine). The total meets three rival clubs (`src/data/competition.ts`, random share of the
   same maximum), placement gives 12/8/5/2 medals. Whose turn it is stands beside Kör!, and the result
   card names the next one. Wins and podiums are saved (`team`).

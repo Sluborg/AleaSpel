@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { layerLike } from './layerPixels';
 
 // The Canvas renderer ignores Phaser's vertex tint. Share the rendered colour between
 // the gymnast and the thumbnails and retain only a small number of unused surfaces.
@@ -34,9 +35,7 @@ export function wornTint(img: Phaser.GameObjects.Image, tint: number) {
   }
   if (!textures.exists(key)) {
     const source = img.texture.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
-    const tex = textures.createCanvas(key, source.width, source.height)!;
-    paintTinted(tex.context, source, tint);
-    tex.refresh();
+    layerLike(img.scene, key, img.texture.key, (c) => paintTinted(c, source, tint));
   }
   unused.delete(key);
   users.set(key, (users.get(key) ?? 0) + 1);

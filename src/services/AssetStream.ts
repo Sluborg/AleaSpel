@@ -11,6 +11,7 @@ import { SHOP_TABS, shopItems } from '../data/shop';
 import { BALD_BASE_ID } from '../data/hair';
 import { DEFAULT_OCCASION, headLook, outfitFor } from '../data/occasions';
 import { BASE_BODY_ID, itemArt } from '../data/wardrobe';
+import { layerFile } from '../ui/layerPixels';
 import { TeamDays } from './TeamDay';
 import { localDate, SaveService, type Gymnast } from './SaveService';
 
@@ -19,7 +20,7 @@ import { localDate, SaveService, type Gymnast } from './SaveService';
 // manifest is fetched in the background, a few files at a time, so later scenes load from memory.
 
 const AUDIO_EXT = /\.(mp3|ogg|wav|m4a)$/i;
-export const assetUrl = (a: AssetEntry) => `assets/${a.file}`;
+const assetUrl = (a: AssetEntry) => `assets/${layerFile(a.id) ?? a.file}`;
 
 // The small picture of a wardrobe layer (made by scripts/art/thumbs.mjs): what lists show.
 export const thumbId = (id: string) => `thumb_${id}`;
@@ -71,8 +72,7 @@ function shownArt(scene: Phaser.Scene): string[] {
   return gymnastArt(gymnast, data.occasion ?? everyday);
 }
 
-// Who is in Lagrummet: the active gymnast and the two after her. Not the whole team, a dressed gymnast
-// takes a lot of memory.
+// Who is in Lagrummet: the active gymnast and the two after her, as many as have room to stand and dance.
 export function teamInRoom(): Gymnast[] {
   const { gymnasts } = SaveService.get();
   const first = Math.max(0, gymnasts.indexOf(SaveService.activeGymnast()));
@@ -141,9 +141,9 @@ const GAME_ICONS = join(prefixed('icon_game_'), ids('equip_mat'));
 const GYM_HALL = ids('bg_gym_hall');
 const PAIRS = ids(...PAIR_ART);
 
-// A whole layer takes 6 MB of the phone's memory, and a phone throws out an app that takes much as
-// soon as she looks at another one. So lists show small pictures, a layer is loaded when it is worn
-// (`ensureArt`), and what a scene does not need is let go (`letGoOfLayers`).
+// A phone throws out an app that takes much memory as soon as she looks at another one. So a layer is
+// loaded without its empty parts (ui/layerPixels.ts) and when it is worn (`ensureArt`), lists show
+// small pictures, and what a scene does not need is let go (`letGoOfLayers`).
 const CLOSET: Pick = (all) => all.filter((a) => a.file.startsWith('thumbs/')).map((a) => a.id);
 const MAKEUP = new Set(['eyeshadow', 'blush', 'lips', 'facepaint']);
 

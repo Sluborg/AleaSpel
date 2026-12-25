@@ -4,7 +4,7 @@ import { FONT, GAME_WIDTH } from '../../config';
 import { shapeById, type Pt } from '../../data/gestureShapes';
 import { GYM_EQUIPMENT, type EquipmentDef } from '../../data/gymEquipment';
 import { medalsFor, moveById, type MinigameDef, type MoveDef } from '../../data/minigames';
-import { accuracy, stars } from '../../services/Gesture';
+import { linesAccuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { TeamDays } from '../../services/TeamDay';
 import { introCard, PRACTISED, resultCard, wonText } from '../../ui/gameCards';
@@ -25,6 +25,7 @@ import { Sound } from '../../services/Sound';
 //   - `draws` true (Fristående): a card shows a pattern to draw; the subclass opens and closes the
 //     drawing window and gets the stars in onPattern().
 const MIN_STROKE = 60; // design px: shorter strokes are taps, not patterns
+const LIFT_MS = 650; // she may lift her finger this long and go on with the next line
 // Between rounds she reacts with one of these, picked at random so it is not the same every time.
 const REACT_GREAT = ['victory', 'arms_up', 'flip', 'happy'];
 const REACT_GOOD = ['happy', 'wave', 'bow'];
@@ -57,7 +58,10 @@ export abstract class PatternGameScene extends BaseScene {
   private progress!: IconText;
   private score!: IconText;
   private teacher?: Phaser.GameObjects.Image; // shows how to draw, until her first line
-  private stroke: Pt[] = [];
+  private stroke: Pt[] = []; // the line under her finger
+  private lines: Pt[][] = []; // her lines before it
+  private best = 0; // accuracy so far
+  private lifted?: Phaser.Time.TimerEvent; // counts when she does not go on
   private drawing = false;
   private live = false; // a round's card is showing: strokes may start
   private pending = false; // a full stroke was drawn before the window opened
@@ -238,6 +242,9 @@ export abstract class PatternGameScene extends BaseScene {
     this.card.setVisible(true).setScale(0.6);
     this.tweens.add({ targets: this.card, scale: 1, duration: 250, ease: 'Back.out' });
     this.stroke = [];
+    this.lines = [];
+    this.best = 0;
+    this.lifted?.remove();
     this.drawing = false;
     this.trail.clear();
     this.evaluated = false;
@@ -378,8 +385,9 @@ export abstract class PatternGameScene extends BaseScene {
     this.teacher?.destroy();
     this.drawing = true;
     this.pending = false;
+    this.lifted?.remove();
     this.stroke = [{ x: p.x, y: p.worldY }];
-    this.trail.clear();
+    if (!this.lines.length) this.trail.clear();
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
@@ -401,15 +409,34 @@ export abstract class PatternGameScene extends BaseScene {
     if (this.evaluated) return;
     if (strokeLength(this.stroke) < MIN_STROKE) {
       this.stroke = [];
-      this.trail.clear();
-      return;
+      if (!this.lines.length) return void this.trail.clear();
     }
+    this.addLine();
+    // All right already: it counts now. Else she may go on with another line.
+    if (this.judge() === 3) this.count();
+    else this.lifted = this.time.delayedCall(LIFT_MS, () => this.count());
+  }
+
+  // Her line counts together with those before it, or alone when she began again.
+  private addLine(): void {
+    if (!this.move || !this.stroke.length) return;
+    this.lines.push(this.stroke);
+    this.best = Math.max(this.best, linesAccuracy(this.lines, this.move.shape));
+    this.stroke = [];
+  }
+
+  private count(): void {
     if (this.accepting) this.evaluate();
     else this.pending = true;
   }
 
+  private judge(): number {
+    return this.move ? stars(this.best, this.move.difficulty) : 0;
+  }
+
   private evaluate(): void {
     if (!this.move) return;
+    this.lifted?.remove();
     this.evaluated = true;
     // The drawn line goes, so it does not lie across her while she moves.
     this.tweens.add({
@@ -418,7 +445,8 @@ export abstract class PatternGameScene extends BaseScene {
       duration: 250,
       onComplete: () => this.trail.clear().setAlpha(1),
     });
-    const got = stars(accuracy(this.stroke, this.move.shape), this.move.difficulty);
+    if (this.drawing) this.addLine(); // time is up while she draws
+    const got = this.judge();
     this.award(got);
     this.onPattern(got);
   }

@@ -7,6 +7,7 @@ import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, backdrop, visibleBox } from '../ui/art';
 import { onResize } from '../ui/fit';
+import { drawLayer } from '../ui/layerPixels';
 import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
 import { createButton, paint } from '../ui/Button';
@@ -196,11 +197,10 @@ export class MakeupScene extends BaseScene {
     const key = 'makeup-soft/' + id;
     const { x, y, w, h } = PAINTED;
     if (!this.softened.has(key)) {
-      const source = this.textures.get(id).getSourceImage() as HTMLImageElement;
       const tex = this.textures.createCanvas(key, w, h);
       if (!tex) return;
       tex.context.filter = 'blur(1.5px)';
-      tex.context.drawImage(source, -x, -y);
+      drawLayer(tex.context, this, id, MASTER_W, MASTER_H, -x, -y);
       tex.refresh();
       this.softened.add(key);
     }
@@ -298,7 +298,8 @@ export class MakeupScene extends BaseScene {
           selected: id === cur.item,
           radius: 20,
         });
-        const pic = artCropped(this, x, y, thumbId(id), VARIANT_W - 24, 66);
+        const soft = cur.item.startsWith('shadow') ? 0.03 : 0.12;
+        const pic = artCropped(this, x, y, thumbId(id), VARIANT_W - 24, 66, soft);
         wornTint(pic, cur.tint ?? DEFAULT_TINT);
         const hit = this.add
           .zone(x, y, VARIANT_W, theme.touch)
