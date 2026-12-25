@@ -413,7 +413,7 @@ const TESTS = {
       `return Object.keys(x.textures.list).filter((k) => /^hair_(?!ponytail|braids)/.test(k)).join()`,
     );
     ok('team: the others are small pictures only', !whole, whole);
-    const look = () => p.x('return x.occasionOf(window.__save.activeGymnast().id)');
+    const look = () => p.x('return x.occasion');
     const before = await look();
     await p.drag(520, 600, 320, 600);
     ok(
@@ -422,6 +422,9 @@ const TESTS = {
     );
     await p.tap(360, 1045 + (await p.x('return Math.max(0, -x.cameras.main.scrollY - 40)')));
     ok('team: a tap on Träning does', (await look()) === 'traning', await look());
+    await p.tap(...(await head(2)));
+    ok('team: the next girl is shown in it too', (await look()) === 'traning', await look());
+    await p.tap(...(await head(1)));
     await p.tap(436, 600, 1500);
     ok('team: a tap on her opens Garderob', (await p.scene()) === 'Wardrobe', await p.scene());
     ok('team: ...on that look', (await p.x('return x.occasion+x.gymnast.id')) === 'traningg2');
@@ -1661,24 +1664,32 @@ const TESTS = {
       again.length === 6 && all.every((r, i) => near(r, again[i])),
     );
 
-    // A hat hides many hairstyles, so it is off while she chooses.
-    const q = await open('Wardrobe', { mode: 'face', occasion: 'vardag' }, (v) => {
+    // Hats and glasses hide brows and hair, so they are off while she works on the face.
+    const dressed = (v) => {
       v.gymnasts[0].looks = {
-        vardag: { onepiece: { item: 'leotard_basic' }, acc_head: { item: 'hat_tomte' } },
+        vardag: {
+          onepiece: { item: 'leotard_basic' },
+          acc_head: { item: 'hat_tomte' },
+          acc_face: { item: 'glasses_round' },
+        },
       };
-    });
-    const hat = () => q.x('return x.view.layers.some((l) => l.key.includes("hat_"))');
-    const wait = async (want) => {
-      for (let i = 0; i < 40 && (await hat()) !== want; i++) await q.waitForTimeout(100);
-      return (await hat()) === want;
     };
-    ok('hair: the hat is on at Ögon', await wait(true));
+    const onHer = (q) =>
+      q.x(`return x.view.layers.map((l) => l.key).filter((k) => /^(hat|glasses)_/.test(k)).length`);
+    const wait = async (q, want) => {
+      for (let i = 0; i < 40 && (await onHer(q)) !== want; i++) await q.waitForTimeout(100);
+      return (await onHer(q)) === want;
+    };
+    const g = await open('Wardrobe', { occasion: 'vardag' }, dressed);
+    ok('face: hat and glasses are on in Garderob', await wait(g, 2), await onHer(g));
+    const q = await open('Wardrobe', { mode: 'face', occasion: 'vardag' }, dressed);
+    await q.waitForTimeout(500);
+    ok('face: ...off in Ansikte', (await onHer(q)) === 0);
     await q.press('Hår');
-    ok('hair: ...off while she chooses hair', await wait(false));
-    await q.press('Ögon');
-    ok('hair: ...and on again after', await wait(true));
+    const { vardag } = (await q.save()).gymnasts[0].looks;
+    ok('face: ...and still hers', !!vardag.acc_head && !!vardag.acc_face);
     const small = `x.children.list.filter((o) => o.type === 'RenderTexture').length`;
-    ok('hair: one small picture of before', (await q.x(`return ${small}`)) === 1);
+    ok('face: one small picture of before', (await q.x(`return ${small}`)) === 1);
   },
   // A thumb that holds the phone does not take part, whether it was there first or comes later.
   thumb: async (open) => {

@@ -26,7 +26,7 @@ import { ensureArt, gymnastArt, letGoOfLayers, thumbId } from '../services/Asset
 import {
   DEFAULT_OCCASION,
   OCCASIONS,
-  hatOff,
+  bareHead,
   headLook,
   lookTarget,
   outfitFor,
@@ -258,8 +258,8 @@ export class WardrobeScene extends BaseScene {
       return;
     }
     const face = this.mode === 'face';
-    const scale = face ? 1.7 : 0.75;
-    const at = face ? 430 - (((HEAD_CENTRE_Y + 30 - MASTER_H / 2) * 640) / MASTER_H) * scale : 465;
+    const scale = face ? 1.7 : 0.7; // rabbit ears clear the buttons above
+    const at = face ? 430 - (((HEAD_CENTRE_Y + 30 - MASTER_H / 2) * 640) / MASTER_H) * scale : 468;
     const [before, now] = PAIR_X;
     this.beforeView = new GymnastView(
       this,
@@ -495,12 +495,7 @@ export class WardrobeScene extends BaseScene {
       onTap(c, () => {
         if (t.label === 'Smink') return this.makeup();
         if (selected && !this.palette) return;
-        const hat = !!this.look().acc_head && (this.tab === 'Hår' || t.label === 'Hår');
         this.tab = t.label;
-        if (hat) {
-          this.view.refresh(this.shown(this.gymnast), this.occasion);
-          this.snapBefore();
-        }
         this.palette = false;
         this.comparing = false;
         this.list!.offset = 0;
@@ -512,9 +507,8 @@ export class WardrobeScene extends BaseScene {
     side.setContentHeight(row * tabs.length + 8);
     side.offset = keep;
   }
-  // While she chooses hair, the hat is off: under it many styles look the same.
   private shown(g: Gymnast): Gymnast {
-    return this.tab === 'Hår' ? hatOff(g, this.occasion) : g;
+    return this.mode === 'face' ? bareHead(g, this.occasion) : g;
   }
   // The arrow leaves the two girls first, with the new look on.
   goBack(): boolean {
