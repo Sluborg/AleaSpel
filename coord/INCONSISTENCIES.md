@@ -539,4 +539,12 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5310 | Lagrummet, Fest | Review T-505: moving the sofa during Fest, a girl who sat on it goes back to the old place |  | low | Lead | Open |
 | I-5320 | Bom, very slow phone | Review T-505: Saxhopp hangs 0.2 s over the beam at 13 pictures a second |  | low | Lead | Open |
 | I-5330 | Rooms | Review T-505: a pet let go above a sofa lands behind it |  | low | Lead | Open |
-| I-5340 | Lagrummet, Fest | Release Hilma: the pointing hand goes on dragging the sofa in the middle of Fest, the first time she is there |  | low | Lead | Open |
+| I-5340 | Lagrummet, Fest | Release Hilma: the pointing hand seemed to go on in the middle of Fest |  | low | Lead | Closed: only in the check, which started Fest without a tap; every real tap stops the hand |
+| I-5350 | Mitt rum, Lagrum: Låda | Round 11: everything taken out of Lådan landed on the same spot, so one tree stood hidden behind the other | r12a/a6s_two.png | medium | Lead | Fixed (T-506) |
+| I-5360 | Lagrum, Prisskåp | Round 11: the sign with the number of cups was cut off by the board beside it, 14 read as 1 | r12a/b6s_14.png | medium | Lead | Fixed (T-506) |
+| I-5370 | Ansikte, Hår | Round 11: with a hat on, several hairstyles look the same, so a tap seemed to do nothing | r12a/a9s_00.png | medium | Lead (Astra's file) | Fixed (T-506) |
+| I-5380 | Lag, + Ny | Round 11: every new gymnast was the same girl in the same leotard | r12a/a5s_lag3.png | low | Lead | Fixed (T-506) |
+| I-5390 | Lag, + Ny, eight girls | Round 11: the sign Laget är fullt! lay over the last girl, far from the button | r12a/b8_c.png | low | Lead (Astra's file) | Fixed (T-506): under the name; covers a tile for two seconds |
+| I-5400 | Julklappar, Snökängor | Round 11: stair-stepped edges when shown big | r12a/z1.png | low | Astra | Open |
+| I-5410 | Butik, January | Round 11: the Vinterlov ribbon covered the top of the clothes | r12a/b1s_03_kl.png | low | Lead | Fixed (T-506) |
+| I-5420 | Garderob, Skor | Round 11: with many shoes the ones she wears are further down than the screen shows | r12a/a7s_t_Skor.png | low | Lead | Closed: every tab opens at the top, where the new things are |
