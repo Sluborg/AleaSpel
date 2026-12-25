@@ -707,15 +707,23 @@ const TESTS = {
   finger: async (open) => {
     const p = await open('MainMenu');
     await toScene(p, 'Gym', {});
-    const spot = () =>
-      p.x(`const o=x.items().find(o=>o.getData('id')==='eq_trampoline');return[o.x,o.y]`);
+    // The piece the finger chose: the one that moves.
+    const spots = () => p.x(`return x.items().map(o=>[o.x,o.y,o.getData('id')])`);
     await p.waitForFunction(() => window.__game.scene.isActive('Gym'), null, { timeout: 60000 });
-    const home = await spot();
-    let now = home;
-    for (let i = 0; i < 80 && Math.abs(now[0] - home[0]) < 60; i++) {
+    const homes = await spots();
+    let at = 0;
+    const spot = async () => (await spots())[at];
+    let now = homes[0];
+    for (let i = 0; i < 80 && Math.abs(now[0] - homes[at][0]) < 60; i++) {
       await p.waitForTimeout(60);
-      now = await spot();
+      const all = await spots();
+      at = Math.max(
+        0,
+        all.findIndex((o, k) => Math.abs(o[0] - homes[k][0]) >= 60),
+      );
+      now = all[at];
     }
+    const home = homes[at];
     ok('gym: the finger moves it', Math.abs(now[0] - home[0]) >= 60, now);
     p.oy = await p.x('return -x.cameras.main.scrollY');
     await p.tap(now[0], now[1], 500);
