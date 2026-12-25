@@ -84,16 +84,21 @@ export class FriendsScene extends BaseScene {
     this.busy = true;
     this.stays = !!words;
     let card: Panel | undefined;
-    const late = this.time.delayedCall(words ? 1 : 600, () => {
-      card = this.waitCard(words ?? 'Ett ögonblick…');
-    });
+    // The phone's own clock: the scene's runs late when the phone is busy.
+    const late = window.setTimeout(
+      () => (card = this.waitCard(words ?? 'Ett ögonblick…')),
+      words ? 0 : 600,
+    );
+    const stop = () => window.clearTimeout(late);
+    this.events.once('shutdown', stop);
     let why: string | undefined;
     try {
       await what();
     } catch (err) {
       why = (err as Error).message;
     }
-    late.remove();
+    stop();
+    this.events.off('shutdown', stop);
     card?.close();
     this.busy = this.stays = false;
     this.fresh = true;
