@@ -74,7 +74,11 @@ export function guestSave(raw: unknown, manifest: AssetManifest | undefined): Sa
   save.activeGymnastId = `g${Math.max(0, active) + 1}`;
 
   const places = row(row(from.clubhouse).pets);
-  if (places.gymnast) save.clubhouse.pets.gymnast = spot(places.gymnast);
+  for (const id of ['gymnast', 'home']) if (places[id]) save.clubhouse.pets[id] = spot(places[id]);
+  // In the order they were moved: it says who is in Lagrummet (teamInRoom).
+  const team = rows(from.gymnasts, 12).map((g) => g.id);
+  for (const id of Object.keys(places))
+    if (team.includes(id)) save.clubhouse.pets[`g${team.indexOf(id) + 1}`] = spot(places[id]);
   save.pets = rows(from.pets, 60).flatMap((p, i): Pet[] => {
     const kind = PET_SPECIES.find((s) => s.id === p.species);
     if (!kind) return [];

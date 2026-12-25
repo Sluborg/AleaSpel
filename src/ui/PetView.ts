@@ -17,6 +17,7 @@ import {
 } from '../data/pets';
 import { ensureArt } from '../services/AssetStream';
 import { hasArt } from './art';
+import { drawLayer } from './layerPixels';
 import { PET_SVG_SIZE, petTextureKey } from './petSvg';
 
 // Delivered pet art: 1024x1024, feet on y = 942, centred (see docs/art-requests.md row 10).
@@ -177,7 +178,7 @@ function lookTexture(scene: Phaser.Scene, fur: Phaser.GameObjects.Image, fit: Pe
   }
   if (id !== 'bow' && id !== 'collar') {
     ctx.globalCompositeOperation = 'destination-in';
-    ctx.drawImage(fur.texture.getSourceImage() as HTMLImageElement, 0, 0, 256, 256);
+    drawLayer(ctx, scene, fur.texture.key, 256, 256);
   }
   texture.refresh();
   return key;

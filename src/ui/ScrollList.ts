@@ -36,6 +36,7 @@ export class ScrollList {
     this.maskShape.fillStyle(paint(theme.white)).fillRect(left, top, right - left, bottom - top);
     this.content.setMask(this.maskShape.createGeometryMask());
     this.bar = scene.add.graphics();
+    scene.children.moveBelow(this.bar, this.content); // the frame of the chosen tile goes over it
 
     this.handlers = [
       [

@@ -7,7 +7,7 @@ import { medalsFor, moveById, type MinigameDef, type MoveDef } from '../../data/
 import { linesAccuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { TeamDays } from '../../services/TeamDay';
-import { introCard, PRACTISED, resultCard, wonText } from '../../ui/gameCards';
+import { introCard, PRACTISED, recordText, resultCard, wonText } from '../../ui/gameCards';
 import { artImage } from '../../ui/art';
 import { tileShape } from '../../ui/Panel';
 import { scorePop } from '../../ui/effects';
@@ -198,16 +198,18 @@ export abstract class PatternGameScene extends BaseScene {
     introCard(this, {
       title: this.def.name,
       how: this.introText.replace('{name}', this.gymnast.name),
-      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord ${best} ⭐` : 'Första gången!'}`,
+      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${recordText(best)}`,
       go: () => this.time.delayedCall(300, () => this.nextRound()),
     });
   }
 
   // The cut-out rig's apparatus pose (row pose_<pose> in data/moves.ts) on top of the scene's own
   // motion: grupperad, pikerad, gren. Flips and straight moves stay whole-body motion.
-  protected rigPose(): void {
+  protected rigPose(): Promise<void> {
     const pose = this.move?.pose;
-    if (pose && bodyMoveById(`pose_${pose}`)) void this.view.play(`pose_${pose}`);
+    return pose && bodyMoveById(`pose_${pose}`)
+      ? this.view.play(`pose_${pose}`)
+      : Promise.resolve();
   }
 
   // Full turn for a flip: clockwise is forwards when she faces right, backward moves turn back.
@@ -392,7 +394,7 @@ export abstract class PatternGameScene extends BaseScene {
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
-    if (!this.drawing) return;
+    if (!this.drawing || this.evaluated) return;
     const last = this.stroke[this.stroke.length - 1];
     if (!last) {
       this.stroke.push({ x: p.x, y: p.worldY });

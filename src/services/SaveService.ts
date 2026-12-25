@@ -103,7 +103,7 @@ export interface SaveData {
     equipment: Record<string, Position>; // placed apparatus in Mitt gym
   };
   clubhouse: {
-    pets: Record<string, Position>; // pet id (or 'gymnast') -> where it sits in Klubbstugan
+    pets: Record<string, Position>; // pet or gymnast id -> where it sits in Lagrum; 'home': she in Mitt rum
   };
   team: {
     days: number; // Tävlingsdag competitions completed

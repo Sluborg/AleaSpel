@@ -6,7 +6,7 @@ import { FEET } from '../../data/wardrobe';
 import { backdrop, followShadow } from '../../ui/art';
 import { scorePop } from '../../ui/effects';
 import { iconText, type IconText } from '../../ui/IconText';
-import { introCard, PRACTISED, resultCard, wonText } from '../../ui/gameCards';
+import { introCard, PRACTISED, recordText, resultCard, wonText } from '../../ui/gameCards';
 import { cardShape } from '../../ui/Panel';
 import { GymnastView } from '../../ui/GymnastView';
 import { adjustLevel, levelNews, levelOf } from '../../services/Difficulty';
@@ -87,7 +87,7 @@ export abstract class QuickGameScene extends BaseScene {
     introCard(this, {
       title: this.def.name,
       how: this.def.intro ?? '',
-      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${best ? `Rekord ${best} ⭐` : 'Första gången!'}`,
+      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${recordText(best)}`,
       go: () => this.nextRound(),
     });
   }

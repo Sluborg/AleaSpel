@@ -19,6 +19,7 @@ const APEX_Y = 545; // just over the table, and below the move card
 const STEPS = 6;
 const LAST_MS = 900; // from the last step to the board
 const FLIGHT_MS = 1600;
+const POSE_MS = 980; // pose_tuck, pose_pike ..., which play at real speed on every level
 const EARLY_MS = GOOD_MS * 1.4; // this long before the board a tap begins to count
 
 // Hopp: run with left, right, left, right (the foot that shines), then tap when the rings meet on
@@ -178,6 +179,9 @@ export class VaultScene extends PatternGameScene {
     Sound.play('boing');
     const s = this.view.scaleX;
     this.tweens.add({ targets: this.view, x: LAND_X, duration: FLIGHT_MS, ease: 'Linear' });
+    // Over the table at the latest; earlier on a quick level, so her legs are straight when she lands.
+    const last = FLIGHT_MS - (POSE_MS + 60) * this.time.timeScale;
+    this.time.delayedCall(Math.min(FLIGHT_MS / 2, last), () => this.pose());
     this.tweens.chain({
       targets: this.view,
       tweens: [
@@ -187,7 +191,6 @@ export class VaultScene extends PatternGameScene {
           ease: 'Quad.out',
           onComplete: () => {
             this.award(this.gotStars);
-            this.pose();
           },
         },
         { y: LAND_Y, duration: FLIGHT_MS / 2, ease: 'Quad.in' },
@@ -212,7 +215,7 @@ export class VaultScene extends PatternGameScene {
         break;
       // Real body poses from the cut-out rig.
       default:
-        this.rigPose();
+        void this.rigPose();
     }
   }
 

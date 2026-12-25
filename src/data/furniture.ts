@@ -356,6 +356,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'mirror',
+    stands: 'floor',
     reaction: 'star',
     name: 'Spegel',
     shape: 'ellipse',

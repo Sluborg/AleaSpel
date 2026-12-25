@@ -39,7 +39,8 @@ const text = (scene: Phaser.Scene, x: number, y: number, s: string, size = 44) =
   iconText(scene, x, y, s, { size, pill: true }).setDepth(45);
 
 // How far she has come, under the hint.
-const count = (ctx: GameContext, s: string) => text(ctx.scene, ctx.width / 2, 308, s, 36);
+// To the left: in the middle it would lie over the face of a pet that jumps.
+const count = (ctx: GameContext, s: string) => text(ctx.scene, 96, 308, s, 36);
 
 const hop = (ctx: GameContext, height = 70, onDone?: () => void) =>
   ctx.scene.tweens.add({
@@ -496,8 +497,9 @@ const frisbee: Runner = (ctx) => {
       duration: 400,
       onComplete: () => {
         way.p = 0;
-        if (throws >= 3) ctx.finish();
-        else ready = true;
+        if (throws >= 3) return ctx.finish();
+        ready = true;
+        ctx.hint('Tryck för att kasta');
       },
     });
   };
@@ -506,6 +508,7 @@ const frisbee: Runner = (ctx) => {
     if (!ready) return;
     ready = false;
     flying = true;
+    ctx.hint('');
     const tx = inside(ctx, Phaser.Math.Between(ctx.width / 2, ctx.width - 120));
     scene.tweens.add({ targets: f, angle: 720, duration: 820 });
     scene.tweens.add({ targets: way, p: 1, duration: 820 });
