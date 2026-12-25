@@ -408,8 +408,9 @@ const TESTS = {
     const head = (i) => p.x(`const t=x.side.content.list[${i}];return[t.x,x.side.content.y+t.y]`);
     await p.tap(...(await head(1)));
     ok('team: a tap on a head chooses her', (await p.save()).activeGymnastId === 'g2');
+    // Doris has braids and was just shown whole.
     const whole = await p.x(
-      `return Object.keys(x.textures.list).filter((k) => /^hair_(?!ponytail)/.test(k)).join()`,
+      `return Object.keys(x.textures.list).filter((k) => /^hair_(?!ponytail|braids)/.test(k)).join()`,
     );
     ok('team: the others are small pictures only', !whole, whole);
     const look = () => p.x('return x.occasionOf(window.__save.activeGymnast().id)');
