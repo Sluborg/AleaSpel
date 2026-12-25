@@ -48,6 +48,13 @@ export function outfitFor(gymnast: Gymnast, occasion: string): Record<string, Wo
   return { ...shared, ...lookOf(gymnast, occasion) };
 }
 
+// The same gymnast with nothing on her head: a hat changes the hair under it.
+export function hatOff(gymnast: Gymnast, occasion: string): Gymnast {
+  const look = { ...lookOf(gymnast, occasion) };
+  delete look.acc_head;
+  return { ...gymnast, looks: { ...gymnast.looks, [shown(occasion)]: look } };
+}
+
 // Only what is on her head as a small picture: her hair, her face and her make-up.
 export function headLook(gymnast: Gymnast, occasion: string): Record<string, WornItem> {
   return Object.fromEntries(

@@ -116,11 +116,28 @@ export interface SaveData {
   };
 }
 
+// How a new gymnast looks, in turn, so a team is not the same girl eight times. The first one has the
+// hair painted on the master.
+const NEW_LOOKS: { leotard: number; hair?: WornItem }[] = [
+  { leotard: 0xff56aa },
+  { leotard: 0x3fd0c9, hair: { item: 'hair_long', tint: 0xe8b874 } },
+  { leotard: 0x8f7bff, hair: { item: 'hair_curly', tint: 0x453c4a } },
+  { leotard: 0xff8a3d, hair: { item: 'hair_braids', tint: 0xe0663c } },
+  { leotard: 0x5aa9ff, hair: { item: 'hair_bob', tint: 0x6b4238 } },
+  { leotard: 0xffd84d, hair: { item: 'hair_ponytail', tint: 0xffd98f } },
+  { leotard: 0x7ed957, hair: { item: 'hair_wavy', tint: 0x8f5140 } },
+  { leotard: 0xc77dff, hair: { item: 'hair_pigtails', tint: 0xd0905e } },
+];
+
 export function createGymnast(index: number): Gymnast {
+  const { leotard, hair } = NEW_LOOKS[(index - 1) % NEW_LOOKS.length];
   return {
     id: `g${index}`,
     name: `Gymnast ${index}`,
-    outfit: { onepiece: { item: 'leotard_basic', tint: 0xff56aa } },
+    outfit: {
+      onepiece: { item: 'leotard_basic', tint: leotard },
+      ...(hair && { hair_front: { ...hair } }),
+    },
     looks: {},
     bests: {},
     levels: {},

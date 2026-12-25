@@ -30,7 +30,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     letGoOfLayers(this); // the scene before is gone, and so are its clothes
     Sound.enter(this);
     this.back = undefined;
-    this.events.once(Phaser.Scenes.Events.CREATE, settleTaps);
+    this.events.once(Phaser.Scenes.Events.CREATE, () => settleTaps());
     this.input.on('gameobjectup', (p: Phaser.Input.Pointer) => isTap(p) && Sound.tap());
     if (this.scene.key === 'MainMenu') {
       for (const key of Object.keys(this.registry.getAll()))

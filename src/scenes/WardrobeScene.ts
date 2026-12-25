@@ -23,7 +23,14 @@ import {
 import { HAIR_DEFAULT, HAIR_DEFAULT_TINT, HAIR_LAYER } from '../data/hair';
 import { colourOf, nearestColour } from '../data/colours';
 import { ensureArt, gymnastArt, letGoOfLayers, thumbId } from '../services/AssetStream';
-import { DEFAULT_OCCASION, OCCASIONS, headLook, lookTarget, outfitFor } from '../data/occasions';
+import {
+  DEFAULT_OCCASION,
+  OCCASIONS,
+  hatOff,
+  headLook,
+  lookTarget,
+  outfitFor,
+} from '../data/occasions';
 import { isLockedClothing, shopItems } from '../data/shop';
 import { SaveService, type Gymnast } from '../services/SaveService';
 
@@ -142,6 +149,7 @@ export class WardrobeScene extends BaseScene {
     this.panel = undefined;
     this.list = undefined;
     this.side = undefined;
+    this.before = undefined;
     this.beforeView = undefined;
     this.palette = false;
     this.comparing = false;
@@ -157,7 +165,7 @@ export class WardrobeScene extends BaseScene {
     this.zoom = this.mode === 'face';
     if (!room) this.add.ellipse(442, 489, 560, 724, 0xfffbfd);
     this.shadows = [groundShadow(this, 0, 0, 100), groundShadow(this, 0, 0, 100)];
-    this.view = new GymnastView(this, FIGURE_X, 394, 640, this.gymnast, this.occasion);
+    this.view = new GymnastView(this, FIGURE_X, 394, 640, this.shown(this.gymnast), this.occasion);
     const clip = this.make.graphics({}, false);
     clip.fillStyle(0xffffff).fillRect(0, -BLEED, GAME_WIDTH, 703 + BLEED);
     const mask = clip.createGeometryMask();
@@ -212,11 +220,20 @@ export class WardrobeScene extends BaseScene {
     const face = this.mode === 'face';
     const height = face ? 420 : h + 14;
     const y = face ? h / 2 - ((HEAD_CENTRE_Y - 20) / MASTER_H - 0.5) * height : h / 2 + 2;
+    this.before?.destroy();
     const picture = this.add.renderTexture(RIGHT_X, 226, w, h).setDepth(1);
     this.before = picture;
     // What she has taken off since then may need to be fetched again.
     ensureArt(this, gymnastArt(this.startLook, this.occasion), () => {
-      const small = new GymnastView(this, w / 2, y, height, this.startLook, this.occasion);
+      if (picture !== this.before) return;
+      const small = new GymnastView(
+        this,
+        w / 2,
+        y,
+        height,
+        this.shown(this.startLook),
+        this.occasion,
+      );
       picture.draw(small);
       small.destroy();
     });
@@ -244,7 +261,14 @@ export class WardrobeScene extends BaseScene {
     const scale = face ? 1.7 : 0.75;
     const at = face ? 430 - (((HEAD_CENTRE_Y + 30 - MASTER_H / 2) * 640) / MASTER_H) * scale : 465;
     const [before, now] = PAIR_X;
-    this.beforeView = new GymnastView(this, before, at, 640, this.startLook, this.occasion)
+    this.beforeView = new GymnastView(
+      this,
+      before,
+      at,
+      640,
+      this.shown(this.startLook),
+      this.occasion,
+    )
       .setScale(scale)
       .setMask(this.view.mask as Phaser.Display.Masks.GeometryMask);
     this.view.setPosition(now, at).setScale(scale);
@@ -471,7 +495,12 @@ export class WardrobeScene extends BaseScene {
       onTap(c, () => {
         if (t.label === 'Smink') return this.makeup();
         if (selected && !this.palette) return;
+        const hat = !!this.look().acc_head && (this.tab === 'Hår' || t.label === 'Hår');
         this.tab = t.label;
+        if (hat) {
+          this.view.refresh(this.shown(this.gymnast), this.occasion);
+          this.snapBefore();
+        }
         this.palette = false;
         this.comparing = false;
         this.list!.offset = 0;
@@ -482,6 +511,10 @@ export class WardrobeScene extends BaseScene {
     });
     side.setContentHeight(row * tabs.length + 8);
     side.offset = keep;
+  }
+  // While she chooses hair, the hat is off: under it many styles look the same.
+  private shown(g: Gymnast): Gymnast {
+    return this.tab === 'Hår' ? hatOff(g, this.occasion) : g;
   }
   // The arrow leaves the two girls first, with the new look on.
   goBack(): boolean {
@@ -556,7 +589,7 @@ export class WardrobeScene extends BaseScene {
   private changed() {
     this.comparing = false;
     this.remember();
-    this.view.refresh(this.gymnast, this.occasion);
+    this.view.refresh(this.shown(this.gymnast), this.occasion);
     this.renderPanel();
     // The small heads down the side show what she wears now, as soon as it is here.
     const now = gymnastArt(this.gymnast, this.occasion);

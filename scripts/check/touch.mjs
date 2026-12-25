@@ -408,8 +408,9 @@ const TESTS = {
     const head = (i) => p.x(`const t=x.side.content.list[${i}];return[t.x,x.side.content.y+t.y]`);
     await p.tap(...(await head(1)));
     ok('team: a tap on a head chooses her', (await p.save()).activeGymnastId === 'g2');
+    // Doris has braids and was just shown whole.
     const whole = await p.x(
-      `return Object.keys(x.textures.list).filter((k) => /^hair_(?!ponytail)/.test(k)).join()`,
+      `return Object.keys(x.textures.list).filter((k) => /^hair_(?!ponytail|braids)/.test(k)).join()`,
     );
     ok('team: the others are small pictures only', !whole, whole);
     const look = () => p.x('return x.occasionOf(window.__save.activeGymnast().id)');
@@ -1609,6 +1610,137 @@ const TESTS = {
       'answers: not the first time after 0 stars',
       card.includes('Rekord 0') && !card.includes('Första'),
     );
+  },
+  // Things out of Lådan each get a place of their own, and stay there.
+  unpack: async (open) => {
+    const things = [
+      'julgran',
+      'advent',
+      'julklappar',
+      'julgran_rosa',
+      'julstjarna',
+      'julstjarna_rod',
+    ];
+    const p = await open('Home', {}, (v) =>
+      things.forEach((def, i) =>
+        v.furniture.push({ uid: `box${i}`, def, x: 300, y: 600, stored: true }),
+      ),
+    );
+    const out = () =>
+      p.x(`return x.items().filter(o=>o.getData('id').startsWith('furn:box'))
+        .map(o=>{const r=x.drawnRect(o);return[r.x,r.y,r.width,r.height]})`);
+    for (const [i, def] of things.entries()) {
+      await p.x(`x.unstore('box${i}', x.roomDefs().find(f=>f.id==='${def}'))`);
+      await p.waitForTimeout(400);
+    }
+    await p.x('x.select(undefined)');
+    const all = await out();
+    const worst = Math.max(
+      ...all.flatMap((a, i) =>
+        all.slice(i + 1).map((b) => {
+          const w = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]);
+          const h = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]);
+          return (Math.max(0, w) * Math.max(0, h)) / Math.min(a[2] * a[3], b[2] * b[3]);
+        }),
+      ),
+    );
+    await p.screenshot({ path: OUT + 'unpack.png' });
+    ok('unpack: six things, none behind another', all.length === 6 && worst < 0.25, worst);
+    ok(
+      'unpack: all of them in sight',
+      all.every((r) => r[0] >= 0 && r[0] + r[2] <= 720),
+    );
+    await p.reload();
+    await p.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'));
+    await p.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Home'));
+    await p.waitForFunction(() => window.__game.scene.getScene('Home')?.items?.().length > 6);
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 2);
+    const again = await out();
+    ok(
+      'unpack: ...and there the next day',
+      again.length === 6 && all.every((r, i) => near(r, again[i])),
+    );
+
+    // A hat hides many hairstyles, so it is off while she chooses.
+    const q = await open('Wardrobe', { mode: 'face', occasion: 'vardag' }, (v) => {
+      v.gymnasts[0].looks = {
+        vardag: { onepiece: { item: 'leotard_basic' }, acc_head: { item: 'hat_tomte' } },
+      };
+    });
+    const hat = () => q.x('return x.view.layers.some((l) => l.key.includes("hat_"))');
+    const wait = async (want) => {
+      for (let i = 0; i < 40 && (await hat()) !== want; i++) await q.waitForTimeout(100);
+      return (await hat()) === want;
+    };
+    ok('hair: the hat is on at Ögon', await wait(true));
+    await q.press('Hår');
+    ok('hair: ...off while she chooses hair', await wait(false));
+    await q.press('Ögon');
+    ok('hair: ...and on again after', await wait(true));
+    const small = `x.children.list.filter((o) => o.type === 'RenderTexture').length`;
+    ok('hair: one small picture of before', (await q.x(`return ${small}`)) === 1);
+  },
+  // A thumb that holds the phone does not take part, whether it was there first or comes later.
+  thumb: async (open) => {
+    const p = await open('Floor', { gymnastId: 'g1' });
+    await p.x(`const pick=x.pickMove.bind(x);x.pickMove=()=>{for(let i=0;i<300;i++){x.seen=[];
+      const m=pick();if(m.shape==='circle')return m}return pick()}`);
+    await p.begin();
+    // When the thumb comes (point of the circle), and how far it slides before it lies still.
+    for (const [comes, slides] of [
+      [-1, 90],
+      [12, 20],
+      [1, 20],
+    ]) {
+      await p.waitForFunction(() => {
+        const x = window.__game.scene.getScene('Floor');
+        return x.live && x.accepting && !x.evaluated;
+      });
+      const best = await p.x(`
+        const thumb={}, finger={}, at=(i)=>[360+150*Math.sin(i/24*6.28),640-150*Math.cos(i/24*6.28)];
+        const send=(p,type,a,b)=>{p.x=a;p.worldY=b;p.isDown=type!=='pointerup';x.input.emit(type,p)};
+        const rest=()=>{send(thumb,'pointerdown',30,1100);
+          for(let k=0;k<=10;k++)send(thumb,'pointermove',30+k*${slides}/10,1100)};
+        if(${comes}<0) rest();
+        send(finger,'pointerdown',...at(0));
+        for(let i=1;i<=24;i++){
+          if(i===${comes}) rest();
+          if(thumb.isDown) send(thumb,'pointermove',30+${slides}+(i%5),1100+(i%3)*4);
+          send(finger,'pointermove',...at(i));
+        }
+        if(${comes}===12) send(thumb,'pointerup',30,1100);
+        send(finger,'pointerup',...at(24));
+        return x.best`);
+      ok(`thumb: a circle is right, thumb at ${comes}, slides ${slides}`, best > 0.9, best);
+      await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated);
+    }
+
+    for (const first of [true, false]) {
+      const q = await open('Bars', { gymnastId: 'g1' });
+      await q.begin();
+      await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning);
+      await q.x(`
+        const thumb={x:30,worldY:1200}, finger={isDown:true};
+        const at=(i)=>{finger.x=360+250*Math.sin(-i/30*6.28);finger.worldY=655+250*Math.cos(-i/30*6.28)};
+        const lay=()=>{thumb.isDown=true;x.input.emit('pointerdown',thumb)};
+        if(${first})lay();at(0);x.input.emit('pointerdown',finger);
+        let i=0;x.events.on('update',()=>{if(!${first}&&i===2)lay();
+          if(thumb.isDown){thumb.x=30+i%9;x.input.emit('pointermove',thumb)}
+          at(++i);x.input.emit('pointermove',finger)})`);
+      await q.waitForFunction(() => !window.__game.scene.getScene('Bars').spinning);
+      const laps = await q.x('return x.turned');
+      ok(
+        `thumb: three times around, thumb ${first ? 'first' : 'later'}`,
+        Math.abs(laps) > 1070,
+        laps,
+      );
+      await q.evaluate(() => window.__game.loop.stop()); // it does not take the next one's time
+    }
+
+    const r = await open('Pets');
+    await r.x('x.feed({id:"fish",icon:"x"});x.feed({id:"apple",icon:"x"})');
+    ok('pets: a second bowl says why not', (await r.said()).join().includes('äter redan'));
+    await r.screenshot({ path: OUT + 'pets-busy.png' });
   },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {
