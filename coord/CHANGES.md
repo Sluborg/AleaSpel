@@ -3,6 +3,19 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Hilma, 25 december
+
+- **Lagrummet och Mitt rum:** varje flicka står kvar där man ställde henne, även nästa dag. Förut bytte de plats eller hamnade i varandra.
+- **Inget hänger i luften:** släpper man en flicka, ett djur eller en nalle på väggen ramlar de ner på golvet. Små saker kan stå på fönsterbrädan.
+- **Fest:** hela laget samlas och dansar ihop, och går sedan tillbaka dit de stod.
+- **Djuren** tar hälften så mycket minne på telefonen. De ser likadana ut.
+- **Fristående:** ett S som man skriver det i skolan ger stjärnor. Ett sicksack med tre toppar räknas också.
+- **Färgminne:** trycker man fel lyser bara den rätta färgen.
+- **Hopp och Bom:** benen är raka när hon landar, också på höga nivåer.
+- **Djurens lekar:** räknaren sitter till vänster och täcker inte ansiktet.
+- **Startkorten:** Första gången! står bara första gången.
+- **Julklappar:** stjärnan hänger i ett snöre. **Låda:** långa namn får plats.
+
 ## Greta, 25 december
 
 - **Utan internet:** spelet startar ändå, när man har varit inne en gång med nät. Det sparas på telefonen (10 MB).
