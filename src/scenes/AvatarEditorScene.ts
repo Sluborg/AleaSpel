@@ -161,7 +161,7 @@ export class AvatarEditorScene extends BaseScene {
     const add = () =>
       n < MAX_GYMNASTS
         ? this.addGymnast()
-        : toast(this, `Laget är fullt! Ni är ${MAX_GYMNASTS} gymnaster.`, 930);
+        : toast(this, `Laget är fullt! Ni är ${MAX_GYMNASTS} gymnaster.`, 304);
     layer.add(createButton(this, 621, 75, '+ Ny', add, { width: 170, tone: 'light' }));
   }
 
