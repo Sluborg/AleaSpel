@@ -5,6 +5,7 @@ import { PAIR_ART } from '../../data/minigames';
 import { artImage } from '../../ui/art';
 import { createButton } from '../../ui/Button';
 import { tileShape } from '../../ui/Panel';
+import { isTap } from '../../ui/tap';
 
 // Small brain challenges shared by the Uppvärmning games and the apparatus games (where a round
 // can be a challenge instead of a pattern). Each builds into `layer`, lasts one round and calls
@@ -170,7 +171,7 @@ function timingChallenge(ctx: ChallengeCtx): void {
     size: 'huge',
   });
   // Stop on the press itself, not on release: the release came a moment later and felt laggy.
-  stop.on('pointerdown', halt);
+  stop.on('pointerdown', (p: Phaser.Input.Pointer) => isTap(p) && halt());
   layer.add(stop);
 }
 

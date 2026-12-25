@@ -801,7 +801,7 @@ export const FURNITURE: FurnitureDef[] = [
 ];
 
 // A gift-only colour variant of a row: same art and size, another hue and name.
-function giftVariant(baseId: string, id: string, name: string, hue: number): FurnitureDef {
+function giftVariant(baseId: string, id: string, name: string, hue: number | Tone): FurnitureDef {
   const base = FURNITURE.find((f) => f.id === baseId)!;
   return {
     ...base,
@@ -817,7 +817,7 @@ function giftVariant(baseId: string, id: string, name: string, hue: number): Fur
 
 // Daglig present surprises: things that cannot be bought. Adding one = one line.
 FURNITURE.push(
-  giftVariant('bed', 'bed_mint', 'Mintsäng', 120),
+  giftVariant('bed', 'bed_mint', 'Mintsäng', { rgb: [0.9, 1.25, 1.12], keep: 0.12 }),
   giftVariant('sofa', 'sofa_blue', 'Blå soffa', 310),
   giftVariant('bunny_lamp', 'bunny_lamp_lilac', 'Lila kaninlampa', 300),
   giftVariant('plant', 'plant_lilac', 'Lila växt', 200),

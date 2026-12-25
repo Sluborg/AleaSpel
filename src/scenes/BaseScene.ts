@@ -12,9 +12,11 @@ import { iconText, type IconText } from '../ui/IconText';
 import { dismissTopPanel } from '../ui/Panel';
 import { soundToggle } from '../ui/soundToggle';
 import { isTap, settleTaps } from '../ui/tap';
+import { toast } from '../ui/toast';
 
 // Registry key: the place she came from when she entered a scene from somewhere else than the menu.
 const cameFrom = (key: string) => `from.${key}`;
+export const OFFLINE = 'offline';
 const GUEST_ROOMS = new Set(['Home', 'Clubhouse']);
 
 export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
@@ -33,7 +35,12 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     if (this.scene.key === 'MainMenu') {
       for (const key of Object.keys(this.registry.getAll()))
         if (key.startsWith(cameFrom(''))) this.registry.remove(key);
-      this.events.once(Phaser.Scenes.Events.CREATE, () => soundToggle(this, 654, 186));
+      this.events.once(Phaser.Scenes.Events.CREATE, () => {
+        soundToggle(this, 654, 186);
+        // Set by Preload when a picture did not come.
+        if (this.registry.get(OFFLINE)) this.offline();
+        this.registry.remove(OFFLINE);
+      });
       return;
     }
     armBack();
@@ -63,8 +70,17 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
       this.load.off('progress', progress);
       label.destroy();
     });
+    let gone = false;
+    this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => (gone = true));
+    this.events.once(Phaser.Scenes.Events.CREATE, () => {
+      if (gone) this.offline();
+    });
     queueAssets(this, missing);
   }
+  private offline(): void {
+    toast(this, 'Inget internet just nu.\nEn del bilder saknas.');
+  }
+
   // The scene's name on a light pill, at the same place everywhere. `x` and `maxWidth` make room
   // for a wide button in the right corner.
   protected addTitle(title: string, x = GAME_WIDTH / 2, maxWidth = 420): IconText {

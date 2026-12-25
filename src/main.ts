@@ -35,9 +35,20 @@ import { renderTune, Sound } from './services/Sound';
 import { listenForBack } from './services/Back';
 import { fitCamera } from './ui/fit';
 
-// Auto-update: a new deploy is picked up and the page reloads with it.
+// Auto-update: a new deploy is fetched while she plays, and the page reloads with it in the main menu,
+// never in the middle of a game or a name.
+let newer = false;
+const useNewer = () => {
+  if (newer && game.scene.isActive('MainMenu') && !game.input.activePointer?.isDown)
+    location.reload();
+};
+setInterval(useNewer, 1000);
 registerSW({
   immediate: true,
+  onNeedReload() {
+    newer = true;
+    useNewer();
+  },
   onRegisteredSW(_url, registration) {
     if (registration) setInterval(() => registration.update(), 60 * 60 * 1000);
   },
@@ -74,6 +85,11 @@ const game = new Phaser.Game({
   // Icons, furniture and pets are drawn much smaller than their files: without steps in between the
   // edges get jagged and fur gets speckled.
   render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
+  // A picture that did not come (no network): nothing, not Phaser's black and green box.
+  images: {
+    missing:
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=',
+  },
   input: { activePointers: 2 },
   dom: { createContainer: true },
   scene: [
@@ -108,7 +124,18 @@ const game = new Phaser.Game({
 });
 
 listenForBack(game);
-game.events.once(Phaser.Core.Events.READY, () => sharpen(game));
+game.events.once(Phaser.Core.Events.READY, () => {
+  sharpen(game);
+  game.scene.getScene('MainMenu').events.on(Phaser.Scenes.Events.CREATE, useNewer);
+});
+
+// The game is open in two windows (the app and a tab), and something was saved in the other one: this one
+// is behind. It saves nothing more, and starts over with the new save when she comes back to it.
+window.addEventListener('storage', (e) => SaveService.savedElsewhere(e.key, e.newValue));
+const catchUp = () => SaveService.behind && !document.hidden && location.reload();
+document.addEventListener('visibilitychange', catchUp);
+window.addEventListener('focus', catchUp);
+window.addEventListener('pointerdown', catchUp, true);
 
 // Test hook: with ?debug in the URL the game object is reachable from the browser console and
 // from the headless test runner. Never used by game code.

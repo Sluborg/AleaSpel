@@ -83,7 +83,7 @@ export class SkyScene extends BaseScene {
         stars: score,
         max: 5,
         reward: score ? `+${score} 🏅` : 'Snart går det!',
-        status: `Rekord ${Math.max(score, best)}   ·   Du har ${SaveService.get().medals} 🏅`,
+        status: `Rekord ${Math.max(score, best)} ⭐   ·   Du har ${SaveService.get().medals} 🏅`,
         note: score < 5 ? 'Fler ⭐ ger fler 🏅!' : '',
         again: () => this.scene.restart(),
         done: () => this.goBack(),
@@ -130,7 +130,7 @@ export class SkyScene extends BaseScene {
     introCard(this, {
       title: 'Stjärnhopp',
       how: 'Tryck på skärmen\nnär hon når stjärnan!',
-      status: best ? `Rekord ${best} av 5` : 'Första gången!',
+      status: best ? `Rekord ${best} ⭐` : 'Första gången!',
       go: jump,
     });
   }

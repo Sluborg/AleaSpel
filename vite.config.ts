@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as {
   version: string;
@@ -55,6 +56,21 @@ function releaseName(): string {
   return RELEASE_NAMES[(((run - FIRST_NAMED_RUN) % n) + n) % n];
 }
 
+// Every picture's version, from what is in it. The phone keeps pictures for a month by their address,
+// so a repainted one needs a new address. (Wardrobe layers have their version in the file name.)
+function artVersions(): Record<string, string> {
+  const dir = new URL('./public/assets/', import.meta.url);
+  const files = readdirSync(dir, { recursive: true, encoding: 'utf-8' })
+    .map((f) => f.replaceAll('\\', '/'))
+    .filter((f) => /\.(png|webp|mp3|ogg)$/.test(f) && !/^(layers|wardrobe)\//.test(f));
+  const hash = (f: string) =>
+    createHash('md5')
+      .update(readFileSync(new URL(f, dir)))
+      .digest('hex')
+      .slice(0, 6);
+  return Object.fromEntries(files.map((f) => [f, hash(f)]));
+}
+
 // BASE_PATH is set by the deploy workflow from GITHUB_REPOSITORY, e.g. "/AleaSpel/".
 const base = process.env.BASE_PATH ?? '/';
 
@@ -63,6 +79,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(`${pkg.version}+${shortCommit()}`),
     __APP_NAME__: JSON.stringify(releaseName()),
+    __ART_VERSIONS__: JSON.stringify(artVersions()),
   },
   build: {
     chunkSizeWarningLimit: 2000,
@@ -77,7 +94,6 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
-      includeAssets: ['apple-touch-icon.png', 'assets/manifest.json'],
       manifest: {
         name: 'AleaSpel',
         short_name: 'AleaSpel',
@@ -112,15 +128,18 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json}', '*.png'],
+        // Only names with a hash in them never change. Without this a file under assets/ counts as such,
+        // and a file listed twice in two ways stops the whole worker (npm run check:app).
+        dontCacheBustURLsMatching: /-[\w-]{8}\.(?:js|css)$/,
         runtimeCaching: [
           {
-            urlPattern: /\/assets\/.*\.(?:png|webp|mp3|ogg)$/,
+            urlPattern: /\/assets\/.*\.(?:png|webp|mp3|ogg)(?:\?v=\w+)?$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'alea-art-v2',
+              cacheName: 'alea-art-v2', // also in AssetStream.keepArt
               cacheableResponse: { statuses: [200] },
               // Art is fetched once and kept a month (the whole manifest fits).
-              expiration: { maxEntries: 500, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              expiration: { maxEntries: 900, maxAgeSeconds: 30 * 24 * 60 * 60 },
             },
           },
         ],

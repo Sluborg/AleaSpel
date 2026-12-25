@@ -20,7 +20,10 @@ import { localDate, SaveService, type Gymnast } from './SaveService';
 // manifest is fetched in the background, a few files at a time, so later scenes load from memory.
 
 const AUDIO_EXT = /\.(mp3|ogg|wav|m4a)$/i;
-const assetUrl = (a: AssetEntry) => `assets/${layerFile(a.id) ?? a.file}`;
+const assetUrl = (a: AssetEntry) => {
+  const v = __ART_VERSIONS__[a.file];
+  return `assets/${layerFile(a.id) ?? (v ? `${a.file}?v=${v}` : a.file)}`;
+};
 
 // The small picture of a wardrobe layer (made by scripts/art/thumbs.mjs): what lists show.
 export const thumbId = (id: string) => `thumb_${id}`;
@@ -307,6 +310,24 @@ export function ensureArt(scene: Phaser.Scene, wanted: Iterable<string>, done: (
   scene.load.start();
 }
 
+// So that the game also starts without network: what was fetched before the service worker was there (the
+// whole first visit) goes through it once more, from the browser's own memory. One at a time.
+async function keepArt(all: AssetEntry[]): Promise<void> {
+  if (!('serviceWorker' in navigator) || !('caches' in window)) return;
+  try {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) return;
+    const kept = await (await caches.open('alea-art-v2')).keys();
+    const has = new Set(kept.map((r) => r.url));
+    for (const a of all) {
+      const url = new URL(assetUrl(a), document.baseURI).href;
+      if (!has.has(url)) await fetch(url, { priority: 'low' } as RequestInit);
+    }
+  } catch {
+    // No network any more, or no room: next visit.
+  }
+}
+
 // Background prefetch: after the main menu is up, fetch the rest of the manifest into memory, three
 // files at a time and only while no scene is loading, so taps and scene loads come first. Small,
 // widely used art first; the wardrobe (only Garderob and Smink) last.
@@ -340,6 +361,7 @@ export function startPrefetch(scene: Phaser.Scene): void {
   let running = 0;
   const busy = () => [...loaders].some((l) => l.isLoading());
   const pump = (): void => {
+    if (!running && !queue.length) void keepArt(manifestOf(scene));
     while (running < PREFETCH_PARALLEL && queue.length) {
       if (busy()) {
         setTimeout(pump, 300);
