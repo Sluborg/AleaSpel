@@ -360,7 +360,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3520 | Tävlingsdag | Round 7: a win pays the same for a team of 1 and 8 |  | low | Stefan | Open |
 | I-3530 | Smink | Review T-488: eye shadow floats above a bare lid with sleepy and winking eyes |  | low | Astra | Open |
 | I-3540 | Smink | Review T-488: the rainbow touches the corner of two open mouths and the lower lid of two eyes by a few pixels |  | low | Astra | Open |
-| I-3550 | Garderob, Butiken | Review T-488: the inside of Solhatt is a flat patch with a straight edge |  | low | Lead | Open |
+| I-3550 | Garderob, Butiken | Review T-488: the inside of Solhatt is a flat patch with a straight edge |  | low | Lead | See I-4750 |
 | I-3560 | Garderob, Butiken | Review T-488: a square bit of grey tights at the top of Glitterboots, Snökängor and Finskor |  | low | Lead | Open |
 | I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Open |
 | I-3580 | Garderob | Review T-488: console error "Texture key already in use" when leaving in the middle of loading and coming back |  | low | Lead | Open |
@@ -472,5 +472,24 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4640 | Garderob | Klar and Nu side by side did the same thing |  | low | Lead | Live (Elsa) |
 | I-4650 | Spel | The stars stand left in games with a title, in the middle in the others |  | low | Lead | By design (the title needs the middle) |
 | I-4660 | Spel | "Rekord: 7" on one card, "Rekord 7" on another |  | low | Lead | Live (Elsa) |
-| I-4670 | Lagrum | Only the chosen girl wears her Fest look at a party |  | low | Lead | Open (memory: every worn layer is 6 MB) |
+| I-4670 | Lagrum | Only the chosen girl wears her Fest look at a party |  | low | Lead | Built (T-498) |
 | I-4680 | Listor | A small listener was left behind for every visit to a scene with a list |  | low | Lead | Live (Elsa) |
+| I-4690 | Djur | Going back in the middle of a throw in Boll or Frisbee stops the whole game until it is loaded again |  | high | Lead | Built (T-498) |
+| I-4700 | Lag | Pictures in memory grow with every girl she taps, to 518 MB with eight dressed girls |  | high | Lead | Built (T-498): 59 MB |
+| I-4710 | Lagrum | 366 MB with three dressed girls, 370 at Fest |  | high | Lead | Built (T-498): 87 MB |
+| I-4720 | Garderob, Smink | 240 and 286 MB after a long visit |  | medium | Lead | Built (T-498) |
+| I-4730 | Fristående | "Rita: hus": a house with a floor gives 0 stars |  | medium | Lead | Built (T-498) |
+| I-4740 | Fristående | Lifting the finger ends the drawing; a triangle line by line gives 0 stars and nothing says why |  | medium | Lead | Built (T-498): she may go on with the next line |
+| I-4750 | Garderob, Smink | Solhatt looks torn close up: brown streaks on the brim, square patches over the hair, ragged crown (more than I-3550) |  | medium | Art (Art02/Astra) | Ordered (hat_sun, all three layers) |
+| I-4760 | Lagrum | The message why Fest is closed is gone after 2.6 s |  | medium | Lead | Built (T-498): time follows the length |
+| I-4770 | Tävlingsdag | Each girl always gets the same apparatus; a team of one only Fristående |  | low | Lead | Built (T-498): another one each day |
+| I-4780 | Djur | Hopplek plays itself after 4 s |  | low | Lead | Built (T-498): waits for her first tap |
+| I-4790 | Hopp | Nothing says that the third star is for speed |  | low | Lead | Built (T-498): "Spring ännu fortare!" |
+| I-4800 | Fristående | "Rita: åtta": a standing 8 gives 0 stars |  | low | Lead | Built (T-498) |
+| I-4810 | Lag | 360x640 with 8 girls: the list ends exactly after the seventh |  | low | Lead | Built (T-498): half of the next one shows |
+| I-4820 | Julklappar | Clothes have jagged edges (small pictures enlarged) |  | low | Lead | Built (T-498) |
+| I-4830 | Smink | Rouge tiles are cut straight at the sides |  | low | Lead | Built (T-498) |
+| I-4840 | Julklappar, Garderob | Julhalsduk ends in two dark cut stumps at the top in its picture; worn it is fine |  | low | Art (Art02/Astra) | Open |
+| I-4850 | Gym | The sign of a mat moved to the back wall is hidden behind Barr and Bom |  | low | Lead | Open |
+| I-4860 | Spel | A long name leaves one word alone on a line on two start cards |  | low | Lead | Open |
+| I-4870 | Butik, julklappar | "Gå dit" is berry in one card and lavender in the other |  | low | Lead | By design (one main button in each view) |
