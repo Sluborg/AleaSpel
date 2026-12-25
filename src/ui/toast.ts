@@ -12,8 +12,9 @@ const wrap = (s: string) => s.replace(new RegExp(`(.{1,${LINE}})(\\s+|$)`, 'g'),
 
 // A short message on a light pill, readable on any background. Never blocks a touch; a new
 // message replaces the old one.
-export function toast(scene: Phaser.Scene, message: string, y = 1010, hold = 2200): void {
+export function toast(scene: Phaser.Scene, message: string, y = 1010, hold = 0): void {
   scene.children.getByName(NAME)?.destroy();
+  const shown = hold || Math.max(2200, 900 + message.length * 55); // time to read a long one
   const c = iconText(scene, GAME_WIDTH / 2, y + 20, wrap(message), {
     size: 32,
     pill: true,
@@ -27,7 +28,7 @@ export function toast(scene: Phaser.Scene, message: string, y = 1010, hold = 220
     targets: c,
     tweens: [
       { alpha: 1, y, duration: 180, ease: 'Sine.out' },
-      { alpha: 0, delay: hold, duration: 300 },
+      { alpha: 0, delay: shown, duration: 300 },
     ],
     onComplete: () => c.destroy(),
   });

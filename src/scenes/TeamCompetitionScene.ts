@@ -48,7 +48,8 @@ export class TeamCompetitionScene extends BaseScene {
     TeamDays.set(day);
     const lineup = gymnasts.map((g, i) => ({
       gymnast: g,
-      game: APPARATUS_GAMES[i % APPARATUS_GAMES.length],
+      // Another apparatus each day, so that all of them get their turn.
+      game: APPARATUS_GAMES[(SaveService.get().team.days + i) % APPARATUS_GAMES.length],
     }));
     const next = lineup.find((l) => l.gymnast === TeamDays.next());
 

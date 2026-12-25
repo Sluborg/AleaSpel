@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, FONT, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { PET_SPECIES } from '../data/pets';
+import { placeLayers } from '../ui/layerPixels';
 import { coreAssets, queueAssets } from '../services/AssetStream';
 import { fitCamera } from '../ui/fit';
 import { PET_SVG_SIZE, petSvg, petTextureKey } from '../ui/petSvg';
@@ -27,6 +28,7 @@ export class PreloadScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.load.on('progress', (p: number) => label.setText(`Laddar… ${Math.round(p * 100)} %`));
 
+    placeLayers(this.textures);
     queueAssets(this, coreAssets(this));
 
     // Placeholder pets: SVG generated in code, only for species without delivered art (the

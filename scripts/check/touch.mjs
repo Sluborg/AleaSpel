@@ -752,6 +752,125 @@ const TESTS = {
     for (let i = 0; i < 2; i++) await p.tap(...(await ball()), 2600);
     await back();
     ok('boll: three throws end it', (await p.x('return x.mode')) === 'idle');
+    // Back in the middle of a throw: the pet's run must not go on without the game.
+    for (const [kind, x, y] of [
+      ['ball', ...from],
+      ['frisbee', 360, 700],
+    ])
+      for (const wait of [150, 600, 1100]) {
+        await p.x(`x.startGame({id:'${kind}',kind:'${kind}',name:'${kind}'})`);
+        await p.waitForTimeout(300);
+        await p.tap(x, y, wait);
+        await p.tap(75, 75, 2500);
+        const frames = 'return x.game.loop.frame';
+        const n = await p.x(frames);
+        await p.waitForTimeout(600);
+        const lives = (await p.x(frames)) > n && (await p.x('return x.mode')) === 'idle';
+        ok(`${kind}: back ${wait} ms after a throw, the game goes on`, lives);
+      }
+    await p.x(`x.startGame({id:'jump',kind:'tapfast',name:'Hopplek'})`);
+    await p.waitForTimeout(5500);
+    ok('hopplek: waits for her', (await p.x('return x.mode')) === 'game');
+  },
+  lines: async (open) => {
+    // Fristående: she may lift her finger between the lines, and draw a house with a floor.
+    const p = await open('MainMenu');
+    const heart = [
+      [360, 560],
+      [300, 500],
+      [230, 540],
+      [235, 640],
+      [300, 730],
+      [360, 790],
+    ];
+    const right = heart.map(([x, y]) => [720 - x, y]);
+    const house = [
+      [230, 800],
+      [230, 620],
+      [360, 490],
+      [490, 620],
+      [490, 800],
+      [230, 800],
+    ];
+    const triangle = [
+      [360, 500],
+      [500, 780],
+      [220, 780],
+      [360, 500],
+    ];
+    const sides = [
+      [
+        [360, 500],
+        [500, 780],
+      ],
+      [
+        [220, 780],
+        [500, 780],
+      ],
+      [
+        [360, 500],
+        [220, 780],
+      ],
+    ];
+    const box = [
+      [240, 620],
+      [480, 620],
+      [480, 800],
+      [240, 800],
+      [240, 620],
+    ];
+    const roof = [
+      [235, 625],
+      [360, 490],
+      [485, 625],
+    ];
+    const roofless = [
+      [240, 625],
+      [240, 800],
+      [480, 625],
+      [480, 800],
+    ];
+    const ring = (y) =>
+      Array.from({ length: 25 }, (_, i) => [
+        360 + 75 * Math.sin((i / 12) * Math.PI),
+        y - 75 * Math.cos((i / 12) * Math.PI),
+      ]);
+    for (const [what, shape, lines, wrong] of [
+      ['a box and then its roof', 'house', [box, roof]],
+      ['a box alone is no house', 'house', [box], true],
+      ['a ring is no house', 'house', [ring(600)], true],
+      ['two walls are no house', 'house', [roofless.slice(0, 2), roofless.slice(2)], true],
+      ['walls, then the roof', 'house', [roofless.slice(0, 2), roofless.slice(2), roof]],
+      ['an 8 of two rings', 'infinity', [ring(560), ring(710)]],
+      ['a heart in two halves', 'heart', [heart, right]],
+      ['a triangle side by side', 'triangle', sides],
+      ['a house with a floor', 'house', [house]],
+      ['a wrong line, then the right one', 'triangle', [heart, triangle]],
+    ]) {
+      await p.go('Floor', { gymnastId: 'g1', practice: true });
+      // The hand of the machine is slow, so the clock for lifting stands still between the lines.
+      await p.x(
+        `const show=Object.getPrototypeOf(x).playRound.bind(x);x.playRound=()=>{x.move={...x.move,shape:'${shape}'};show()}`,
+      );
+      await p.begin();
+      await p.waitForFunction(() => window.__game.scene.getScene('Floor').accepting, null, {
+        timeout: 20000,
+      });
+      // From inside the game: a slow browser drops moves, and with them the corners of the drawing.
+      await p.x(`const c=x.game.canvas,r=c.getBoundingClientRect(),cam=x.cameras.main;
+        const send=(type,px,py,buttons)=>c.dispatchEvent(new MouseEvent(type,{bubbles:true,button:0,buttons,
+          clientX:r.left+px*r.width/c.width,clientY:r.top+(py-cam.scrollY)*r.height/c.height}));
+        for(const line of ${JSON.stringify(lines)}){
+          send('mousemove',...line[0],0);send('mousedown',...line[0],1);
+          for(let i=1;i<line.length;i++)for(let k=1;k<=5;k++)
+            send('mousemove',...[0,1].map(d=>line[i-1][d]+(line[i][d]-line[i-1][d])*k/5),1);
+          send('mouseup',...line.at(-1),0)}`);
+      await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated, null, {
+        timeout: 20000,
+      });
+      const total = await p.x('return x.total');
+      ok(`lines: ${what}`, wrong ? total === 0 : total >= 2, total);
+    }
   },
   sky: async (open) => {
     const p = await open('Sky');

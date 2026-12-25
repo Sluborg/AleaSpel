@@ -175,7 +175,9 @@ export class AvatarEditorScene extends BaseScene {
     const active = SaveService.activeGymnast();
     const room = bottom - SIDE_TOP;
     // As high as there is room for, so that a full team shows on a tall phone.
-    const row = Phaser.Math.Clamp(room / gymnasts.length, theme.touch + 8, 124);
+    let row = Phaser.Math.Clamp(room / gymnasts.length, theme.touch + 8, 124);
+    // More of them than that: the last one in the picture shows half, so she sees that there are more.
+    if (row * gymnasts.length > room + 1) row = room / (Math.floor(room / row - 0.5) + 0.5);
     const x = LEFT + SIDE_W / 2;
     const side = new ScrollList(this, SIDE_TOP, bottom, LEFT / 2, 0, LEFT + SIDE_W + GAP);
     this.side = side;

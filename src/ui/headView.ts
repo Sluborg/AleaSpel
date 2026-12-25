@@ -3,6 +3,7 @@ import { DEFAULT_OCCASION, headLook } from '../data/occasions';
 import { drawnLayers, FACE_REGION, HAIR_REGION } from '../data/wardrobe';
 import { ensureArt, headArt, thumbId } from '../services/AssetStream';
 import type { Gymnast } from '../services/SaveService';
+import { layerPlace } from './layerPixels';
 import { PICTURE_BG } from './Panel';
 import theme from './theme.json';
 import { paintTinted } from './wornTint';
@@ -63,11 +64,12 @@ function drawHead(
   const small = (id: string) => (has(thumbId(id)) ? thumbId(id) : id);
   const s = size / HEAD.w;
   for (const d of drawnLayers(headLook(gymnast, occasion), (id) => has(small(id)))) {
-    const source = scene.textures.get(small(d.key)).getSourceImage() as HTMLImageElement;
+    const key = small(d.key);
+    const source = scene.textures.get(key).getSourceImage() as HTMLImageElement;
     // A small picture shows her hair or her face, the body is whole.
     const from =
       d.layer === 'body'
-        ? { x: 0, y: 0, w: source.width, h: source.height }
+        ? layerPlace(scene, key)
         : d.layer.startsWith('hair')
           ? HAIR_REGION
           : FACE_REGION;
