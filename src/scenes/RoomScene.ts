@@ -340,7 +340,8 @@ export abstract class RoomScene extends BaseScene {
       if (by) cam.setScroll(Phaser.Math.Clamp(cam.scrollX - by, 0, this.maxScroll()), cam.scrollY);
     });
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
-      if (this.pan.up(p) && isTap(p)) this.select(undefined);
+      if (this.pan.up(p) && isTap(p) && p.getDistance() < theme.dragThreshold)
+        this.select(undefined);
     });
 
     this.input.on('dragstart', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => {
@@ -482,12 +483,18 @@ export abstract class RoomScene extends BaseScene {
     if (RoomScene.fingerShown.has(this.scene.key)) return;
     const cam = this.cameras.main;
     const middle = cam.scrollX + GAME_WIDTH / 2;
+    // Low on the piece, so she sees what the finger holds. Higher where a name stands under it.
+    const lowOn = (o: Phaser.GameObjects.Container) =>
+      o.y + o.height * (o.getData('sign') ? -0.12 : 0.12) * this.lens.scale;
+    const covered = (o: Phaser.GameObjects.Container) =>
+      this.items().some((on) => on.depth > o.depth && this.drawnRect(on).contains(o.x, lowOn(o)));
     const targets = this.children.list.filter(
       (o): o is Phaser.GameObjects.Container =>
         o instanceof Phaser.GameObjects.Container &&
         /^(?!gymnast)/.test(String(o.getData('id') ?? 'gymnast')) && // the girls stand close
         o.input?.draggable === true &&
         Math.abs(o.x - middle) < GAME_WIDTH / 2 - 140 &&
+        !covered(o) &&
         !this.items().some((on) => this.carrier(on) === o), // what lies on it would stay in the air
     );
     if (!targets.length) return;
@@ -520,10 +527,7 @@ export abstract class RoomScene extends BaseScene {
       break;
     }
     const home = { x: target.x, y: target.y };
-    // Low on the piece, so she sees what the finger holds.
-    // Higher where a name stands under it.
-    const low = home.y + target.height * (target.getData('sign') ? -0.12 : 0.12) * this.lens.scale;
-    const hand = iconOrEmoji(this, home.x, low, 'icon_hand', '👆', 92)
+    const hand = iconOrEmoji(this, home.x, lowOn(target), 'icon_hand', '👆', 92)
       .setOrigin(0.6, 0.05)
       .setDepth(STANDING * 6)
       .setAlpha(0);

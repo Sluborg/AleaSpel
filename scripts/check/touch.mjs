@@ -1908,6 +1908,22 @@ const TESTS = {
     const jump = Math.max(...pinch.slice(1).map((v, k) => Math.abs(v - pinch[k])));
     ok('room: a pinch does not shake it', jump < 40, pinch);
   },
+  // A quick flick rolls on the way it went, also after a tap high up on the screen.
+  flickway: async (open) => {
+    const p = await open('Shop');
+    await p.waitForTimeout(400);
+    // The same finger as the game sees it: its own steps, and Phaser's velocity still pointing down.
+    const speed =
+      await p.x(`const list=x.list,f={id:9,x:360,worldX:360,velocity:{y:30},downTime:5000};
+      const send=(type,y,t)=>{Object.assign(f,{y,worldY:y,isDown:type!=='pointerup'});
+        if(type==='pointermove')f.moveTime=t;if(type==='pointerup')f.upTime=t;x.input.emit(type,f,[])};
+      list.offset=300;send('pointerdown',1000,5000);
+      for(let i=1;i<=6;i++)send('pointermove',1000-i*33,5000+i*16);
+      send('pointerup',802,5100);return list.speed`);
+    await p.waitForTimeout(900);
+    const end = await p.x('return x.list.offset');
+    ok('list: a flick rolls on the way it went', speed < -1.5 && end > 560, [speed, end]);
+  },
   // The phone put away in the middle of a round costs no star.
   putaway: async (open) => {
     const p = await open('OrderGame', { gymnastId: 'g1', gameId: 'numbers' });

@@ -497,7 +497,7 @@ export class PetsScene extends BaseScene {
     const h = perRow === 3 ? 200 : 180;
     rows.forEach((row, i) => {
       const x = GAME_WIDTH / 2 + ((i % perRow) - (perRow - 1) / 2) * (w + 16);
-      const y = 390 + Math.floor(i / perRow) * (h + 20);
+      const y = 300 + h / 2 + Math.floor(i / perRow) * (h + 20);
       const g = tileShape(this, x, y, w, h);
       const known = pet.known.includes(row.id);
       // Room for the mark in the corner.
@@ -542,7 +542,7 @@ export class PetsScene extends BaseScene {
   }
 
   private openGames(): void {
-    const modal = openPanel(this, 'Vilken lek?', { bottom: 970 });
+    const modal = openPanel(this, 'Vilken lek?', { bottom: 980 });
     this.tiles(
       modal,
       PET_GAMES,

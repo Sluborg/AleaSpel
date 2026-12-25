@@ -7,9 +7,14 @@ import { cancelTap } from './tap';
 // the last finger came or went. So a thumb that holds the phone does not stop it, two fingers do not
 // move it twice, and it never jumps when one lifts. ScrollList and RoomScene share this.
 export class Sliding {
-  private readonly fingers = new Map<Phaser.Input.Pointer, { at: number; gone: number }>();
+  private readonly fingers = new Map<
+    Phaser.Input.Pointer,
+    { from: number; at: number; gone: number }
+  >();
   private lead?: Phaser.Input.Pointer;
   private movedAt = 0;
+  // Where the leading finger was in its last moments: how fast it goes when it lets go.
+  private trail: { t: number; at: number }[] = [];
   // How far it has moved in all, and what that was when each finger on the screen came down.
   private went = 0;
   private readonly landed = new Map<Phaser.Input.Pointer, number>();
@@ -23,7 +28,7 @@ export class Sliding {
   down(p: Phaser.Input.Pointer, at: number): void {
     // A finger the phone lost never let go.
     if (this.lead === p || !this.lead?.isDown) this.lead = undefined;
-    this.fingers.set(p, { at, gone: 0 });
+    this.fingers.set(p, { from: at, at, gone: 0 });
     this.again();
     // It lands on something that another finger moves right now.
     if (this.lead && performance.now() - this.movedAt < 150) cancelTap(p);
@@ -44,7 +49,9 @@ export class Sliding {
       // What she has slid so far counts, but never twice.
       if (!this.lead) by = f.gone;
       this.lead = p;
+      this.trail = [{ t: p.downTime, at: f.from }];
     }
+    this.trail = [...this.trail.filter((s) => p.moveTime - s.t < 150), { t: p.moveTime, at }];
     this.went += Math.abs(by);
     this.movedAt = performance.now();
     // It moves under every finger on the screen: once it shows, none of them is a tap any more.
@@ -60,6 +67,15 @@ export class Sliding {
     this.lead = undefined;
     this.again();
     return 'lead';
+  }
+
+  // How fast it was going when `p`, the lead, let go, per ms. Phaser's own velocity lags behind: it
+  // starts from where the finger was last time, so a quick flick could roll the wrong way.
+  speed(p: Phaser.Input.Pointer): number {
+    const [first, last] = [this.trail[0], this.trail.at(-1)];
+    // A finger that rested before it let go gives none.
+    if (!first || !last || first === last || p.upTime - last.t > 60) return 0;
+    return (last.at - first.at) / Math.max(8, last.t - first.t);
   }
 
   letGo(): void {

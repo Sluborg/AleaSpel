@@ -63,9 +63,7 @@ export class ScrollList {
         'pointerup',
         (p: Phaser.Input.Pointer) => {
           if (this.sliding.up(p) !== 'lead') return;
-          // Pointer velocity is per move event (about 16 ms); a finger that rested gives none.
-          const fresh = p.upTime - p.moveTime < 60;
-          if (fresh) this.speed = Phaser.Math.Clamp(p.velocity.y / 16, -3.2, 3.2);
+          this.speed = Phaser.Math.Clamp(this.sliding.speed(p), -3.2, 3.2);
         },
       ],
       [
