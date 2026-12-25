@@ -130,7 +130,7 @@ export class SkyScene extends BaseScene {
     introCard(this, {
       title: 'Stjärnhopp',
       how: 'Tryck på skärmen\nnär hon når stjärnan!',
-      status: best ? `Rekord: ${best} av 5` : 'Första gången!',
+      status: best ? `Rekord ${best} av 5` : 'Första gången!',
       go: jump,
     });
   }

@@ -257,11 +257,13 @@ export class MakeupScene extends BaseScene {
     const z = this.zone(tool.layer);
     const mark = this.zoneMark!.clear().lineStyle(4, 0xffffff, 0.8).fillStyle(0xffffff, 0.3);
     if (tool.pair) {
-      const w = z.width * PAIR_SHARE;
-      // On her cheeks the mark lies in the lower part, clear of her eyes.
-      const h = tool.pair === 'cheeks' ? z.height * 0.62 : z.height - ZONE_ROOM;
-      const y = tool.pair === 'cheeks' ? z.bottom - h / 2 : z.centerY;
-      for (const x of [z.left + w / 2, z.right - w / 2])
+      // On her cheeks the mark is smaller than the paint: clear of her eyes and inside her face.
+      const cheeks = tool.pair === 'cheeks';
+      const w = z.width * (cheeks ? 0.27 : PAIR_SHARE);
+      const h = cheeks ? z.height * 0.52 : z.height - ZONE_ROOM;
+      const y = z.top + z.height * (cheeks ? 0.58 : 0.5);
+      const side = z.width * (cheeks ? 0.225 : PAIR_SHARE / 2);
+      for (const x of [z.left + side, z.right - side])
         mark.fillEllipse(x, y, w, h).strokeEllipse(x, y, w, h);
     } else mark.strokeRoundedRect(z.x, z.y, z.width, z.height, 30);
     this.tweens.killTweensOf(this.zoneMark!);

@@ -423,6 +423,67 @@ const TESTS = {
     ok('team: ...on that look', (await p.x('return x.occasion+x.gymnast.id')) === 'traningg2');
   },
   // From Garderob to Butiken for more of the same kind, and back to everything as it was.
+  // The arrow always leads to the menu in the end, however she has walked.
+  back: async (open) => {
+    const p = await open('MainMenu', {}, (s) => {
+      s.medals = 100;
+    });
+    const out = async () => {
+      const way = [];
+      while (way.length < 12 && (await p.scene()) !== 'MainMenu') {
+        way.push(await p.scene());
+        await p.x('x.goBack()');
+        await p.waitForTimeout(900);
+      }
+      return way;
+    };
+    await p.press('Hus', 1500);
+    await p.settle('Home');
+    const girl = await p.x(
+      `const o=x.items().find(o=>o.getData('id')==='gymnast:g1');return [o.x-x.cameras.main.scrollX,o.y]`,
+    );
+    await p.tap(...girl);
+    await p.press('Klä om Alma', 1500);
+    await p.settle('AvatarEditor');
+    await p.press('Garderob', 1500);
+    await p.settle('Wardrobe');
+    await p.press('Butik', 1500);
+    await p.settle('Shop');
+    await p.press('Möbler');
+    await p.press('Gosekanin');
+    await p.tap(360, 1095, 1200);
+    await p.press('Gå dit', 1500);
+    await p.settle('Home');
+    await p.close();
+    const way = await out();
+    ok(
+      'back: Hus, Klä om, Garderob, Butik, Gå dit and home again',
+      way.join() === 'Home,Shop,Wardrobe,AvatarEditor',
+      way.join(),
+    );
+    // Any walk at all: only the way back is worked out, the places are not opened.
+    const lost = await p.x(`const s=x.scene.manager.getScene('Home');
+      const up=(k)=>x.registry.get('from.'+k);
+      const places=['Home','Clubhouse','AvatarEditor','Wardrobe','Shop','Gym','Pets','Gift'];
+      let n=0;
+      for(let i=0;i<400;i++){
+        places.forEach(k=>x.registry.remove('from.'+k));
+        let here='Home';
+        for(let j=0;j<14;j++){
+          const to=places[Math.floor(Math.random()*places.length)];
+          if(to===here)continue;
+          if(to==='Wardrobe')s.leadBack(to,here==='Gift'?'Gift':'AvatarEditor');
+          else if(Math.random()<0.2&&up(here)!==to)s.leadBack(to,up(here));
+          else s.leadBack(to,here);
+          here=to;
+        }
+        let steps=0;
+        for(let k=here;k&&steps<20;k=up(k))steps++;
+        if(steps>=20)n++;
+      }
+      return n`);
+    ok('back: 400 random walks all lead to the menu', lost === 0, lost);
+  },
   trip: async (open) => {
     const p = await open('Wardrobe', { gymnastId: 'g2', occasion: 'fest' }, (s) => {
       s.medals = 100;
@@ -1089,8 +1150,8 @@ const TESTS = {
     ok('ward: it keeps her colour when it comes back', (await worn()).tops?.tint === col);
     await p.tap(631, 238, 900);
     ok('ward: Före shows both', await p.x('return x.comparing&&!!x.beforeView'));
-    await p.tap(631, 75, 500);
-    ok('ward: Klar ends it', await p.x('return !x.comparing&&!x.beforeView'));
+    await p.tap(631, 190, 500);
+    ok('ward: Nu ends it', await p.x('return !x.comparing&&!x.beforeView'));
     await p.tap(631, 405, 700);
     ok('ward: undo', !(await worn()).tops);
     await p.tap(631, 521, 700);

@@ -127,6 +127,7 @@ export class WardrobeScene extends BaseScene {
     if (last && this.seen(last) === this.seen(this.gymnast)) this.past.pop();
     this.future = data.visit?.future ?? [];
     this.home = data.home ?? (data.wear ? this.origin : undefined) ?? 'AvatarEditor';
+    this.leadBack('Wardrobe', this.home);
     this.items = wardrobeItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest).filter(
       (i) =>
         this.textures.exists(thumbId(i.id)) && !isLockedClothing(i.id, SaveService.get().owned),
@@ -333,8 +334,7 @@ export class WardrobeScene extends BaseScene {
     if (this.comparing) {
       const keep = () => this.compare(false);
       const putBack = () => this.putBack();
-      button(75, 'Klar', keep, { size: 'normal', tone: 'main' });
-      // The button and the girl under it do the same.
+      // The button and the girl under it do the same: she taps the one she wants.
       const [before, now] = PAIR_X;
       const top = PAIR_Y + theme.touch / 2;
       for (const [x, label, run] of [

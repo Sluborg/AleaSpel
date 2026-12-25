@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import theme from '../ui/theme.json';
-import { FONT } from '../config';
+import { FONT, GAME_WIDTH } from '../config';
 import { MEADOW_PLACES, MENU_ROW, ROW_STEP, type MenuPlace } from '../data/menu';
 import { startPrefetch } from '../services/AssetStream';
 import { waitingGifts } from '../services/Gifts';
@@ -15,6 +15,9 @@ import { onTap } from '../ui/tap';
 import { BaseScene } from './BaseScene';
 
 const ink = theme.plum;
+// How wide the sign with a place's name is.
+const signWidth = (name: string) => Math.max(166, name.length * 17 + 46);
+
 export class MainMenuScene extends BaseScene {
   constructor() {
     super('MainMenu');
@@ -112,7 +115,7 @@ export class MainMenuScene extends BaseScene {
       }
       // Every building stands on row 490 of its 512 px picture.
       const piece = art(x, ground, id, width).setOrigin(0.5, 490 / 512);
-      pill(x, y, Math.max(166, name.length * 17 + 46), 62);
+      pill(x, y, signWidth(name), 62);
       label(x, y, name, 32);
       go(x, y - width * 0.4, width, width * 0.86 + 20, scene, piece);
     };
@@ -128,7 +131,13 @@ export class MainMenuScene extends BaseScene {
       pill: true,
       maxWidth: 220,
     });
-    const sign = () => name.setPosition(hero.x, hero.y + heroH * 0.47 + 32);
+    // Her whole name stays on the screen, also when she walks to its edge.
+    const half = name.getBounds().width / 2 + 12;
+    const sign = () =>
+      name.setPosition(
+        Math.max(half, Math.min(GAME_WIDTH - half, hero.x)),
+        hero.y + heroH * 0.47 + 32,
+      );
     sign();
     // She is who one wants to tap: to her clothes, hair and face.
     // Under the places, over the grass. She walks to the finger, so the next tap there only pleases her.
@@ -141,8 +150,15 @@ export class MainMenuScene extends BaseScene {
       if (this.time.now - arrived > 1500) return void this.scene.start('AvatarEditor');
       void hero.play('happy').then(() => hero.play('idle'));
     });
+    // In front of a place's name she only stops for a moment, then she walks home.
+    const covers = (x: number, y: number) =>
+      MEADOW_PLACES.some(
+        (p) => Math.abs(x - p.x) < signWidth(p.label) / 2 + 45 && y - 180 < p.y && y + 235 > p.y,
+      );
+    let home: Phaser.Time.TimerEvent | undefined;
     const move = (x: number, y: number) => {
       this.tweens.killTweensOf(hero);
+      home?.remove();
       arrived = Infinity;
       const duration = Math.min(670, Math.hypot(x - hero.x, y - hero.y) * 1.6 + 120);
       this.tweens.add({
@@ -160,6 +176,7 @@ export class MainMenuScene extends BaseScene {
         onComplete: () => {
           hero.angle = 0;
           arrived = this.time.now;
+          if (covers(x, y)) home = this.time.delayedCall(2500, () => move(heroAt.x, heroAt.y));
         },
       });
     };
@@ -167,7 +184,9 @@ export class MainMenuScene extends BaseScene {
       .zone(360, 685, 720, 800)
       .setDepth(-1)
       .setInteractive()
-      .on('pointerup', (p: Phaser.Input.Pointer) => move(p.x, Math.min(heroAt.y, p.worldY - 60)));
+      .on('pointerup', (p: Phaser.Input.Pointer) =>
+        move(Math.max(60, Math.min(GAME_WIDTH - 60, p.x)), Math.min(heroAt.y, p.worldY - 60)),
+      );
     pill(360, 1164, 580, 175);
     for (const { scene, label: name, art: id, x, y, width } of MENU_ROW) {
       const picture = art(x, y - 76, id, width, 106);

@@ -33,8 +33,8 @@ export function roomTabs(scene: Phaser.Scene, go: (key: string) => void): void {
     // A space, so the button is not taken for the back arrow.
     const tab = createButton(scene, x, 79, ' ', () => here || go(key), { width: WIDTH, tone });
     tab.add([
-      artImage(scene, 0, -19, icon, 54, 46),
-      panelText(scene, 0, 27, label, 26, theme.buttons[tone].ink),
+      artImage(scene, 0, -20, icon, 54, 46),
+      panelText(scene, 0, 20, label, 26, theme.buttons[tone].ink),
     ]);
     pin(tab).setDepth(39000);
   }
