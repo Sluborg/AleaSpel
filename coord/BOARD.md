@@ -60,7 +60,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-433 | Lead   | One look on every screen: light cards, own icons, whole rooms | Done (#92)   | -            | `lead/T-433-one-look`        |
 | T-493 | Lead   | Vänner: save in the cloud, visits, ready-made pictures      | In progress  | Stefan's key | `lead/T-493-cloud`           |
 | T-494 | Lead   | UI polish: menu, rooms, games, pets, Tävlingsdag (debate)   | Review       | T-493        | `lead/T-494-polish`          |
-| T-495 | Lead   | UI polish: Lag, Garderob, Ansikte, Smink, Butik, presents   | In progress  | T-494        | `lead/T-495-mitt`            |
+| T-495 | Lead   | UI polish: Lag, Garderob, Ansikte, Smink, Butik, presents   | Review       | T-494        | `lead/T-495-mitt`            |
 | T-496 | Lead   | Vänner: the review's faults                                 | In progress  | T-494        | `lead/T-496-cloudfix`        |
 | T-497 | Lead   | Sharper picture: the phone's own pixels                     | Review       | T-494        | `lead/T-497-sharp`           |
 | T-434 | Lead   | Follow-ups to T-433: wardrobe, lists, pet games, new player (#94-#97) | Done         | -            | `lead/T-434-polish`          |
