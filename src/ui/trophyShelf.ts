@@ -24,7 +24,9 @@ export function openTrophies(scene: Phaser.Scene): void {
         scene,
         GAME_WIDTH / 2,
         460,
-        'Pokalerna här vann\nlaget för länge sedan.\n\nVinn er första egna\npå Tävlingsdag!',
+        SaveService.visiting
+          ? 'Här finns inga\npokaler än.'
+          : 'Pokalerna här vann\nlaget för länge sedan.\n\nVinn er första egna\npå Tävlingsdag!',
         36,
       ),
     );
