@@ -28,6 +28,7 @@ import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
 import { ScrollList } from '../ui/ScrollList';
 import { BaseScene } from './BaseScene';
+import type { WardrobeData } from './WardrobeScene';
 import { Sound } from '../services/Sound';
 
 const COLS = 3;
@@ -38,10 +39,18 @@ const PIC_H = 136;
 const TILE_GAP = 14;
 const TABS_Y = 205;
 const LIST_TOP = 275;
-// Kläder filter chips (Skor, Väskor, ...): rows below the tabs, at most CHIPS_PER_ROW a row.
+// Kläder filter chips (Skor, Väskor, ...): one row below the tabs.
 const CHIP_Y = 325;
-const CHIP_ROW = 120;
-const CHIPS_PER_ROW = 5;
+const CHIP_GAP = 8;
+
+// A trip here from Garderob: `closet` leads back to the same gymnast, look, kind and way back, and
+// `categories` is the kind of clothes she was looking at.
+export interface ShopTrip {
+  gymnastId: string;
+  occasion: string;
+  categories: string[];
+  closet: WardrobeData;
+}
 
 // Butiken: spend medals on furniture, apparatus and clothes. Tap a thing to see it big (clothes on
 // her own gymnast) before buying, so a tap never spends medals by surprise.
@@ -51,15 +60,27 @@ export class ShopScene extends BaseScene {
   private layer?: Phaser.GameObjects.Container;
   private list?: ScrollList;
   private medalText?: Phaser.GameObjects.Container;
+  private trip?: ShopTrip;
+  private first: string[] = []; // the kind of clothes she came for lies first
 
   constructor() {
     super('Shop');
   }
 
-  create(): void {
+  create(data: Partial<ShopTrip>): void {
+    // The data of an old trip is still there when she comes from the menu.
+    const trip = this.origin === 'Wardrobe' && data.closet ? (data as ShopTrip) : undefined;
+    if (trip && trip !== this.trip) {
+      this.tab = 'clothes';
+      this.first = trip.categories;
+      this.group = CLOTHES_GROUPS.findIndex((g) =>
+        g.categories?.some((c) => trip.categories.includes(c)),
+      );
+    }
+    this.trip = trip;
     if (!backdrop(this, 'bg_shop')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Butik', 330, 340);
-    this.addBackButton();
+    this.addBackButton(undefined, trip?.closet);
     this.build();
   }
 
@@ -84,6 +105,7 @@ export class ShopScene extends BaseScene {
           () => {
             this.tab = t.kind;
             this.group = 0;
+            this.first = [];
             this.build();
           },
           {
@@ -100,11 +122,15 @@ export class ShopScene extends BaseScene {
     ).filter((i) => i.kind === this.tab);
     let listTop = LIST_TOP;
     if (this.tab === 'clothes' && items.length) {
-      const rows = this.chips(items);
-      listTop = CHIP_Y + rows * CHIP_ROW - CHIP_ROW / 2 + 10;
+      this.chips(items);
+      listTop = CHIP_Y + theme.touch / 2 + 10;
       const cats = CLOTHES_GROUPS[this.group]?.categories;
       if (cats) items = items.filter((i) => cats.includes(i.category ?? ''));
     }
+    // What she can not buy again lies last, and what she came for first.
+    const rank = (i: ShopItem) =>
+      this.owned(i) ? 2 : this.first.includes(i.category ?? '') ? 0 : 1;
+    items.sort((a, b) => rank(a) - rank(b));
     if (!items.length) {
       this.layer.add(
         iconText(this, GAME_WIDTH / 2, 600, 'Kommer snart!', { size: 44, pill: true }),
@@ -115,56 +141,48 @@ export class ShopScene extends BaseScene {
     items.forEach((item, i) => {
       const x = GAME_WIDTH / 2 + ((i % COLS) - (COLS - 1) / 2) * (TILE_W + TILE_GAP);
       const y = 20 + Math.floor(i / COLS) * (TILE_H + TILE_GAP) + TILE_H / 2;
-      this.list!.content.add(this.tile(x, y, item, this.count(item), save.medals));
+      this.list!.content.add(this.tile(x, y, item, save.medals));
     });
     this.list.setContentHeight(20 + Math.ceil(items.length / COLS) * (TILE_H + TILE_GAP) + 20);
     this.list.offset = keep;
   }
 
-  // Kläder chips: 'Alla' plus every group with something for sale. Returns the number of rows.
-  private chips(items: ShopItem[]): number {
+  // Kläder chips: 'Alla' plus every group with something for sale.
+  private chips(items: ShopItem[]): void {
     const shown = CLOTHES_GROUPS.map((g, i) => ({ g, i })).filter(
       ({ g }) => !g.categories || items.some((it) => g.categories!.includes(it.category ?? '')),
     );
     if (!shown.some(({ i }) => i === this.group)) this.group = 0;
-    const rows = Math.ceil(shown.length / CHIPS_PER_ROW);
     shown.forEach(({ g, i }, n) => {
-      const row = Math.floor(n / CHIPS_PER_ROW);
-      const inRow = Math.min(CHIPS_PER_ROW, shown.length - row * CHIPS_PER_ROW);
-      const x = GAME_WIDTH / 2 + ((n % CHIPS_PER_ROW) - (inRow - 1) / 2) * 134;
+      const x = GAME_WIDTH / 2 + (n - (shown.length - 1) / 2) * (theme.touch + CHIP_GAP);
       this.layer!.add(
         createButton(
           this,
           x,
-          CHIP_Y + row * CHIP_ROW,
+          CHIP_Y,
           g.label,
           () => {
             this.group = i;
+            this.first = [];
             this.build();
           },
           {
-            width: 126,
+            width: theme.touch,
             size: 'tab',
             tone: i === this.group ? 'main' : 'light',
           },
         ),
       );
     });
-    return rows;
   }
 
-  // Furniture can be bought again and again (it goes to the Förråd); clothes once.
-  private count(item: ShopItem): number {
-    const save = SaveService.get();
-    return item.kind === 'furniture'
-      ? save.furniture.filter((f) => f.def === item.id).length
-      : save.owned.includes(item.id)
-        ? 1
-        : 0;
+  // Clothes and apparatus are bought once, furniture again and again (it goes to Lådan).
+  private owned(item: ShopItem): boolean {
+    return item.kind !== 'furniture' && SaveService.get().owned.includes(item.id);
   }
 
-  private tile(x: number, y: number, item: ShopItem, have: number, medals: number) {
-    const owned = item.kind !== 'furniture' && have > 0;
+  private tile(x: number, y: number, item: ShopItem, medals: number) {
+    const owned = this.owned(item);
     const c = this.add.container(x, y);
     const top = -TILE_H / 2;
     const picY = top + 14 + PIC_H / 2;
@@ -182,7 +200,7 @@ export class ShopScene extends BaseScene {
     } else c.add(applyHue(artImage(this, 0, picY, artKey, 164, PIC_H - 12), item.hue));
 
     // Events (data/events.ts) get their name on the ribbon; otherwise NY! for this week's news.
-    if (item.event || isNew(item.release, localDate()))
+    if (item.event || (!owned && isNew(item.release, localDate())))
       c.add(
         ribbon(
           this,
@@ -194,8 +212,8 @@ export class ShopScene extends BaseScene {
         ),
       );
     // How many the team already has (furniture can be bought again, extra ones go to Lådan).
-    if (item.kind === 'furniture' && have > 0)
-      c.add(ribbon(this, TILE_W / 2 - 8, top + 24, `×${have}`, 1, 'secondaryKey'));
+    const have = SaveService.get().furniture.filter((f) => f.def === item.id).length;
+    if (have > 0) c.add(ribbon(this, TILE_W / 2 - 8, top + 24, `×${have}`, 1, 'secondaryKey'));
 
     c.add([
       iconText(this, 0, 16, item.name, { size: 26, maxWidth: TILE_W - 20 }),
@@ -213,7 +231,7 @@ export class ShopScene extends BaseScene {
     return c;
   }
 
-  // The big picture: clothes on the active gymnast, everything else as it looks in the room.
+  // The big picture: clothes on the gymnast she is dressing, everything else as it looks in the room.
   private picture(item: ShopItem, y: number, h: number): Phaser.GameObjects.GameObject[] {
     const def = FURNITURE.find((f) => f.id === item.id);
     const key = item.art ?? (def ? (furnitureArtKey(this, def) ?? '') : item.id);
@@ -223,17 +241,14 @@ export class ShopScene extends BaseScene {
       return [applyHue(artImage(this, GAME_WIDTH / 2, y, key, 440, h * 0.8), item.hue)];
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest;
     const entry = manifest.assets.find((a) => a.id === key);
-    const gymnast = SaveService.activeGymnast();
-    const outfit = outfitFor(gymnast, DEFAULT_OCCASION);
+    const gymnast =
+      SaveService.get().gymnasts.find((g) => g.id === this.trip?.gymnastId) ??
+      SaveService.activeGymnast();
+    const occasion = this.trip?.occasion ?? DEFAULT_OCCASION;
+    const outfit = outfitFor(gymnast, occasion);
     if (entry) putOn(outfit, entry, undefined);
-    const view = new GymnastView(
-      this,
-      270,
-      y,
-      h,
-      { ...gymnast, outfit, looks: { [DEFAULT_OCCASION]: outfit } },
-      DEFAULT_OCCASION,
-    );
+    const dressed = { ...gymnast, outfit, looks: { [occasion]: outfit } };
+    const view = new GymnastView(this, 270, y, h, dressed, occasion);
     // The thing itself up close beside her: shoes and bracelets are small on a whole gymnast.
     const tile = tileShape(this, 555, y, 200, 200, { fill: PICTURE_BG });
     const close: Phaser.GameObjects.GameObject[] = [
@@ -256,12 +271,12 @@ export class ShopScene extends BaseScene {
       panel.add(createButton(this, GAME_WIDTH / 2, 1095, label, run, { width: 440 }));
     if (owned) {
       line(`Redan köpt!\n${where.text}`);
-      button(item.kind === 'clothes' ? 'Ta på' : 'Gå dit', () => this.visitThing(item));
+      button(item.kind === 'clothes' ? 'Ta på' : 'Gå dit', () => this.goTo(item));
     } else if (missing > 0) {
       line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);
       button('Vinn medaljer', () => this.visit('Gym'));
     } else {
-      line(`Du har ${save.medals} medaljer.`);
+      line(where.later);
       button(`Köp för ${item.price} ${item.price === 1 ? 'medalj' : 'medaljer'}`, () => {
         panel.close();
         this.buy(item);
@@ -269,10 +284,17 @@ export class ShopScene extends BaseScene {
     }
   }
 
+  // On a trip from Garderob the clothes come on there, on the same girl in the same look.
+  private goTo(item: ShopItem): void {
+    if (this.trip && item.kind === 'clothes')
+      this.scene.start('Wardrobe', { ...this.trip.closet, wear: item.id });
+    else this.visitThing(item);
+  }
+
   private buy(item: ShopItem): void {
     const save = SaveService.get();
     if (save.medals < item.price) return;
-    if (item.kind !== 'furniture' && save.owned.includes(item.id)) return;
+    if (this.owned(item)) return;
     const def = FURNITURE.find((f) => f.id === item.id);
     SaveService.update((d) => {
       d.medals -= item.price;
@@ -291,7 +313,7 @@ export class ShopScene extends BaseScene {
         GAME_WIDTH / 2 - 155,
         1105,
         item.kind === 'clothes' ? 'Ta på' : 'Gå dit',
-        () => this.visitThing(item),
+        () => this.goTo(item),
         {
           width: 290,
         },

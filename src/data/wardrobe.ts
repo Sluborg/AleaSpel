@@ -34,7 +34,7 @@ export interface WardrobeTab {
   label: string;
   categories: string[];
   region?: { x: number; y: number; w: number; h: number }; // her own face, this close, as its picture
-  near?: { x: number; y: number; w: number; h: number }; // how close its things are shown, else her whole face
+  near?: { x: number; y: number; w: number; h: number }; // what its wide tiles show of her face
   picture?: string; // the item on the tab, when the first one does not say what is in it
 }
 export const CATEGORY_TABS: WardrobeTab[] = [
@@ -42,25 +42,31 @@ export const CATEGORY_TABS: WardrobeTab[] = [
     label: 'Ögon',
     categories: ['eyes'],
     region: { x: 428, y: 232, w: 172, h: 86 },
-    near: { x: 428, y: 189, w: 172, h: 172 },
+    near: { x: 428, y: 223, w: 172, h: 104 },
   },
   // With the whole eye under the brow, so nothing is cut.
   {
     label: 'Bryn',
     categories: ['brows'],
     region: { x: 424, y: 206, w: 176, h: 106 },
-    near: { x: 424, y: 171, w: 176, h: 176 },
+    near: { x: 424, y: 206, w: 176, h: 106 },
   },
-  { label: 'Mun', categories: ['mouth'], region: { x: 462, y: 307, w: 112, h: 65 } },
+  {
+    label: 'Mun',
+    categories: ['mouth'],
+    region: { x: 462, y: 307, w: 112, h: 65 },
+    near: { x: 454, y: 301, w: 128, h: 77 },
+  },
   { label: 'Hår', categories: ['hair_front'] },
   { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },
-  { label: 'Skor', categories: ['shoes'] },
-  { label: 'Väskor', categories: ['acc_bag'] },
+  // Clothes: the big pieces first, what goes with them after.
   { label: 'Dräkter', categories: ['onepiece'] },
   { label: 'Tröjor', categories: ['tops'] },
   { label: 'Byxor', categories: ['bottoms'] },
   { label: 'Jackor', categories: ['outerwear'] },
   { label: 'Strumpor', categories: ['socks'] },
+  { label: 'Skor', categories: ['shoes'] },
+  { label: 'Väskor', categories: ['acc_bag'] },
   { label: 'Hattar', categories: ['acc_head'], picture: 'hat_beanie' },
   { label: 'Glasögon', categories: ['acc_face'] },
   { label: 'Pynt', categories: ['accessories', 'acc_neck', 'acc_wrist'] },
