@@ -1908,6 +1908,28 @@ const TESTS = {
     const jump = Math.max(...pinch.slice(1).map((v, k) => Math.abs(v - pinch[k])));
     ok('room: a pinch does not shake it', jump < 40, pinch);
   },
+  // The phone put away in the middle of a round costs no star.
+  putaway: async (open) => {
+    const p = await open('OrderGame', { gymnastId: 'g1', gameId: 'numbers' });
+    await p.press('Kör!', 900);
+    const away = (hidden) =>
+      p.x(`Object.defineProperty(document,'hidden',{configurable:true,get:()=>${hidden}});
+        x.game.events.emit(${hidden}?'hidden':'visible')`);
+    const press = (from, to) =>
+      p.x(`const n=(c)=>Number(c.list[1].text);
+        x.layer.list.filter((c)=>c.input?.enabled&&c.list?.[1]?.text).sort((a,b)=>n(a)-n(b))
+          .slice(${from},${to}).forEach((c)=>c.emit('pointerdown'))`);
+    const count = await p.x(
+      'return x.layer.list.filter((c)=>c.input?.enabled&&c.list?.[1]?.text).length',
+    );
+    await press(0, 1);
+    await away(true);
+    await p.waitForTimeout(12000);
+    await away(false);
+    await press(0, count);
+    await p.waitForTimeout(300);
+    ok('games: the phone put away costs no star', (await p.x('return x.total')) === 3);
+  },
   // While a list rolls after a flick, the buttons beside it work.
   rolling: async (open) => {
     const p = await open('Shop');

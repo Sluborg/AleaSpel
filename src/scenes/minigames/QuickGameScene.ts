@@ -138,7 +138,9 @@ export abstract class QuickGameScene extends BaseScene {
       title: record ? '🎉 Nytt rekord!' : this.total ? 'Bra jobbat!' : 'Bra kämpat!',
       stars: this.total,
       max,
-      ...(this.practice ? { status: PRACTISED } : wonText(earned, level, this.total >= max)),
+      ...(this.practice
+        ? { status: PRACTISED }
+        : wonText(earned, level, earned >= medalsFor(this.def, max, this.level))),
       again: () =>
         this.scene.restart({
           gymnastId: this.gymnast.id,
