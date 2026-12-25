@@ -1784,7 +1784,9 @@ const TESTS = {
     };
     const won = async (q) => {
       for (let k = 0; k < 60 && (await fun(q)) === q.before; k++) await q.waitForTimeout(200);
-      return (await fun(q)) !== q.before;
+      const yes = (await fun(q)) !== q.before;
+      await q.evaluate(() => window.__game.loop.stop()); // it does not take the next one's time
+      return yes;
     };
     const w = await game('balance', 'hold');
     await w.x(`const f={isDown:true},thumb={isDown:true};x.pet.emit('pointerdown',f);
