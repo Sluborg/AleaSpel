@@ -3,6 +3,15 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Juni, 25 december
+
+- **Lag:** väljer man Fest gäller det för hela laget, så man kan klä alla för Fest direkt. Förut hoppade det tillbaka till Vardag.
+- **Ansikte och Smink:** mössa och glasögon tas av medan man gör ansiktet, och sitter på igen efteråt.
+- **Garderob:** kaninöronen göms inte längre bakom knappen Nu.
+- **Djurens lekar:** en tumme som håller i telefonen stör inte Balans, Magkli eller Borsta.
+- **Djur:** orden ligger inte ovanpå djurets pratbubbla.
+- **Butik:** luft mellan texten och knappen när något redan är köpt.
+
 ## Idun, 25 december
 
 - **Låda:** det man tar fram ställer sig på en ledig plats. Förut hamnade allt på samma ställe och gömde det förra.

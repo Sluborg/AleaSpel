@@ -65,7 +65,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-497 | Lead   | Sharper picture: the phone's own pixels                     | Done (#143)  | T-494        | `lead/T-497-sharp`           |
 | T-505 | Lead   | Finding round 10: own places in the rooms, pets' memory, games | Done (#149)  | T-504        | `lead/T-505-round10`         |
 | T-506 | Lead   | Finding round 11: a free spot for each thing, hair without the hat | Done (#151)  | T-505        | `lead/T-506-round11`         |
-| T-507 | Lead   | Finding round 12: one look for the team, bare head for the face | Active       | T-506        | `lead/T-507-round12`         |
+| T-507 | Lead   | Finding round 12: one look for the team, bare head for the face | Done (Juni)  | T-506        | `lead/T-507-round12`         |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | Repaint Solhatt (`hat_sun`, `hat_sun_front`, same place on the master): whole crown, clean brim, real inside. Fault: `coord/img/solhatt-torn.png`. And the top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |
