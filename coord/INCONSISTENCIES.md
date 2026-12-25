@@ -516,3 +516,18 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5080 | Menyn | Review T-504: Inget internet shown online when her clothes were not loaded yet |  | medium | Lead | Live (Greta): never came out |
 | I-5090 | Tävlingsdag | Review T-504: the one letter size did nothing |  | medium | Lead | Live (Greta): never came out |
 | I-5100 | Hela spelet | Review T-504: a phone with the old worker needs a second visit before the game is kept |  | low | Lead | By design: comes by itself |
+| I-5110 | Lagrummet | Round 10: after Klä om a girl stands inside another or has another's place |  | high | Lead | Fixed (T-505) |
+| I-5120 | Djuren, Lagrummet | Round 10: six decorated pets hold 319 to 375 MB of pictures |  | high | Lead | Fixed (T-505): 179 MB at most |
+| I-5130 | Lagrummet, Mitt rum | Round 10: where the girls stand is forgotten at restart |  | medium | Lead | Fixed (T-505) |
+| I-5140 | Lagrummet, Mitt rum | Round 10: girls, pets, Spegel and Matta stay in the air on the wall |  | medium | Lead | Fixed (T-505) |
+| I-5150 | Garderob | Round 10: the scroll bar cuts the pink frame |  | low | Lead | Fixed (T-505), Astra's file |
+| I-5160 | Låda | Round 10: a long name goes outside its tile |  | low | Lead | Fixed (T-505) |
+| I-5170 | Julklappar | Round 10: the tree has hardly a shadow, the star hangs in nothing |  | low | Lead | Fixed (T-505) |
+| I-5180 | Smink, Rouge | Round 10: the tiles look alike and are cut flat |  | low | Astra | Open |
+| I-5190 | Fristående | Round 10: an S as it is written gives 0 stars, nor does a zigzag with three peaks count |  | medium | Lead | Fixed (T-505) |
+| I-5200 | Färgminne | Round 10: after a wrong answer the wrong colour stays lit |  | medium | Lead | Fixed (T-505) |
+| I-5210 | Djur, Frisbee | Round 10: the signs cover the pet's face at the catch |  | medium | Lead | Fixed (T-505) |
+| I-5220 | Hopp | Round 10: on high levels she lands without legs, the pose is not over |  | medium | Lead | Fixed (T-505) |
+| I-5230 | Bom | Round 10: her legs snap together after Saxhopp |  | low | Lead | Fixed (T-505) |
+| I-5240 | Fristående | Round 10: the line goes on growing after the time is out |  | low | Lead | Fixed (T-505) |
+| I-5250 | Startkorten | Round 10: Första gången! after a game with 0 stars |  | low | Lead | Fixed (T-505) |
