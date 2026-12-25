@@ -139,7 +139,8 @@ Errors fail CI (no deploy); warnings are printed.
 ## 8. Checking new items
 
 1. Add the PNG(s) and the manifest entry.
-2. `npm run art:thumbs` (small pictures for the lists), then `npm run validate:art` locally, fix
+2. `npm run art:thumbs` (small pictures for the lists, and the layers cut
+   to what is on them, which the game loads), then `npm run validate:art` locally, fix
    errors.
 3. Push to `main`, then open `https://sluborg.github.io/AleaSpel/preview/` on the phone.
    Tick items, pick tint colours, switch backgrounds (Rutor/Mörk/Ljus/Grön) to spot halos, and
