@@ -600,4 +600,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5920 | Butik, a rolling list | Review of T-508: the arrow and Kläder were dead while the list rolled |  | medium | Lead (Astra's file) | Fixed (T-508), with a check |
 | I-5930 | Smink, rubbing and a new colour at once | Review of T-508: Ångra came in the wrong order |  | low | Lead (Astra's file) | Fixed (T-508) |
 | I-5940 | Lagrum, back from a pet | Review of T-508: the pet could be outside the picture | r14r/R2a.png | low | Lead | Fixed (T-508): opens at the pet |
-| I-5950 | Lagrum, the hand on the first visit | Picture for Kiki: with girl 2 active it pulls Morris to the edge of the screen | kiki.png | low | Lead | Open |
+| I-5950 | Lagrum, the hand on the first visit | Picture for Kiki: with girl 2 active it pulls Morris to the edge of the screen | kiki.png | low | Lead | Fixed (T-509), waits for a review |
