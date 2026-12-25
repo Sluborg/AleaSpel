@@ -412,7 +412,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4040 | Meny, rum | The arrow leads to nothing (debate places-004) |  | medium | Lead | T-494, built |
 | I-4050 | Meny, rum | Pet names collide and get covered (debate places-005) |  | medium | Lead | T-494, built |
 | I-4060 | Meny, rum | Cup dates look like points (debate places-006) |  | high | Lead | T-494, built |
-| I-4070 | Meny, rum | Five games hide behind a dull word (debate places-007) |  | medium | Lead | T-494, built |
+| I-4070 | Meny, rum | Five games hide behind a dull word (debate places-007) |  | medium | Lead | Not a fault (she found them) |
 | I-4080 | Meny, rum | Inget rekord än, five times (debate places-008) |  | low | Lead | T-494, built |
 | I-4090 | Meny, rum | Two codes, easy to give away the secret one (debate places-009) |  | high | Lead | T-494, built |
 | I-4100 | Meny, rum | Hälsa på and Hälsa mixed up (debate places-010) |  | high | Lead | T-494, built |
