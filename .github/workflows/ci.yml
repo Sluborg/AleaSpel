@@ -26,4 +26,5 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run validate:art
       - run: npm run test:saves
+      - run: npm run test:cloud
       - run: npm run build

@@ -470,11 +470,14 @@ const TESTS = {
     await p.tap(...(await cell(-1)), 1500);
     await p.settle('Shop');
     await p.tap(...(await p.x(`const t=x.list.content.list[0];return[t.x,x.list.content.y+t.y]`)));
-    ok(
-      'trip: she tries it on, the same girl in the same look',
-      await p.x(`const v=[];const walk=(o)=>{if(o.layers)v.push(o);o.list?.forEach(walk)};
-        x.children.list.forEach(walk);return v[0].layers.some(l=>l.key==='hair_ponytail')`),
-    );
+    // Her clothes may have to be fetched first.
+    let tries = false;
+    for (let i = 0; i < 20 && !tries; i++) {
+      tries = await p.x(`const v=[];const walk=(o)=>{if(o.layers)v.push(o);o.list?.forEach(walk)};
+        x.children.list.forEach(walk);return !!v[0]?.layers.some(l=>l.key==='hair_ponytail')`);
+      if (!tries) await p.waitForTimeout(300);
+    }
+    ok('trip: she tries it on, the same girl in the same look', tries);
     await p.screenshot({ path: OUT + 'trip-try.png' });
     await p.tap(360, 1095, 900);
     await p.tap(205, 1105, 1500);
