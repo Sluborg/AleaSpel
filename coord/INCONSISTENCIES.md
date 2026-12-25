@@ -342,7 +342,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3340 | Smink, Ansikte | Round 7: the rainbow lies over her eye |  | medium | Lead | Live (Cleo) |
 | I-3350 | Garderob, Butiken | Round 7: small pictures of open shoes look like handbags, Solhatt has a hole |  | medium | Lead | Live (Cleo) |
 | I-3360 | Garderob | Round 7: a tutu on a dress takes the dress off without a word (undo brings it back) |  | low | Lead | Open |
-| I-3370 | Ansikte, Bryn | Round 7: glasses stay on and hide the brows; Smink takes them off |  | low | Lead | Open |
+| I-3370 | Ansikte, Bryn | Round 7: glasses stay on and hide the brows; Smink takes them off |  | low | Lead | Fixed (T-507): hats and glasses are off in Ansikte |
 | I-3380 | Ansikte, Mun | Round 7: the tiles are whole faces with small mouths |  | low | Lead | Open |
 | I-3390 | Loading | Round 7: dark purple at the start and starry night between places in a pastel game |  | low | Astra | Open |
 | I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Open |
@@ -559,3 +559,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5510 | Fristående, Barr | Review of T-506: the first fix let a thumb that slid far, or came early, take the line |  | medium | Lead | Live (Idun): fixed before release |
 | I-5520 | Lagrum, full | Review of T-506: two sofas nearly on top of each other when all of Lådan is taken out | r12d/mf2.png | low | Lead | Live (Idun): fixed before release |
 | I-5530 | Fristående | Review of T-506: a thumb that slid 100 units beats a drawing smaller than that (the guides are about 300) |  | low | Lead | Open |
+| I-5540 | Lag | Round 12: the look she chose (Fest) went back to Vardag for the next girl, so she could dress the wrong look | r13a/w1.png | medium | Lead (Astra's file) | Fixed (T-507) |
+| I-5550 | Garderob, Före/Nu | Round 12: the button Nu covered the ears of Kanindiadem | r13a/z.png | medium | Lead (Astra's file) | Fixed (T-507) |
+| I-5560 | Ansikte, Smink | Round 12: the ears of Kanindiadem lay behind the title and the hint | r13a/v1.png | low | Lead (Astra's file) | Fixed (T-507): nothing on her head there |
+| I-5570 | Träning, leggings and a short jacket | Round 12: a triangle of the leotard shows below the jacket | r13a/c_Träning.a.png | low | Lead | Closed: that is how a leotard over leggings looks |
+| I-5580 | Medalj on a yellow leotard | Round 12: the same yellow, almost invisible | r13a/c_Träning.a.png | low | Astra | Open |
+| I-5590 | Julklappar, Stickade vantar | Round 12: the picture shows one mitten | r13a/j2.png | low | Astra | Open |
+| I-5600 | Butik, Redan köpt! | Round 12: the second line nearly touched the button | r13a/t1.png | low | Lead | Fixed (T-507) |
