@@ -592,7 +592,7 @@ export class PetsScene extends BaseScene {
         GAME_WIDTH / 2,
         top + 148,
         secrets
-          ? `${secrets} hemligheter kvar!\nMata och lek för att hitta dem.`
+          ? `${secrets} ${secrets === 1 ? 'hemlighet' : 'hemligheter'} kvar!\nMata och lek för att hitta ${secrets === 1 ? 'den' : 'dem'}.`
           : `🎉 Du vet allt om ${pet.name}!`,
         { size: 30 },
       ),

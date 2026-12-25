@@ -1,6 +1,6 @@
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
-import { GAME_WIDTH, view } from '../config';
+import { GAME_WIDTH, MIN_TOUCH, view } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, OCCASIONS, bareHead, lookTarget, outfitFor } from '../data/occasions';
 import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
@@ -74,12 +74,13 @@ export class MakeupScene extends BaseScene {
   private tool?: Tool;
   private undo: { layer: string; before: Layer | undefined }[] = [];
   private visitor?: WardrobeVisit;
+  private tab?: string; // where she was in Ansikte
   private rubbed = 0;
   private zoomed = false;
   private faceImages: Phaser.GameObjects.Image[] = [];
   private softened = new Set<string>();
 
-  private stroke?: { pointer: number; layer: string; before: Layer | undefined; changed: boolean };
+  private stroke?: { layer: string; before: Layer | undefined; changed: boolean };
   private hint?: IconText;
   private zoneMark?: Phaser.GameObjects.Graphics;
   private ui?: Phaser.GameObjects.Container;
@@ -88,8 +89,14 @@ export class MakeupScene extends BaseScene {
     super('Makeup');
   }
 
-  create(data: { gymnastId?: string; occasion?: string; visit?: WardrobeVisit }): void {
+  create(data: {
+    gymnastId?: string;
+    occasion?: string;
+    visit?: WardrobeVisit;
+    tab?: string;
+  }): void {
     this.visitor = data.visit;
+    this.tab = data.tab;
     if (!backdrop(this, 'bg_dressing_room')) this.cameras.main.setBackgroundColor(0xf6e1ea);
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
@@ -132,10 +139,9 @@ export class MakeupScene extends BaseScene {
     this.addTitle(look ? `Smink  ·  ${look}` : 'Smink', 330, 300);
     this.hint = this.addPill('', GAME_WIDTH / 2, 178, 600, 34).setDepth(21);
     this.zoneMark = this.add.graphics().setDepth(15);
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.startStroke(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.rub(p));
-    this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.endStroke(p));
-    this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => this.endStroke(p));
+    this.input.on('pointerup', () => this.endStroke());
+    this.input.on('pointerupoutside', () => this.endStroke());
     const toggle = () => {
       const button = createButton(
         this,
@@ -226,7 +232,8 @@ export class MakeupScene extends BaseScene {
   }
 
   // The rectangle (design px) where a make-up item is drawn: where she should rub.
-  private zone(layer: string): Phaser.Geom.Rectangle {
+  // `least`: small paint still has a spot a finger can find.
+  private zone(layer: string, least = 0): Phaser.Geom.Rectangle {
     const img = this.images.get(layer)!;
     const b = visibleBox(this, this.layers.get(layer)!.item);
     const [w, h] = [MASTER_W * img.scaleX, MASTER_H * img.scaleY];
@@ -238,7 +245,8 @@ export class MakeupScene extends BaseScene {
       (b.right - b.left) * w,
       (b.bottom - b.top) * h,
     );
-    return Phaser.Geom.Rectangle.Inflate(r, ZONE_ROOM, ZONE_ROOM);
+    const more = (side: number) => Math.max(ZONE_ROOM, (least - side) / 2);
+    return Phaser.Geom.Rectangle.Inflate(r, more(r.width), more(r.height));
   }
 
   private pick(tool: Tool | undefined): void {
@@ -325,6 +333,7 @@ export class MakeupScene extends BaseScene {
         const hit = this.add.zone(x, STRENGTH_Y, theme.touch, theme.touch).setInteractive();
         onTap(hit, () => {
           if (chosen) return;
+          this.endStroke();
           this.undo.push({ layer, before: { ...cur } });
           this.apply(layer, { ...cur, amount });
         });
@@ -391,6 +400,7 @@ export class MakeupScene extends BaseScene {
     // Only the shapes she uses are in memory whole; the tiles are small pictures.
     ensureArt(this, [id], () => {
       if (!this.textures.exists(id)) return;
+      this.endStroke();
       const now = this.layers.get(layer)!;
       this.undo.push({ layer, before: { ...now } });
       // A new shape shows at once, even before any rubbing.
@@ -400,6 +410,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private setColour(c: number): void {
+    this.endStroke();
     if (!this.tool) return;
     const layer = this.tool.layer;
     this.undo.push({ layer, before: { ...this.layers.get(layer)! } });
@@ -408,6 +419,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private clearTool(): void {
+    this.endStroke();
     if (!this.tool) return;
     const layer = this.tool.layer;
     const cur = this.layers.get(layer)!;
@@ -416,25 +428,16 @@ export class MakeupScene extends BaseScene {
     this.apply(layer, { ...cur, amount: 0 });
   }
 
-  private startStroke(p: Phaser.Input.Pointer): void {
-    if (
-      !this.tool ||
-      this.stroke ||
-      p.worldY >= this.sheetTop ||
-      p.worldY < RUB_TOP ||
-      !this.zone(this.tool.layer).contains(p.x, p.worldY)
-    )
-      return;
-    const layer = this.tool.layer;
-    this.stroke = { pointer: p.id, layer, before: { ...this.layers.get(layer)! }, changed: false };
-    this.rubbed = 0;
-  }
-
+  // Every finger that rubs on the spot paints. A stroke is what she does until a finger lifts.
   private rub(p: Phaser.Input.Pointer): void {
+    if (!this.tool || !p.isDown || p.worldY >= this.sheetTop || p.worldY < RUB_TOP) return;
+    const layer = this.tool.layer;
+    if (!this.zone(layer, MIN_TOUCH).contains(p.x, p.worldY)) return;
+    if (!this.stroke) {
+      this.stroke = { layer, before: { ...this.layers.get(layer)! }, changed: false };
+      this.rubbed = 0;
+    }
     const s = this.stroke;
-    if (!s || s.pointer !== p.id || !p.isDown || p.worldY >= this.sheetTop || p.worldY < RUB_TOP)
-      return;
-    if (!this.zone(s.layer).contains(p.x, p.worldY)) return;
     this.rubbed += Phaser.Math.Distance.Between(p.prevPosition.x, p.prevPosition.y, p.x, p.y);
     if (this.rubbed < (s.changed ? RUB_MORE : RUB_STEP)) return;
     this.rubbed = 0;
@@ -445,14 +448,14 @@ export class MakeupScene extends BaseScene {
     this.sparkle(p.x, p.worldY);
   }
 
-  private endStroke(p?: Phaser.Input.Pointer): void {
-    if (p && this.stroke?.pointer !== p.id) return;
+  private endStroke(): void {
     const s = this.stroke;
     this.stroke = undefined;
     if (s?.changed) this.undo.push({ layer: s.layer, before: s.before });
   }
 
   private doUndo(): void {
+    this.endStroke();
     const last = this.undo.pop();
     if (last?.before) {
       this.apply(last.layer, last.before);
@@ -494,6 +497,7 @@ export class MakeupScene extends BaseScene {
       occasion: this.occasion,
       mode: 'face',
       visit: this.visitor,
+      tab: this.tab,
     };
   }
 }

@@ -4,6 +4,7 @@ import { ribbon } from '../ui/ribbon';
 import { News } from '../services/News';
 import Phaser from 'phaser';
 import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, view } from '../config';
+import { DEFAULT_OCCASION } from '../data/occasions';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Gymnast, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
@@ -16,7 +17,7 @@ import { pin } from '../ui/pin';
 import { GymnastView } from '../ui/GymnastView';
 import { ScrollList } from '../ui/ScrollList';
 import { cancelTap, isTap, onTap } from '../ui/tap';
-import { toast } from '../ui/toast';
+import { toast, toastOn } from '../ui/toast';
 import { fitCamera } from '../ui/fit';
 import { BaseScene, LOOK } from './BaseScene';
 import {
@@ -197,12 +198,22 @@ export abstract class RoomScene extends BaseScene {
         label: `Klä om ${g.name}`,
         run: () => {
           SaveService.update((d) => (d.activeGymnastId = g.id));
-          this.registry.remove(LOOK); // the room shows her in Vardag
+          this.registry.set(LOOK, this.look);
           this.visit('AvatarEditor');
         },
       },
     };
     return { item, view: () => view };
+  }
+
+  // Whom the room opens at.
+  protected opensAt(): string {
+    return `gymnast:${SaveService.get().activeGymnastId}`;
+  }
+
+  // The clothes the room shows her in.
+  protected get look(): string {
+    return DEFAULT_OCCASION;
   }
 
   // From room units to where it is drawn, and back.
@@ -238,6 +249,10 @@ export abstract class RoomScene extends BaseScene {
     this.sortByDepth();
     this.outline = this.add.graphics().setDepth(STANDING * 3);
     this.afterBuild();
+    // The active girl is in the picture, and as much of the room as there is place for.
+    const first = this.opensAt();
+    const her = this.items().find((o) => o.getData('id') === first);
+    if (her) this.lookTo(her.x + 100 - GAME_WIDTH / 2);
     if (this.furnitureRoom && !SaveService.visiting) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
     const fresh = SaveService.get().furniture.some((f) => f.stored && f.def === data?.show);
@@ -472,7 +487,7 @@ export abstract class RoomScene extends BaseScene {
     const target = this.children.list.find(
       (o): o is Phaser.GameObjects.Container =>
         o instanceof Phaser.GameObjects.Container &&
-        typeof o.getData('id') === 'string' &&
+        /^(?!gymnast)/.test(String(o.getData('id') ?? 'gymnast')) && // the girls stand close
         o.input?.draggable === true &&
         Math.abs(o.x - cam.scrollX - GAME_WIDTH / 2) < GAME_WIDTH / 2 - 140 &&
         !this.items().some((on) => this.carrier(on) === o), // what lies on it would stay in the air
@@ -702,7 +717,7 @@ export abstract class RoomScene extends BaseScene {
     return !!under && (under === what || this.isOn(under, what));
   }
 
-  private items(): Phaser.GameObjects.Container[] {
+  protected items(): Phaser.GameObjects.Container[] {
     return this.children.list.filter(
       (o): o is Phaser.GameObjects.Container =>
         o instanceof Phaser.GameObjects.Container && !!o.getData('id'),
@@ -726,6 +741,7 @@ export abstract class RoomScene extends BaseScene {
     this.bar = undefined;
     this.outline?.clear();
     if (!obj) return;
+    toastOn(this)?.destroy(); // it would lie over her buttons
     this.drawOutline(obj);
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
     const furniture = (obj.getData('id') as string).startsWith('furn:');
@@ -799,9 +815,13 @@ export abstract class RoomScene extends BaseScene {
     });
   }
 
+  // Who jumps up and down gets no frame: she would leave it.
+  protected dances?(obj: Phaser.GameObjects.Container): boolean;
+
   private drawOutline(obj: Phaser.GameObjects.Container): void {
     if (!this.outline) return;
     this.outline.clear();
+    if (this.dances?.(obj)) return;
     this.outline.lineStyle(6, COLORS.primary, 1);
     const v = this.drawnRect(obj);
     this.outline.strokeRoundedRect(v.x - 8, v.y - 8, v.width + 16, v.height + 16, 18);
