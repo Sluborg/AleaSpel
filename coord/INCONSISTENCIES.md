@@ -555,3 +555,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5470 | Para ihop, level 3 to 5 | Round 11: with a perfect memory about 12.5 of 15 stars, the rest is luck (simulated) |  | low | Stefan | Open: difficulty is not changed without a yes |
 | I-5480 | Pricka rätt, level 5 | Round 11: three stars needs about 25 ms from round 3 (calculated) |  | low | Stefan | Open: difficulty is not changed without a yes |
 | I-5490 | Stjärnhopp | Round 11: its record is the team's, every other record is the gymnast's own (from the code) |  | low | Stefan | Open |
+| I-5500 | Ansikte, Före | Review of T-506: two small pictures of before on top of each other after Hår | r12d/c_new_small_4compare.png | medium | Lead | Fixed before release |
+| I-5510 | Fristående, Barr | Review of T-506: the first fix let a thumb that slid far, or came early, take the line |  | medium | Lead | Fixed before release |
+| I-5520 | Lagrum, full | Review of T-506: two sofas nearly on top of each other when all of Lådan is taken out | r12d/mf2.png | low | Lead | Fixed before release |
+| I-5530 | Fristående | Review of T-506: a thumb that slid 100 units beats a drawing smaller than that (the guides are about 300) |  | low | Lead | Open |
