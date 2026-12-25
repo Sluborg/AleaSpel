@@ -244,11 +244,11 @@ export abstract class RoomScene extends BaseScene {
     this.sortByDepth();
     this.outline = this.add.graphics().setDepth(STANDING * 3);
     this.afterBuild();
-    // It opens where she is.
+    // The active girl is in the picture, and as much of the room as there is place for.
     const her = this.items().find(
       (o) => o.getData('id') === `gymnast:${SaveService.get().activeGymnastId}`,
     );
-    if (her && her.x > GAME_WIDTH - 90) this.lookTo(her.x);
+    if (her) this.lookTo(her.x + 100 - GAME_WIDTH / 2);
     if (this.furnitureRoom && !SaveService.visiting) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
     const fresh = SaveService.get().furniture.some((f) => f.stored && f.def === data?.show);
@@ -483,7 +483,7 @@ export abstract class RoomScene extends BaseScene {
     const target = this.children.list.find(
       (o): o is Phaser.GameObjects.Container =>
         o instanceof Phaser.GameObjects.Container &&
-        typeof o.getData('id') === 'string' &&
+        /^(?!gymnast)/.test(String(o.getData('id') ?? 'gymnast')) && // the girls stand close
         o.input?.draggable === true &&
         Math.abs(o.x - cam.scrollX - GAME_WIDTH / 2) < GAME_WIDTH / 2 - 140 &&
         !this.items().some((on) => this.carrier(on) === o), // what lies on it would stay in the air

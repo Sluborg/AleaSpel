@@ -1817,20 +1817,41 @@ const TESTS = {
   },
   // One finger rests in a list: the other scrolls it, and nothing under them is pressed.
   listthumb: async (open) => {
-    const drag = `const [a,b,y0,y1]=[690,300,900,600];
-      const send=(p,type,px,y)=>{p.x=px;p.y=p.worldY=y;p.worldX=px;p.isDown=type!=='pointerup';x.input.emit(type,p,[])};
-      const thumb={id:1,velocity:{y:0}},finger={id:2,velocity:{y:0}};
-      send(thumb,'pointerdown',a,y0);send(finger,'pointerdown',b,y0);
-      for(let i=1;i<=10;i++){send(thumb,'pointermove',a,y0+i%3);send(finger,'pointermove',b,y0+(y1-y0)*i/10)}
-      const at=list.offset;send(finger,'pointerup',b,y1);send(thumb,'pointerup',a,y0);return at`;
     const p = await open('Shop');
     await p.waitForTimeout(400);
-    const by = await p.x(`const list=x.list;${drag}`);
-    ok('list: a finger scrolls past a thumb', by > 100, by);
+    // [finger, x, y] in turn; a finger not seen before comes down, y undefined lifts it.
+    const slide = (steps) =>
+      p.x(`const list=x.list,down=x.__f??=[{},{}];list.offset=300;const at=[];
+        for(const [i,px,y] of ${JSON.stringify(steps)}){const f=down[i];
+          const type=y===null?'pointerup':f.isDown?'pointermove':'pointerdown';
+          Object.assign(f,{id:i,isDown:y!==null,velocity:{y:0},downTime:f.downTime??1,moveTime:0,upTime:900});
+          if(y!==null)Object.assign(f,{x:px,worldX:px,y,worldY:y});
+          x.input.emit(type,f,[]);at.push(Math.round(list.offset))}
+        return at`);
+    const line = (i, px, from, to) =>
+      Array.from({ length: 11 }, (_, k) => [i, px, from + ((to - from) * k) / 10]);
+    const past = async (thumb) => {
+      const at = await slide([...thumb, ...line(1, 300, 900, 600), [0, 690, null], [1, 300, null]]);
+      return at.at(-1) - 300;
+    };
+    const still = await past([[0, 690, 900]]);
+    ok('list: a finger scrolls past a resting thumb', still === 300, still);
+    const slid = await past(line(0, 690, 900, 880));
+    ok('list: ...and past one that slid a little', slid > 250 && slid < 330, slid);
+    const jump = await slide([
+      [0, 690, 900],
+      [1, 300, 900],
+      ...line(0, 690, 900, 650).flatMap((a, k) => [a, line(1, 300, 900, 650)[k]]),
+      [0, 690, null],
+      [1, 300, 648],
+      [1, 300, null],
+    ]);
     ok(
-      'list: ...and no card opens',
-      !(await p.x(`return x.children.list.some((o)=>o.depth===60000)`)),
+      'list: no jump when one of two lifts',
+      Math.abs(jump.at(-1) - jump.at(-4)) < 5,
+      jump.slice(-5),
     );
+    ok('list: nothing opens', !(await p.x('return x.children.list.some((o)=>o.depth===60000)')));
   },
   // Klä om during the party opens the party clothes, and the room opens where the active girl is.
   dressparty: async (open) => {
