@@ -6,6 +6,7 @@ import { artImage } from '../../ui/art';
 import { createButton } from '../../ui/Button';
 import { tileShape } from '../../ui/Panel';
 import { isTap } from '../../ui/tap';
+import { playTime } from './playTime';
 
 // Small brain challenges shared by the Uppvärmning games and the apparatus games (where a round
 // can be a challenge instead of a pattern). Each builds into `layer`, lasts one round and calls
@@ -64,7 +65,7 @@ function orderChallenge(ctx: ChallengeCtx, kind: 'numbers' | 'letters'): void {
   const cells = Phaser.Utils.Array.Shuffle([...Array(cols * rows).keys()]).slice(0, count);
   let next = 0;
   let mistakes = 0;
-  const started = scene.time.now;
+  const played = playTime(scene);
   labels.forEach((label, i) => {
     const cell = cells[i];
     const x = 40 + cellW * ((cell % cols) + 0.5) + Phaser.Math.Between(-12, 12);
@@ -91,7 +92,7 @@ function orderChallenge(ctx: ChallengeCtx, kind: 'numbers' | 'letters'): void {
         if (next < labels.length) hint.setText(`Nästa: ${labels[next]}`);
         else {
           hint.setText('Klart!');
-          const slow = (scene.time.now - started) / 1000 > count * (2.2 - ctx.level * 0.2);
+          const slow = played() / 1000 > count * (2.2 - ctx.level * 0.2);
           ctx.done(Math.max(1, 3 - mistakes - (slow ? 1 : 0)));
         }
       } else if (next < labels.length) {
@@ -218,7 +219,7 @@ function colorChallenge(ctx: ChallengeCtx, row?: number[]): void {
       if (!accepting)
         for (const other of pads) {
           scene.tweens.killTweensOf(other);
-          other.setAlpha(DIM);
+          other.setAlpha(DIM).setScale(1);
         }
       if (right) flash(scene, pad, rest);
       if (right) {

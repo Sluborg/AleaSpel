@@ -4,6 +4,7 @@ import { equipment } from '../../ui/apparatus';
 import { backdrop, followShadow } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
 import { PatternGameScene } from './PatternGameScene';
+import { playTime } from './playTime';
 import { Sound } from '../../services/Sound';
 import { drawCue, GOOD_MS, PERFECT_MS, SidePads, type Side } from '../../ui/cues';
 
@@ -33,7 +34,7 @@ export class VaultScene extends PatternGameScene {
   private cue!: Phaser.GameObjects.Graphics;
   private steps = 0;
   private next: Side = -1;
-  private startedAt = 0;
+  private ran = () => 0; // how long she has run, in ms
   private mode: 'wait' | 'run' | 'board' = 'wait';
   private ready = false; // the rings are close enough
   private boardIn = 0; // ms until she is on the board
@@ -107,7 +108,7 @@ export class VaultScene extends PatternGameScene {
   private press(side: Side): void {
     if (this.mode === 'board') return this.jump();
     if (this.mode !== 'run' || side !== this.next) return;
-    if (!this.steps) this.startedAt = this.time.now;
+    if (!this.steps) this.ran = playTime(this);
     this.steps++;
     this.next = side === 1 ? -1 : 1;
     this.pads.light(this.next);
@@ -124,7 +125,7 @@ export class VaultScene extends PatternGameScene {
   private toBoard(): void {
     // Two and a half steps a second is a quick run on level 1, four on level 5.
     const quick = (STEPS - 1) * [400, 360, 320, 285, 250][this.level - 1];
-    this.slow = this.time.now - this.startedAt > quick;
+    this.slow = this.ran() > quick;
     if (!this.slow) this.gotStars = 1;
     this.say('Vänta på ringarna …');
     this.ready = false;

@@ -497,14 +497,23 @@ export class PetsScene extends BaseScene {
     const h = perRow === 3 ? 200 : 180;
     rows.forEach((row, i) => {
       const x = GAME_WIDTH / 2 + ((i % perRow) - (perRow - 1) / 2) * (w + 16);
-      const y = 390 + Math.floor(i / perRow) * (h + 20);
+      const y = 300 + h / 2 + Math.floor(i / perRow) * (h + 20);
       const g = tileShape(this, x, y, w, h);
-      const icon = iconOrEmoji(this, x, y - 25, artKey(row), row.icon, 100);
+      const known = pet.known.includes(row.id);
+      // Room for the mark in the corner.
+      const icon = iconOrEmoji(
+        this,
+        x,
+        y - (known ? 17 : 25),
+        artKey(row),
+        row.icon,
+        known ? 92 : 100,
+      );
       const label = this.text(x, y + h / 2 - 32, row.name, perRow === 3 ? 25 : 28, theme.plum);
       modal.add(g, icon, label);
-      if (pet.known.includes(row.id)) {
+      if (known) {
         modal.add(
-          iconText(this, x + w / 2 - 8, y - h / 2 + 26, MARK[pet.traits[row.id] ?? 0], {
+          iconText(this, x + w / 2 + 8, y - h / 2 + 8, MARK[pet.traits[row.id] ?? 0], {
             size: 24,
             originX: 1,
             pill: true,
@@ -533,7 +542,7 @@ export class PetsScene extends BaseScene {
   }
 
   private openGames(): void {
-    const modal = openPanel(this, 'Vilken lek?', { bottom: 970 });
+    const modal = openPanel(this, 'Vilken lek?', { bottom: 980 });
     this.tiles(
       modal,
       PET_GAMES,
@@ -569,7 +578,10 @@ export class PetsScene extends BaseScene {
       modal.add(iconText(this, 74, y, g.label, { size: 34, originX: 0 }));
       y += 32;
       modal.add(tileShape(this, GAME_WIDTH / 2, y + g.h / 2, GAME_WIDTH - 116, g.h));
-      if (!g.items.length)
+      // Nothing here: a secret still, or she knows that there is nothing.
+      if (!g.items.length && known.length === all.length)
+        modal.add(panelText(this, 125, y + 54, 'Inget', 30));
+      else if (!g.items.length)
         modal.add(
           this.add
             .graphics()

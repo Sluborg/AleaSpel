@@ -79,7 +79,8 @@ export class MainMenuScene extends BaseScene {
     const logo = art(360, 108, 'logo_aleaspel', 364, 185).setInteractive();
     let hold: Phaser.Time.TimerEvent | undefined;
     logo.on('pointerdown', () => {
-      hold = this.time.delayedCall(1000, () => this.scene.start('MoveLab'));
+      // Long, so that a child who rests a finger here stays in the menu.
+      hold = this.time.delayedCall(4000, () => this.scene.start('MoveLab'));
     });
     logo.on('pointerup', () => hold?.remove());
     logo.on('pointerout', () => hold?.remove());

@@ -413,8 +413,9 @@ export class MakeupScene extends BaseScene {
     this.endStroke();
     if (!this.tool) return;
     const layer = this.tool.layer;
-    this.undo.push({ layer, before: { ...this.layers.get(layer)! } });
     const cur = this.layers.get(layer)!;
+    if (cur.amount && cur.tint === c) return;
+    this.undo.push({ layer, before: { ...cur } });
     this.apply(layer, { ...cur, tint: c, amount: cur.amount || STEP * 2 });
   }
 

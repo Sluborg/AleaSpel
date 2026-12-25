@@ -183,7 +183,7 @@ export class GymScene extends RoomScene {
               tone: 'light' as const,
               run: () => {
                 GymScene.played = def.id;
-                this.visit(bonus.scene);
+                this.visit(bonus.scene, { apparatus: def.id });
               },
             },
           ]

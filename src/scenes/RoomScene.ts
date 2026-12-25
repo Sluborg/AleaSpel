@@ -16,7 +16,8 @@ import { panelCount, openPanel, PANEL_DEPTH, panelText, tileShape } from '../ui/
 import { pin } from '../ui/pin';
 import { GymnastView } from '../ui/GymnastView';
 import { ScrollList } from '../ui/ScrollList';
-import { cancelTap, isTap, onTap } from '../ui/tap';
+import { Sliding } from '../ui/sliding';
+import { isTap, onTap } from '../ui/tap';
 import { toast, toastOn } from '../ui/toast';
 import { fitCamera } from '../ui/fit';
 import { BaseScene, LOOK } from './BaseScene';
@@ -119,7 +120,7 @@ export abstract class RoomScene extends BaseScene {
   private bar?: Phaser.GameObjects.Container;
   private outline?: Phaser.GameObjects.Graphics;
   private storeButton?: Phaser.GameObjects.Container;
-  private pan?: { x: number; scroll: number; moved: boolean };
+  private readonly pan = new Sliding();
   private arrows: Phaser.GameObjects.Container[] = [];
   private grip?: {
     pointer: Phaser.Input.Pointer;
@@ -239,7 +240,7 @@ export abstract class RoomScene extends BaseScene {
     this.dragging = undefined;
     this.selected = undefined;
     this.bar = undefined;
-    this.pan = undefined;
+    this.pan.letGo();
     this.storeButton = undefined;
     this.drawRoom();
     for (const obj of this.children.list) (obj as Phaser.GameObjects.Image).setDepth?.(-100000);
@@ -327,28 +328,25 @@ export abstract class RoomScene extends BaseScene {
     this.input.on(
       'pointerdown',
       (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+        this.pan.land(p);
         // A finger that starts on a door may still be looking around.
         if (this.dragging || over.some((o) => !o.getData('door'))) return;
         this.tweens.killTweensOf(cam);
-        this.pan = { x: p.x, scroll: cam.scrollX, moved: false };
+        this.pan.down(p, p.x);
       },
     );
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.pan || !p.isDown) return;
-      if (!this.pan.moved && Math.abs(p.x - this.pan.x) > TAP_DISTANCE) {
-        this.pan.moved = true;
-        cancelTap(p);
-      }
-      if (this.pan.moved) cam.setScroll(this.pan.scroll - (p.x - this.pan.x), cam.scrollY);
+      const by = this.pan.move(p, p.x, panelCount(this) > 0);
+      if (by) cam.setScroll(Phaser.Math.Clamp(cam.scrollX - by, 0, this.maxScroll()), cam.scrollY);
     });
-    this.input.on('pointerup', () => {
-      if (this.pan && !this.pan.moved) this.select(undefined);
-      this.pan = undefined;
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (this.pan.up(p) && isTap(p) && p.getDistance() < theme.dragThreshold)
+        this.select(undefined);
     });
 
     this.input.on('dragstart', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => {
       if (this.dragging) return;
-      this.pan = undefined;
+      this.pan.letGo();
       this.tweens.killTweensOf(cam);
       this.tweens.killTweensOf(obj);
       this.landAll();
@@ -484,34 +482,52 @@ export abstract class RoomScene extends BaseScene {
   private showFinger(): void {
     if (RoomScene.fingerShown.has(this.scene.key)) return;
     const cam = this.cameras.main;
-    const target = this.children.list.find(
+    const middle = cam.scrollX + GAME_WIDTH / 2;
+    // Low on the piece, so she sees what the finger holds. Higher where a name stands under it.
+    const lowOn = (o: Phaser.GameObjects.Container) =>
+      o.y + o.height * (o.getData('sign') ? -0.12 : 0.12) * this.lens.scale;
+    const covered = (o: Phaser.GameObjects.Container) =>
+      this.items().some((on) => on.depth > o.depth && this.drawnRect(on).contains(o.x, lowOn(o)));
+    const targets = this.children.list.filter(
       (o): o is Phaser.GameObjects.Container =>
         o instanceof Phaser.GameObjects.Container &&
         /^(?!gymnast)/.test(String(o.getData('id') ?? 'gymnast')) && // the girls stand close
         o.input?.draggable === true &&
-        Math.abs(o.x - cam.scrollX - GAME_WIDTH / 2) < GAME_WIDTH / 2 - 140 &&
+        Math.abs(o.x - middle) < GAME_WIDTH / 2 - 140 &&
+        !covered(o) &&
         !this.items().some((on) => this.carrier(on) === o), // what lies on it would stay in the air
     );
-    if (!target) return;
+    if (!targets.length) return;
     RoomScene.fingerShown.add(this.scene.key);
-    const home = { x: target.x, y: target.y };
-    // Towards the middle, but not into the thing next to it.
-    const inward = home.x - cam.scrollX > GAME_WIDTH / 2 ? -150 : 150;
-    const own = this.drawnRect(target);
-    const crowded = (by: number) => {
-      const path = Phaser.Geom.Rectangle.Clone(own);
+    // Not into the thing next to it.
+    const crowded = (target: Phaser.GameObjects.Container, by: number) => {
+      const path = Phaser.Geom.Rectangle.Clone(this.drawnRect(target));
       path.width += Math.abs(by);
       path.x += Math.min(0, by);
-      Phaser.Geom.Rectangle.Inflate(path, 60, 0); // names are wider than small pets
+      // Names are wider than small pets.
+      Phaser.Geom.Rectangle.Inflate(path, target.getData('sign') ? 60 : 8, 0);
       return this.items().some(
         (o) => o !== target && Phaser.Geom.Rectangle.Overlaps(path, this.drawnRect(o)),
       );
     };
-    const dx = crowded(inward) && !crowded(-inward) ? -inward : inward;
-    // Low on the piece, so she sees what the finger holds.
-    // Higher where a name stands under it.
-    const low = home.y + target.height * (target.getData('sign') ? -0.12 : 0.12) * this.lens.scale;
-    const hand = iconOrEmoji(this, home.x, low, 'icon_hand', '👆', 92)
+    // Towards the middle if there is room, else the other way while it stays in the picture, else
+    // not as far; a piece that can do neither leaves it to the next one.
+    const inward = (o: Phaser.GameObjects.Container) => (o.x > middle ? -1 : 1);
+    const way = (o: Phaser.GameObjects.Container, far: number) =>
+      [far * inward(o), -far * inward(o)].find(
+        (by) => Math.abs(o.x + by - middle) < GAME_WIDTH / 2 - 100 && !crowded(o, by),
+      );
+    let target = targets[0];
+    let dx = 50 * inward(target);
+    for (const far of [150, 90]) {
+      const free = targets.find((o) => way(o, far) !== undefined);
+      if (!free) continue;
+      target = free;
+      dx = way(free, far)!;
+      break;
+    }
+    const home = { x: target.x, y: target.y };
+    const hand = iconOrEmoji(this, home.x, lowOn(target), 'icon_hand', '👆', 92)
       .setOrigin(0.6, 0.05)
       .setDepth(STANDING * 6)
       .setAlpha(0);
