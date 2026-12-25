@@ -38,7 +38,7 @@ const PET_SPOTS = [
   [690, 1450],
   [1000, 1050],
   [160, 1450],
-  [1240, 1060],
+  [1260, 1450],
   [975, 1450],
 ];
 // Where the gymnasts stand until she moves them: side by side, so all three are in sight when they dance.
@@ -117,6 +117,14 @@ export class ClubhouseScene extends RoomScene {
     const icon = this.festButton?.list[2] as Phaser.GameObjects.Image | undefined;
     text?.setText(word).setX(icon && word === 'Fest' ? (icon.displayWidth + 8) / 2 : 0);
     icon?.setVisible(word === 'Fest');
+  }
+
+  protected get look(): string {
+    return this.party ? 'fest' : super.look;
+  }
+
+  protected dances(obj: Phaser.GameObjects.Container): boolean {
+    return !!this.party && /^(gymnast|pet):/.test(String(obj.getData('id')));
   }
 
   // Lagfest: lights down, disco spots, confetti, the team dances in Fest looks and the pets hop.

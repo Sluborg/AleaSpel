@@ -15,7 +15,9 @@ export class ScrollList {
   private readonly maskShape: Phaser.GameObjects.Graphics;
   private readonly bar: Phaser.GameObjects.Graphics;
   private contentHeight = 0;
-  private finger?: { id: number; y: number; scroll: number; moved: boolean };
+  // Every finger in the list. The one that slides moves it, so a thumb that holds the phone does not.
+  private readonly fingers = new Map<Phaser.Input.Pointer, { y: number; scroll: number }>();
+  private driver?: Phaser.Input.Pointer;
   private speed = 0;
   private readonly level: number;
   private readonly handlers: [string, (...args: never[]) => void][];
@@ -42,34 +44,35 @@ export class ScrollList {
       [
         'pointerdown',
         (p: Phaser.Input.Pointer) => {
-          if (this.finger || panelCount(scene) !== this.level) return;
+          if (panelCount(scene) !== this.level) return;
           if (p.worldY < top || p.worldY > bottom || p.worldX < left || p.worldX > right) return;
           if (Math.abs(this.speed) > 0.05) cancelTap(p); // this touch only stops the roll
           this.speed = 0;
-          this.finger = { id: p.id, y: p.worldY, scroll: this.content.y, moved: false };
+          this.fingers.set(p, { y: p.worldY, scroll: this.content.y });
         },
       ],
       [
         'pointermove',
         (p: Phaser.Input.Pointer) => {
-          const f = this.finger;
-          if (!f || f.id !== p.id || !p.isDown) return;
-          if (!f.moved && Math.abs(p.worldY - f.y) > theme.dragThreshold) {
-            f.moved = true;
-            cancelTap(p);
+          const f = this.fingers.get(p);
+          if (!f || !p.isDown) return;
+          if (!this.driver?.isDown && Math.abs(p.worldY - f.y) > theme.dragThreshold) {
+            this.driver = p;
+            f.scroll = this.content.y;
+            // The tiles move under the others too: none of them is a tap any more.
+            for (const other of this.fingers.keys()) cancelTap(other);
           }
-          if (f.moved) this.scrollTo(f.scroll + (p.worldY - f.y));
+          if (this.driver === p) this.scrollTo(f.scroll + (p.worldY - f.y));
         },
       ],
       [
         'pointerup',
         (p: Phaser.Input.Pointer) => {
-          if (this.finger?.id !== p.id) return;
+          if (!this.fingers.delete(p) || this.driver !== p) return;
           // Pointer velocity is per move event (about 16 ms); a finger that rested gives none.
           const fresh = p.upTime - p.moveTime < 60;
-          if (this.finger.moved && fresh)
-            this.speed = Phaser.Math.Clamp(p.velocity.y / 16, -3.2, 3.2);
-          this.finger = undefined;
+          if (fresh) this.speed = Phaser.Math.Clamp(p.velocity.y / 16, -3.2, 3.2);
+          this.driver = undefined;
         },
       ],
       [

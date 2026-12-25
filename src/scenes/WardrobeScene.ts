@@ -116,6 +116,10 @@ export class WardrobeScene extends BaseScene {
   private list?: ScrollList;
   private side?: ScrollList;
   private zoom = false;
+  private wasBare = false;
+  private get bare(): boolean {
+    return this.mode === 'face' && (this.zoom || this.comparing || this.tab === 'Hår');
+  }
   private room: { img: Phaser.GameObjects.Image; x: number; y: number; sx: number; sy: number }[] =
     [];
   private items: AssetEntry[] = [];
@@ -172,6 +176,7 @@ export class WardrobeScene extends BaseScene {
     const mask = clip.createGeometryMask();
     for (const o of [this.view, ...this.shadows]) o.setMask(mask);
     this.events.once('shutdown', () => clip.destroy());
+    this.wasBare = this.bare;
     this.snapBefore();
     this.renderPanel();
     if (bought && this.look()[layerOfCategory(bought.category) ?? '']?.item !== bought.id)
@@ -232,7 +237,7 @@ export class WardrobeScene extends BaseScene {
         w / 2,
         y,
         height,
-        this.shown(this.startLook),
+        this.shown(this.startLook, face),
         this.occasion,
       );
       picture.draw(small);
@@ -285,6 +290,8 @@ export class WardrobeScene extends BaseScene {
       img.setPosition(FIGURE_X * (1 - k) + x * k, y * k + by).setScale(sx * k, sy * k);
   }
   private renderPanel() {
+    if (this.bare !== this.wasBare) this.view.refresh(this.shown(this.gymnast), this.occasion);
+    this.wasBare = this.bare;
     this.panel?.destroy();
     const keep = this.list?.offset ?? 0;
     const sideKeep = this.side?.offset ?? 0;
@@ -508,8 +515,9 @@ export class WardrobeScene extends BaseScene {
     side.setContentHeight(row * tabs.length + 8);
     side.offset = keep;
   }
-  private shown(g: Gymnast): Gymnast {
-    return this.mode === 'face' ? bareHead(g, this.occasion) : g;
+  // Hela shows all of her, with hat and glasses: they are only put aside, close to the face.
+  private shown(g: Gymnast, bare = this.bare): Gymnast {
+    return bare ? bareHead(g, this.occasion) : g;
   }
   // The arrow leaves the two girls first, with the new look on.
   goBack(): boolean {
@@ -556,6 +564,7 @@ export class WardrobeScene extends BaseScene {
     this.scene.start('Makeup', {
       gymnastId: this.gymnast.id,
       occasion: this.occasion,
+      tab: this.tab,
       visit: { start: this.startLook, past: [...this.past, snapshot(this.gymnast)] },
     });
   }

@@ -1706,6 +1706,11 @@ const TESTS = {
     const { vardag } = (await q.save()).gymnasts[0].looks;
     ok('face: ...and still hers', !!vardag.acc_head && !!vardag.acc_face);
     const small = `x.children.list.filter((o) => o.type === 'RenderTexture').length`;
+    await q.press('Ögon');
+    await q.press('Hela');
+    ok('face: ...on again when she looks at all of her', await wait(q, 2), await onHer(q));
+    await q.press('Zooma');
+    ok('face: ...and off close up', await wait(q, 0), await onHer(q));
     ok('face: one small picture of before', (await q.x(`return ${small}`)) === 1);
   },
   // A thumb that holds the phone does not take part, whether it was there first or comes later.
@@ -1809,6 +1814,35 @@ const TESTS = {
     ok('pets: a word came', seen.some((s) => s[0]) && !seen.at(-1)[0], seen.length);
     ok('pets: never over the bubble', !seen.some((s) => s[0] && s[1]));
     ok('pets: ...which then comes back', (await e.x(both))[1]);
+  },
+  // One finger rests in a list: the other scrolls it, and nothing under them is pressed.
+  listthumb: async (open) => {
+    const drag = `const [a,b,y0,y1]=[690,300,900,600];
+      const send=(p,type,px,y)=>{p.x=px;p.y=p.worldY=y;p.worldX=px;p.isDown=type!=='pointerup';x.input.emit(type,p,[])};
+      const thumb={id:1,velocity:{y:0}},finger={id:2,velocity:{y:0}};
+      send(thumb,'pointerdown',a,y0);send(finger,'pointerdown',b,y0);
+      for(let i=1;i<=10;i++){send(thumb,'pointermove',a,y0+i%3);send(finger,'pointermove',b,y0+(y1-y0)*i/10)}
+      const at=list.offset;send(finger,'pointerup',b,y1);send(thumb,'pointerup',a,y0);return at`;
+    const p = await open('Shop');
+    await p.waitForTimeout(400);
+    const by = await p.x(`const list=x.list;${drag}`);
+    ok('list: a finger scrolls past a thumb', by > 100, by);
+    ok(
+      'list: ...and no card opens',
+      !(await p.x(`return x.children.list.some((o)=>o.depth===60000)`)),
+    );
+  },
+  // Klä om during the party opens the party clothes, and the room opens where the active girl is.
+  dressparty: async (open) => {
+    const p = await open('Clubhouse', {}, (s) => (s.activeGymnastId = 'g2'));
+    await p.waitForTimeout(500);
+    const seen = await p.x(`const o=x.items().find((i)=>i.getData('id')==='gymnast:g2');
+      return o.x-x.cameras.main.scrollX`);
+    ok('room: opens where she is', seen > 90 && seen < 630, seen);
+    await p.x('x.toggleParty()');
+    ok('party: Klä om is for Fest', (await p.x('return x.look')) === 'fest');
+    await p.x('x.toggleParty()');
+    ok('party: ...and Vardag after it', (await p.x('return x.look')) === 'vardag');
   },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {

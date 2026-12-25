@@ -4,6 +4,7 @@ import { ribbon } from '../ui/ribbon';
 import { News } from '../services/News';
 import Phaser from 'phaser';
 import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, view } from '../config';
+import { DEFAULT_OCCASION } from '../data/occasions';
 import { FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Gymnast, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
@@ -16,7 +17,7 @@ import { pin } from '../ui/pin';
 import { GymnastView } from '../ui/GymnastView';
 import { ScrollList } from '../ui/ScrollList';
 import { cancelTap, isTap, onTap } from '../ui/tap';
-import { toast } from '../ui/toast';
+import { toast, toastOn } from '../ui/toast';
 import { fitCamera } from '../ui/fit';
 import { BaseScene, LOOK } from './BaseScene';
 import {
@@ -197,12 +198,17 @@ export abstract class RoomScene extends BaseScene {
         label: `Klä om ${g.name}`,
         run: () => {
           SaveService.update((d) => (d.activeGymnastId = g.id));
-          this.registry.remove(LOOK); // the room shows her in Vardag
+          this.registry.set(LOOK, this.look);
           this.visit('AvatarEditor');
         },
       },
     };
     return { item, view: () => view };
+  }
+
+  // The clothes the room shows her in.
+  protected get look(): string {
+    return DEFAULT_OCCASION;
   }
 
   // From room units to where it is drawn, and back.
@@ -238,6 +244,11 @@ export abstract class RoomScene extends BaseScene {
     this.sortByDepth();
     this.outline = this.add.graphics().setDepth(STANDING * 3);
     this.afterBuild();
+    // It opens where she is.
+    const her = this.items().find(
+      (o) => o.getData('id') === `gymnast:${SaveService.get().activeGymnastId}`,
+    );
+    if (her && her.x > GAME_WIDTH - 90) this.lookTo(her.x);
     if (this.furnitureRoom && !SaveService.visiting) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
     const fresh = SaveService.get().furniture.some((f) => f.stored && f.def === data?.show);
@@ -726,6 +737,7 @@ export abstract class RoomScene extends BaseScene {
     this.bar = undefined;
     this.outline?.clear();
     if (!obj) return;
+    toastOn(this)?.destroy(); // it would lie over her buttons
     this.drawOutline(obj);
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
     const furniture = (obj.getData('id') as string).startsWith('furn:');
@@ -799,9 +811,13 @@ export abstract class RoomScene extends BaseScene {
     });
   }
 
+  // Who jumps up and down gets no frame: she would leave it.
+  protected dances?(obj: Phaser.GameObjects.Container): boolean;
+
   private drawOutline(obj: Phaser.GameObjects.Container): void {
     if (!this.outline) return;
     this.outline.clear();
+    if (this.dances?.(obj)) return;
     this.outline.lineStyle(6, COLORS.primary, 1);
     const v = this.drawnRect(obj);
     this.outline.strokeRoundedRect(v.x - 8, v.y - 8, v.width + 16, v.height + 16, 18);

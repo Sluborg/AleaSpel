@@ -74,6 +74,7 @@ export class MakeupScene extends BaseScene {
   private tool?: Tool;
   private undo: { layer: string; before: Layer | undefined }[] = [];
   private visitor?: WardrobeVisit;
+  private tab?: string; // where she was in Ansikte
   private rubbed = 0;
   private zoomed = false;
   private faceImages: Phaser.GameObjects.Image[] = [];
@@ -88,8 +89,14 @@ export class MakeupScene extends BaseScene {
     super('Makeup');
   }
 
-  create(data: { gymnastId?: string; occasion?: string; visit?: WardrobeVisit }): void {
+  create(data: {
+    gymnastId?: string;
+    occasion?: string;
+    visit?: WardrobeVisit;
+    tab?: string;
+  }): void {
     this.visitor = data.visit;
+    this.tab = data.tab;
     if (!backdrop(this, 'bg_dressing_room')) this.cameras.main.setBackgroundColor(0xf6e1ea);
     this.gymnast =
       SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ??
@@ -432,9 +439,11 @@ export class MakeupScene extends BaseScene {
 
   private rub(p: Phaser.Input.Pointer): void {
     const s = this.stroke;
-    if (!s || s.pointer !== p.id || !p.isDown || p.worldY >= this.sheetTop || p.worldY < RUB_TOP)
-      return;
+    if (!s || !p.isDown || p.worldY >= this.sheetTop || p.worldY < RUB_TOP) return;
     if (!this.zone(s.layer).contains(p.x, p.worldY)) return;
+    // The finger that rubs has the stroke, not a thumb that lay there first.
+    if (!s.changed) s.pointer = p.id;
+    if (s.pointer !== p.id) return;
     this.rubbed += Phaser.Math.Distance.Between(p.prevPosition.x, p.prevPosition.y, p.x, p.y);
     if (this.rubbed < (s.changed ? RUB_MORE : RUB_STEP)) return;
     this.rubbed = 0;
@@ -494,6 +503,7 @@ export class MakeupScene extends BaseScene {
       occasion: this.occasion,
       mode: 'face',
       visit: this.visitor,
+      tab: this.tab,
     };
   }
 }
