@@ -4,12 +4,23 @@ import { HELLOS } from '../data/hellos';
 import { Cloud, cloudWords, type Friend } from '../services/Cloud';
 import { Sound } from '../services/Sound';
 import { artImage } from './art';
+import { ask } from './ask';
 import { openPanel, PICTURE_BG, tileShape } from './Panel';
 import { onTap } from './tap';
 import { toast } from './toast';
 
 export const helloArt = (id: string) => HELLOS.find((h) => h.id === id)?.art;
-export const friendName = (f: Friend | undefined) => f?.gymnast?.name ?? f?.code ?? 'En vän';
+export const friendName = (f: Friend | undefined) => f?.name ?? f?.code ?? 'En vän';
+
+export const askPart = (scene: Phaser.Scene, f: Friend, run: () => void) =>
+  ask(
+    scene,
+    'Ta bort?',
+    `${friendName(f)}\nförsvinner från dina vänner.`,
+    'Ta bort',
+    run,
+    'Behåll',
+  );
 
 // She picks a picture for a friend.
 export function openHellos(scene: Phaser.Scene, friend: Friend): void {

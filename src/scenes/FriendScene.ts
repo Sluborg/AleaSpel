@@ -8,19 +8,21 @@ import { SaveService, type SaveData } from '../services/SaveService';
 import { backdrop, groundShadow } from '../ui/art';
 import { arrowButton, createButton } from '../ui/Button';
 import { GymnastView } from '../ui/GymnastView';
-import { friendName, openHellos } from '../ui/hellos';
+import { askPart, friendName, openHellos } from '../ui/hellos';
 import { iconText } from '../ui/IconText';
+import { toast } from '../ui/toast';
 import { BaseScene } from './BaseScene';
 
 const MID = GAME_WIDTH / 2;
 const VIEW_Y = 555;
 const VIEW_H = 700;
 
-// A friend's team, as it is saved right now. From here she visits the friend's rooms.
+// A friend's team, as it was saved when she came. From here she visits the friend's rooms.
 export class FriendScene extends BaseScene {
   private friend?: Friend;
   private save?: SaveData;
   private index = 0;
+  private busy = false;
   private layer?: Phaser.GameObjects.Container;
 
   constructor() {
@@ -28,10 +30,11 @@ export class FriendScene extends BaseScene {
   }
 
   create(data: { friend?: Friend }): void {
-    // Back from the friend's rooms: the same friend, as she left it.
-    const again = !data.friend || data.friend.id === this.friend?.id;
-    if (!again) this.save = undefined;
+    // Without a friend she comes back from the rooms: the same one, as she left it.
+    if (data.friend) this.save = undefined;
     this.friend = data.friend ?? this.friend;
+    this.sys.settings.data = {}; // Phaser would give her the friend from the list again
+    this.busy = false;
     this.layer = undefined;
     this.cameras.main.setBackgroundColor(COLORS.background);
     backdrop(this, 'bg_welcome');
@@ -39,11 +42,16 @@ export class FriendScene extends BaseScene {
     const { friend } = this;
     if (!friend) return void this.scene.start('Friends');
     this.addTitle(`Hos ${friendName(friend)}`);
-    if (this.save && !data.friend) return this.build();
-    this.save = undefined;
+    // Always there, also when the friend's game cannot be shown.
+    createButton(this, MID, 1200, 'Ta bort', () => askPart(this, friend, () => this.part()), {
+      width: 170,
+      tone: 'light',
+      size: 'tab',
+    });
+    if (this.save) return this.build();
     const wait = iconText(this, MID, 600, 'Hämtar…', { size: 38, pill: true });
-    Cloud.visit(friend.id).then(
-      ({ save }) => {
+    Cloud.visit(friend.id)
+      .then(({ save }) => {
         if (!wait.scene) return;
         const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
         const guest = guestSave(save, manifest);
@@ -52,9 +60,8 @@ export class FriendScene extends BaseScene {
         this.save = guest;
         this.index = guest.gymnasts.findIndex((g) => g.id === guest.activeGymnastId);
         this.build();
-      },
-      (err: unknown) => wait.scene && wait.setText(cloudWords(err)),
-    );
+      })
+      .catch((err: unknown) => wait.scene && wait.setText(cloudWords(err)));
   }
 
   private build(): void {
@@ -89,8 +96,20 @@ export class FriendScene extends BaseScene {
     ]);
   }
 
+  private part(): void {
+    if (this.busy || !this.friend) return;
+    this.busy = true;
+    Cloud.part(this.friend.id).then(
+      () => this.scene.isActive() && this.scene.start('Friends'),
+      (err: unknown) => {
+        this.busy = false;
+        if (this.scene.isActive()) toast(this, cloudWords(err));
+      },
+    );
+  }
+
   private goIn(save: SaveData): void {
-    SaveService.visit(save);
+    SaveService.visit(save, friendName(this.friend));
     this.visit('Home');
   }
 }

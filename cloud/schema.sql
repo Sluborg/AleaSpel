@@ -10,11 +10,13 @@ CREATE TABLE IF NOT EXISTS player (
   seen INTEGER NOT NULL,
   off INTEGER NOT NULL DEFAULT 0, -- 1: friends neither see nor reach this player
   day TEXT NOT NULL DEFAULT '', -- the day `asks` counts
-  asks INTEGER NOT NULL DEFAULT 0,
-  face TEXT NOT NULL DEFAULT '{}' -- the gymnast she plays with, for the friends' list
+  asks INTEGER NOT NULL DEFAULT 0, -- friend codes tried that day
+  name TEXT NOT NULL DEFAULT '' -- of the gymnast she plays with, for the friends' list
 );
+CREATE INDEX IF NOT EXISTS player_device ON player (device);
 
--- One copy per day, the ten latest days.
+-- One copy per day, the ten latest days. When she chose the game on another phone, that day has a second
+-- one, written as the day before with a time after it.
 CREATE TABLE IF NOT EXISTS save (
   player INTEGER NOT NULL,
   day TEXT NOT NULL,
@@ -32,6 +34,15 @@ CREATE TABLE IF NOT EXISTS friend (
   PRIMARY KEY (a, b)
 );
 CREATE INDEX IF NOT EXISTS friend_b ON friend (b);
+
+-- `b` said no to `a`, or goodbye: `a` may not ask again for 30 days.
+CREATE TABLE IF NOT EXISTS refusal (
+  a INTEGER NOT NULL,
+  b INTEGER NOT NULL,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (a, b)
+);
+CREATE INDEX IF NOT EXISTS refusal_b ON refusal (b);
 
 CREATE TABLE IF NOT EXISTS hello (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
