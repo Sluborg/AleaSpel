@@ -300,9 +300,22 @@ export function letGoOfPetLooks(scene: Phaser.Scene, species?: string): void {
 const prefetched = new Map<string, string>();
 const loaders = new Set<Phaser.Loader.LoaderPlugin>();
 
+// A picture that a closed scene was still unpacking may come after the next scene fetched it too: the one
+// that is there stays.
+const images = Phaser.Loader.FileTypes.ImageFile.prototype;
+const addToCache = images.addToCache;
+images.addToCache = function (this: Phaser.Loader.FileTypes.ImageFile) {
+  if (!this.loader.textureManager.exists(this.key)) addToCache.call(this);
+};
+
 export function queueAssets(scene: Phaser.Scene, assets: AssetEntry[]): void {
   loaders.add(scene.load);
+  const { list, inflight, queue } = scene.load;
+  const coming = new Set(
+    [list, inflight, queue].flatMap((s) => s.entries).map((f) => String(f.key)),
+  );
   for (const a of assets) {
+    if (coming.has(a.id)) continue; // on its way already
     const blob = prefetched.get(a.id);
     const url = blob ?? assetUrl(a);
     const audio = AUDIO_EXT.test(a.file);

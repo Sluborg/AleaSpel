@@ -57,7 +57,7 @@ export const SHAPES: ShapeDef[] = [
     name: 'Sicksack',
     closed: false,
     points: peaks(2),
-    also: [peaks(3, 0.4), peaks(3, 0.8)], // one more is as good
+    also: [peaks(3, 0.55), peaks(3, 0.8)], // one more is as good
   },
   {
     id: 'triangle',

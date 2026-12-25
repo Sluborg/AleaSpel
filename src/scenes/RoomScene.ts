@@ -111,6 +111,7 @@ export abstract class RoomScene extends BaseScene {
   // The window sills of the painting, in room units: small things can stand there.
   protected readonly sills?: { row: number; from: number; to: number; every: number };
   private dragFrom = new Map<string, Position>();
+  private falling = new Map<Phaser.GameObjects.Container, number>(); // and where each lands;
   private dragging?: Phaser.GameObjects.Container;
   private riders: { obj: Phaser.GameObjects.Container; x: number; y: number }[] = []; // on it, moving along
   private selected?: Phaser.GameObjects.Container;
@@ -208,7 +209,7 @@ export abstract class RoomScene extends BaseScene {
   protected drawnY = (y: number) => this.lens.top + y * this.lens.scale;
   private unitX = (x: number) => x / this.lens.scale;
   private unitY = (y: number) => (y - this.lens.top) / this.lens.scale;
-  private maxScroll = () => this.drawnX(this.lens.width) - GAME_WIDTH;
+  protected maxScroll = () => this.drawnX(this.lens.width) - GAME_WIDTH;
   // The floor goes on to the very edge of the screen, on tall phones too.
   protected floorEnd(): number {
     return this.unitY(GAME_HEIGHT + view.bleed - 12);
@@ -221,6 +222,7 @@ export abstract class RoomScene extends BaseScene {
     this.cameras.main.setScroll(0, 0);
     fitCamera(this);
     this.dragFrom.clear();
+    this.falling.clear();
     this.grip = undefined;
     this.dragging = undefined;
     this.selected = undefined;
@@ -333,6 +335,7 @@ export abstract class RoomScene extends BaseScene {
       this.pan = undefined;
       this.tweens.killTweensOf(cam);
       this.tweens.killTweensOf(obj);
+      this.landAll();
       this.grip = {
         pointer: p,
         x: obj.x - cam.scrollX - p.x,
@@ -551,7 +554,7 @@ export abstract class RoomScene extends BaseScene {
       const riders = all.filter((o) => this.isOn(o, obj));
       const { x, y } = obj;
       this.clampInto(obj, this.unitX(x), this.unitY(y));
-      if (!(obj.getData('id') as string).startsWith('furn:')) obj.y += this.fall(obj);
+      obj.y += this.fall(obj);
       this.snap(obj);
       if (Math.hypot(obj.x - x, obj.y - y) < 0.01) return;
       this.shiftLayer([obj, ...riders], obj.y - y);
@@ -705,7 +708,7 @@ export abstract class RoomScene extends BaseScene {
     );
   }
 
-  private sortByDepth(): void {
+  protected sortByDepth(): void {
     for (const obj of this.items()) obj.setDepth(this.depthOf(obj));
   }
 
@@ -923,7 +926,8 @@ export abstract class RoomScene extends BaseScene {
 
   // She let go of these: saved where they are, and what hangs in the air falls first. The same for what lay
   // on the bed when that went into the box.
-  private letDown(things: Phaser.GameObjects.Container[]): void {
+  protected letDown(things: Phaser.GameObjects.Container[]): void {
+    for (const o of things) o.setData('dancing', undefined); // she stands here now
     const loose = things.filter((o) => !this.carrier(o));
     const falls = loose.map((o) => ({
       by: this.fall(o),
@@ -934,14 +938,26 @@ export abstract class RoomScene extends BaseScene {
     this.keep(...things);
     for (const { by, all } of falls)
       if (by)
-        for (const o of all)
+        for (const o of all) {
+          this.falling.set(o, o.y);
           this.tweens.add({
             targets: o,
             y: { from: o.y - by, to: o.y },
             duration: 260,
             ease: 'Bounce.out',
+            onComplete: () => this.falling.delete(o),
           });
+        }
     this.sortByDepth();
+  }
+
+  // Touched while something still falls: it is down at once, or it would stay hanging there.
+  private landAll(): void {
+    for (const [o, y] of this.falling) {
+      this.tweens.killTweensOf(o);
+      o.setY(y);
+    }
+    this.falling.clear();
   }
 
   private store(

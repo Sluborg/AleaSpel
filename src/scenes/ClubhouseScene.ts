@@ -125,10 +125,7 @@ export class ClubhouseScene extends RoomScene {
     const party = this.add.container(0, 0).setDepth(30000);
     this.party = party;
     this.festWord('Stoppa');
-    // All of the team in the middle, or her alone when the others stand far away.
-    const at = this.gymnasts.map((find) => find()?.parentContainer?.x ?? 0);
-    const [from, to] = [Math.min(...at), Math.max(...at)];
-    this.lookTo(to - from < GAME_WIDTH - 200 ? (from + to) / 2 : at[0], 450);
+    this.lookTo(this.gather(), 450);
     // Dusk and moving lights on the wall and the floor, behind the guests: nobody is dark or pale.
     const dark = this.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.45)
@@ -182,6 +179,40 @@ export class ClubhouseScene extends RoomScene {
     }
   }
 
+  // The team dances together: who stands far away comes to the active one, and goes back afterwards.
+  // Gives the middle of them.
+  private gather(): number {
+    const team = this.gymnasts.flatMap((find) => find()?.parentContainer ?? []);
+    const middle = (xs: number[]) => (Math.min(...xs) + Math.max(...xs)) / 2;
+    const at = team.map((o) => o.x);
+    if (Math.max(...at) - Math.min(...at) < GAME_WIDTH - 200) return middle(at);
+    const [first, ...others] = team;
+    const step = 190 * this.lens.scale;
+    const room = this.maxScroll() + GAME_WIDTH;
+    // One on each side, or both on the same when she stands by the wall.
+    const side = first.x < 2 * step ? [1, 2] : first.x > room - 2 * step ? [-1, -2] : [1, -1];
+    const to = others.map((_, i) => first.x + side[i] * step);
+    others.forEach((o, i) => {
+      const place = { back: { x: o.x, y: o.y }, x: to[i], y: first.y };
+      o.setData({ dancing: place, moved: false }); // her place in the save stays
+      this.tweens.add({ targets: o, x: place.x, y: place.y, duration: 450, ease: 'Sine.inOut' });
+    });
+    this.time.delayedCall(460, () => this.sortByDepth());
+    return middle([first.x, ...to]);
+  }
+
+  // Back where they stood, but not one she has moved meanwhile (letDown).
+  private walkBack(): void {
+    for (const o of this.gymnasts.flatMap((find) => find()?.parentContainer ?? [])) {
+      const place = o.getData('dancing') as (Position & { back: Position }) | undefined;
+      o.setData('dancing', undefined);
+      if (!place) continue;
+      this.tweens.killTweensOf(o);
+      this.tweens.add({ targets: o, ...place.back, duration: 450, ease: 'Sine.inOut' });
+    }
+    this.time.delayedCall(460, () => this.sortByDepth());
+  }
+
   private dressTeam(occasion?: string): void {
     const team = teamInRoom();
     this.gymnasts.forEach((find, i) => find()?.refresh(team[i], occasion));
@@ -226,6 +257,7 @@ export class ClubhouseScene extends RoomScene {
       void find()?.play('idle');
     }
     this.dressTeam();
+    this.walkBack();
     for (const pet of this.dancers()) {
       this.tweens.killTweensOf(pet);
       pet.setY(0);
@@ -243,8 +275,9 @@ export class ClubhouseScene extends RoomScene {
     const at = new Map(
       here.flatMap((g) => (clubhouse.pets[g.id] ? [[g.id, clubhouse.pets[g.id]] as const] : [])),
     );
-    here.forEach((g, i) => {
+    here.forEach((g) => {
       if (at.has(g.id)) return;
+      const i = gymnasts.indexOf(g) % SPOTS.length; // her own, whoever else is here
       const free = (s: Position) =>
         [...at.values()].every((p) => Math.hypot(p.x - s.x, p.y - s.y) > NEAR);
       at.set(g.id, [SPOTS[i], ...SPOTS].find(free) ?? SPOTS[i]);

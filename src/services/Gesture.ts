@@ -121,9 +121,9 @@ export function matchDistance(raw: Pt[], shapeId: string): number {
       best = Math.min(best, avgDistance(stroke, t), avgDistance(reversed, t));
     }
   } else {
-    // As much line as in `also`: a straight one is not a narrow S.
+    // As much line as in `also`: a straight line is not a narrow S, nor a V a zigzag.
     const also = (shape.also ?? []).filter(
-      (line) => pathLength(stroke) > 0.7 * pathLength(normalize(resample(line))),
+      (line) => pathLength(stroke) > 0.75 * pathLength(normalize(resample(line))),
     );
     for (const line of [shape.points, ...also]) {
       const t = normalize(resample(line));

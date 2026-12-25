@@ -1486,6 +1486,33 @@ const TESTS = {
       ok(`spots: ${id} let go on the wall comes down`, (await foot(id)) >= (await low()));
     }
     await p.screenshot({ path: OUT + 'spots-2.png' });
+    // Touched again while she still falls: down at once, not left hanging.
+    await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g1');x.lookTo(o.x);
+      o.y=420;x.letDown([o]);`);
+    await p.waitForTimeout(60);
+    await p.tap(...(await at('gymnast:g1')));
+    ok(
+      'spots: tapped in the air she stands on the floor',
+      (await foot('gymnast:g1')) >= (await low()),
+    );
+    await p.x('x.deselect()');
+    // Far apart they dance together, and walk back to where they were.
+    const apart = await all();
+    const wide = (o) => {
+      const xs = girls.map((id) => o[id][0]);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    await p.x(`x.toggleParty()`);
+    await p.waitForTimeout(1500);
+    const party = await all();
+    await p.screenshot({ path: OUT + 'spots-fest.png' });
+    await p.x(`x.toggleParty()`);
+    await p.waitForTimeout(1500);
+    ok('spots: at Fest they are together', wide(apart) > 520 && wide(party) < 520, [
+      wide(apart),
+      wide(party),
+    ]);
+    ok('spots: after Fest back where they stood', same(apart, await all(), girls));
     const fallen = await all();
     await reload('Clubhouse');
     ok('spots: saved where they landed', same(fallen, await all(), girls));
