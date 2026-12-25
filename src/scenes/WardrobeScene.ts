@@ -32,7 +32,15 @@ import { onTap } from '../ui/tap';
 import { backdrop, clothesPicture, groundShadow, iconOrEmoji } from '../ui/art';
 import type { IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
-import { cross, panelText, PICTURE_BG, roundedFrame, tileRing, tileShape } from '../ui/Panel';
+import {
+  cross,
+  panelText,
+  PICTURE_BG,
+  roundedFrame,
+  tileRing,
+  tileShape,
+  panelCount,
+} from '../ui/Panel';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
 import { BaseScene } from './BaseScene';
 import type { ShopTrip } from './ShopScene';
@@ -74,7 +82,6 @@ export interface WardrobeData {
   visit?: WardrobeVisit;
   tab?: string;
   wear?: string; // just bought or unpacked: comes on at once, and back leads to where she got it
-  home?: string; // where back leads after a trip to Butiken
 }
 
 const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Hår', 'Smink']);
@@ -85,7 +92,6 @@ export class WardrobeScene extends BaseScene {
   private startLook!: Gymnast;
   private view!: GymnastView;
   private panel?: Phaser.GameObjects.Container;
-  private home = '';
   private past: Gymnast[] = [];
   private future: Gymnast[] = [];
   private mode: WardrobeMode = 'clothes';
@@ -126,8 +132,7 @@ export class WardrobeScene extends BaseScene {
     const last = this.past.at(-1);
     if (last && this.seen(last) === this.seen(this.gymnast)) this.past.pop();
     this.future = data.visit?.future ?? [];
-    this.home = data.home ?? (data.wear ? this.origin : undefined) ?? 'AvatarEditor';
-    this.leadBack('Wardrobe', this.home);
+    if (!this.origin) this.leadBack('Wardrobe', 'AvatarEditor');
     this.items = wardrobeItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest).filter(
       (i) =>
         this.textures.exists(thumbId(i.id)) && !isLockedClothing(i.id, SaveService.get().owned),
@@ -172,7 +177,7 @@ export class WardrobeScene extends BaseScene {
       this.sign = this.addTitle(this.gymnast.name, 330, 300);
     }
     this.placeTitle();
-    this.addBackButton(this.home);
+    this.addBackButton();
   }
   private tabs() {
     return CATEGORY_TABS.filter(
@@ -478,6 +483,12 @@ export class WardrobeScene extends BaseScene {
     side.setContentHeight(row * tabs.length + 8);
     side.offset = keep;
   }
+  // The arrow leaves the two girls first, with the new look on.
+  goBack(): boolean {
+    if (!this.comparing || panelCount(this)) return super.goBack();
+    this.compare(false);
+    return true;
+  }
   private compare(on: boolean) {
     this.comparing = on;
     this.renderPanel();
@@ -504,8 +515,6 @@ export class WardrobeScene extends BaseScene {
       mode: this.mode,
       tab: this.tab,
       visit: { start: this.startLook, past: this.past, future: this.future },
-      // From Butiken to Garderob and to Butiken again: back does not go round and round.
-      home: this.home === 'Shop' ? 'AvatarEditor' : this.home,
     };
     const trip: ShopTrip = {
       gymnastId: this.gymnast.id,

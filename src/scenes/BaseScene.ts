@@ -99,14 +99,12 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   // The back arrow in `key` leads to `parent`. A place is on the way back only once: if she has been
   // there before on this walk, the way goes past the old visit. Otherwise the arrow could lead round
   // and round (Hus, Lag, Garderob, Butik, Hus ...) and never to the menu.
-  protected leadBack(key: string, parent?: string): void {
+  protected leadBack(key: string, parent = 'MainMenu'): void {
     if (parent === key) return;
     const up = (k: string) => this.registry.get(cameFrom(k)) as string | undefined;
-    for (let at = parent; at; at = up(at)) {
+    for (let at: string | undefined = parent; at; at = up(at)) {
       if (up(at) !== key) continue;
-      // Garderob's arrow has a way of its own: then `key` keeps the way back it has.
-      if (at === 'Wardrobe') return;
-      this.registry.set(cameFrom(at), up(key));
+      this.registry.set(cameFrom(at), up(key) ?? 'MainMenu');
       break;
     }
     this.registry.set(cameFrom(key), parent);

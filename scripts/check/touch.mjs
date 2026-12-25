@@ -461,6 +461,38 @@ const TESTS = {
       way.join() === 'Home,Shop,Wardrobe,AvatarEditor',
       way.join(),
     );
+    // The other way round: from Butiken to Garderob and to Butiken again.
+    await p.press('Butik', 1500);
+    await p.settle('Shop');
+    await p.x(`x.goTo({ id: 'shoes_boots', kind: 'clothes' })`);
+    await p.settle('Wardrobe');
+    await p.press('Butik', 1500);
+    await p.settle('Shop');
+    const second = await out();
+    ok(
+      'back: Butik, Ta på, Butik and home again',
+      second.join() === 'Shop,Wardrobe',
+      second.join(),
+    );
+    // Lag, Garderob, Butik, Gå dit, Klä om: first to the room she just left.
+    await p.press('Lag', 1500);
+    await p.settle('AvatarEditor');
+    await p.press('Garderob', 1500);
+    await p.settle('Wardrobe');
+    await p.press('Butik', 1500);
+    await p.settle('Shop');
+    await p.x(`x.goTo({ id: 'plush_bunny', kind: 'furniture' })`);
+    await p.settle('Home');
+    await p.close();
+    await p.tap(...girl);
+    await p.press('Klä om Alma', 1500);
+    await p.settle('AvatarEditor');
+    const third = await out();
+    ok(
+      'back: from Klä om to the room, and all the way home',
+      third.join() === 'AvatarEditor,Home,Shop,Wardrobe',
+      third.join(),
+    );
     // Any walk at all: only the way back is worked out, the places are not opened.
     const lost = await p.x(`const s=x.scene.manager.getScene('Home');
       const up=(k)=>x.registry.get('from.'+k);
@@ -472,8 +504,7 @@ const TESTS = {
         for(let j=0;j<14;j++){
           const to=places[Math.floor(Math.random()*places.length)];
           if(to===here)continue;
-          if(to==='Wardrobe')s.leadBack(to,here==='Gift'?'Gift':'AvatarEditor');
-          else if(Math.random()<0.2&&up(here)!==to)s.leadBack(to,up(here));
+          if(Math.random()<0.2&&up(here)!==to)s.leadBack(to,up(here));
           else s.leadBack(to,here);
           here=to;
         }
@@ -566,7 +597,7 @@ const TESTS = {
     await p.settle('Wardrobe');
     await p.x('x.toShop()');
     await p.settle('Shop');
-    for (const key of ['Wardrobe', 'AvatarEditor', 'MainMenu']) {
+    for (const key of ['Wardrobe', 'MainMenu']) {
       await p.tap(75, 75, 1500);
       ok('trip: back, step by step, to ' + key, (await p.scene()) === key, await p.scene());
     }
@@ -602,7 +633,7 @@ const TESTS = {
       all.forEach((a,i)=>all.slice(i+1).forEach(b=>{
         if(Math.min(a[2],b[2])>Math.max(a[0],b[0])&&Math.min(a[3],b[3])>Math.max(a[1],b[1]))n++}));
       return all.length+','+n`);
-    ok('before: no two touch areas overlap', apart === '5,0', apart);
+    ok('before: no two touch areas overlap', apart === '4,0', apart);
     await p.tap(581, 500);
     ok('before: the girl under Nu keeps it', !!(await top()) && !(await p.x('return x.comparing')));
     await both();

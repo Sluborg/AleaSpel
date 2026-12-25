@@ -44,6 +44,9 @@ as “Gnid på kinderna!” and offer another try without blame or loss.
   enough for its word; alone it is 440 wide, two side by side are 290 each. An `icon` is optional.
 - **Colours:** berry is the main thing to do or the selected tab, violet goes back, lavender is
   everything else.
+- **Back:** the arrow leads to the place she just came from. From inside a place go on with `visit`
+  (`BaseScene`), never `scene.start`: it keeps every place only once on the way back, so the arrow
+  always ends at the menu.
 - **One more:** a new gymnast or pet is `+ Ny` in the upper right corner, apart from the buttons for
   the one she sees.
 - **Shadows:** what stands on a floor has a `groundShadow` (`ui/art.ts`); RoomScene adds it.

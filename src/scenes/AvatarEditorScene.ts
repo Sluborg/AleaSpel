@@ -237,6 +237,6 @@ export class AvatarEditorScene extends BaseScene {
   // Garderob (clothes) and Ansikte (eyes, brows, mouth, hair and Smink) are two modes of Wardrobe.
   private openWardrobe(mode: 'clothes' | 'face'): void {
     const { id } = SaveService.activeGymnast();
-    this.scene.start('Wardrobe', { gymnastId: id, occasion: this.occasionOf(id), mode });
+    this.visit('Wardrobe', { gymnastId: id, occasion: this.occasionOf(id), mode });
   }
 }
