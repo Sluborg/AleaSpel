@@ -1753,6 +1753,30 @@ const TESTS = {
     ok('pets: a second bowl says why not', (await r.said()).join().includes('äter redan'));
     await r.screenshot({ path: OUT + 'pets-busy.png' });
   },
+  // ...nor in the pets' games.
+  petthumb: async (open) => {
+    const fun = async (q) => (await q.save()).pets[0].needs.fun;
+    const game = async (id, kind) => {
+      const q = await open('Pets');
+      q.before = await fun(q);
+      await q.x(`x.startGame({id:'${id}',kind:'${kind}',name:'${id}'})`);
+      await q.waitForTimeout(400);
+      return q;
+    };
+    const won = async (q) => {
+      for (let k = 0; k < 60 && (await fun(q)) === q.before; k++) await q.waitForTimeout(200);
+      return (await fun(q)) !== q.before;
+    };
+    const w = await game('balance', 'hold');
+    await w.x(`const f={isDown:true},thumb={isDown:true};x.pet.emit('pointerdown',f);
+      x.input.emit('pointerdown',thumb);thumb.isDown=false;x.input.emit('pointerup',thumb)`);
+    ok('pets: Balans goes on when a thumb lifts', await won(w));
+    const v = await game('belly', 'rub');
+    await v.x(`const f={isDown:true},thumb={isDown:true,x:20,worldY:1100};let i=0;
+      x.events.on('update',()=>{i++;f.x=360+60*Math.cos(i);f.worldY=600+60*Math.sin(i);
+        x.input.emit('pointermove',f);thumb.x=20+i%7;x.input.emit('pointermove',thumb)})`);
+    ok('pets: Magkli counts with a trembling thumb', await won(v));
+  },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {
     const p = await start('Clubhouse');

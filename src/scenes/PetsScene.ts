@@ -371,16 +371,21 @@ export class PetsScene extends BaseScene {
       this.layer!.add(brush);
       this.holdBrush(brush, PET_X + 95, PET_Y - 150);
     }
-    let last: Phaser.Math.Vector2 | null = null;
+    // Where each finger was. The brush is in the one that is on the pet, not in a thumb that holds the phone.
+    const was = new Map<Phaser.Input.Pointer, Phaser.Math.Vector2>();
+    let hand: Phaser.Input.Pointer | undefined;
     let dist = 0;
     let strokes = 0; // even a clean one likes a few
     let done: Phaser.Time.TimerEvent | undefined;
     const move = (p: Phaser.Input.Pointer) => {
-      if (brush && p.isDown) this.holdBrush(brush, p.x, p.worldY, 0.3);
-      if (!p.isDown) return (last = null);
-      if (Phaser.Math.Distance.Between(p.x, p.worldY, PET_X, PET_Y) > PET_SIZE * 0.42) return;
+      if (!p.isDown) return void was.delete(p);
+      const off = Phaser.Math.Distance.Between(p.x, p.worldY, PET_X, PET_Y) > PET_SIZE * 0.42;
+      if (!off || !hand?.isDown) hand = p;
+      if (brush && p === hand) this.holdBrush(brush, p.x, p.worldY, 0.3);
+      if (off) return;
+      const last = was.get(p);
       if (last) dist += Phaser.Math.Distance.Between(p.x, p.worldY, last.x, last.y);
-      last = new Phaser.Math.Vector2(p.x, p.worldY);
+      was.set(p, new Phaser.Math.Vector2(p.x, p.worldY));
       if (dist > 60) {
         dist = 0;
         strokes++;
@@ -435,7 +440,7 @@ export class PetsScene extends BaseScene {
       toast(this, r.text, 215, 900);
       if (r.spark) this.sparkle(PET_X, PET_Y - 120, r.spark, liking === 1 ? 6 : 3);
       SaveService.update(() => care(pet, 'fun', r.game));
-      this.time.delayedCall(1400, () => this.layer === layer && this.backToIdle());
+      this.time.delayedCall(1650, () => this.layer === layer && this.backToIdle());
     };
     const stop = PET_GAME_RUNNERS[game.kind]({
       scene: this,
