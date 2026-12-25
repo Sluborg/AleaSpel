@@ -131,7 +131,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1230 | Soffa, Minitramp, Pepparkakshus | Sizes a little off beside her |  | low | Lead | Open |
 | I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Live (Bella), Rosa matta as before |
 | I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Open |
-| I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Open |
+| I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Fixed (T-505) |
 | I-1270 | Ansikte, Garderob | Many changes in a hurry on a slow network: the game stops for good |  | high | Lead | Live (Vilda) |
 | I-1280 | Name pop-up | The suggested name is not marked, so typing gives 'Gymnast 2Alma' |  | medium | Lead | Live (Wilma). Fixed (T-475) |
 | I-1290 | Tävlingsdag, result | '4:a plats' (should be 4:e, 3:e) |  | medium | Lead | Live (Wilma). Fixed (T-475) |
@@ -142,13 +142,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1340 | Djur, Frisbee | The caught frisbee covers nose and mouth (I-560 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1350 | Extra task, all apparatus | Her old shadow stays on the mat; the small one has none |  | low | Lead | Live (Wilma). Old shadow fixed (T-475); small one open |
 | I-1360 | Extra task, card | Top edge touches the back button |  | low | Lead | Open |
-| I-1370 | Studsmatta, Bom, Barr, Hopp | The drawn line stays across her during the move |  | low | Lead | Open |
+| I-1370 | Studsmatta, Bom, Barr, Hopp | The drawn line stays across her during the move |  | low | Lead | Closed: the line fades as soon as it is judged; the other games no longer draw |
 | I-1380 | Same games | 'Nästan! 0%' |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1390 | Same games, record | Top score depends on how many extra tasks come |  | low | Stefan | Open (a rule, not changed without his yes) |
 | I-1400 | Bom | Avhopp can come before the last move |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1410 | Djur, Pynt | 'Täcke' is a cape |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1420 | Djur, Mönster | Hardly shows on brown fur |  | low | Astra | Open |
-| I-1430 | Djur, Hopplek | The counter covers the pony's ears |  | low | Lead | Open |
+| I-1430 | Djur, Hopplek | The counter covers the pony's ears |  | low | Lead | Fixed (T-505) |
 | I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Open |
 | I-1450 | Garderob, Hjärtväska on Molnjacka | The strap starts with a cut end on the hood |  | low | Astra | Ordered (T-474, bag strap) |
 | I-1460 | Garderob, Skridskor | Blades vanish against the white floor |  | low | Lead | Open |
@@ -207,7 +207,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1990 | Mitt rum, things on a piece | Random test: they changed order when it was moved far |  | low | Lead | Live (Wilma). Fixed (T-464, check:furnish) |
 | I-2000 | Lagrummet, Fest | Review: a pet on the sofa stays behind when the sofa is moved during Fest, right again after reopening |  | low | Lead | Live (Xena) |
 | I-2010 | Lagrummet and Mitt rum, sofa | Review: toys high on the backrest are almost hidden behind it (before too) |  | low | Lead | Open |
-| I-2020 | Mitt rum, wall | Review: a small toy dropped on the wall stays there (before too, allowed for the window sill) |  | low | Lead | Open |
+| I-2020 | Mitt rum, wall | Review: a small toy dropped on the wall stays there (before too, allowed for the window sill) |  | low | Lead | Fixed (T-505) |
 | I-2030 | Barr, in the middle of a move | She lets go of the bar: arms down while she still circles it | r3-bars-lets-go.jpg | high | Lead | Live (Xena) |
 | I-2040 | Tävlingsdag, left halfway | Finished routines are thrown away without a word |  | medium | Lead | Live (Xena) |
 | I-2050 | Every game, result card | The lit stars blink out and come back one by one |  | medium | Lead | Live (Xena) |
@@ -235,7 +235,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2270 | Present | The box hovers without a shadow |  | low | Lead | Live (Bella) |
 | I-2280 | Gymmet, double tap on an apparatus | Goes through the pop-up into a choice (once) |  | low | Lead | Live (Bella) |
 | I-2290 | Bokstavsjakt, Sifferhopp | Bottom tiles almost on the edge of the card |  | low | Lead | Live (Xena) |
-| I-2300 | Fristående, slow phone | Suspected: a very quick V may give 0 stars |  | low | Lead | Open |
+| I-2300 | Fristående, slow phone | Suspected: a very quick V may give 0 stars |  | low | Lead | Closed: a line is counted when the finger is lifted, however quick; V 0.84 in the shape table |
 | I-2310 | Garderob, shorts | The leotard lies over them like briefs | r3-leotard-over-shorts.jpg | medium | Lead | Live (Xena) |
 | I-2320 | Djuren, Ponny | Both ears cut off flat at the top (in the painting) | r3-pony-ears-cut.jpg | medium | Lead | Live (Xena): cut again from the original |
 | I-2330 | Garderob, Skor and Strumpor zoomed | She stands in the air in front of the wall | r3-feet-on-wall-zoom.jpg | medium | Lead | Live (Xena) |
@@ -248,7 +248,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2400 | Djuren, Borsta | A clean animal is done after one stroke |  | low | Lead | Live (Xena) |
 | I-2410 | Djuren, Fånga musen | Several taps on one mouse counted as several catches |  | low | Lead | Live (Xena) |
 | I-2420 | Ansikte, open mouth | Faint green spots on the jaw |  | low | Astra | Open |
-| I-2430 | Djuren, Hopplek | Hint and counter overlap a little |  | low | Lead | Open |
+| I-2430 | Djuren, Hopplek | Hint and counter overlap a little |  | low | Lead | Fixed (T-505) |
 | I-2440 | Djuren, Stil, old save | No colour marked when the old one is not a choice |  | low | Lead | Open |
 | I-2450 | Garderob, long names | The name of the look is dropped |  | low | Astra | Open |
 | I-2460 | Garderob | Opens on Skor without zoom, comes back to it with |  | low | Astra | Open |
@@ -363,7 +363,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3550 | Garderob, Butiken | Review T-488: the inside of Solhatt is a flat patch with a straight edge |  | low | Lead | See I-4750 |
 | I-3560 | Garderob, Butiken | Review T-488: a square bit of grey tights at the top of Glitterboots, Snökängor and Finskor |  | low | Lead | Open |
 | I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Open |
-| I-3580 | Garderob | Review T-488: console error "Texture key already in use" when leaving in the middle of loading and coming back |  | low | Lead | Open |
+| I-3580 | Garderob | Review T-488: console error "Texture key already in use" when leaving in the middle of loading and coming back |  | low | Lead | Fixed (T-505) |
 | I-3590 | Presenter, Huset | Review T-488: Röd julstjärna was orange, Isblå julgran dark green, Rosa klappar purple and lime |  | medium | Lead | Live (Cleo) |
 | I-3600 | Djuren | Review T-488: the food did not count if she changed pet, brushed or left while the pet was eating |  | medium | Lead | Live (Cleo) |
 | I-3610 | Gymmet | Review T-488: mats dragged to the top lay over the wall panel |  | low | Lead | Live (Cleo) |
@@ -387,7 +387,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3790 | Butik | Navigation review: Möbler is one long price list |  | low | Stefan | Open, proposal waits for his yes |
 | I-3800 | Ansikte | Navigation review: Hår is fourth, though it has most to choose from |  | low | Stefan | Open, proposal waits for his yes |
 | I-3810 | Lag | Navigation review: Nothing says where Vardag, Träning and Fest are used |  | low | Lead | Open |
-| I-3820 | Djur | Navigation review: The button Om mig opens a card called Om Morris |  | low | Lead | Open |
+| I-3820 | Djur | Navigation review: The button Om mig opens a card called Om Morris |  | low | Lead | Closed: button and card are both Om mig now |
 | I-3830 | Presenter | Drumming on a present whose things can be tapped threw her out before she saw them (found in review, never live) |  | high | Lead | Live (Dixi) |
 | I-3840 | Meny | The girl's zone took taps meant for a place (found in review, never live) |  | medium | Lead | Live (Dixi) |
 | I-3850 | Lag | A double tap on the way in went on into Garderob |  | medium | Lead | Live (Dixi) |
@@ -531,3 +531,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5230 | Bom | Round 10: her legs snap together after Saxhopp |  | low | Lead | Fixed (T-505) |
 | I-5240 | Fristående | Round 10: the line goes on growing after the time is out |  | low | Lead | Fixed (T-505) |
 | I-5250 | Startkorten | Round 10: Första gången! after a game with 0 stars |  | low | Lead | Fixed (T-505) |
+| I-5260 | Lagrummet, Fest | Review T-505: after moving a girl, Fest and Stoppa, two girls had each other's hair and clothes until the room was opened again |  | high | Lead | Fixed (T-505), in no release |
+| I-5270 | Lagrummet, a thing that falls | Review T-505: touched again on the way down it stayed in the air |  | medium | Lead | Fixed (T-505), in no release |
+| I-5280 | Lagrummet, Fest | Review T-505: with girls far apart only one was seen dancing; quick presses, a shelf and a tap left them halfway |  | medium | Lead | Fixed (T-505) |
+| I-5290 | Lagrummet, team of 4 to 8 | Review T-505: girls who stay change place when another becomes active |  | low | Lead | Fixed (T-505) |
+| I-5300 | Fristående | Review T-505: a sloppy V got a star for sicksack |  | low | Lead | Fixed (T-505), in no release |
+| I-5310 | Lagrummet, Fest | Review T-505: moving the sofa during Fest, a girl who sat on it goes back to the old place |  | low | Lead | Open |
+| I-5320 | Bom, very slow phone | Review T-505: Saxhopp hangs 0.2 s over the beam at 13 pictures a second |  | low | Lead | Open |
+| I-5330 | Rooms | Review T-505: a pet let go above a sofa lands behind it |  | low | Lead | Open |
