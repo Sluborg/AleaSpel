@@ -15,20 +15,32 @@ export function sharpen(game: Phaser.Game): void {
   if (!(renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer)) return;
   const { gl } = renderer;
   let toScreen = true;
-  const bind = gl.bindFramebuffer.bind(gl);
-  gl.bindFramebuffer = (target, buffer) => {
-    toScreen = !buffer;
-    bind(target, buffer);
-  };
+  // The last areas asked for, in units: they are set anew when the drawing moves between the screen
+  // and a picture in memory, because Phaser lets them stand.
+  const again: (() => void)[] = [];
   for (const name of ['viewport', 'scissor'] as const) {
     const run = gl[name].bind(gl);
-    gl[name] = (x, y, w, h) => {
+    let area = [0, 0, renderer.width, renderer.height];
+    const set = () => {
       const k = toScreen ? scale : 1;
+      const [x, y, w, h] = area;
       // Edge by edge, so that neighbours still meet.
       const [left, low] = [Math.round(x * k), Math.round(y * k)];
       run(left, low, Math.round((x + w) * k) - left, Math.round((y + h) * k) - low);
     };
+    gl[name] = (...asked) => {
+      area = asked;
+      set();
+    };
+    again.push(set);
   }
+  const bind = gl.bindFramebuffer.bind(gl);
+  gl.bindFramebuffer = (target, buffer) => {
+    bind(target, buffer);
+    if (toScreen === !buffer) return;
+    toScreen = !buffer;
+    for (const set of again) set();
+  };
   Object.defineProperty(gl, 'drawingBufferHeight', { get: () => renderer.height });
 
   const fit = () => {
