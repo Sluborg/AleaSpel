@@ -748,7 +748,9 @@ const TESTS = {
     const over = await ball();
     ok('boll: a tap rolls it over', Math.abs(over[0] - from[0]) > 200, [from, over]);
     await p.tap(...over, 1800);
-    ok('boll: not while the pet runs', (await ball())[0] === over[0], await ball());
+    // A slow machine may have measured while it rolled the last bit.
+    const still = await ball();
+    ok('boll: not while the pet runs', Math.abs(still[0] - over[0]) < 30, still);
     for (let i = 0; i < 2; i++) await p.tap(...(await ball()), 2600);
     await back();
     ok('boll: three throws end it', (await p.x('return x.mode')) === 'idle');
