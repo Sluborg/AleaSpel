@@ -15,7 +15,7 @@ import { ScrollList } from '../ui/ScrollList';
 import { toast } from '../ui/toast';
 import { DEFAULT_OCCASION, OCCASIONS } from '../data/occasions';
 import { FEET } from '../data/wardrobe';
-import { BaseScene } from './BaseScene';
+import { BaseScene, LOOK } from './BaseScene';
 
 const MAX_GYMNASTS = 8;
 const LEFT = 24; // both rows of buttons and the team share this edge
@@ -39,10 +39,10 @@ export class AvatarEditorScene extends BaseScene {
   private layer?: Phaser.GameObjects.Container;
   private side?: ScrollList;
 
-  // The scene survives editor round trips. Keep navigation out of saved looks.
-  private readonly occasions = new Map<string, string>();
-  private occasionOf(id: string): string {
-    return this.occasions.get(id) ?? DEFAULT_OCCASION;
+  // One look for the whole team, so she dresses everyone for Fest without choosing it again. Garderob
+  // sets it too: Lag shows what she just put on.
+  private get occasion(): string {
+    return (this.registry.get(LOOK) as string | undefined) ?? DEFAULT_OCCASION;
   }
 
   constructor() {
@@ -64,7 +64,7 @@ export class AvatarEditorScene extends BaseScene {
     this.layer = layer;
     const save = SaveService.get();
     const gymnast = SaveService.activeGymnast();
-    const occasion = this.occasionOf(gymnast.id);
+    const { occasion } = this;
     const n = save.gymnasts.length;
     // A tall phone: the buttons go down towards the thumb, and she grows into the space.
     const lower = Math.max(0, screen.bleed - 40);
@@ -107,7 +107,7 @@ export class AvatarEditorScene extends BaseScene {
       const { width, x } = across(OCCASIONS.length, i);
       const choose = () => {
         if (o.id === occasion) return;
-        this.occasions.set(gymnast.id, o.id);
+        this.registry.set(LOOK, o.id);
         this.build();
       };
       const tone = o.id === occasion ? 'main' : 'light';
@@ -194,7 +194,7 @@ export class AvatarEditorScene extends BaseScene {
           radius: 24,
           shadow: true,
         }),
-        headView(this, g, row - 44, { occasion: this.occasionOf(g.id) }).setY(-16),
+        headView(this, g, row - 44, { occasion: this.occasion }).setY(-16),
         name,
       ]);
       c.setSize(SIDE_W, row).setInteractive({ useHandCursor: true });
@@ -232,6 +232,7 @@ export class AvatarEditorScene extends BaseScene {
       data.gymnasts.push(gymnast);
       data.activeGymnastId = gymnast.id;
     });
+    this.registry.set(LOOK, DEFAULT_OCCASION); // what she gets first is hers in every look
     this.build();
   }
 
@@ -239,6 +240,6 @@ export class AvatarEditorScene extends BaseScene {
   // Garderob (clothes) and Ansikte (eyes, brows, mouth, hair and Smink) are two modes of Wardrobe.
   private openWardrobe(mode: 'clothes' | 'face'): void {
     const { id } = SaveService.activeGymnast();
-    this.visit('Wardrobe', { gymnastId: id, occasion: this.occasionOf(id), mode });
+    this.visit('Wardrobe', { gymnastId: id, occasion: this.occasion, mode });
   }
 }

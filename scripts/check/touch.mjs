@@ -240,8 +240,10 @@ const TESTS = {
       'team room: tap on her selects, no jump away',
       (await p.scene()) === 'Clubhouse' && (await p.x('return !!x.selected')),
     );
+    await p.x(`x.registry.set('look','fest')`); // what she last chose in Lag
     await p.tap(292, 1360, 1500);
     ok('team room: Klä om opens Mitt lag', (await p.scene()) === 'AvatarEditor', await p.scene());
+    ok('team room: ...on the look the room shows', (await p.x('return x.occasion')) === 'vardag');
     await p.tap(75, 75, 1500);
     ok('back returns to the team room', (await p.scene()) === 'Clubhouse');
     await p.tap(226, 79, 1500);
@@ -413,7 +415,7 @@ const TESTS = {
       `return Object.keys(x.textures.list).filter((k) => /^hair_(?!ponytail|braids)/.test(k)).join()`,
     );
     ok('team: the others are small pictures only', !whole, whole);
-    const look = () => p.x('return x.occasionOf(window.__save.activeGymnast().id)');
+    const look = () => p.x('return x.occasion');
     const before = await look();
     await p.drag(520, 600, 320, 600);
     ok(
@@ -422,9 +424,27 @@ const TESTS = {
     );
     await p.tap(360, 1045 + (await p.x('return Math.max(0, -x.cameras.main.scrollY - 40)')));
     ok('team: a tap on Träning does', (await look()) === 'traning', await look());
+    await p.tap(...(await head(2)));
+    ok('team: the next girl is shown in it too', (await look()) === 'traning', await look());
+    await p.tap(...(await head(1)));
     await p.tap(436, 600, 1500);
     ok('team: a tap on her opens Garderob', (await p.scene()) === 'Wardrobe', await p.scene());
     ok('team: ...on that look', (await p.x('return x.occasion+x.gymnast.id')) === 'traningg2');
+    await p.go('Wardrobe', { gymnastId: 'g2' });
+    await p.go('AvatarEditor');
+    ok('team: Lag shows the look she last dressed', (await look()) === 'vardag', await look());
+    await p.tap(360, 1045 + (await p.x('return Math.max(0, -x.cameras.main.scrollY - 40)')));
+    const was = await look();
+    await p.go('MainMenu');
+    await p.go('AvatarEditor');
+    ok(
+      'team: ...and starts on Vardag from the menu',
+      was + (await look()) === 'traningvardag',
+      was,
+    );
+    await p.tap(360, 1045 + (await p.x('return Math.max(0, -x.cameras.main.scrollY - 40)')));
+    await p.x('x.saveNew({...window.__save.activeGymnast(),id:"new",name:"Nina",looks:undefined})');
+    ok('team: ...and for a new girl', (await look()) === 'vardag', await look());
   },
   // From Garderob to Butiken for more of the same kind, and back to everything as it was.
   // The arrow always leads to the menu in the end, however she has walked.
@@ -1661,27 +1681,37 @@ const TESTS = {
       again.length === 6 && all.every((r, i) => near(r, again[i])),
     );
 
-    // A hat hides many hairstyles, so it is off while she chooses.
-    const q = await open('Wardrobe', { mode: 'face', occasion: 'vardag' }, (v) => {
+    // Hats and glasses hide brows and hair, so they are off while she works on the face.
+    const dressed = (v) => {
       v.gymnasts[0].looks = {
-        vardag: { onepiece: { item: 'leotard_basic' }, acc_head: { item: 'hat_tomte' } },
+        vardag: {
+          onepiece: { item: 'leotard_basic' },
+          acc_head: { item: 'hat_tomte' },
+          acc_face: { item: 'glasses_round' },
+        },
       };
-    });
-    const hat = () => q.x('return x.view.layers.some((l) => l.key.includes("hat_"))');
-    const wait = async (want) => {
-      for (let i = 0; i < 40 && (await hat()) !== want; i++) await q.waitForTimeout(100);
-      return (await hat()) === want;
     };
-    ok('hair: the hat is on at Ögon', await wait(true));
+    const onHer = (q) =>
+      q.x(`return x.view.layers.map((l) => l.key).filter((k) => /^(hat|glasses)_/.test(k)).length`);
+    const wait = async (q, want) => {
+      for (let i = 0; i < 40 && (await onHer(q)) !== want; i++) await q.waitForTimeout(100);
+      return (await onHer(q)) === want;
+    };
+    const g = await open('Wardrobe', { occasion: 'vardag' }, dressed);
+    ok('face: hat and glasses are on in Garderob', await wait(g, 2), await onHer(g));
+    const q = await open('Wardrobe', { mode: 'face', occasion: 'vardag' }, dressed);
+    await q.waitForTimeout(500);
+    ok('face: ...off in Ansikte', (await onHer(q)) === 0);
     await q.press('Hår');
-    ok('hair: ...off while she chooses hair', await wait(false));
-    await q.press('Ögon');
-    ok('hair: ...and on again after', await wait(true));
+    const { vardag } = (await q.save()).gymnasts[0].looks;
+    ok('face: ...and still hers', !!vardag.acc_head && !!vardag.acc_face);
     const small = `x.children.list.filter((o) => o.type === 'RenderTexture').length`;
-    ok('hair: one small picture of before', (await q.x(`return ${small}`)) === 1);
+    ok('face: one small picture of before', (await q.x(`return ${small}`)) === 1);
   },
   // A thumb that holds the phone does not take part, whether it was there first or comes later.
   thumb: async (open) => {
+    // The finger moves once per frame, and a busy machine draws few.
+    const slow = { timeout: 90000 };
     const p = await open('Floor', { gymnastId: 'g1' });
     await p.x(`const pick=x.pickMove.bind(x);x.pickMove=()=>{for(let i=0;i<300;i++){x.seen=[];
       const m=pick();if(m.shape==='circle')return m}return pick()}`);
@@ -1718,7 +1748,7 @@ const TESTS = {
     for (const first of [true, false]) {
       const q = await open('Bars', { gymnastId: 'g1' });
       await q.begin();
-      await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning);
+      await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, slow);
       await q.x(`
         const thumb={x:30,worldY:1200}, finger={isDown:true};
         const at=(i)=>{finger.x=360+250*Math.sin(-i/30*6.28);finger.worldY=655+250*Math.cos(-i/30*6.28)};
@@ -1727,7 +1757,7 @@ const TESTS = {
         let i=0;x.events.on('update',()=>{if(!${first}&&i===2)lay();
           if(thumb.isDown){thumb.x=30+i%9;x.input.emit('pointermove',thumb)}
           at(++i);x.input.emit('pointermove',finger)})`);
-      await q.waitForFunction(() => !window.__game.scene.getScene('Bars').spinning);
+      await q.waitForFunction(() => !window.__game.scene.getScene('Bars').spinning, null, slow);
       const laps = await q.x('return x.turned');
       ok(
         `thumb: three times around, thumb ${first ? 'first' : 'later'}`,
@@ -1741,6 +1771,44 @@ const TESTS = {
     await r.x('x.feed({id:"fish",icon:"x"});x.feed({id:"apple",icon:"x"})');
     ok('pets: a second bowl says why not', (await r.said()).join().includes('äter redan'));
     await r.screenshot({ path: OUT + 'pets-busy.png' });
+  },
+  // ...nor in the pets' games.
+  petthumb: async (open) => {
+    const fun = async (q) => (await q.save()).pets[0].needs.fun;
+    const game = async (id, kind) => {
+      const q = await open('Pets');
+      q.before = await fun(q);
+      await q.x(`x.startGame({id:'${id}',kind:'${kind}',name:'${id}'})`);
+      await q.waitForTimeout(400);
+      return q;
+    };
+    const won = async (q) => {
+      for (let k = 0; k < 60 && (await fun(q)) === q.before; k++) await q.waitForTimeout(200);
+      const yes = (await fun(q)) !== q.before;
+      await q.evaluate(() => window.__game.loop.stop()); // it does not take the next one's time
+      return yes;
+    };
+    const w = await game('balance', 'hold');
+    await w.x(`const f={isDown:true},thumb={isDown:true};x.pet.emit('pointerdown',f);
+      x.input.emit('pointerdown',thumb);thumb.isDown=false;x.input.emit('pointerup',thumb)`);
+    ok('pets: Balans goes on when a thumb lifts', await won(w));
+    const v = await game('belly', 'rub');
+    await v.x(`const f={isDown:true},thumb={isDown:true,x:20,worldY:1100};let i=0;
+      x.events.on('update',()=>{i++;f.x=360+60*Math.cos(i);f.worldY=600+60*Math.sin(i);
+        x.input.emit('pointermove',f);thumb.x=20+i%7;x.input.emit('pointermove',thumb)})`);
+    ok('pets: Magkli counts with a trembling thumb', await won(v));
+    // The word goes before the bubble shows, after food as after brushing and games.
+    const both = `const b=x.bubble, w=x.children.getByName('toast');return [!!w,!!b?.visible]`;
+    const e = await open('Pets', {}, (s) => (s.pets[0].needs.clean = 5));
+    await e.x('x.feed({id:"apple",icon:"x"})');
+    const seen = [];
+    for (let k = 0; k < 90 && !(seen.length && !seen.at(-1)[0] && seen.some((s) => s[0])); k++) {
+      seen.push(await e.x(both));
+      await e.waitForTimeout(100);
+    }
+    ok('pets: a word came', seen.some((s) => s[0]) && !seen.at(-1)[0], seen.length);
+    ok('pets: never over the bubble', !seen.some((s) => s[0] && s[1]));
+    ok('pets: ...which then comes back', (await e.x(both))[1]);
   },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {

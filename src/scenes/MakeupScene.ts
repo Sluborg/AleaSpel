@@ -2,7 +2,7 @@ import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { GAME_WIDTH, view } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
-import { DEFAULT_OCCASION, OCCASIONS, lookTarget, outfitFor } from '../data/occasions';
+import { DEFAULT_OCCASION, OCCASIONS, bareHead, lookTarget, outfitFor } from '../data/occasions';
 import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, backdrop, visibleBox } from '../ui/art';
@@ -107,7 +107,7 @@ export class MakeupScene extends BaseScene {
       this.softened.clear();
     });
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
-    const outfit = outfitFor(this.gymnast, this.occasion);
+    const outfit = outfitFor(bareHead(this.gymnast, this.occasion), this.occasion);
     // One tool per kind of make-up that has art; worn make-up keeps its item, else the first one.
     this.tools = TOOLS.filter((t) =>
       (manifest?.assets ?? []).some((a) => a.category === t.layer && this.textures.exists(a.id)),
@@ -176,9 +176,7 @@ export class MakeupScene extends BaseScene {
       this.faceImages.push(image);
       return image;
     };
-    // Glasses are off while she paints, so she sees her eyes. They stay in the look.
-    const bare = Object.entries(outfit).filter(([layer]) => layer !== 'acc_face');
-    const all = { ...Object.fromEntries(bare), ...Object.fromEntries(this.layers) };
+    const all = { ...outfit, ...Object.fromEntries(this.layers) };
     for (const d of drawnLayers(all, (id) => this.textures.exists(id))) {
       const layer = this.layers.get(d.layer);
       const img = at(d.key);
