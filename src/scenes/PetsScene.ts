@@ -15,7 +15,7 @@ import { SaveService, type Pet, type PetNeeds } from '../services/SaveService';
 import { arrowButton, createButton, paint } from '../ui/Button';
 import { bottomSheet, openPanel, panelCount, panelText, tileShape, type Panel } from '../ui/Panel';
 import { onTap } from '../ui/tap';
-import { toast } from '../ui/toast';
+import { toast, toastOn } from '../ui/toast';
 import theme from '../ui/theme.json';
 import { openNameInput } from '../ui/NameInput';
 import { artImage, backdrop, followShadow, groundShadow, hasArt, iconOrEmoji } from '../ui/art';
@@ -233,6 +233,16 @@ export class PetsScene extends BaseScene {
 
   private say(text: string): void {
     toast(this, text, 300, 1100);
+    this.wordFirst();
+  }
+
+  // The bubble waits until the word is gone: they share the air above the pet.
+  private wordFirst(): void {
+    const { bubble } = this;
+    const word = toastOn(this);
+    if (!bubble || !word) return;
+    bubble.setVisible(false);
+    word.once('destroy', () => bubble.active && bubble.setVisible(true));
   }
 
   private showWish(): void {
@@ -250,6 +260,7 @@ export class PetsScene extends BaseScene {
     bubble.add([g, this.text(0, 0, text, 32, '#6b4a55')]);
     this.bubble = bubble;
     this.layer?.add(bubble);
+    this.wordFirst();
   }
 
   // --- care --------------------------------------------------------------
@@ -371,16 +382,25 @@ export class PetsScene extends BaseScene {
       this.layer!.add(brush);
       this.holdBrush(brush, PET_X + 95, PET_Y - 150);
     }
-    let last: Phaser.Math.Vector2 | null = null;
+    // Where each finger was. The brush is in the one that is on the pet, not in a thumb that holds the phone.
+    const was = new Map<Phaser.Input.Pointer, Phaser.Math.Vector2>();
+    let hand: Phaser.Input.Pointer | undefined;
     let dist = 0;
     let strokes = 0; // even a clean one likes a few
     let done: Phaser.Time.TimerEvent | undefined;
+    const up = (p: Phaser.Input.Pointer) => {
+      was.delete(p);
+      if (hand === p) hand = undefined;
+    };
     const move = (p: Phaser.Input.Pointer) => {
-      if (brush && p.isDown) this.holdBrush(brush, p.x, p.worldY, 0.3);
-      if (!p.isDown) return (last = null);
-      if (Phaser.Math.Distance.Between(p.x, p.worldY, PET_X, PET_Y) > PET_SIZE * 0.42) return;
+      if (!p.isDown) return;
+      const off = Phaser.Math.Distance.Between(p.x, p.worldY, PET_X, PET_Y) > PET_SIZE * 0.42;
+      if (!off || (!hand && p.getDistance() > 40)) hand = p;
+      if (brush && p === hand) this.holdBrush(brush, p.x, p.worldY, 0.3);
+      if (off) return;
+      const last = was.get(p);
       if (last) dist += Phaser.Math.Distance.Between(p.x, p.worldY, last.x, last.y);
-      last = new Phaser.Math.Vector2(p.x, p.worldY);
+      was.set(p, new Phaser.Math.Vector2(p.x, p.worldY));
       if (dist > 60) {
         dist = 0;
         strokes++;
@@ -399,10 +419,10 @@ export class PetsScene extends BaseScene {
         }
       }
     };
-    this.input.on('pointermove', move);
+    this.input.on('pointermove', move).on('pointerup', up).on('pointerupoutside', up);
     this.cleanup = () => {
       done?.remove();
-      this.input.off('pointermove', move);
+      this.input.off('pointermove', move).off('pointerup', up).off('pointerupoutside', up);
     };
   }
 

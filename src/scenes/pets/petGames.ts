@@ -270,10 +270,10 @@ const hold: Runner = (ctx) => {
     ease: 'Sine.inOut',
   });
   let held = 0;
-  let holding = false;
+  const fingers = new Set<Phaser.Input.Pointer>(); // those that hold the pet
   let finished = false;
-  const down = () => (holding = true);
-  const up = () => (holding = false);
+  const down = (p: Phaser.Input.Pointer) => fingers.add(p);
+  const up = (p: Phaser.Input.Pointer) => fingers.delete(p);
   ctx.pet.on('pointerdown', down);
   ctx.scene.input.on('pointerup', up);
   const tick = ctx.scene.time.addEvent({
@@ -281,6 +281,7 @@ const hold: Runner = (ctx) => {
     loop: true,
     callback: () => {
       if (finished) return;
+      const holding = [...fingers].some((p) => p.isDown);
       held = holding ? held + 50 : Math.max(0, held - 25);
       ring.clear().lineStyle(26, 0xffffff, 0.7).strokeCircle(ctx.pet.x, ctx.pet.y, 228);
       if (held)
@@ -317,18 +318,19 @@ const rub: Runner = (ctx) => {
   ctx.hint('Rita cirklar på magen');
   let dist = 0;
   let total = 0;
-  let last: Phaser.Math.Vector2 | null = null;
+  // Where each finger was: a thumb that holds the phone does not disturb the one that rubs.
+  const was = new Map<Phaser.Input.Pointer, Phaser.Math.Vector2>();
   const move = (p: Phaser.Input.Pointer) => {
-    if (!p.isDown) return (last = null);
     const onBelly =
       Math.abs(p.x - ctx.home.x) < 130 && p.worldY > ctx.home.y - 20 && p.worldY < ctx.home.y + 180;
-    if (!onBelly) return (last = null);
+    if (!p.isDown || !onBelly) return void was.delete(p);
+    const last = was.get(p);
     if (last) {
       const d = Phaser.Math.Distance.Between(p.x, p.worldY, last.x, last.y);
       dist += d;
       total += d;
     }
-    last = new Phaser.Math.Vector2(p.x, p.worldY);
+    was.set(p, new Phaser.Math.Vector2(p.x, p.worldY));
     if (dist > 250) {
       dist = 0;
       ctx.sparkle(p.x, p.worldY - 40, 'heart', 1);

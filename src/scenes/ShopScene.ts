@@ -266,7 +266,9 @@ export class ShopScene extends BaseScene {
     const where = whereIs(item);
     const panel = openPanel(this, item.name);
     panel.add(...this.picture(item, 600, 640));
-    const line = (text: string) => panel.add(panelText(this, GAME_WIDTH / 2, 985, text, 32));
+    // Two lines go up a little, away from the button.
+    const line = (text: string) =>
+      panel.add(panelText(this, GAME_WIDTH / 2, text.includes('\n') ? 968 : 985, text, 32));
     const button = (label: string, run: () => void) =>
       panel.add(createButton(this, GAME_WIDTH / 2, 1095, label, run, { width: 440 }));
     if (owned) {

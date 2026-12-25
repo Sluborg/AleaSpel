@@ -18,7 +18,7 @@ import { ScrollList } from '../ui/ScrollList';
 import { cancelTap, isTap, onTap } from '../ui/tap';
 import { toast } from '../ui/toast';
 import { fitCamera } from '../ui/fit';
-import { BaseScene } from './BaseScene';
+import { BaseScene, LOOK } from './BaseScene';
 import {
   furnitureArtKey,
   furnitureBox,
@@ -197,6 +197,7 @@ export abstract class RoomScene extends BaseScene {
         label: `Klä om ${g.name}`,
         run: () => {
           SaveService.update((d) => (d.activeGymnastId = g.id));
+          this.registry.remove(LOOK); // the room shows her in Vardag
           this.visit('AvatarEditor');
         },
       },
