@@ -607,3 +607,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5990 | Ansikte, Hår: Hela | Round 14: hat and glasses are off under Hår, also in Hela | r15a/R1.png | low | Lead | By design (I-5370): the hair is what she chooses there |
 | I-6000 | Pärlarmband shown big | Round 14: blurry, the outer beads cut flat, holes where the glints should be; the art is 59x33 px | r15a/Q1z.png | low | Astra | Ordered (T-474) |
 | I-6010 | Meny, logo | Round 14: a finger resting on it for a second opened Rörelselabbet | r15a/m2_lab.png | low | Lead (Astra's file) | Fixed (T-509): four seconds |
+| I-6020 | Stjärnhopp from a bought Minitramp | Round 14: she jumped on the free pink one, not on the one she tapped | r15b/S.png | medium | Lead (Astra's file) | Fixed (T-509) |
+| I-6030 | Tävlingsdag, list | Round 14: a 16-letter name on Fristående and a two-digit score touch each other | r15b/mid2.png | low | Lead | Fixed (T-509) |
+| I-6040 | Sifferhopp, Hopp: phone put away | Round 14: the time away counted, so the speed star was lost |  | low | Lead | Fixed (T-509), with a check |
+| I-6050 | Färgminne | Round 14: after quick taps one pad stayed a little too big | r15b/col_r2.png | low | Lead | Fixed (T-509) |
+| I-6060 | Djur, Om mig | Round 14: all known, but an empty group still showed a question mark | r15b/p1s_about5.png | low | Lead | Fixed (T-509): Inget |
+| I-6070 | Djur, Mata and Leka | Round 14: the white mark lay on the picture like a bite out of it | r15b/foods2.png | low | Lead | Fixed (T-509): it hangs on the corner |
+| I-6080 | Uppvärmning, result | Round 14: 14 of 15 said more stars give more medals, but 15 gives the same | r15b/ | low | Lead | Fixed (T-509) |
