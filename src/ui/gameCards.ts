@@ -7,6 +7,7 @@ import { createButton, paint } from './Button';
 import { confetti } from './effects';
 import { iconText } from './IconText';
 import { openPanel, PANEL_DEPTH, panelText } from './Panel';
+import { settleTaps } from './tap';
 import theme from './theme.json';
 
 const MID = GAME_WIDTH / 2;
@@ -52,6 +53,7 @@ export function introCard(
     line(scene, end + 60 + note, card.status, 32, SOFT),
     createButton(scene, MID, end + 175 + note, 'Kör!', () => {
       panel.close();
+      settleTaps(); // a quick second tap is not the game's first
       card.go();
     }),
   );

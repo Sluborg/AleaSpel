@@ -21,7 +21,8 @@
     "check:rooms": "node scripts/check/rooms.mjs",
     "check:furnish": "node scripts/check/furnish.mjs",
     "check:outfits": "node scripts/check/outfits.mjs",
-    "check:memory": "node scripts/check/memory.mjs"
+    "check:memory": "node scripts/check/memory.mjs",
+    "check:app": "node scripts/check/app.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

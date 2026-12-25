@@ -150,14 +150,22 @@ const tapfast: Runner = (ctx) => {
   const counter = count(ctx, '0 / 6');
   ctx.add(counter);
   let timer: Phaser.Time.TimerEvent | undefined;
+  // Down and up again, however quick she is: always from its own height.
+  const tall = ctx.pet.scaleY;
+  let squash: Phaser.Tweens.Tween | undefined;
+  const rise = () => {
+    squash?.remove();
+    ctx.pet.scaleY = tall;
+  };
   const onTap = () => {
     if (done) return;
     timer ??= ctx.scene.time.delayedCall(4000, end);
     taps++;
     counter.setText(`${taps} / 6`);
-    ctx.scene.tweens.add({
+    rise();
+    squash = ctx.scene.tweens.add({
       targets: ctx.pet,
-      scaleY: ctx.pet.scaleY * 0.9,
+      scaleY: tall * 0.9,
       duration: 60,
       yoyo: true,
     });
@@ -167,6 +175,7 @@ const tapfast: Runner = (ctx) => {
     if (done) return;
     done = true;
     counter.setText('Hopp!');
+    rise();
     spin(ctx, ctx.finish);
   };
   ctx.pet.on('pointerdown', onTap);
@@ -536,6 +545,8 @@ const bubbles: Runner = (ctx) => {
   let popped = 0;
   let blown = 0;
   let done = false;
+  const counter = count(ctx, `0 / ${goal}`);
+  ctx.add(counter);
   const live = new Set<Phaser.GameObjects.Container>();
   const blow = () => {
     if (done) return;
@@ -584,7 +595,7 @@ const bubbles: Runner = (ctx) => {
         onComplete: () => b.destroy(),
       });
       popped++;
-      ctx.hint(`${popped} / ${goal}`);
+      counter.setText(`${popped} / ${goal}`);
       if (popped >= goal) {
         done = true;
         ctx.scene.tweens.killTweensOf(ctx.pet);
@@ -600,6 +611,7 @@ const bubbles: Runner = (ctx) => {
   [0, 600, 1200].forEach((t) => ctx.scene.time.delayedCall(t, blow));
   return () => {
     done = true;
+    counter.destroy();
     ctx.scene.tweens.killTweensOf([...live]);
     live.forEach((b) => b.destroy());
     live.clear();

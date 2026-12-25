@@ -125,7 +125,7 @@ export class VaultScene extends PatternGameScene {
     const quick = (STEPS - 1) * [400, 360, 320, 285, 250][this.level - 1];
     this.slow = this.time.now - this.startedAt > quick;
     if (!this.slow) this.gotStars = 1;
-    this.say('Vänta på ringarna ...');
+    this.say('Vänta på ringarna …');
     this.ready = false;
     this.boardIn = LAST_MS; // not the 0 of the round before: a double tap on the last step is too early
     this.pads.show(false);

@@ -12,6 +12,7 @@ import { iconText, type IconText } from '../ui/IconText';
 import { dismissTopPanel } from '../ui/Panel';
 import { soundToggle } from '../ui/soundToggle';
 import { isTap, settleTaps } from '../ui/tap';
+import { toast } from '../ui/toast';
 
 // Registry key: the place she came from when she entered a scene from somewhere else than the menu.
 const cameFrom = (key: string) => `from.${key}`;
@@ -62,6 +63,11 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     this.load.once('complete', () => {
       this.load.off('progress', progress);
       label.destroy();
+    });
+    let gone = false;
+    this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => (gone = true));
+    this.events.once(Phaser.Scenes.Events.CREATE, () => {
+      if (gone) toast(this, 'Inget internet just nu.\nEn del bilder saknas.');
     });
     queueAssets(this, missing);
   }

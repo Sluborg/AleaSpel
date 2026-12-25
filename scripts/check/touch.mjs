@@ -773,6 +773,62 @@ const TESTS = {
     await p.x(`x.startGame({id:'jump',kind:'tapfast',name:'Hopplek'})`);
     await p.waitForTimeout(5500);
     ok('hopplek: waits for her', (await p.x('return x.mode')) === 'game');
+    const tall = await p.x('return x.pet.scaleY');
+    for (let i = 0; i < 5; i++) await p.x(`x.pet.emit('pointerdown', {})`);
+    await p.waitForTimeout(400);
+    ok('hopplek: quick taps do not flatten it', (await p.x('return x.pet.scaleY')) === tall);
+  },
+  // A menu left open shows the next presents when they come.
+  overnight: async (open) => {
+    const p = await open('MainMenu', {}, (s) => {
+      s.gifts = { claimed: new Date().toLocaleDateString('sv') };
+    });
+    const badge = () =>
+      p.x(`return x.children.list.filter((o) => o.text && o.y === 45).map((o) => +o.text)[0] || 0`);
+    const n = await badge();
+    await p.evaluate(() => {
+      const now = Date.now.bind(Date);
+      const Real = Date;
+      const days = 2 * 24 * 3600e3;
+      window.Date = class extends Real {
+        constructor(...a) {
+          super(...(a.length ? a : [now() + days]));
+        }
+        static now() {
+          return now() + days;
+        }
+      };
+    });
+    // The game's own clock is slow on a slow machine.
+    for (let i = 0; i < 60 && (await badge()) === n; i++) await p.waitForTimeout(500);
+    ok('menu: the next presents show by themselves', (await badge()) > n, [n, await badge()]);
+  },
+  // Kör! and STOPP! are at the same place: the second of two quick taps does not stop the first round.
+  doublestart: async (open) => {
+    const p = await open('TimingGame', { gymnastId: 'g1', gameId: 'timing' });
+    const go = await p.x(`let r; const walk = (o) => { for (const c of o.list || []) {
+      if (c.text === 'Kör!') { const m = c.getWorldTransformMatrix(); r = [m.tx, m.ty]; } walk(c); } };
+      walk(x.children); return r;`);
+    await p.mouse.click(...p.at(...go));
+    await p.waitForTimeout(120);
+    await p.mouse.click(...p.at(...go));
+    await p.waitForTimeout(700);
+    const said = await p.said();
+    const still = said.includes('1 / 5') && !said.some((s) => /Nästan|Bra|Perfekt/.test(s));
+    ok('pricka rätt: two quick taps on Kör! do not end the first round', still, said);
+  },
+  // The hand that shows the first pattern really draws it.
+  hand: async (open) => {
+    const p = await open('Floor', { gymnastId: 'g1', practice: true });
+    await p.press('Kör!', 200);
+    const xs = [];
+    for (let i = 0; i < 40 && xs.length < 12; i++) {
+      const x = await p.x('return x.teacher?.active ? x.teacher.x : 0');
+      if (x) xs.push(x);
+      await p.waitForTimeout(150);
+    }
+    const way = Math.max(...xs) - Math.min(...xs);
+    ok('fristående: the hand draws the pattern', way > 100, way);
   },
   lines: async (open) => {
     // Fristående: she may lift her finger between the lines, and draw a house with a floor.

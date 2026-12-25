@@ -107,6 +107,12 @@ export class MainMenuScene extends BaseScene {
       });
     }
     go(86, 87, 148, 138, 'Gift', gift);
+    // The menu may stay open until the next present, or overnight.
+    this.time.addEvent({
+      delay: 2000,
+      loop: true,
+      callback: () => (waitingGifts() !== n || localDate() !== today) && this.scene.restart(),
+    });
     const place = ({ scene, label: name, art: id, x, y, width }: MenuPlace) => {
       const ground = y - 42;
       for (let i = 0; i < 8; i++) {

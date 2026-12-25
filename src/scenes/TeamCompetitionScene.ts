@@ -68,17 +68,19 @@ export class TeamCompetitionScene extends BaseScene {
       { size: 30, pill: true },
     );
 
+    const names: Phaser.GameObjects.Container[] = [];
     lineup.forEach((l, i) => {
       const y = ROW_Y + i * ROW_H;
       const done = day.results.find((r) => r.gymnastId === l.gymnast.id);
       const current = l === next;
       this.row(y, current);
       iconOrEmoji(this, 100, y, gamePicture(l.game), l.game.icon, 66);
-      iconText(this, 152, y, `${l.gymnast.name}  ·  ${l.game.name}`, {
+      const name = iconText(this, 152, y, `${l.gymnast.name}  ·  ${l.game.name}`, {
         size: 33,
         originX: 0,
-        maxWidth: GAME_WIDTH - 152 - 170, // room for the result on the right
+        maxWidth: GAME_WIDTH - 152 - 150, // room for the result on the right
       });
+      names.push(name);
       if (done || current)
         iconText(this, GAME_WIDTH - 66, y, done ? `${done.stars} ⭐` : 'Nu!', {
           size: 34,
@@ -86,6 +88,10 @@ export class TeamCompetitionScene extends BaseScene {
           color: done ? theme.plum : theme.berry,
         });
     });
+
+    // One long name makes them all a little smaller: one size in one list.
+    const size = Math.min(...names.map((n) => n.scale));
+    names.forEach((n) => n.setScale(size));
 
     const end = this.rivals(ROW_Y + lineup.length * ROW_H + 30);
     const low = Math.min(view.bleed, 90);
