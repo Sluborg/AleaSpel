@@ -303,8 +303,15 @@ class SaveServiceImpl {
 
   // Another save instead of hers, from the cloud. Hers is kept first, as a copy with the time in its
   // name. Returns what stopped it, and then nothing has changed.
-  replace(save: object): 'newer' | 'room' | undefined {
-    if (Number((save as { version?: unknown }).version) > SAVE_VERSION) return 'newer';
+  replace(save: object): 'newer' | 'broken' | 'room' | undefined {
+    const version = Number((save as { version?: unknown }).version);
+    if (version > SAVE_VERSION) return 'newer';
+    try {
+      if (version !== SAVE_VERSION && !MIGRATIONS[version]) return 'broken';
+      migrate(structuredClone(save) as Record<string, unknown>);
+    } catch {
+      return 'broken';
+    }
     const copy = `before-cloud.${new Date().toISOString()}`;
     if (!this.backup(copy, JSON.stringify(this.data))) return 'room';
     try {

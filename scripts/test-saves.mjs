@@ -99,6 +99,11 @@ const checks = {
     assert.deepEqual(copies(), [101, 102, 103, 104, 105]);
     const before = [...store];
     assert.equal(SaveService.replace({ ...old, version: SAVE_VERSION + 1 }), 'newer');
+    assert.equal(
+      SaveService.replace({ version: 11, gymnasts: [{ name: 'A' }], owned: 5 }),
+      'broken',
+    );
+    assert.equal(SaveService.replace({ gymnasts: [{ name: 'A' }] }), 'broken');
     assert.deepEqual([...store], before);
     // A full phone: neither the copy alone nor the copy without the game is any good.
     const { setItem } = localStorage;
