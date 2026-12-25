@@ -1875,6 +1875,15 @@ const TESTS = {
       await p.x('return x.children.list.some((o)=>o.depth===60000)'),
     );
   },
+  // While a list rolls after a flick, the buttons beside it work.
+  rolling: async (open) => {
+    const p = await open('Shop');
+    await p.waitForTimeout(400);
+    const roll = `for(let i=0;i<400;i++)setTimeout(()=>{x.list.offset=300;x.list.speed=-1},i*20)`;
+    await p.x(roll);
+    await p.tap(75, 75, 1500);
+    ok('list: the arrow works while it rolls', (await p.scene()) === 'MainMenu', await p.scene());
+  },
   // Klä om during the party opens the party clothes, and the room opens where the active girl is.
   dressparty: async (open) => {
     const p = await open('Clubhouse', {}, (s) => (s.activeGymnastId = 'g2'));

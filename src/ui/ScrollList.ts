@@ -169,7 +169,9 @@ export class ScrollList {
   private readonly roll = (_time: number, delta: number): void => {
     if (!this.speed) return;
     const before = this.content.y;
-    this.move(this.speed * delta);
+    // Only what lies in the list moves: the buttons beside it can be pressed.
+    for (const p of this.fingers.keys()) cancelTap(p);
+    this.scrollTo(before + this.speed * delta);
     this.speed *= Math.exp(-FRICTION * delta);
     if (Math.abs(this.speed) < 0.02 || this.content.y === before) this.speed = 0;
   };
