@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, BLEED } from '../config';
 import { teamInRoom } from '../services/AssetStream';
-import { SaveService, type Position } from '../services/SaveService';
+import { SaveService, type Gymnast, type Position } from '../services/SaveService';
 import { roomPainting } from '../ui/art';
 import { createButton, paint } from '../ui/Button';
 import { CONFETTI, confettiBit } from '../ui/effects';
@@ -75,7 +75,9 @@ export class ClubhouseScene extends RoomScene {
       this.plainRoom(FLOOR_Y, 0xe3d3f5, 0xf2bd92);
   }
 
+  private static stood = new Map<string, Position>(); // where each was last time
   private gymnasts: (() => GymnastView | undefined)[] = []; // the active one first
+  private team: Gymnast[] = []; // who they are
   private party?: Phaser.GameObjects.Container;
   private festButton?: Phaser.GameObjects.Container;
   private petButton?: Phaser.GameObjects.Container; // only before the first pet
@@ -182,6 +184,7 @@ export class ClubhouseScene extends RoomScene {
   // The team dances together: who stands far away comes to the active one, and goes back afterwards.
   // Gives the middle of them.
   private gather(): number {
+    this.landAll();
     const team = this.gymnasts.flatMap((find) => find()?.parentContainer ?? []);
     const middle = (xs: number[]) => (Math.min(...xs) + Math.max(...xs)) / 2;
     const at = team.map((o) => o.x);
@@ -189,33 +192,35 @@ export class ClubhouseScene extends RoomScene {
     const [first, ...others] = team;
     const step = 190 * this.lens.scale;
     const room = this.maxScroll() + GAME_WIDTH;
-    // One on each side, or both on the same when she stands by the wall.
-    const side = first.x < 2 * step ? [1, 2] : first.x > room - 2 * step ? [-1, -2] : [1, -1];
-    const to = others.map((_, i) => first.x + side[i] * step);
+    // One on each side, or both on the same when she stands by the wall. Whoever is most to the left
+    // goes to the left.
+    const side = first.x < 2 * step ? [1, 2] : first.x > room - 2 * step ? [-2, -1] : [-1, 1];
+    others.sort((a, b) => a.x - b.x);
+    // Beside her, on the floor: she may be up on a shelf.
+    const under = this.carrier(first);
+    const foot = Math.max(this.footOf(first), under ? this.footOf(under) : 0, this.floorRow + 40);
     others.forEach((o, i) => {
-      const place = { back: { x: o.x, y: o.y }, x: to[i], y: first.y };
-      o.setData({ dancing: place, moved: false }); // her place in the save stays
-      this.tweens.add({ targets: o, x: place.x, y: place.y, duration: 450, ease: 'Sine.inOut' });
+      const back = { x: o.x, y: o.y };
+      const y = o.y + (foot - this.footOf(o)) * this.lens.scale;
+      this.moveTo(o, { x: first.x + side[i] * step, y }, 450, 'Sine.inOut');
+      o.setData({ back, moved: false }); // her place in the save stays
     });
-    this.time.delayedCall(460, () => this.sortByDepth());
-    return middle([first.x, ...to]);
+    return middle([first.x, ...others.map((_, i) => first.x + side[i] * step)]);
   }
 
   // Back where they stood, but not one she has moved meanwhile (letDown).
   private walkBack(): void {
+    this.landAll();
     for (const o of this.gymnasts.flatMap((find) => find()?.parentContainer ?? [])) {
-      const place = o.getData('dancing') as (Position & { back: Position }) | undefined;
-      o.setData('dancing', undefined);
-      if (!place) continue;
-      this.tweens.killTweensOf(o);
-      this.tweens.add({ targets: o, ...place.back, duration: 450, ease: 'Sine.inOut' });
+      const back = o.getData('back') as Position | undefined;
+      o.setData('back', undefined);
+      if (back) this.moveTo(o, back, 450, 'Sine.inOut');
     }
-    this.time.delayedCall(460, () => this.sortByDepth());
   }
 
   private dressTeam(occasion?: string): void {
-    const team = teamInRoom();
-    this.gymnasts.forEach((find, i) => find()?.refresh(team[i], occasion));
+    // Not teamInRoom() again: its order changes when one of them is moved.
+    this.gymnasts.forEach((find, i) => find()?.refresh(this.team[i], occasion));
   }
 
   private dancers(): PetView[] {
@@ -275,20 +280,26 @@ export class ClubhouseScene extends RoomScene {
     const at = new Map(
       here.flatMap((g) => (clubhouse.pets[g.id] ? [[g.id, clubhouse.pets[g.id]] as const] : [])),
     );
-    here.forEach((g) => {
-      if (at.has(g.id)) return;
-      const i = gymnasts.indexOf(g) % SPOTS.length; // her own, whoever else is here
-      const free = (s: Position) =>
-        [...at.values()].every((p) => Math.hypot(p.x - s.x, p.y - s.y) > NEAR);
-      at.set(g.id, [SPOTS[i], ...SPOTS].find(free) ?? SPOTS[i]);
-    });
+    const free = (s: Position) =>
+      [...at.values()].every((p) => Math.hypot(p.x - s.x, p.y - s.y) > NEAR);
+    // Where she stood last time she was here comes first.
+    for (const g of here) {
+      const s = ClubhouseScene.stood.get(g.id);
+      if (!at.has(g.id) && s && free(s)) at.set(g.id, s);
+    }
+    for (const g of here) {
+      const own = SPOTS[gymnasts.indexOf(g) % SPOTS.length];
+      if (!at.has(g.id)) at.set(g.id, [own, ...SPOTS].find(free) ?? own);
+    }
+    ClubhouseScene.stood = at;
     return at;
   }
 
   protected placeables(): Placeable[] {
     const { clubhouse, pets } = SaveService.get();
     const spots = this.gymnastSpots();
-    const team = teamInRoom().map((g) => this.gymnastItem(g, GYMNAST_H, spots.get(g.id)!));
+    this.team = teamInRoom();
+    const team = this.team.map((g) => this.gymnastItem(g, GYMNAST_H, spots.get(g.id)!));
     this.gymnasts = team.map((g) => g.view);
     const gymnastItems = team.map(({ item }) => ({
       ...item,

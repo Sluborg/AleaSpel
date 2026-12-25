@@ -111,7 +111,7 @@ export abstract class RoomScene extends BaseScene {
   // The window sills of the painting, in room units: small things can stand there.
   protected readonly sills?: { row: number; from: number; to: number; every: number };
   private dragFrom = new Map<string, Position>();
-  private falling = new Map<Phaser.GameObjects.Container, number>(); // and where each lands;
+  private underway = new Map<Phaser.GameObjects.Container, Position>(); // and where each is going
   private dragging?: Phaser.GameObjects.Container;
   private riders: { obj: Phaser.GameObjects.Container; x: number; y: number }[] = []; // on it, moving along
   private selected?: Phaser.GameObjects.Container;
@@ -222,7 +222,7 @@ export abstract class RoomScene extends BaseScene {
     this.cameras.main.setScroll(0, 0);
     fitCamera(this);
     this.dragFrom.clear();
-    this.falling.clear();
+    this.underway.clear();
     this.grip = undefined;
     this.dragging = undefined;
     this.selected = undefined;
@@ -346,7 +346,7 @@ export abstract class RoomScene extends BaseScene {
       this.dragging = obj;
       // What lies on it comes along.
       this.riders = this.items()
-        .filter((o) => this.isOn(o, obj))
+        .filter((o) => this.isOn(o, obj) && !o.getData('back')) // not one who only dances there
         .sort((a, b) => a.depth - b.depth)
         .map((o) => ({ obj: o, x: o.x - obj.x, y: o.y - obj.y }));
       obj.setScale(this.lens.scale);
@@ -661,7 +661,7 @@ export abstract class RoomScene extends BaseScene {
     );
   }
 
-  private footOf(obj: Phaser.GameObjects.Container): number {
+  protected footOf(obj: Phaser.GameObjects.Container): number {
     return this.unitY(obj.y) + (obj.getData('foot') as number);
   }
 
@@ -678,7 +678,7 @@ export abstract class RoomScene extends BaseScene {
   // are several, the one it is most in the middle of, so a plant on a table stays there when the
   // bed is put in front. Furniture stands on the floor, behind what is in front of it, unless
   // it would be hidden altogether: then it was put on the bigger piece (the toy box on the bed).
-  private carrier(obj: Phaser.GameObjects.Container): Phaser.GameObjects.Container | undefined {
+  protected carrier(obj: Phaser.GameObjects.Container): Phaser.GameObjects.Container | undefined {
     if (obj.getData('flat')) return undefined;
     const own = this.drawnRect(obj);
     const y = obj.y + (obj.getData('foot') as number) * this.lens.scale;
@@ -927,7 +927,7 @@ export abstract class RoomScene extends BaseScene {
   // She let go of these: saved where they are, and what hangs in the air falls first. The same for what lay
   // on the bed when that went into the box.
   protected letDown(things: Phaser.GameObjects.Container[]): void {
-    for (const o of things) o.setData('dancing', undefined); // she stands here now
+    for (const o of things) o.setData('back', undefined); // she stands here now
     const loose = things.filter((o) => !this.carrier(o));
     const falls = loose.map((o) => ({
       by: this.fall(o),
@@ -939,25 +939,40 @@ export abstract class RoomScene extends BaseScene {
     for (const { by, all } of falls)
       if (by)
         for (const o of all) {
-          this.falling.set(o, o.y);
-          this.tweens.add({
-            targets: o,
-            y: { from: o.y - by, to: o.y },
-            duration: 260,
-            ease: 'Bounce.out',
-            onComplete: () => this.falling.delete(o),
-          });
+          const to = { x: o.x, y: o.y };
+          o.y -= by;
+          this.moveTo(o, to, 260, 'Bounce.out');
         }
     this.sortByDepth();
   }
 
-  // Touched while something still falls: it is down at once, or it would stay hanging there.
-  private landAll(): void {
-    for (const [o, y] of this.falling) {
+  // Something goes there by itself. A touch anywhere, and it is there at once (landAll): stopped on the
+  // way it would stay hanging in the air.
+  protected moveTo(
+    obj: Phaser.GameObjects.Container,
+    to: Position,
+    duration: number,
+    ease: string,
+  ): void {
+    this.underway.set(obj, to);
+    this.tweens.add({
+      targets: obj,
+      ...to,
+      duration,
+      ease,
+      onComplete: () => {
+        this.underway.delete(obj);
+        this.sortByDepth();
+      },
+    });
+  }
+
+  protected landAll(): void {
+    for (const [o, to] of this.underway) {
       this.tweens.killTweensOf(o);
-      o.setY(y);
+      o.setPosition(to.x, to.y);
     }
-    this.falling.clear();
+    this.underway.clear();
   }
 
   private store(

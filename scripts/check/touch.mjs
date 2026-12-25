@@ -1505,9 +1505,27 @@ const TESTS = {
     await p.x(`x.toggleParty()`);
     await p.waitForTimeout(1500);
     const party = await all();
+    // In a hurry: on, off, on, off.
+    for (let i = 0; i < 4; i++) {
+      await p.x(`x.toggleParty()`);
+      await p.waitForTimeout(90);
+    }
     await p.screenshot({ path: OUT + 'spots-fest.png' });
     await p.x(`x.toggleParty()`);
     await p.waitForTimeout(1500);
+    const who = await p.x(`return x.gymnasts.map((find, i) => {
+      const o = find().parentContainer;
+      return o.getData('id') === 'gymnast:' + x.team[i].id;
+    })`);
+    ok('spots: after Fest each is still herself', who.every(Boolean), who);
+    const hair = await p.x(`return x.gymnasts.map((find) => [find().parentContainer.getData('id'),
+      find().layers.map((l) => l.key).join()])`);
+    const own = { 'gymnast:g2': 'hair_ponytail', 'gymnast:g3': 'hair_wavy' };
+    ok(
+      'spots: ...with her own hair',
+      hair.every(([id, art]) => !own[id] || art.includes(own[id])),
+      JSON.stringify(hair),
+    );
     ok('spots: at Fest they are together', wide(apart) > 520 && wide(party) < 520, [
       wide(apart),
       wide(party),
