@@ -3,6 +3,17 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Kiki, 25 december
+
+- **Listor** i Butik, Garderob, Lag och Låda: en tumme som håller i telefonen stoppar inte längre listan, och råkar inte trycka på något.
+- **Lagrummet och Mitt rum** öppnas så att flickan man valt syns i bild. Kommer man från ett djur syns djuret.
+- **Fest:** Klä om under festen öppnar festkläderna.
+- **Smink:** läpphjärtat ligger på läpparna. Förut såg det ut som en mustasch.
+- **Smink:** Klar går tillbaka dit man var i Ansikte.
+- **Ansikte:** Hela visar henne med mössa och glasögon på.
+- **Tävlingsdag:** de andra lagen får nya poäng varje gång.
+- **Djur:** "1 hemlighet kvar" i stället för "1 hemligheter".
+
 ## Juni, 25 december
 
 - **Lag:** väljer man Fest gäller det för hela laget, så man kan klä alla för Fest direkt. Förut hoppade det tillbaka till Vardag.
