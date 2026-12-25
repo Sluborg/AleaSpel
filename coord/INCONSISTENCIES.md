@@ -614,3 +614,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6060 | Djur, Om mig | Round 14: all known, but an empty group still showed a question mark | r15b/p1s_about5.png | low | Lead | Fixed (T-509): Inget |
 | I-6070 | Djur, Mata and Leka | Round 14: the white mark lay on the picture like a bite out of it | r15b/foods2.png | low | Lead | Fixed (T-509): it hangs on the corner |
 | I-6080 | Uppvärmning, result | Round 14: 14 of 15 said more stars give more medals, but 15 gives the same | r15b/ | low | Lead | Fixed (T-509) |
+| I-6090 | Djur, Leka | Review of T-509: the mark on the third game touches the X | r15b/M3.png | low | Lead | Fixed (T-509) |
