@@ -1610,6 +1610,73 @@ const TESTS = {
       card.includes('Rekord 0') && !card.includes('Första'),
     );
   },
+  // Things out of Lådan each get a place of their own, and stay there.
+  unpack: async (open) => {
+    const things = [
+      'julgran',
+      'advent',
+      'julklappar',
+      'julgran_rosa',
+      'julstjarna',
+      'julstjarna_rod',
+    ];
+    const p = await open('Home', {}, (v) =>
+      things.forEach((def, i) =>
+        v.furniture.push({ uid: `box${i}`, def, x: 300, y: 600, stored: true }),
+      ),
+    );
+    const out = () =>
+      p.x(`return x.items().filter(o=>o.getData('id').startsWith('furn:box'))
+        .map(o=>{const r=x.drawnRect(o);return[r.x,r.y,r.width,r.height]})`);
+    for (const [i, def] of things.entries()) {
+      await p.x(`x.unstore('box${i}', x.roomDefs().find(f=>f.id==='${def}'))`);
+      await p.waitForTimeout(400);
+    }
+    await p.x('x.select(undefined)');
+    const all = await out();
+    const worst = Math.max(
+      ...all.flatMap((a, i) =>
+        all.slice(i + 1).map((b) => {
+          const w = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]);
+          const h = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]);
+          return (Math.max(0, w) * Math.max(0, h)) / Math.min(a[2] * a[3], b[2] * b[3]);
+        }),
+      ),
+    );
+    await p.screenshot({ path: OUT + 'unpack.png' });
+    ok('unpack: six things, none behind another', all.length === 6 && worst < 0.25, worst);
+    ok(
+      'unpack: all of them in sight',
+      all.every((r) => r[0] >= 0 && r[0] + r[2] <= 720),
+    );
+    await p.reload();
+    await p.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'));
+    await p.evaluate(() => window.__game.scene.getScenes(true)[0].scene.start('Home'));
+    await p.waitForFunction(() => window.__game.scene.getScene('Home')?.items?.().length > 6);
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 2);
+    const again = await out();
+    ok(
+      'unpack: ...and there the next day',
+      again.length === 6 && all.every((r, i) => near(r, again[i])),
+    );
+
+    // A hat hides many hairstyles, so it is off while she chooses.
+    const q = await open('Wardrobe', { mode: 'face', occasion: 'vardag' }, (v) => {
+      v.gymnasts[0].looks = {
+        vardag: { onepiece: { item: 'leotard_basic' }, acc_head: { item: 'hat_tomte' } },
+      };
+    });
+    const hat = () => q.x('return x.view.layers.some((l) => l.key.includes("hat_"))');
+    const wait = async (want) => {
+      for (let i = 0; i < 40 && (await hat()) !== want; i++) await q.waitForTimeout(100);
+      return (await hat()) === want;
+    };
+    ok('hair: the hat is on at Ögon', await wait(true));
+    await q.press('Hår');
+    ok('hair: ...off while she chooses hair', await wait(false));
+    await q.press('Ögon');
+    ok('hair: ...and on again after', await wait(true));
+  },
   // She leaves the party just as the dancer is made ready for a pose: the game once froze for good.
   party: async (start) => {
     const p = await start('Clubhouse');
