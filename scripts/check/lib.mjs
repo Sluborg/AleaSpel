@@ -181,7 +181,8 @@ export const memory = (page) =>
   page.evaluate(() => {
     let bytes = 0;
     for (const t of Object.values(window.__game.textures.list))
-      for (const s of t.source) bytes += s.width * s.height * 4;
+      // Sides that are powers of two get smaller copies too (mipmaps): a third more.
+      for (const s of t.source) bytes += s.width * s.height * 4 * (s.isPowerOf2 ? 4 / 3 : 1);
     return Math.round(bytes / 1e6);
   });
 

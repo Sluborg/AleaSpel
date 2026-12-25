@@ -38,6 +38,8 @@ const TOOLS: Tool[] = [
 const COLOURS = [0xff6fae, 0xff4f7b, 0xff8a3d, 0xffd84d, 0x7ed957, 0x5aa9ff, 0x8f7bff, 0xc77dff];
 const MASTER_W = 1024;
 const MASTER_H = 1536;
+// Where make-up lies on the master, with room round it.
+const PAINTED = { x: 400, y: 220, w: 224, h: 152 };
 const SCALE = 1.99; // master px -> design px
 const FACE_X = GAME_WIDTH / 2;
 const FACE_Y = 474;
@@ -178,7 +180,8 @@ export class MakeupScene extends BaseScene {
     const all = { ...Object.fromEntries(bare), ...Object.fromEntries(this.layers) };
     for (const d of drawnLayers(all, (id) => this.textures.exists(id))) {
       const layer = this.layers.get(d.layer);
-      const img = at(layer ? this.softArt(d.key) : d.key);
+      const img = at(d.key);
+      if (layer) this.soften(img, d.key);
       if (d.tint !== undefined) wornTint(img, d.tint);
       if (layer) {
         img.setAlpha(layer.amount);
@@ -187,18 +190,21 @@ export class MakeupScene extends BaseScene {
     }
   }
 
-  // Soften the alpha edge once per variant. Keep source art and saved item IDs unchanged.
-  private softArt(id: string) {
+  // Soften the alpha edge once per variant. Keep source art and saved item IDs unchanged. Only the
+  // face is copied (a whole layer is 6 MB); the origin keeps it in its place on the master.
+  private soften(img: Phaser.GameObjects.Image, id: string): void {
     const key = 'makeup-soft/' + id;
-    if (this.softened.has(key)) return key;
-    const source = this.textures.get(id).getSourceImage() as HTMLImageElement;
-    const tex = this.textures.createCanvas(key, source.width, source.height);
-    if (!tex) return id;
-    tex.context.filter = 'blur(1.5px)';
-    tex.context.drawImage(source, 0, 0);
-    tex.refresh();
-    this.softened.add(key);
-    return key;
+    const { x, y, w, h } = PAINTED;
+    if (!this.softened.has(key)) {
+      const source = this.textures.get(id).getSourceImage() as HTMLImageElement;
+      const tex = this.textures.createCanvas(key, w, h);
+      if (!tex) return;
+      tex.context.filter = 'blur(1.5px)';
+      tex.context.drawImage(source, -x, -y);
+      tex.refresh();
+      this.softened.add(key);
+    }
+    img.setTexture(key).setOrigin((MASTER_W / 2 - x) / w, (MASTER_H / 2 - y) / h);
   }
 
   private focus(layer: string) {
@@ -225,13 +231,14 @@ export class MakeupScene extends BaseScene {
   private zone(layer: string): Phaser.Geom.Rectangle {
     const img = this.images.get(layer)!;
     const b = visibleBox(this, this.layers.get(layer)!.item);
-    const left = img.x - img.displayWidth / 2;
-    const top = img.y - img.displayHeight / 2;
+    const [w, h] = [MASTER_W * img.scaleX, MASTER_H * img.scaleY];
+    const left = img.x - w / 2;
+    const top = img.y - h / 2;
     const r = new Phaser.Geom.Rectangle(
-      left + b.left * img.displayWidth,
-      top + b.top * img.displayHeight,
-      (b.right - b.left) * img.displayWidth,
-      (b.bottom - b.top) * img.displayHeight,
+      left + b.left * w,
+      top + b.top * h,
+      (b.right - b.left) * w,
+      (b.bottom - b.top) * h,
     );
     return Phaser.Geom.Rectangle.Inflate(r, ZONE_ROOM, ZONE_ROOM);
   }
@@ -453,7 +460,7 @@ export class MakeupScene extends BaseScene {
   private apply(layer: string, value: Layer): void {
     this.layers.set(layer, value);
     const img = this.images.get(layer)!;
-    img.setTexture(this.softArt(value.item));
+    this.soften(img, value.item);
     img.setAlpha(value.amount);
     if (value.tint !== undefined) wornTint(img, value.tint);
     else img.clearTint();
