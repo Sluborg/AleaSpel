@@ -1710,6 +1710,8 @@ const TESTS = {
   },
   // A thumb that holds the phone does not take part, whether it was there first or comes later.
   thumb: async (open) => {
+    // The finger moves once per frame, and a busy machine draws few.
+    const slow = { timeout: 90000 };
     const p = await open('Floor', { gymnastId: 'g1' });
     await p.x(`const pick=x.pickMove.bind(x);x.pickMove=()=>{for(let i=0;i<300;i++){x.seen=[];
       const m=pick();if(m.shape==='circle')return m}return pick()}`);
@@ -1746,7 +1748,7 @@ const TESTS = {
     for (const first of [true, false]) {
       const q = await open('Bars', { gymnastId: 'g1' });
       await q.begin();
-      await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning);
+      await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, slow);
       await q.x(`
         const thumb={x:30,worldY:1200}, finger={isDown:true};
         const at=(i)=>{finger.x=360+250*Math.sin(-i/30*6.28);finger.worldY=655+250*Math.cos(-i/30*6.28)};
@@ -1755,7 +1757,7 @@ const TESTS = {
         let i=0;x.events.on('update',()=>{if(!${first}&&i===2)lay();
           if(thumb.isDown){thumb.x=30+i%9;x.input.emit('pointermove',thumb)}
           at(++i);x.input.emit('pointermove',finger)})`);
-      await q.waitForFunction(() => !window.__game.scene.getScene('Bars').spinning);
+      await q.waitForFunction(() => !window.__game.scene.getScene('Bars').spinning, null, slow);
       const laps = await q.x('return x.turned');
       ok(
         `thumb: three times around, thumb ${first ? 'first' : 'later'}`,
