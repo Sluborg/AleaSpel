@@ -600,4 +600,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5920 | Butik, a rolling list | Review of T-508: the arrow and Kläder were dead while the list rolled |  | medium | Lead (Astra's file) | Live (Kiki), with a check |
 | I-5930 | Smink, rubbing and a new colour at once | Review of T-508: Ångra came in the wrong order |  | low | Lead (Astra's file) | Live (Kiki) |
 | I-5940 | Lagrum, back from a pet | Review of T-508: the pet could be outside the picture | r14r/R2a.png | low | Lead | Live (Kiki): opens at the pet |
-| I-5950 | Lagrum, the hand on the first visit | Picture for Kiki: with girl 2 active it pulls Morris to the edge of the screen | kiki.png | low | Lead | Fixed (T-509), waits for a review |
+| I-5950 | Lagrum, the hand on the first visit | Picture for Kiki: with girl 2 active it pulls Morris to the edge of the screen | kiki.png | low | Lead | Fixed (T-509) |
+| I-5960 | Mitt rum, Lagrum: two fingers on the floor | Round 14: a pinch, or a thumb that trembles, threw the room 400 units back and forth; hand over hand stopped it | r15a/O1.png | medium | Lead | Fixed (T-509): one rule with the lists |
+| I-5970 | Smink, the colour she already has | Round 14: each tap on it made an Ångra that did nothing |  | low | Lead (Astra's file) | Fixed (T-509) |
+| I-5980 | Mitt rum, the hand for a new player | Round 14: it dragged the bed into the lamp and the table | r15a/c1_home.png | low | Lead | Fixed (T-509): only a little when it is crowded |
+| I-5990 | Ansikte, Hår: Hela | Round 14: hat and glasses are off under Hår, also in Hela | r15a/R1.png | low | Lead | By design (I-5370): the hair is what she chooses there |
+| I-6000 | Pärlarmband shown big | Round 14: blurry, the outer beads cut flat, holes where the glints should be; the art is 59x33 px | r15a/Q1z.png | low | Astra | Ordered (T-474) |
+| I-6010 | Meny, logo | Round 14: a finger resting on it for a second opened Rörelselabbet | r15a/m2_lab.png | low | Lead (Astra's file) | Fixed (T-509): four seconds |
