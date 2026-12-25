@@ -384,6 +384,7 @@ class SaveServiceImpl {
   }
 
   private persist(): void {
+    this.refused = this.behind;
     if (this.behind) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));

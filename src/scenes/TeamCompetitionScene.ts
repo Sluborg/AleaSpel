@@ -15,7 +15,7 @@ import { APPARATUS_GAMES, gamePicture } from '../data/minigames';
 import { localDate, SaveService } from '../services/SaveService';
 import { createButton } from '../ui/Button';
 import { confetti } from '../ui/effects';
-import { iconText } from '../ui/IconText';
+import { iconText, type IconText } from '../ui/IconText';
 import { tileShape } from '../ui/Panel';
 import theme from '../ui/theme.json';
 import { TeamDays, type TeamDay } from '../services/TeamDay';
@@ -68,7 +68,7 @@ export class TeamCompetitionScene extends BaseScene {
       { size: 30, pill: true },
     );
 
-    const names: Phaser.GameObjects.Container[] = [];
+    const names: IconText[] = [];
     lineup.forEach((l, i) => {
       const y = ROW_Y + i * ROW_H;
       const done = day.results.find((r) => r.gymnastId === l.gymnast.id);
@@ -90,8 +90,8 @@ export class TeamCompetitionScene extends BaseScene {
     });
 
     // One long name makes them all a little smaller: one size in one list.
-    const size = Math.min(...names.map((n) => n.scale));
-    names.forEach((n) => n.setScale(size));
+    const size = Math.min(...names.map((n) => n.shrunk));
+    names.forEach((n) => n.setScale(size / n.shrunk));
 
     const end = this.rivals(ROW_Y + lineup.length * ROW_H + 30);
     const low = Math.min(view.bleed, 90);

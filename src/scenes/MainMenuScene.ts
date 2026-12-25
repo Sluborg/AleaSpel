@@ -107,12 +107,6 @@ export class MainMenuScene extends BaseScene {
       });
     }
     go(86, 87, 148, 138, 'Gift', gift);
-    // The menu may stay open until the next present, or overnight.
-    this.time.addEvent({
-      delay: 2000,
-      loop: true,
-      callback: () => (waitingGifts() !== n || localDate() !== today) && this.scene.restart(),
-    });
     const place = ({ scene, label: name, art: id, x, y, width }: MenuPlace) => {
       const ground = y - 42;
       for (let i = 0; i < 8; i++) {
@@ -161,6 +155,18 @@ export class MainMenuScene extends BaseScene {
       MEADOW_PLACES.some(
         (p) => Math.abs(x - p.x) < signWidth(p.label) / 2 + 45 && y - 180 < p.y && y + 235 > p.y,
       );
+    // The menu may stay open until the next present, or overnight: then it is drawn again, when nobody
+    // touches it and she is back in her place.
+    this.time.addEvent({
+      delay: 2000,
+      loop: true,
+      callback: () => {
+        if (waitingGifts() === n && localDate() === today) return;
+        if (this.input.activePointer.isDown || arrived === Infinity) return;
+        if (hero.x === heroAt.x && hero.y === heroAt.y) this.scene.restart();
+        else move(heroAt.x, heroAt.y);
+      },
+    });
     let home: Phaser.Time.TimerEvent | undefined;
     const move = (x: number, y: number) => {
       this.tweens.killTweensOf(hero);

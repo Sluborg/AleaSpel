@@ -39,8 +39,10 @@ import { fitCamera } from './ui/fit';
 // never in the middle of a game or a name.
 let newer = false;
 const useNewer = () => {
-  if (newer && game.scene.isActive('MainMenu')) location.reload();
+  if (newer && game.scene.isActive('MainMenu') && !game.input.activePointer?.isDown)
+    location.reload();
 };
+setInterval(useNewer, 1000);
 registerSW({
   immediate: true,
   onNeedReload() {

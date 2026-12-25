@@ -34,7 +34,10 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     if (this.scene.key === 'MainMenu') {
       for (const key of Object.keys(this.registry.getAll()))
         if (key.startsWith(cameFrom(''))) this.registry.remove(key);
-      this.events.once(Phaser.Scenes.Events.CREATE, () => soundToggle(this, 654, 186));
+      this.events.once(Phaser.Scenes.Events.CREATE, () => {
+        soundToggle(this, 654, 186);
+        if (missingAssets(this).length) this.offline();
+      });
       return;
     }
     armBack();
@@ -67,10 +70,14 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     let gone = false;
     this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => (gone = true));
     this.events.once(Phaser.Scenes.Events.CREATE, () => {
-      if (gone) toast(this, 'Inget internet just nu.\nEn del bilder saknas.');
+      if (gone) this.offline();
     });
     queueAssets(this, missing);
   }
+  private offline(): void {
+    toast(this, 'Inget internet just nu.\nEn del bilder saknas.');
+  }
+
   // The scene's name on a light pill, at the same place everywhere. `x` and `maxWidth` make room
   // for a wide button in the right corner.
   protected addTitle(title: string, x = GAME_WIDTH / 2, maxWidth = 420): IconText {
