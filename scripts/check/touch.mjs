@@ -824,6 +824,12 @@ const TESTS = {
       [360, 490],
       [485, 625],
     ];
+    const roofless = [
+      [240, 625],
+      [240, 800],
+      [480, 625],
+      [480, 800],
+    ];
     const ring = (y) =>
       Array.from({ length: 25 }, (_, i) => [
         360 + 75 * Math.sin((i / 12) * Math.PI),
@@ -833,6 +839,8 @@ const TESTS = {
       ['a box and then its roof', 'house', [box, roof]],
       ['a box alone is no house', 'house', [box], true],
       ['a ring is no house', 'house', [ring(600)], true],
+      ['two walls are no house', 'house', [roofless.slice(0, 2), roofless.slice(2)], true],
+      ['walls, then the roof', 'house', [roofless.slice(0, 2), roofless.slice(2), roof]],
       ['an 8 of two rings', 'infinity', [ring(560), ring(710)]],
       ['a heart in two halves', 'heart', [heart, right]],
       ['a triangle side by side', 'triangle', sides],

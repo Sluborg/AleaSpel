@@ -4,7 +4,7 @@ import { FONT, GAME_WIDTH } from '../../config';
 import { shapeById, type Pt } from '../../data/gestureShapes';
 import { GYM_EQUIPMENT, type EquipmentDef } from '../../data/gymEquipment';
 import { medalsFor, moveById, type MinigameDef, type MoveDef } from '../../data/minigames';
-import { accuracy, joinStrokes, lookAccuracy, stars } from '../../services/Gesture';
+import { linesAccuracy, stars } from '../../services/Gesture';
 import { SaveService, type Gymnast } from '../../services/SaveService';
 import { TeamDays } from '../../services/TeamDay';
 import { introCard, PRACTISED, resultCard, wonText } from '../../ui/gameCards';
@@ -60,7 +60,6 @@ export abstract class PatternGameScene extends BaseScene {
   private teacher?: Phaser.GameObjects.Image; // shows how to draw, until her first line
   private stroke: Pt[] = []; // the line under her finger
   private lines: Pt[][] = []; // her lines before it
-  private drawn: Pt[] = []; // the same as one
   private best = 0; // accuracy so far
   private lifted?: Phaser.Time.TimerEvent; // counts when she does not go on
   private drawing = false;
@@ -244,7 +243,6 @@ export abstract class PatternGameScene extends BaseScene {
     this.tweens.add({ targets: this.card, scale: 1, duration: 250, ease: 'Back.out' });
     this.stroke = [];
     this.lines = [];
-    this.drawn = [];
     this.best = 0;
     this.lifted?.remove();
     this.drawing = false;
@@ -389,7 +387,7 @@ export abstract class PatternGameScene extends BaseScene {
     this.pending = false;
     this.lifted?.remove();
     this.stroke = [{ x: p.x, y: p.worldY }];
-    if (!this.drawn.length) this.trail.clear();
+    if (!this.lines.length) this.trail.clear();
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
@@ -411,7 +409,7 @@ export abstract class PatternGameScene extends BaseScene {
     if (this.evaluated) return;
     if (strokeLength(this.stroke) < MIN_STROKE) {
       this.stroke = [];
-      if (!this.drawn.length) return void this.trail.clear();
+      if (!this.lines.length) return void this.trail.clear();
     }
     this.addLine();
     // All right already: it counts now. Else she may go on with another line.
@@ -422,17 +420,8 @@ export abstract class PatternGameScene extends BaseScene {
   // Her line counts together with those before it, or alone when she began again.
   private addLine(): void {
     if (!this.move || !this.stroke.length) return;
-    const { shape } = this.move;
-    const line = this.stroke;
-    this.drawn = joinStrokes(this.drawn, line);
-    this.lines.push(line);
-    this.best = Math.max(
-      this.best,
-      accuracy(this.drawn, shape),
-      accuracy(line, shape),
-      lookAccuracy(this.lines, shape),
-      lookAccuracy([line], shape),
-    );
+    this.lines.push(this.stroke);
+    this.best = Math.max(this.best, linesAccuracy(this.lines, this.move.shape));
     this.stroke = [];
   }
 

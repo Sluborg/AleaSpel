@@ -72,9 +72,19 @@ function rotateStart(pts: Pt[], offset: number): Pt[] {
   return [...r, r[0]];
 }
 
+// All her lines so far, 0..1. Where the picture counts, no line is thought between two of hers.
+export function linesAccuracy(lines: Pt[][], shapeId: string): number {
+  const last = lines[lines.length - 1] ?? [];
+  const alone = Math.max(accuracy(last, shapeId), lookAccuracy([last], shapeId));
+  const all = shapeById(shapeId).looks
+    ? lookAccuracy(lines, shapeId)
+    : accuracy(lines.reduce(joinStrokes, []), shapeId);
+  return Math.max(alone, all);
+}
+
 // Two lines as one, joined where their ends are nearest: a heart in two halves, a triangle side by
 // side.
-export function joinStrokes(a: Pt[], b: Pt[]): Pt[] {
+function joinStrokes(a: Pt[], b: Pt[]): Pt[] {
   if (!a.length || !b.length) return a.length ? a : b;
   const [ra, rb] = [a.slice().reverse(), b.slice().reverse()];
   const ways = [
@@ -119,7 +129,7 @@ export function matchDistance(raw: Pt[], shapeId: string): number {
 
 // The lines as a cloud of evenly spaced points, the middle at the origin. `like`: made as wide and
 // high as this one (a wide house is a house too), but never stretched more than STRETCH.
-const STRETCH = 1.5;
+const STRETCH = 5;
 function cloud(lines: Pt[][], like?: { w: number; h: number }): Pt[] {
   const total = lines.reduce((sum, l) => sum + pathLength(l), 0);
   const pts = lines.flatMap((l) =>
@@ -154,10 +164,19 @@ function inkDistance(a: Pt[], b: Pt[]): number {
   return (far(a, b) + far(b, a)) / 2;
 }
 
+// Nothing of the picture is missing: near almost every point of it there is a line of hers.
+const NEAR = 0.16;
+function covers(lines: Pt[][], look: Pt[][]): boolean {
+  const drawn = cloud(lines, sizeOf(look));
+  const want = cloud(look);
+  const there = want.filter((q) => drawn.some((p) => Math.hypot(p.x - q.x, p.y - q.y) < NEAR));
+  return there.length >= want.length * 0.92;
+}
+
 // Accuracy by how the lines look together, for shapes that children draw in several ways (`looks`).
 // Counts only when they do not look more like another shape: a box is not a house.
 export function lookAccuracy(lines: Pt[][], shapeId: string): number {
-  const { looks } = shapeById(shapeId);
+  const { looks, unlike = [] } = shapeById(shapeId);
   const length = (of: Pt[][]) => of.reduce((sum, l) => sum + pathLength(l), 0);
   if (!looks || length(lines) < 80) return 0;
   const to = (look: Pt[][]) => inkDistance(cloud(lines, sizeOf(look)), cloud(look));
@@ -165,8 +184,10 @@ export function lookAccuracy(lines: Pt[][], shapeId: string): number {
   const ink = (of: Pt[][]) => length(of) / Math.max(sizeOf(of).w, sizeOf(of).h);
   const [least, most] = [Math.min(...looks.map(ink)) * 0.6, Math.max(...looks.map(ink)) * 1.6];
   if (ink(lines) < least || ink(lines) > most) return 0;
-  const best = Math.min(...looks.map(to));
-  const others = SHAPES.filter((s) => s.id !== shapeId).map((s) => to([s.points]));
+  const best = Math.min(...looks.filter((look) => covers(lines, look)).map(to));
+  const others = [...SHAPES.filter((s) => s.id !== shapeId).map((s) => [s.points]), ...unlike].map(
+    to,
+  );
   if (Math.min(...others) < best) return 0;
   return Math.max(0, Math.min(1, 1 - (best - INK_GOOD) / INK_ROOM));
 }

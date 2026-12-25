@@ -298,7 +298,7 @@ export class MakeupScene extends BaseScene {
           selected: id === cur.item,
           radius: 20,
         });
-        const soft = cur.item.startsWith('blush') ? 0.12 : 0.03;
+        const soft = cur.item.startsWith('shadow') ? 0.03 : 0.12;
         const pic = artCropped(this, x, y, thumbId(id), VARIANT_W - 24, 66, soft);
         wornTint(pic, cur.tint ?? DEFAULT_TINT);
         const hit = this.add

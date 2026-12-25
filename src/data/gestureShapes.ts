@@ -12,6 +12,7 @@ export interface ShapeDef {
   points: Pt[];
   // Other pictures of it that count, each as its lines. Only how it looks matters, not the order.
   looks?: Pt[][][];
+  unlike?: Pt[][][]; // pictures on the way there that do not count yet
 }
 
 const poly = (...pts: [number, number][]): Pt[] => pts.map(([x, y]) => ({ x, y }));
@@ -23,6 +24,8 @@ const param = (n: number, f: (t: number) => [number, number]): Pt[] =>
 
 const circle = (x: number, y: number, r: number) =>
   param(24, (t) => [x + r * Math.cos(t * Math.PI * 2), y + r * Math.sin(t * Math.PI * 2)]);
+const oval = (w: number, h: number) =>
+  param(40, (t) => [w * Math.cos(t * Math.PI * 2), h * Math.sin(t * Math.PI * 2)]);
 
 export const SHAPES: ShapeDef[] = [
   {
@@ -104,14 +107,20 @@ export const SHAPES: ShapeDef[] = [
     points: poly([0, 1], [0, 0.4], [0.5, 0], [1, 0.4], [1, 1]),
     looks: [
       // with a floor, a low or a high roof; the same with a line under the roof
-      ...[0.28, 0.4, 0.55].flatMap((r) => {
+      ...[0.36, 0.55].flatMap((r) => {
         const walls = poly([0, r], [0, 1], [1, 1], [1, r]);
         const roof = poly([0, r], [0.5, 0], [1, r]);
         return [
           [walls, roof],
           [walls, roof, poly([0, r], [1, r])],
+          [poly([0, 1], [0, r], [0.5, 0], [1, r], [1, 1])],
         ];
       }),
+    ],
+    unlike: [
+      [poly([0, 0], [0, 1]), poly([1, 0], [1, 1])], // two walls
+      [poly([0, 1], [0, 0], [1, 0], [1, 1])], // and a ceiling
+      [poly([0, 0], [0, 1], [1, 1], [1, 0])], // or a floor
     ],
   },
   {
@@ -124,8 +133,10 @@ export const SHAPES: ShapeDef[] = [
     }),
     looks: [
       [circle(0.5, 0.25, 0.25), circle(0.5, 0.75, 0.25)], // standing, as she writes it
+      [circle(0.5, 0.17, 0.17), circle(0.5, 0.67, 0.33)], // with a small head
       [circle(0.25, 0.5, 0.25), circle(0.75, 0.5, 0.25)],
     ],
+    unlike: [[oval(0.5, 1)], [oval(1, 0.5)]],
   },
 ];
 
