@@ -149,6 +149,7 @@ export class WardrobeScene extends BaseScene {
     this.panel = undefined;
     this.list = undefined;
     this.side = undefined;
+    this.before = undefined;
     this.beforeView = undefined;
     this.palette = false;
     this.comparing = false;
@@ -219,10 +220,12 @@ export class WardrobeScene extends BaseScene {
     const face = this.mode === 'face';
     const height = face ? 420 : h + 14;
     const y = face ? h / 2 - ((HEAD_CENTRE_Y - 20) / MASTER_H - 0.5) * height : h / 2 + 2;
+    this.before?.destroy();
     const picture = this.add.renderTexture(RIGHT_X, 226, w, h).setDepth(1);
     this.before = picture;
     // What she has taken off since then may need to be fetched again.
     ensureArt(this, gymnastArt(this.startLook, this.occasion), () => {
+      if (picture !== this.before) return;
       const small = new GymnastView(
         this,
         w / 2,

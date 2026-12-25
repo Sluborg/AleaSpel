@@ -31,6 +31,10 @@ const REACT_GREAT = ['victory', 'arms_up', 'flip', 'happy'];
 const REACT_GOOD = ['happy', 'wave', 'bow'];
 const REACT_MISS = ['wobble'];
 
+// How far a line gets from where it began: a thumb that trembles gets nowhere.
+const reach = (line: Pt[]) =>
+  Math.max(...line.map((q) => Math.hypot(q.x - line[0].x, q.y - line[0].y)));
+
 function strokeLength(pts: { x: number; y: number }[]): number {
   let d = 0;
   for (let i = 1; i < pts.length; i++)
@@ -63,7 +67,10 @@ export abstract class PatternGameScene extends BaseScene {
   private best = 0; // accuracy so far
   private lifted?: Phaser.Time.TimerEvent; // counts when she does not go on
   private drawing = false;
-  private drawer?: Phaser.Input.Pointer; // the finger that draws; a thumb that holds the phone does nothing
+  // Every finger on the screen has its line. The one that goes furthest draws, so a thumb that holds
+  // the phone does nothing, whether it was there first or comes later.
+  private readonly fingers = new Map<Phaser.Input.Pointer, Pt[]>();
+  private drawer?: Phaser.Input.Pointer;
   private live = false; // a round's card is showing: strokes may start
   private pending = false; // a full stroke was drawn before the window opened
   private accepting = false;
@@ -245,6 +252,7 @@ export abstract class PatternGameScene extends BaseScene {
     this.card.setVisible(true).setScale(0.6);
     this.tweens.add({ targets: this.card, scale: 1, duration: 250, ease: 'Back.out' });
     this.stroke = [];
+    this.fingers.clear();
     this.lines = [];
     this.best = 0;
     this.lifted?.remove();
@@ -386,38 +394,53 @@ export abstract class PatternGameScene extends BaseScene {
   // she can simply draw again.
   private onDown(p: Phaser.Input.Pointer): void {
     if (!this.live || this.evaluated) return;
-    // A new finger takes over from one that only rests, not from one in the middle of a line.
-    const other = this.drawing && this.drawer !== p && this.drawer?.isDown;
-    const [from] = this.stroke;
-    if (other && this.stroke.some((q) => Math.hypot(q.x - from.x, q.y - from.y) > MIN_STROKE))
+    if (this.drawing && this.drawer !== p && this.drawer?.isDown) {
+      this.fingers.set(p, [{ x: p.x, y: p.worldY }]);
       return;
+    }
     this.teacher?.destroy();
     this.drawing = true;
-    this.drawer = p;
     this.pending = false;
     this.lifted?.remove();
-    this.stroke = [{ x: p.x, y: p.worldY }];
-    if (!this.lines.length) this.trail.clear();
+    // What the others did before this line does not count.
+    for (const line of this.fingers.values()) line.splice(0, line.length - 1);
+    this.fingers.set(p, [{ x: p.x, y: p.worldY }]);
+    this.follow(p);
+  }
+
+  private follow(p: Phaser.Input.Pointer): void {
+    this.drawer = p;
+    this.stroke = this.fingers.get(p) ?? [];
+    this.trail.clear();
+    for (const line of [...this.lines, this.stroke])
+      line.forEach((to, i) => i && this.ink(line[i - 1], to));
+  }
+
+  private ink(from: Pt, to: Pt): void {
+    this.trail.lineStyle(14, 0xff4f7b, 0.9);
+    this.trail.beginPath().moveTo(from.x, from.y).lineTo(to.x, to.y).strokePath();
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
-    if (!this.drawing || this.evaluated || p !== this.drawer) return;
-    const last = this.stroke[this.stroke.length - 1];
-    if (!last) {
-      this.stroke.push({ x: p.x, y: p.worldY });
-      return;
-    }
-    if (Math.hypot(p.x - last.x, p.worldY - last.y) < 4) return;
-    this.stroke.push({ x: p.x, y: p.worldY });
-    this.trail.lineStyle(14, 0xff4f7b, 0.9);
-    this.trail.beginPath().moveTo(last.x, last.y).lineTo(p.x, p.worldY).strokePath();
+    const line = this.fingers.get(p);
+    if (!line || !this.drawing || this.evaluated) return;
+    const last = line[line.length - 1];
+    const to = { x: p.x, y: p.worldY };
+    if (Math.hypot(to.x - last.x, to.y - last.y) < 4) return;
+    line.push(to);
+    if (p === this.drawer) this.ink(last, to);
+    else if (reach(line) > reach(this.stroke)) this.follow(p);
   }
 
   private onUp(p: Phaser.Input.Pointer): void {
+    this.fingers.delete(p);
     if (!this.drawing || p !== this.drawer) return;
+    const short = strokeLength(this.stroke) < MIN_STROKE;
+    const [other] = this.fingers.keys();
+    if (short && other && !this.evaluated) return this.follow(other);
     this.drawing = false;
     if (this.evaluated) return;
-    if (strokeLength(this.stroke) < MIN_STROKE) {
+    if (short) {
       this.stroke = [];
       if (!this.lines.length) return void this.trail.clear();
     }

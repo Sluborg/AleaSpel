@@ -1676,6 +1676,8 @@ const TESTS = {
     ok('hair: ...off while she chooses hair', await wait(false));
     await q.press('Ögon');
     ok('hair: ...and on again after', await wait(true));
+    const small = `x.children.list.filter((o) => o.type === 'RenderTexture').length`;
+    ok('hair: one small picture of before', (await q.x(`return ${small}`)) === 1);
   },
   // A thumb that holds the phone does not take part, whether it was there first or comes later.
   thumb: async (open) => {
@@ -1683,41 +1685,55 @@ const TESTS = {
     await p.x(`const pick=x.pickMove.bind(x);x.pickMove=()=>{for(let i=0;i<300;i++){x.seen=[];
       const m=pick();if(m.shape==='circle')return m}return pick()}`);
     await p.begin();
-    for (const first of [true, false]) {
+    // When the thumb comes (point of the circle), and how far it slides before it lies still.
+    for (const [comes, slides] of [
+      [-1, 90],
+      [12, 20],
+      [1, 20],
+    ]) {
       await p.waitForFunction(() => {
         const x = window.__game.scene.getScene('Floor');
         return x.live && x.accepting && !x.evaluated;
       });
       const best = await p.x(`
-        const thumb={id:1,x:30,worldY:1100,isDown:false}, finger={id:2,isDown:false};
-        const send=(p,type,x,y)=>{p.x=x;p.worldY=y;p.isDown=type!=='pointerup';x_.input.emit(type,p)};
-        const x_=x, at=(i)=>[360+150*Math.sin(i/24*6.28),640-150*Math.cos(i/24*6.28)];
-        if(${first}) send(thumb,'pointerdown',30,1100);
+        const thumb={}, finger={}, at=(i)=>[360+150*Math.sin(i/24*6.28),640-150*Math.cos(i/24*6.28)];
+        const send=(p,type,a,b)=>{p.x=a;p.worldY=b;p.isDown=type!=='pointerup';x.input.emit(type,p)};
+        const rest=()=>{send(thumb,'pointerdown',30,1100);
+          for(let k=0;k<=10;k++)send(thumb,'pointermove',30+k*${slides}/10,1100)};
+        if(${comes}<0) rest();
         send(finger,'pointerdown',...at(0));
         for(let i=1;i<=24;i++){
-          if(!${first}&&i===12) send(thumb,'pointerdown',30,1100);
-          if(${first}||i>=12) send(thumb,'pointermove',30+(i%9)*3,1100+(i%5)*4);
+          if(i===${comes}) rest();
+          if(thumb.isDown) send(thumb,'pointermove',30+${slides}+(i%5),1100+(i%3)*4);
           send(finger,'pointermove',...at(i));
         }
-        if(!${first}) send(thumb,'pointerup',30,1100);
+        if(${comes}===12) send(thumb,'pointerup',30,1100);
         send(finger,'pointerup',...at(24));
         return x.best`);
-      ok(`thumb: a circle is right, thumb ${first ? 'first' : 'later'}`, best > 0.9, best);
+      ok(`thumb: a circle is right, thumb at ${comes}, slides ${slides}`, best > 0.9, best);
       await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated);
     }
 
-    const q = await open('Bars', { gymnastId: 'g1' });
-    await q.begin();
-    await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning);
-    await q.x(`
-      const thumb={id:1,x:30,worldY:1200,isDown:true}, finger={id:2,isDown:true};
-      const at=(i)=>{finger.x=360+250*Math.sin(-i/30*6.28);finger.worldY=655+250*Math.cos(-i/30*6.28)};
-      x.input.emit('pointerdown',thumb);at(0);x.input.emit('pointerdown',finger);
-      let i=0;x.events.on('update',()=>{thumb.x=30+i%9;x.input.emit('pointermove',thumb);
-        at(++i);x.input.emit('pointermove',finger)})`);
-    await q.waitForFunction(() => !window.__game.scene.getScene('Bars').spinning);
-    const laps = await q.x('return x.turned');
-    ok('thumb: she goes three times around the bar', Math.abs(laps) > 1070, laps);
+    for (const first of [true, false]) {
+      const q = await open('Bars', { gymnastId: 'g1' });
+      await q.begin();
+      await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning);
+      await q.x(`
+        const thumb={x:30,worldY:1200}, finger={isDown:true};
+        const at=(i)=>{finger.x=360+250*Math.sin(-i/30*6.28);finger.worldY=655+250*Math.cos(-i/30*6.28)};
+        const lay=()=>{thumb.isDown=true;x.input.emit('pointerdown',thumb)};
+        if(${first})lay();at(0);x.input.emit('pointerdown',finger);
+        let i=0;x.events.on('update',()=>{if(!${first}&&i===2)lay();
+          if(thumb.isDown){thumb.x=30+i%9;x.input.emit('pointermove',thumb)}
+          at(++i);x.input.emit('pointermove',finger)})`);
+      await q.waitForFunction(() => !window.__game.scene.getScene('Bars').spinning);
+      const laps = await q.x('return x.turned');
+      ok(
+        `thumb: three times around, thumb ${first ? 'first' : 'later'}`,
+        Math.abs(laps) > 1070,
+        laps,
+      );
+    }
 
     const r = await open('Pets');
     await r.x('x.feed({id:"fish",icon:"x"});x.feed({id:"apple",icon:"x"})');

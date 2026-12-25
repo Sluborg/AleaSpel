@@ -1135,6 +1135,8 @@ export abstract class RoomScene extends BaseScene {
           const under = o.getData('flat') && !flat && !thick(o);
           cost += both * (under ? 0.3 : this.floorDepth(o) > this.floorDepth(obj) ? 2 : 1);
         }
+        // Nobody ends up standing on it, and it does not end up on something.
+        if (this.carrier(obj) || others.some((o) => this.carrier(o) === obj)) cost += 1;
         for (const a of arrows) cost += area(Phaser.Geom.Rectangle.Intersection(own, a)) / area(a);
         if (!best || cost < best.cost) best = { x: obj.x, y: obj.y, cost };
       }

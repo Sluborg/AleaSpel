@@ -31,9 +31,10 @@ export class BarsScene extends PatternGameScene {
   private wanted = 0; // where the finger has turned her to, in degrees since the start
   private turned = 0; // where she is
   private left = 0; // ms
-  private finger?: number; // its angle around the bar
-  private turner?: Phaser.Input.Pointer; // the finger that turns her; a thumb that holds the phone does nothing
-  private path = 0; // how far it has turned, in degrees
+  // Every finger on the screen: its angle around the bar and how far it has turned. The one that
+  // has turned the most is hers, so a thumb that holds the phone does nothing.
+  private readonly hands = new Map<Phaser.Input.Pointer, { angle?: number; turned: number }>();
+  private turner?: Phaser.Input.Pointer;
   private touched = false;
   private guide!: Phaser.GameObjects.Graphics;
   private hand!: Phaser.GameObjects.Image;
@@ -82,18 +83,17 @@ export class BarsScene extends PatternGameScene {
     this.children.moveBelow(this.guide, this.pivot);
     this.hand = artImage(this, 0, 0, 'icon_hand', 110, 110);
     this.hand.setDepth(200).setVisible(false);
+    this.hands.clear();
+    this.turner = undefined;
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      // A new finger takes over from one that only rests, not from one that turns her.
-      if (this.turner !== p && this.turner?.isDown && Math.abs(this.path) > 45) return;
-      this.turner = p;
-      this.path = 0;
-      this.finger = this.angleOf(p);
+      for (const f of this.hands.values()) f.turned = 0;
+      this.hands.set(p, { angle: this.angleOf(p), turned: 0 });
+      if (!this.turner?.isDown) this.turner = p;
     });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (p.isDown && p === this.turner) this.follow(p);
-    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => p.isDown && this.turn(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
-      if (p === this.turner) this.turner = this.finger = undefined;
+      this.hands.delete(p);
+      if (p === this.turner) this.turner = undefined;
     });
   }
 
@@ -120,8 +120,7 @@ export class BarsScene extends PatternGameScene {
     this.limit = TIME_MS[this.level - 1];
     this.wanted = this.turned = 0;
     this.left = this.limit;
-    this.finger = undefined;
-    this.path = 0;
+    for (const f of this.hands.values()) Object.assign(f, { angle: undefined, turned: 0 });
     this.touched = false;
     this.spinning = true;
     this.say('Snurra med fingret!');
@@ -134,18 +133,20 @@ export class BarsScene extends PatternGameScene {
     return Math.hypot(dx, dy) < 45 ? undefined : Phaser.Math.RadToDeg(Math.atan2(dy, dx));
   }
 
-  private follow(p: Phaser.Input.Pointer): void {
-    if (!this.spinning) return;
-    const now = this.angleOf(p);
-    if (now !== undefined && this.finger !== undefined) {
-      const by = Phaser.Math.Angle.WrapDegrees(now - this.finger);
-      this.wanted += by;
-      this.path += by;
-      // She can only be a little behind: a very quick finger does not store up laps.
-      this.wanted = Phaser.Math.Clamp(this.wanted, this.turned - 170, this.turned + 170);
-      this.touched = true;
-    }
-    this.finger = now;
+  private turn(p: Phaser.Input.Pointer): void {
+    const f = this.hands.get(p);
+    if (!this.spinning || !f) return;
+    const before = f.angle;
+    f.angle = this.angleOf(p);
+    if (f.angle === undefined || before === undefined) return;
+    const by = Phaser.Math.Angle.WrapDegrees(f.angle - before);
+    f.turned += by;
+    const lead = this.turner && this.hands.get(this.turner);
+    if (!lead || Math.abs(f.turned) > Math.abs(lead.turned)) this.turner = p;
+    if (p !== this.turner) return;
+    // She can only be a little behind: a very quick finger does not store up laps.
+    this.wanted = Phaser.Math.Clamp(this.wanted + by, this.turned - 170, this.turned + 170);
+    this.touched = true;
   }
 
   private laps(): number {
@@ -158,7 +159,7 @@ export class BarsScene extends PatternGameScene {
     if (this.touched) this.left -= ms;
     const before = this.laps();
     // Without a finger she swings back down.
-    if (this.finger === undefined) {
+    if (!this.turner || this.hands.get(this.turner)?.angle === undefined) {
       const down = Math.round(this.turned / 360) * 360;
       this.wanted = Phaser.Math.Linear(this.wanted, down, 1 - Math.exp(-ms / 260));
     }
