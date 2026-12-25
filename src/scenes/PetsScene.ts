@@ -18,7 +18,7 @@ import { onTap } from '../ui/tap';
 import { toast } from '../ui/toast';
 import theme from '../ui/theme.json';
 import { openNameInput } from '../ui/NameInput';
-import { artImage, backdrop, followShadow, hasArt, iconOrEmoji } from '../ui/art';
+import { artImage, backdrop, followShadow, groundShadow, hasArt, iconOrEmoji } from '../ui/art';
 import { burst, type Spark } from '../ui/effects';
 import { iconText, nameTag, type IconText } from '../ui/IconText';
 import { PetView } from '../ui/PetView';
@@ -46,9 +46,9 @@ const NEEDS: { key: keyof PetNeeds; label: string; color: number; wish: string }
 const REACTIONS: Record<number, { text: string; spark?: Spark; game: number; food: number }> = {
   1: { text: 'Älskar det!', spark: 'heart', game: 30, food: 45 },
   0: { text: 'Kul!', spark: 'star', game: 15, food: 30 },
-  [-1]: { text: 'Nja...', game: 5, food: 15 },
+  [-1]: { text: 'Nja…', game: 5, food: 15 },
 };
-const FOOD_TEXT: Record<number, string> = { 1: 'Mums!', 0: 'Gott!', [-1]: 'Nja...' };
+const FOOD_TEXT: Record<number, string> = { 1: 'Mums!', 0: 'Gott!', [-1]: 'Nja…' };
 // On a food or a game she has tried with this pet.
 const MARK: Record<number, string> = { 1: '❤', 0: '⭐', [-1]: 'Nja' };
 
@@ -351,9 +351,7 @@ export class PetsScene extends BaseScene {
     this.build();
     this.heading.setText('Borsta');
     this.layer!.add(this.addPill(`Dra fingret över ${pet.name}`, GAME_WIDTH / 2, 215, 560));
-    this.layer!.add(
-      createButton(this, GAME_WIDTH / 2, 1090, 'Klar', () => this.backToIdle(), { tone: 'light' }),
-    );
+    this.layer!.add(createButton(this, GAME_WIDTH / 2, 1090, 'Klar', () => this.backToIdle()));
     // How clean it is, filling up as she brushes.
     this.barY = 960;
     const ren = NEEDS.find((n) => n.key === 'clean')!;
@@ -614,14 +612,14 @@ export class PetsScene extends BaseScene {
     ensureArt(this, looks, () => {});
     const glow = this.add.graphics();
     glow.fillStyle(0xffffff, 0.55).fillCircle(360, 442, 178);
-    glow.fillStyle(paint(theme.line)).fillEllipse(360, 604, 250, 30);
+    const shadow = groundShadow(this, 360, 606, 300);
     let color = pet?.color ?? firstColor(species);
     const draft: PetLook = {};
     if (pet?.pattern) draft.pattern = pet.pattern;
     if (pet?.accessory) draft.accessory = pet.accessory;
     let tab: 'color' | 'pattern' | 'accessory' = 'color';
     const choices = this.add.container(0, 0);
-    modal.add(glow, choices);
+    modal.add(glow, shadow, choices);
     const draw = () => {
       choices.removeAll(true);
       choices.add(new PetView(this, 360, 446, 336, species, color, draft));

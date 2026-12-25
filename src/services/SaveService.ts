@@ -376,7 +376,16 @@ class SaveServiceImpl {
   // The phone did not take the last change (full or closed storage): it lasts until the page closes.
   refused = false;
 
+  // Another window with the game has saved since this one read the save.
+  behind = false;
+
+  savedElsewhere(key: string | null, json: string | null): void {
+    if (key === STORAGE_KEY && json && json !== JSON.stringify(this.data)) this.behind = true;
+  }
+
   private persist(): void {
+    this.refused = this.behind;
+    if (this.behind) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
       this.refused = false;

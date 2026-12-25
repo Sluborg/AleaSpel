@@ -265,15 +265,16 @@ export abstract class PatternGameScene extends BaseScene {
     this.teacher = hand;
     const line = this.add.graphics().setDepth(205);
     hand.once('destroy', () => line.destroy());
+    const drawn = { t: 0 };
     this.tweens.add({
-      targets: { t: 0 },
+      targets: drawn,
       t: 1,
       duration: 1500,
       repeat: -1,
       repeatDelay: 300,
       onUpdate: (tween) => {
         if (!hand.active) return void tween.remove();
-        const t = tween.progress;
+        const { t } = drawn;
         const tip = path.getPoint(t);
         hand.setPosition(tip.x + 20, tip.y + 40);
         line.clear().lineStyle(14, 0xff4f7b, 0.45).beginPath();

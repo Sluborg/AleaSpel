@@ -94,7 +94,7 @@ export class GiftScene extends BaseScene {
     this.now = new Date();
     const event = giftEvent(localDate(this.now))?.gifts;
     const { one, many } = event?.word ?? { one: 'present', many: 'presenter' };
-    this.addTitle(event ? many[0].toUpperCase() + many.slice(1) : 'Daglig present');
+    this.addTitle(many[0].toUpperCase() + many.slice(1));
     this.addBackButton();
     const waiting = waitingGifts(this.now);
     this.way = [...WAY[nextGift(this.now)?.kind ?? 'plain']];

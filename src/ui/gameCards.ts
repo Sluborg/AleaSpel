@@ -7,6 +7,7 @@ import { createButton, paint } from './Button';
 import { confetti } from './effects';
 import { iconText } from './IconText';
 import { openPanel, PANEL_DEPTH, panelText } from './Panel';
+import { settleTaps } from './tap';
 import theme from './theme.json';
 
 const MID = GAME_WIDTH / 2;
@@ -14,6 +15,16 @@ const SOFT = theme.secondaryKey; // quieter plum for the small lines
 
 const line = (scene: Phaser.Scene, y: number, s: string, size: number, color?: string) =>
   iconText(scene, MID, y, s, { size, color, maxWidth: GAME_WIDTH - 110 });
+
+// Wrapped at `max`, but with lines about as long as each other: no word alone on the last one.
+function evenLines(t: Phaser.GameObjects.Text, max: number): Phaser.GameObjects.Text {
+  const lines = (w: number) => t.setWordWrapWidth(w).getWrappedText().length;
+  const n = lines(max);
+  let w = max;
+  while (w > 320 && lines(w - 20) === n && t.width <= w - 20) w -= 20;
+  t.setWordWrapWidth(w);
+  return t;
+}
 
 // Every game starts with the same card: name, how to play, her record, Kör!
 export function introCard(
@@ -23,7 +34,7 @@ export function introCard(
   // ✕ (or the phone's back button) leaves the game: she may have picked the wrong one.
   const fit = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, (GAME_WIDTH - 120) / t.width));
   const titled = (t: Phaser.GameObjects.Text) => t.setScale(Math.min(1, 380 / t.width));
-  const how = fit(panelText(scene, MID, 0, card.how, 32).setLineSpacing(10).setWordWrapWidth(620));
+  const how = fit(evenLines(panelText(scene, MID, 0, card.how, 32).setLineSpacing(10), 620));
   const note = card.note ? 46 : 0;
   // As tall as what it says, around the middle of the screen.
   const tall = how.displayHeight + 412 + note;
@@ -42,6 +53,7 @@ export function introCard(
     line(scene, end + 60 + note, card.status, 32, SOFT),
     createButton(scene, MID, end + 175 + note, 'Kör!', () => {
       panel.close();
+      settleTaps(); // a quick second tap is not the game's first
       card.go();
     }),
   );

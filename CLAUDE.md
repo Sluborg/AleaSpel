@@ -22,7 +22,9 @@ Two Claude sessions build this game in parallel (Lead and Art). Read
 ## Stack
 
 - Phaser 3 + Vite + TypeScript (strict). Phaser is pinned to major 3.
-- PWA via `vite-plugin-pwa`, `registerType: 'autoUpdate'` (installed app always loads latest).
+- PWA via `vite-plugin-pwa`, `registerType: 'autoUpdate'`: a new release is fetched while she plays and comes
+  in when she is in the main menu, never in the middle of something. The game starts without network after
+  one visit (`npm run check:app` tests both). Pictures are kept by address, so `assetUrl` adds a version.
 - ESLint (flat config, typescript-eslint) + Prettier. Run `npm run lint` and `npm run format:check`
   before committing; CI runs both.
 - Save data: `src/services/SaveService.ts` (localStorage, versioned schema).
