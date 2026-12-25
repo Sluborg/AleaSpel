@@ -42,6 +42,12 @@ export class FriendScene extends BaseScene {
     const { friend } = this;
     if (!friend) return void this.scene.start('Friends');
     this.addTitle(`Hos ${friendName(friend)}`);
+    // Always there, also when the friend's game cannot be shown.
+    createButton(this, MID, 1200, 'Ta bort', () => askPart(this, friend, () => this.part()), {
+      width: 170,
+      tone: 'light',
+      size: 'tab',
+    });
     if (this.save) return this.build();
     const wait = iconText(this, MID, 600, 'Hämtar…', { size: 38, pill: true });
     Cloud.visit(friend.id)
@@ -86,11 +92,6 @@ export class FriendScene extends BaseScene {
         width: 320,
         tone: 'light',
         icon: 'icon_heart',
-      }),
-      createButton(this, MID, 1200, 'Ta bort', () => askPart(this, friend, () => this.part()), {
-        width: 170,
-        tone: 'light',
-        size: 'tab',
       }),
     ]);
   }

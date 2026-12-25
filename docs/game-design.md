@@ -106,6 +106,20 @@ Decided with Alea (2026-09-30):
 - **Snap slots**: beds, chairs, sofas and equipment have slots; a gymnast or pet dropped near a slot
   snaps to it (sit, lie, stand on beam).
 
+### Vänner and the copy in the cloud
+
+`cloud/` (server), `src/services/Cloud.ts`, only in a build with `VITE_CLOUD_URL`. The save on the phone
+is always the one that counts, and nothing goes to the cloud before she presses Börja.
+
+- **New phone:** the secret code reads the game, puts it in place, and only then takes over from the
+  old phone. The game that was there is sent first and stays on the phone as a dated copy (five).
+- **Two phones:** the one that lost the game shows a ! on Vänner and two choices: Hämta hit laget or
+  Spela vidare här. Both say what goes away.
+- **Friends:** a friend code, a yes, and ten ready-made pictures; no free text. After a no or Ta bort
+  the other one cannot ask again for 30 days. Byt vänkod makes the old code useless.
+- **Names:** others see a name when the daily check has said ok, or when it is plainly a name (letters,
+  a number of two digits at most). Who asks to be a friend is a code until the check has said ok.
+
 ## 5. Gymmet
 
 - Built: `scenes/GymScene.ts`, rows in `data/gymEquipment.ts` (trampoline, beam, bars, vault,
