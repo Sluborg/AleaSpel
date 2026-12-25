@@ -587,3 +587,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5790 | Lagrum, Fest | Round 13: the pink frame stayed on the floor while the girl jumped | r14a/f2.png | low | Lead | Fixed (T-508) |
 | I-5800 | Lagrum, new player | Round 13: the message about Fest lay over Visa pokaler | r14a/ppb.png | low | Lead | Fixed (T-508) |
 | I-5810 | Every button | Round 13: a touch that the phone takes away counted as a tap |  | low | Lead | Fixed (T-508) |
+| I-5820 | Tävlingsdag, small team | Round 13: the same stars gave exactly the same rival scores another day | r14b/same.png | low | Lead | Fixed (T-508): the day is in the draw, the rivals are as good as before |
+| I-5830 | Djur, Om mig | Round 13: 1 hemligheter kvar | r14b/sec-one.png | low | Lead | Fixed (T-508) |
+| I-5840 | Start cards, the dimmed arrow | Round 13: a tap on it does nothing; the ✕ on the card goes back | r14b/arrow.png | low | Lead | By design: every pop-up closes with its own ✕ |
+| I-5850 | Stjärnhopp, first jump | Round 13: arms go from hanging to straight up in one frame (like I-3480) | r14b/sky.png | low | Motion | Waits for go |
+| I-5860 | Sifferhopp, Bokstavsjakt | Round 13: a wrong tile stayed tilted after its shake |  | low | Lead | Fixed (T-508) |
