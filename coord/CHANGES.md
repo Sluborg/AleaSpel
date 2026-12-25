@@ -3,6 +3,18 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Greta, 25 december
+
+- **Utan internet:** spelet startar ändå, när man har varit inne en gång med nät. Det sparas på telefonen (10 MB).
+- **Ny version:** kommer in i menyn, aldrig mitt i ett spel eller ett namn. Förut startade spelet om var man än var.
+- **Två fönster öppna:** det ena kan inte längre skriva över det andra, så inget köpt försvinner.
+- **Menyn** visar nya paket av sig själv, även om spelet legat öppet hela natten.
+- **Pricka rätt:** två snabba tryck på Kör! avslutar inte första rundan.
+- **Fristående:** handen ritar mönstret på riktigt. **Hopplek:** djuret blir inte platt av snabba tryck.
+- **Samma stil överallt:** räknaren i Bubblor, Klar-knappen i Borsta, skuggan i Välj stil, rekordet i Stjärnhopp, bokstäverna i Tävlingsdag.
+- **Mintsäng** är mintgrön. Presenterna heter Presenter.
+- **Startkorten:** inget ord hamnar ensamt på sista raden.
+
 ## Fia, 25 december
 
 - **Boll och Frisbee:** går man tillbaka mitt i ett kast fryser spelet inte längre. Det gjorde det förut, tills man laddade om.
