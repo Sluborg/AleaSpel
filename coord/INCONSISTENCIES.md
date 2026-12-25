@@ -596,3 +596,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5880 | Lagrum opens where she is | Review of T-508: it moved so far that the sofa, the cups and two pets were out of the picture | r14r/r2a.png | medium | Lead | Fixed (T-508): only as far as needed |
 | I-5890 | Smink, two fingers and the small heart | Review of T-508: a trembling thumb could take the stroke; the spot for the heart was hard to find | r14r/h1z.png | low | Lead (Astra's file) | Fixed (T-508): every finger paints, the spot is at least 110 units |
 | I-5900 | Lagrum, the hand on the first visit | Review of T-508: it dragged a girl onto another | r14r/f1.png | low | Lead | Fixed (T-508) |
+| I-5910 | Lists, two fingers, second look | Review of T-508: two together moved the list twice as far; a tap beside a thumb that had slid was dead |  | medium | Lead (Astra's file) | Fixed (T-508) |
+| I-5920 | Butik, a rolling list | Review of T-508: the arrow and Kläder were dead while the list rolled |  | medium | Lead (Astra's file) | Fixed (T-508), with a check |
+| I-5930 | Smink, rubbing and a new colour at once | Review of T-508: Ångra came in the wrong order |  | low | Lead (Astra's file) | Fixed (T-508) |
+| I-5940 | Lagrum, back from a pet | Review of T-508: the pet could be outside the picture | r14r/R2a.png | low | Lead | Fixed (T-508): opens at the pet |
