@@ -102,6 +102,7 @@ function orderChallenge(ctx: ChallengeCtx, kind: 'numbers' | 'letters'): void {
           duration: 60,
           yoyo: true,
           repeat: 2,
+          onComplete: () => c.setAngle(0),
         });
         hint.setText(`Nästa: ${labels[next]}`);
       }
