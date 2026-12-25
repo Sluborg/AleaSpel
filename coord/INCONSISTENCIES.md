@@ -571,3 +571,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5630 | Barr, Släpp och fång | Round 12: arms go from the grip to straight down between two frames before the flight (like I-3480). Seen once | r13b/v/mv-Bars-5-F/066-release.jpg | low | Motion | Waits for go |
 | I-5640 | Djur, back from a game | Round 12: the fading Nja… lay half under the bubble Vi leker! | r13b/v/pg-dog-big/Boll-07.png | low | Lead | Fixed (T-507) |
 | I-5650 | Djur, Borsta | Round 12, from the code: the brush would jump between two fingers |  | low | Lead | Fixed (T-507) |
+| I-5660 | Lag, + Ny while Fest is chosen | Review of T-507: a new girl was dressed for Fest only | r13r/h.png | medium | Lead | Fixed (T-507): she starts on Vardag |
+| I-5670 | Lag after Butik, Klä om in Huset | Review of T-507: the choice stayed too long, so clothes went to another look than the one shown | r13r/i.png, vd.png | medium | Lead | Fixed (T-507): the choice lasts one walk from the menu |
+| I-5680 | Djur, after Mata and Borsta | Review of T-507: the word lay half over the thought bubble | r13r/g.png | low | Lead | Fixed (T-507) |
+| I-5690 | Borsta, a resting thumb | Review of T-507: the brush went to the thumb when the brushing finger lifted | r13r/fn.png | low | Lead | Fixed (T-507) |
