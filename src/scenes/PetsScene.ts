@@ -388,10 +388,14 @@ export class PetsScene extends BaseScene {
     let dist = 0;
     let strokes = 0; // even a clean one likes a few
     let done: Phaser.Time.TimerEvent | undefined;
+    const up = (p: Phaser.Input.Pointer) => {
+      was.delete(p);
+      if (hand === p) hand = undefined;
+    };
     const move = (p: Phaser.Input.Pointer) => {
-      if (!p.isDown) return void was.delete(p);
+      if (!p.isDown) return;
       const off = Phaser.Math.Distance.Between(p.x, p.worldY, PET_X, PET_Y) > PET_SIZE * 0.42;
-      if (!off || (!hand?.isDown && p.getDistance() > 40)) hand = p;
+      if (!off || (!hand && p.getDistance() > 40)) hand = p;
       if (brush && p === hand) this.holdBrush(brush, p.x, p.worldY, 0.3);
       if (off) return;
       const last = was.get(p);
@@ -415,10 +419,10 @@ export class PetsScene extends BaseScene {
         }
       }
     };
-    this.input.on('pointermove', move);
+    this.input.on('pointermove', move).on('pointerup', up).on('pointerupoutside', up);
     this.cleanup = () => {
       done?.remove();
-      this.input.off('pointermove', move);
+      this.input.off('pointermove', move).off('pointerup', up).off('pointerupoutside', up);
     };
   }
 

@@ -240,8 +240,10 @@ const TESTS = {
       'team room: tap on her selects, no jump away',
       (await p.scene()) === 'Clubhouse' && (await p.x('return !!x.selected')),
     );
+    await p.x(`x.registry.set('look','fest')`); // what she last chose in Lag
     await p.tap(292, 1360, 1500);
     ok('team room: Klä om opens Mitt lag', (await p.scene()) === 'AvatarEditor', await p.scene());
+    ok('team room: ...on the look the room shows', (await p.x('return x.occasion')) === 'vardag');
     await p.tap(75, 75, 1500);
     ok('back returns to the team room', (await p.scene()) === 'Clubhouse');
     await p.tap(226, 79, 1500);
