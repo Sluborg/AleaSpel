@@ -92,8 +92,9 @@ research/              interviews with Alea, reference-game research
   prefetched in the background once the menu is up. A phone throws out an app that takes much
   memory: a wardrobe layer is loaded without its empty parts (`public/assets/layers/`,
   `ui/layerPixels.ts`: read its pixels with `drawLayer`, never `getSourceImage`), lists show
-  `thumbs/` (`thumbId`), and `letGoOfLayers` frees what is not worn. Both folders are made by
-  `npm run art:thumbs`, run after every change of wardrobe art. A new scene or a new texture key in a scene
+  `thumbs/` (`thumbId`), and `letGoOfLayers` frees what is not worn. Pets are cut the same way (to
+  powers of two, so they stay smooth when small); they, rooms and furniture are let go too. Both folders are made by
+  `npm run art:thumbs`, run after every change of wardrobe art (`-- --pets` for pets only). A new scene or a new texture key in a scene
   needs its row there; art a modal opens later goes through `ensureArt`.
 - **Controls.** One behaviour everywhere: `docs/design-system.md`, "One behaviour everywhere"
   (taps, pop-ups, back, words). Use the shared helpers, never a bare `pointerup` or a new pop-up.

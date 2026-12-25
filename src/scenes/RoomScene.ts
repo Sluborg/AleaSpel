@@ -108,7 +108,10 @@ export abstract class RoomScene extends BaseScene {
   // Set in furniture rooms: pieces of that room come from the save and can be stored.
   protected readonly furnitureRoom?: FurnitureRoom;
   protected readonly lens: Lens = ROOM_LENS;
+  // The window sills of the painting, in room units: small things can stand there.
+  protected readonly sills?: { row: number; from: number; to: number; every: number };
   private dragFrom = new Map<string, Position>();
+  private underway = new Map<Phaser.GameObjects.Container, Position>(); // and where each is going
   private dragging?: Phaser.GameObjects.Container;
   private riders: { obj: Phaser.GameObjects.Container; x: number; y: number }[] = []; // on it, moving along
   private selected?: Phaser.GameObjects.Container;
@@ -162,11 +165,12 @@ export abstract class RoomScene extends BaseScene {
     };
   }
 
-  // Where the gymnasts stand in the rooms, until the game closes.
-  private static stood = new Map<string, Position>();
-  protected stood = (key: string) => RoomScene.stood.get(`${this.scene.key}/${key}`);
+  // Where a gymnast or a pet stands in Huset (SaveData.clubhouse). The one moved last is last.
   protected standAt(key: string, pos: Position): void {
-    RoomScene.stood.set(`${this.scene.key}/${key}`, pos);
+    SaveService.update(({ clubhouse }) => {
+      delete clubhouse.pets[key];
+      clubhouse.pets[key] = pos;
+    });
   }
 
   // A gymnast in the room: drag her, tap her and she is happy, and can be dressed.
@@ -205,7 +209,7 @@ export abstract class RoomScene extends BaseScene {
   protected drawnY = (y: number) => this.lens.top + y * this.lens.scale;
   private unitX = (x: number) => x / this.lens.scale;
   private unitY = (y: number) => (y - this.lens.top) / this.lens.scale;
-  private maxScroll = () => this.drawnX(this.lens.width) - GAME_WIDTH;
+  protected maxScroll = () => this.drawnX(this.lens.width) - GAME_WIDTH;
   // The floor goes on to the very edge of the screen, on tall phones too.
   protected floorEnd(): number {
     return this.unitY(GAME_HEIGHT + view.bleed - 12);
@@ -218,6 +222,7 @@ export abstract class RoomScene extends BaseScene {
     this.cameras.main.setScroll(0, 0);
     fitCamera(this);
     this.dragFrom.clear();
+    this.underway.clear();
     this.grip = undefined;
     this.dragging = undefined;
     this.selected = undefined;
@@ -330,6 +335,7 @@ export abstract class RoomScene extends BaseScene {
       this.pan = undefined;
       this.tweens.killTweensOf(cam);
       this.tweens.killTweensOf(obj);
+      this.landAll();
       this.grip = {
         pointer: p,
         x: obj.x - cam.scrollX - p.x,
@@ -340,7 +346,7 @@ export abstract class RoomScene extends BaseScene {
       this.dragging = obj;
       // What lies on it comes along.
       this.riders = this.items()
-        .filter((o) => this.isOn(o, obj))
+        .filter((o) => this.isOn(o, obj) && !o.getData('back')) // not one who only dances there
         .sort((a, b) => a.depth - b.depth)
         .map((o) => ({ obj: o, x: o.x - obj.x, y: o.y - obj.y }));
       obj.setScale(this.lens.scale);
@@ -381,8 +387,7 @@ export abstract class RoomScene extends BaseScene {
       // A layer she chose moves with the piece, so it still sorts naturally where it lands.
       this.snap(obj);
       this.shiftLayer([obj, ...riders], obj.y - this.dragFrom.get(id)!.y);
-      this.keep(obj, ...riders);
-      this.sortByDepth();
+      this.letDown([obj, ...riders]);
       if (this.selected === obj) this.select(obj); // the card may have to move out of the way
     });
   }
@@ -549,6 +554,7 @@ export abstract class RoomScene extends BaseScene {
       const riders = all.filter((o) => this.isOn(o, obj));
       const { x, y } = obj;
       this.clampInto(obj, this.unitX(x), this.unitY(y));
+      obj.y += this.fall(obj);
       this.snap(obj);
       if (Math.hypot(obj.x - x, obj.y - y) < 0.01) return;
       this.shiftLayer([obj, ...riders], obj.y - y);
@@ -655,7 +661,7 @@ export abstract class RoomScene extends BaseScene {
     );
   }
 
-  private footOf(obj: Phaser.GameObjects.Container): number {
+  protected footOf(obj: Phaser.GameObjects.Container): number {
     return this.unitY(obj.y) + (obj.getData('foot') as number);
   }
 
@@ -672,7 +678,7 @@ export abstract class RoomScene extends BaseScene {
   // are several, the one it is most in the middle of, so a plant on a table stays there when the
   // bed is put in front. Furniture stands on the floor, behind what is in front of it, unless
   // it would be hidden altogether: then it was put on the bigger piece (the toy box on the bed).
-  private carrier(obj: Phaser.GameObjects.Container): Phaser.GameObjects.Container | undefined {
+  protected carrier(obj: Phaser.GameObjects.Container): Phaser.GameObjects.Container | undefined {
     if (obj.getData('flat')) return undefined;
     const own = this.drawnRect(obj);
     const y = obj.y + (obj.getData('foot') as number) * this.lens.scale;
@@ -702,7 +708,7 @@ export abstract class RoomScene extends BaseScene {
     );
   }
 
-  private sortByDepth(): void {
+  protected sortByDepth(): void {
     for (const obj of this.items()) obj.setDepth(this.depthOf(obj));
   }
 
@@ -854,13 +860,16 @@ export abstract class RoomScene extends BaseScene {
   // on a table or the window sill.
   private standing(def: FurnitureDef, width: number) {
     const small = !def.flat && !def.stands;
+    // A rug lies on the floor with all of it.
+    const { top, bottom } = furnitureBox(this, def);
+    const lies = def.flat ? (bottom - top) * furnitureSize(this, def).height : 0;
     return {
       flat: def.flat,
       hangs: def.hangs,
       foot: furnitureFoot(this, def),
       stands: def.stands,
       seat: def.seat,
-      ground: def.flat || small ? undefined : this.floorRow,
+      ground: def.hangs || small ? undefined : this.floorRow + lies,
       shadow: def.thick ? width : undefined,
     };
   }
@@ -896,27 +905,74 @@ export abstract class RoomScene extends BaseScene {
     });
   }
 
-  // Their bed went into the box: what lay on it is on its own, on the floor if it hung in the air.
-  private letDown(things: Phaser.GameObjects.Container[]): void {
+  // How far a thing that is let go in the air comes down, as it is drawn: to the floor, or to the window
+  // sill if it is small and right above it.
+  private fall(obj: Phaser.GameObjects.Container): number {
+    const light = !obj.getData('flat') && !obj.getData('hangs') && !obj.getData('stands');
+    const foot = this.footOf(obj);
+    if (!light || foot >= this.floorRow || this.carrier(obj)) return 0;
+    const x = this.unitX(obj.x);
+    const { sills } = this;
+    // Not a pet, nor a mirror or a board.
+    const small = (obj.getData('id') as string).startsWith('furn:') && obj.width <= 210;
+    const above =
+      sills &&
+      small &&
+      foot < sills.row + 50 && // a little below it she meant it too
+      x % sills.every > sills.from &&
+      x % sills.every < sills.to;
+    return ((above ? sills.row : this.floorRow + 30) - foot) * this.lens.scale;
+  }
+
+  // She let go of these: saved where they are, and what hangs in the air falls first. The same for what lay
+  // on the bed when that went into the box.
+  protected letDown(things: Phaser.GameObjects.Container[]): void {
+    for (const o of things) o.setData('back', undefined); // she stands here now
     const loose = things.filter((o) => !this.carrier(o));
-    const falls = loose.map((o) => {
-      const floor =
-        this.drawnY(this.floorRow + 30) - (o.getData('foot') as number) * this.lens.scale;
-      return { by: Math.max(0, floor - o.y), all: [o, ...things.filter((p) => this.isOn(p, o))] };
-    });
+    const falls = loose.map((o) => ({
+      by: this.fall(o),
+      all: [o, ...things.filter((p) => this.isOn(p, o))],
+    }));
     for (const { by, all } of falls) for (const o of all) o.y += by;
     // Saved where they land at once: she may leave the room while they fall.
     this.keep(...things);
     for (const { by, all } of falls)
       if (by)
-        for (const o of all)
-          this.tweens.add({
-            targets: o,
-            y: { from: o.y - by, to: o.y },
-            duration: 260,
-            ease: 'Bounce.out',
-          });
+        for (const o of all) {
+          const to = { x: o.x, y: o.y };
+          o.y -= by;
+          this.moveTo(o, to, 260, 'Bounce.out');
+        }
     this.sortByDepth();
+  }
+
+  // Something goes there by itself. A touch anywhere, and it is there at once (landAll): stopped on the
+  // way it would stay hanging in the air.
+  protected moveTo(
+    obj: Phaser.GameObjects.Container,
+    to: Position,
+    duration: number,
+    ease: string,
+  ): void {
+    this.underway.set(obj, to);
+    this.tweens.add({
+      targets: obj,
+      ...to,
+      duration,
+      ease,
+      onComplete: () => {
+        this.underway.delete(obj);
+        this.sortByDepth();
+      },
+    });
+  }
+
+  protected landAll(): void {
+    for (const [o, to] of this.underway) {
+      this.tweens.killTweensOf(o);
+      o.setPosition(to.x, to.y);
+    }
+    this.underway.clear();
   }
 
   private store(
@@ -998,7 +1054,10 @@ export abstract class RoomScene extends BaseScene {
         key
           ? applyHue(artImage(this, 0, -30, key, 180, 140), g.def.hue)
           : this.add.rectangle(0, -30, 140, 90, g.def.color).setStrokeStyle(4, 0x6b4a55),
-        panelText(this, 0, tileH / 2 - 40, `${g.def.name}${count}`, 28),
+        iconText(this, 0, tileH / 2 - 40, `${g.def.name}${count}`, {
+          size: 28,
+          maxWidth: tileW - 40,
+        }),
       ]);
       if (News.has(g.def.id)) c.add(ribbon(this, -tileW / 2 + 12, -tileH / 2 + 28, 'NY!', 0));
       c.setSize(tileW, tileH).setInteractive({ useHandCursor: true });

@@ -233,19 +233,21 @@ export class BeamScene extends PatternGameScene {
           },
         });
         break;
-      case 'straddle':
-        this.rigPose();
+      case 'straddle': {
+        const posed = this.rigPose();
         this.tweens.add({
           targets: this.view,
-          y: this.standY() - 90,
-          duration: 320,
+          y: this.standY() - 110,
+          duration: 510 * this.tweens.timeScale, // as long in the air as pose_straddle, at real speed
+          ease: 'Quad.out',
           yoyo: true,
-          onComplete: done,
+          onComplete: () => void posed.then(done),
         });
         break;
+      }
       case 'tuck': {
         // Knäböj: her legs fold and she sinks just as much, so her feet stay on the beam.
-        this.rigPose();
+        void this.rigPose();
         const sink = () => this.view.setY(this.standY() + this.view.fold * THIGH);
         this.tweens
           .add({

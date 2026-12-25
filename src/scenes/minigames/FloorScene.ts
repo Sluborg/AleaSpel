@@ -126,7 +126,7 @@ export class FloorScene extends PatternGameScene {
         break;
       // Real body poses from the cut-out rig.
       default:
-        this.rigPose();
+        void this.rigPose();
     }
   }
 }

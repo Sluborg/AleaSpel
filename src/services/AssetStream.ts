@@ -28,6 +28,11 @@ const assetUrl = (a: AssetEntry) => {
 // The small picture of a wardrobe layer (made by scripts/art/thumbs.mjs): what lists show.
 export const thumbId = (id: string) => `thumb_${id}`;
 const isLayer = (a: AssetEntry) => a.file.startsWith('wardrobe/');
+// The pictures that fill the memory: they are let go when they are not on the screen, and loaded again.
+const isBig = (a: AssetEntry) => isLayer(a) || a.file.startsWith('pets/');
+// Rooms and furniture stay, so the way back is quick, until there is this much (bytes) in all.
+const isRoom = (a: AssetEntry) => /^(furniture|backdrops)\//.test(a.file);
+const ROOMY = 60e6;
 
 let rows: { from: AssetEntry[]; all: AssetEntry[] } | undefined;
 function manifestOf(scene: Phaser.Scene): AssetEntry[] {
@@ -75,11 +80,16 @@ function shownArt(scene: Phaser.Scene): string[] {
   return gymnastArt(gymnast, data.occasion ?? everyday);
 }
 
-// Who is in Lagrummet: the active gymnast and the two after her, as many as have room to stand and dance.
+// Who is in Lagrummet: three have room to stand and dance. The active gymnast (she comes first), then those
+// she put somewhere, the last one first, then the ones after her in the team.
 export function teamInRoom(): Gymnast[] {
-  const { gymnasts } = SaveService.get();
-  const first = Math.max(0, gymnasts.indexOf(SaveService.activeGymnast()));
-  return [0, 1, 2].slice(0, gymnasts.length).map((i) => gymnasts[(first + i) % gymnasts.length]);
+  const { gymnasts, clubhouse } = SaveService.get();
+  const active = SaveService.activeGymnast();
+  const first = Math.max(0, gymnasts.indexOf(active));
+  const placed = Object.keys(clubhouse.pets).reverse();
+  const put = placed.flatMap((id) => gymnasts.filter((g) => g.id === id));
+  const next = [...gymnasts.slice(first), ...gymnasts.slice(0, first)];
+  return [...new Set([active, ...put, ...next])].slice(0, 3);
 }
 const ROOM_TAB_ICONS = ['icon_my_room', 'icon_team_room'];
 const furnitureArt = (f: FurnitureDef) => f.art ?? `furn_${f.id}`;
@@ -250,14 +260,14 @@ function drawnIds(game: Phaser.Game): Set<string> {
   return ids;
 }
 
-// Takes wardrobe layers out of memory, oldest first, with the parts cut from them for the moves.
+// Takes clothes and pets out of memory, oldest first, with the parts cut from clothes for the moves.
 // `keep`: what must stay. `spare`: how many others may stay, for clothes she just looked at.
 export function letGoOfLayers(scene: Phaser.Scene, keep?: Iterable<string>, spare = 0): void {
   const all = manifestOf(scene);
   const stay = new Set(keep ?? sceneIds(scene.scene.key, all, shownArt(scene)));
   // While something new is on its way she still wears the old.
   for (const id of drawnIds(scene.game)) stay.add(id);
-  const layers = new Set(all.filter(isLayer).map((a) => a.id));
+  const layers = new Set(all.filter(isBig).map((a) => a.id));
   const keys = Object.keys(scene.textures.list);
   const loose = keys.filter((k) => layers.has(k) && !stay.has(k));
   const gone = new Set(loose.slice(0, Math.max(0, loose.length - spare)));
@@ -267,22 +277,52 @@ export function letGoOfLayers(scene: Phaser.Scene, keep?: Iterable<string>, spar
     const jacket = vestOf(k);
     if (gone.has(k.split('@')[0]) || (jacket && !stay.has(jacket))) scene.textures.remove(k);
   }
+  const held = Object.values(scene.textures.list as Record<string, Phaser.Textures.Texture>)
+    .flatMap((t) => t.source)
+    .reduce((sum, s) => sum + s.width * s.height * 4, 0);
+  if (held < ROOMY) return;
+  for (const a of all.filter(isRoom))
+    if (!stay.has(a.id) && scene.textures.exists(a.id)) scene.textures.remove(a.id);
+}
+
+// Välj stil shows every pattern and accessory of one animal, so meanwhile those of the others are let go.
+// Without `species` it is closed: that animal's go too, and what the scene needs comes back.
+export function letGoOfPetLooks(scene: Phaser.Scene, species?: string): void {
+  const all = manifestOf(scene);
+  const needs = [...sceneIds(scene.scene.key, all, shownArt(scene))];
+  const look = /^pet_[a-z]+_(?!fur|face)/;
+  const hers = all.map((a) => a.id).filter((id) => id.startsWith(`pet_${species}_`));
+  letGoOfLayers(scene, species ? [...needs.filter((id) => !look.test(id)), ...hers] : needs);
+  if (!species) ensureArt(scene, needs, () => {});
 }
 
 // Files fetched ahead (manifest id -> object URL); the scene loaders read them from memory.
 const prefetched = new Map<string, string>();
 const loaders = new Set<Phaser.Loader.LoaderPlugin>();
 
+// A picture that a closed scene was still unpacking may come after the next scene fetched it too: the one
+// that is there stays.
+const images = Phaser.Loader.FileTypes.ImageFile.prototype;
+const addToCache = images.addToCache;
+images.addToCache = function (this: Phaser.Loader.FileTypes.ImageFile) {
+  if (!this.loader.textureManager.exists(this.key)) addToCache.call(this);
+};
+
 export function queueAssets(scene: Phaser.Scene, assets: AssetEntry[]): void {
   loaders.add(scene.load);
+  const { list, inflight, queue } = scene.load;
+  const coming = new Set(
+    [list, inflight, queue].flatMap((s) => s.entries).map((f) => String(f.key)),
+  );
   for (const a of assets) {
+    if (coming.has(a.id)) continue; // on its way already
     const blob = prefetched.get(a.id);
     const url = blob ?? assetUrl(a);
     const audio = AUDIO_EXT.test(a.file);
     if (audio) scene.load.audio(a.id, url);
     else scene.load.image(a.id, url);
-    // A wardrobe layer is let go and loaded again, so its file (a tenth of its size on screen) stays.
-    if (blob && !isLayer(a))
+    // A big picture is let go and loaded again, so its file (a tenth of its size on screen) stays.
+    if (blob && !isBig(a) && !isRoom(a))
       scene.load.once(`filecomplete-${audio ? 'audio' : 'image'}-${a.id}`, () => {
         prefetched.delete(a.id);
         URL.revokeObjectURL(blob);

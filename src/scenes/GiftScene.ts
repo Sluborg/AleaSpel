@@ -81,7 +81,7 @@ export class GiftScene extends BaseScene {
   private left = 0; // taps until something happens
   private taps = 0; // all of them
   private busy = false; // turning, or opened
-  private around: Phaser.GameObjects.Image[] = []; // the event's own things by the present
+  private around: (Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle)[] = []; // the event's own things by the present
   private now = new Date(); // which present it is does not change while she taps
 
   constructor() {
@@ -133,10 +133,16 @@ export class GiftScene extends BaseScene {
       .filter((a) => hasArt(this, a.art))
       .flatMap(({ art, x, y, size, stands }) => {
         const picture = artImage(this, x, y, art, size, size);
-        if (!stands) return [picture];
+        if (!stands) {
+          // In a cord from the ceiling, as in Mitt rum.
+          const top = y - picture.displayHeight / 2 + visibleBox(this, art).top * size + 3;
+          const cord = this.add.rectangle(x, top, 3, 1600, 0xb9a3a8).setOrigin(0.5, 1);
+          this.children.moveBelow(cord, picture);
+          return [cord, picture];
+        }
         const { bottom } = visibleBox(this, art);
         picture.y -= (bottom - 0.5) * picture.displayHeight;
-        const shadow = groundShadow(this, x, y, size * 0.6);
+        const shadow = groundShadow(this, x, y + 4, size * 0.48).setAlpha(0.7);
         this.children.moveBelow(shadow, picture);
         return [shadow, picture];
       });

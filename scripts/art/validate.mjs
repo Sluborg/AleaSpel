@@ -73,7 +73,7 @@ for (const entry of manifest.assets) {
     err(id, `file not found: ${entry.file}`);
     continue;
   }
-  if (/^(wardrobe|base)\//.test(entry.file)) {
+  if (/^(wardrobe|base|pets)\//.test(entry.file)) {
     const version = createHash('sha1')
       .update(readFileSync(`${ROOT}/${entry.file}`))
       .digest('hex')

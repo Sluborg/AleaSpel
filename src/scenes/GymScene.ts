@@ -151,7 +151,7 @@ export class GymScene extends RoomScene {
   private status(game: MinigameDef): string {
     const gymnast = SaveService.activeGymnast();
     const best = gymnast.bests[game.id];
-    return `Nivå ${levelOf(gymnast, game.id)}${best ? `   ·   Rekord ${best} ⭐` : ''}`;
+    return `Nivå ${levelOf(gymnast, game.id)}${best !== undefined ? `   ·   Rekord ${best} ⭐` : ''}`;
   }
 
   // What to do on an apparatus: two or three big choices with a line that says what they mean.
