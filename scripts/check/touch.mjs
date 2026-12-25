@@ -1875,6 +1875,39 @@ const TESTS = {
       await p.x('return x.children.list.some((o)=>o.depth===60000)'),
     );
   },
+  // A room follows one finger: a thumb on the floor does not throw it about, a pinch does not shake it.
+  roomthumb: async (open) => {
+    const p = await open('Home');
+    await p.waitForTimeout(400);
+    const slide = (steps) =>
+      p.x(`const c=x.cameras.main,f=x.__f??=[{},{}];c.scrollX=300;const at=[];
+        for(const [i,px] of ${JSON.stringify(steps)}){const q=f[i];
+          const type=px===null?'pointerup':q.isDown?'pointermove':'pointerdown';
+          Object.assign(q,{id:i,isDown:px!==null,velocity:{x:0,y:0},downTime:q.downTime??1,moveTime:0,upTime:900});
+          if(px!==null)Object.assign(q,{x:px,worldX:px+c.scrollX,y:1230,worldY:1230});
+          x.input.emit(type,q,[]);at.push(Math.round(c.scrollX))}
+        return at`);
+    const line = (i, from, to) =>
+      Array.from({ length: 11 }, (_, k) => [i, from + ((to - from) * k) / 10]);
+    const up = [
+      [0, null],
+      [1, null],
+    ];
+    const rest = await slide([[0, 60], ...line(1, 620, 420), [0, 62], [0, 60], ...up]);
+    ok('room: a resting thumb does not throw it', rest.at(-1) === 500, rest.slice(-5));
+    const hands = await slide([
+      ...line(0, 600, 400),
+      [1, 620],
+      [0, null],
+      ...line(1, 620, 520),
+      up[1],
+    ]);
+    ok('room: hand over hand goes on', hands.at(-1) === 600, hands.at(-1));
+    const a = line(0, 150, 290);
+    const pinch = await slide([...a.flatMap((s, k) => [s, line(1, 570, 430)[k]]), ...up]);
+    const jump = Math.max(...pinch.slice(1).map((v, k) => Math.abs(v - pinch[k])));
+    ok('room: a pinch does not shake it', jump < 40, pinch);
+  },
   // While a list rolls after a flick, the buttons beside it work.
   rolling: async (open) => {
     const p = await open('Shop');

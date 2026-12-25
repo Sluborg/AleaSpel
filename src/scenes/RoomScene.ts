@@ -16,7 +16,8 @@ import { panelCount, openPanel, PANEL_DEPTH, panelText, tileShape } from '../ui/
 import { pin } from '../ui/pin';
 import { GymnastView } from '../ui/GymnastView';
 import { ScrollList } from '../ui/ScrollList';
-import { cancelTap, isTap, onTap } from '../ui/tap';
+import { Sliding } from '../ui/sliding';
+import { isTap, onTap } from '../ui/tap';
 import { toast, toastOn } from '../ui/toast';
 import { fitCamera } from '../ui/fit';
 import { BaseScene, LOOK } from './BaseScene';
@@ -119,7 +120,7 @@ export abstract class RoomScene extends BaseScene {
   private bar?: Phaser.GameObjects.Container;
   private outline?: Phaser.GameObjects.Graphics;
   private storeButton?: Phaser.GameObjects.Container;
-  private pan?: { x: number; scroll: number; moved: boolean };
+  private readonly pan = new Sliding();
   private arrows: Phaser.GameObjects.Container[] = [];
   private grip?: {
     pointer: Phaser.Input.Pointer;
@@ -239,7 +240,7 @@ export abstract class RoomScene extends BaseScene {
     this.dragging = undefined;
     this.selected = undefined;
     this.bar = undefined;
-    this.pan = undefined;
+    this.pan.letGo();
     this.storeButton = undefined;
     this.drawRoom();
     for (const obj of this.children.list) (obj as Phaser.GameObjects.Image).setDepth?.(-100000);
@@ -327,28 +328,24 @@ export abstract class RoomScene extends BaseScene {
     this.input.on(
       'pointerdown',
       (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+        this.pan.land(p);
         // A finger that starts on a door may still be looking around.
         if (this.dragging || over.some((o) => !o.getData('door'))) return;
         this.tweens.killTweensOf(cam);
-        this.pan = { x: p.x, scroll: cam.scrollX, moved: false };
+        this.pan.down(p, p.x);
       },
     );
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.pan || !p.isDown) return;
-      if (!this.pan.moved && Math.abs(p.x - this.pan.x) > TAP_DISTANCE) {
-        this.pan.moved = true;
-        cancelTap(p);
-      }
-      if (this.pan.moved) cam.setScroll(this.pan.scroll - (p.x - this.pan.x), cam.scrollY);
+      const by = this.pan.move(p, p.x, panelCount(this) > 0);
+      if (by) cam.setScroll(Phaser.Math.Clamp(cam.scrollX - by, 0, this.maxScroll()), cam.scrollY);
     });
-    this.input.on('pointerup', () => {
-      if (this.pan && !this.pan.moved) this.select(undefined);
-      this.pan = undefined;
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (this.pan.up(p) && isTap(p)) this.select(undefined);
     });
 
     this.input.on('dragstart', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => {
       if (this.dragging) return;
-      this.pan = undefined;
+      this.pan.letGo();
       this.tweens.killTweensOf(cam);
       this.tweens.killTweensOf(obj);
       this.landAll();
@@ -500,20 +497,28 @@ export abstract class RoomScene extends BaseScene {
       const path = Phaser.Geom.Rectangle.Clone(this.drawnRect(target));
       path.width += Math.abs(by);
       path.x += Math.min(0, by);
-      Phaser.Geom.Rectangle.Inflate(path, 60, 0); // names are wider than small pets
+      // Names are wider than small pets.
+      Phaser.Geom.Rectangle.Inflate(path, target.getData('sign') ? 60 : 8, 0);
       return this.items().some(
         (o) => o !== target && Phaser.Geom.Rectangle.Overlaps(path, this.drawnRect(o)),
       );
     };
-    // Towards the middle if there is room, else the other way while it stays in the picture; a piece
-    // that can do neither leaves it to the next one.
-    const inward = (o: Phaser.GameObjects.Container) => (o.x > middle ? -150 : 150);
-    const way = (o: Phaser.GameObjects.Container) =>
-      [inward(o), -inward(o)].find(
+    // Towards the middle if there is room, else the other way while it stays in the picture, else
+    // not as far; a piece that can do neither leaves it to the next one.
+    const inward = (o: Phaser.GameObjects.Container) => (o.x > middle ? -1 : 1);
+    const way = (o: Phaser.GameObjects.Container, far: number) =>
+      [far * inward(o), -far * inward(o)].find(
         (by) => Math.abs(o.x + by - middle) < GAME_WIDTH / 2 - 100 && !crowded(o, by),
       );
-    const target = targets.find((o) => way(o) !== undefined) ?? targets[0];
-    const dx = way(target) ?? inward(target);
+    let target = targets[0];
+    let dx = 50 * inward(target);
+    for (const far of [150, 90]) {
+      const free = targets.find((o) => way(o, far) !== undefined);
+      if (!free) continue;
+      target = free;
+      dx = way(free, far)!;
+      break;
+    }
     const home = { x: target.x, y: target.y };
     // Low on the piece, so she sees what the finger holds.
     // Higher where a name stands under it.
