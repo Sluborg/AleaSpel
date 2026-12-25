@@ -484,22 +484,20 @@ export abstract class RoomScene extends BaseScene {
   private showFinger(): void {
     if (RoomScene.fingerShown.has(this.scene.key)) return;
     const cam = this.cameras.main;
-    const target = this.children.list.find(
+    const middle = cam.scrollX + GAME_WIDTH / 2;
+    const targets = this.children.list.filter(
       (o): o is Phaser.GameObjects.Container =>
         o instanceof Phaser.GameObjects.Container &&
         /^(?!gymnast)/.test(String(o.getData('id') ?? 'gymnast')) && // the girls stand close
         o.input?.draggable === true &&
-        Math.abs(o.x - cam.scrollX - GAME_WIDTH / 2) < GAME_WIDTH / 2 - 140 &&
+        Math.abs(o.x - middle) < GAME_WIDTH / 2 - 140 &&
         !this.items().some((on) => this.carrier(on) === o), // what lies on it would stay in the air
     );
-    if (!target) return;
+    if (!targets.length) return;
     RoomScene.fingerShown.add(this.scene.key);
-    const home = { x: target.x, y: target.y };
-    // Towards the middle, but not into the thing next to it.
-    const inward = home.x - cam.scrollX > GAME_WIDTH / 2 ? -150 : 150;
-    const own = this.drawnRect(target);
-    const crowded = (by: number) => {
-      const path = Phaser.Geom.Rectangle.Clone(own);
+    // Not into the thing next to it.
+    const crowded = (target: Phaser.GameObjects.Container, by: number) => {
+      const path = Phaser.Geom.Rectangle.Clone(this.drawnRect(target));
       path.width += Math.abs(by);
       path.x += Math.min(0, by);
       Phaser.Geom.Rectangle.Inflate(path, 60, 0); // names are wider than small pets
@@ -507,7 +505,16 @@ export abstract class RoomScene extends BaseScene {
         (o) => o !== target && Phaser.Geom.Rectangle.Overlaps(path, this.drawnRect(o)),
       );
     };
-    const dx = crowded(inward) && !crowded(-inward) ? -inward : inward;
+    // Towards the middle if there is room, else the other way while it stays in the picture; a piece
+    // that can do neither leaves it to the next one.
+    const inward = (o: Phaser.GameObjects.Container) => (o.x > middle ? -150 : 150);
+    const way = (o: Phaser.GameObjects.Container) =>
+      [inward(o), -inward(o)].find(
+        (by) => Math.abs(o.x + by - middle) < GAME_WIDTH / 2 - 100 && !crowded(o, by),
+      );
+    const target = targets.find((o) => way(o) !== undefined) ?? targets[0];
+    const dx = way(target) ?? inward(target);
+    const home = { x: target.x, y: target.y };
     // Low on the piece, so she sees what the finger holds.
     // Higher where a name stands under it.
     const low = home.y + target.height * (target.getData('sign') ? -0.12 : 0.12) * this.lens.scale;
