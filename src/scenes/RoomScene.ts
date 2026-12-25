@@ -1119,7 +1119,7 @@ export abstract class RoomScene extends BaseScene {
     const thick = (o: Phaser.GameObjects.Container) =>
       FURNITURE.some((f) => f.id === o.getData('def') && f.thick);
     let best: { x: number; y: number; cost: number } | undefined;
-    for (const down of hangs ? [0] : [0, 90, -90, 180, -180, -270])
+    for (const down of hangs ? [0] : [0, 90, -90, 180, -180, 270, -270])
       for (const side of [0, 80, -80, 160, -160, 240, -240]) {
         this.clampInto(obj, x + this.unitX(side), y + down / this.lens.scale);
         const own = this.drawnRect(obj);
@@ -1132,11 +1132,15 @@ export abstract class RoomScene extends BaseScene {
           const both =
             area(Phaser.Geom.Rectangle.Intersection(own, r)) / Math.min(area(own), area(r));
           // Things may stand on a rug, and it is worse to be hidden than to hide.
+          // A corner does not matter much, nearly all of it does.
           const under = o.getData('flat') && !flat && !thick(o);
-          cost += both * (under ? 0.3 : this.floorDepth(o) > this.floorDepth(obj) ? 2 : 1);
+          cost +=
+            both *
+            (1 + 2 * both) *
+            (under ? 0.3 : this.floorDepth(o) > this.floorDepth(obj) ? 2 : 1);
         }
         // Nobody ends up standing on it, and it does not end up on something.
-        if (this.carrier(obj) || others.some((o) => this.carrier(o) === obj)) cost += 1;
+        if (this.carrier(obj) || others.some((o) => this.carrier(o) === obj)) cost += 0.5;
         for (const a of arrows) cost += area(Phaser.Geom.Rectangle.Intersection(own, a)) / area(a);
         if (!best || cost < best.cost) best = { x: obj.x, y: obj.y, cost };
       }
