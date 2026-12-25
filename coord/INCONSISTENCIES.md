@@ -615,3 +615,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6070 | Djur, Mata and Leka | Round 14: the white mark lay on the picture like a bite out of it | r15b/foods2.png | low | Lead | Fixed (T-509): it hangs on the corner |
 | I-6080 | Uppvärmning, result | Round 14: 14 of 15 said more stars give more medals, but 15 gives the same | r15b/ | low | Lead | Fixed (T-509) |
 | I-6090 | Djur, Leka | Review of T-509: the mark on the third game touches the X | r15b/M3.png | low | Lead | Fixed (T-509) |
+| I-6100 | Lists, a quick flick | Review of T-509: it could roll back to the top, the wrong way, when the finger had last touched higher up (also in Kiki and before) |  | medium | Lead (Astra's file) | Fixed (T-509), with a check |
+| I-6110 | Mitt rum, the hand in a crowded room | Review of T-509: it lay on the sofa while the bed behind it moved |  | low | Lead | Fixed (T-509) |
+| I-6120 | Rooms, up-and-down slide on the floor | Review of T-509: it let go of the chosen thing like a tap |  | low | Lead | Fixed (T-509) |
+| I-6130 | Rooms, one finger on a thing | Review of T-509: while a finger holds a thing the room does not slide with another |  | low | Lead | By design: the thing in her hand goes first |
