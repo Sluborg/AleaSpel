@@ -686,8 +686,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6780 | Presents, Köpt!, results | The berry button is on the right in presents, on the left elsewhere | | low | Lead | Won't fix: "Gå dit" and "Ta på" are always on the left |
 | I-6790 | Smink, Fräknar | The hint says one cheek, the ring lies on both | | low | Lead | Fixed (T-515) |
 | I-6800 | Presents | A star before some things, without a reason she can see | | low | Lead | Fixed (T-515): no star |
-| I-6810 | Studsmatta | A tap a little too early costs the landing, and nothing says so (round 20, play) | find-tramp-early.jpg | medium | Lead | Fixed (T-515): "Lite för tidigt!" at once |
+| I-6810 | Studsmatta | A tap a little too early costs the landing, and nothing says so (round 20, play) | find-tramp-early.jpg | medium | Lead | Fixed (T-515): "Lite för tidigt!" or "Lite för sent!" at once, long enough to read |
 | I-6820 | Hopp | Pressing the same foot again gives no answer | | low | Lead | Fixed (T-515): the right foot pulses |
-| I-6830 | Browser, phone on its side | The game is a cut strip and goes on playing | find-sideways.jpg | low | Lead | Fixed (T-515): "Vänd på telefonen!" and the game waits |
+| I-6830 | Browser, phone on its side | The game is a cut strip and goes on playing | find-sideways.jpg | low | Lead | Fixed (T-515): "Vänd på telefonen!" and the game waits (not when only the page is low: keyboard, half screen) |
 | I-6840 | Menu | She can stand over the medal count; her name is cut at the edge | find-menu-walk.jpg | low | Lead | Fixed (T-515) |
 | I-6850 | Butik | A tab where she owns everything says nothing about it | | low | Lead | Fixed (T-515): "Du har allt här!" |
