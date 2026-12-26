@@ -42,6 +42,18 @@ const PET_SPOTS = [
   [1260, 1450],
   [1120, 1230],
 ];
+// Then where the floor is emptiest, the same spot every time.
+const MORE_SPOTS = [1450, 1330, 1210].flatMap((y, row) =>
+  Array.from({ length: 13 }, (_, i) => [150 + i * 150 + (row % 2) * 70, y]),
+);
+function petSpot(i: number): number[] {
+  while (PET_SPOTS.length <= i) {
+    const room = (s: number[]) =>
+      Math.min(...PET_SPOTS.map((p) => Math.hypot(p[0] - s[0], (p[1] - s[1]) * 1.5)));
+    PET_SPOTS.push(MORE_SPOTS.reduce((best, s) => (room(s) > room(best) + 1 ? s : best)));
+  }
+  return PET_SPOTS[i];
+}
 // Where the gymnasts stand until she moves them: side by side, so all three are in sight when they dance.
 // Their own spots are kept with the pets', by id.
 const SPOTS: Position[] = [
@@ -105,9 +117,16 @@ export class ClubhouseScene extends RoomScene {
 
     // No pet yet: a fixed button left of Fest.
     if (!SaveService.get().pets.length && !SaveService.visiting) {
-      const get = createButton(this, 182, ROW_2, 'Hämta ett djur', () => this.visit('Pets'), {
-        width: 324,
-      });
+      const get = createButton(
+        this,
+        182,
+        ROW_2,
+        'Hämta ett djur',
+        () => this.visit('Pets', { adopt: true }),
+        {
+          width: 324,
+        },
+      );
       this.petButton = pin(get).setDepth(40000);
     }
   }
@@ -323,11 +342,8 @@ export class ClubhouseScene extends RoomScene {
     }));
     const petItems = pets.map((pet, i): Placeable => {
       const size = Math.round(GYMNAST_H * petSpecies(pet.species).roomSize);
-      const [spotX, spotY] = PET_SPOTS[i % PET_SPOTS.length];
-      const pos = clubhouse.pets[pet.id] ?? {
-        x: spotX + Math.floor(i / PET_SPOTS.length) * 1000,
-        y: spotY - size * 0.47,
-      };
+      const [spotX, spotY] = petSpot(i);
+      const pos = clubhouse.pets[pet.id] ?? { x: spotX, y: spotY - size * 0.47 };
       let view: PetView | undefined;
       return {
         id: `pet:${pet.id}`,

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { GameKind } from '../../data/petActivities';
+import { Sound } from '../../services/Sound';
 import type { PetView } from '../../ui/PetView';
 import { artImage, hasArt } from '../../ui/art';
 import { tileShape } from '../../ui/Panel';
@@ -203,7 +204,12 @@ const pattern: Runner = (ctx) => {
   const next = () => {
     pulse?.remove();
     pulse = undefined;
-    arrows.forEach((a, i) => a.setScale(1).setAlpha(i <= step ? 1 : 0.55));
+    arrows.forEach((a, i) => {
+      ctx.scene.tweens.killTweensOf(a);
+      a.setScale(1)
+        .setAngle(0)
+        .setAlpha(i <= step ? 1 : 0.55);
+    });
     if (arrows[step])
       pulse = ctx.scene.tweens.add({
         targets: arrows[step],
@@ -221,7 +227,15 @@ const pattern: Runner = (ctx) => {
     ]);
     a.setSize(150, 150).setInteractive({ useHandCursor: true });
     a.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (i !== step || !isTap(p)) return;
+      if (i < step || !isTap(p)) return;
+      if (i > step) {
+        // Not its turn: it shakes its head, and the right one goes on calling.
+        Sound.play('almost');
+        ctx.scene.tweens.killTweensOf(a);
+        a.setAngle(0);
+        ctx.scene.tweens.add({ targets: a, angle: 6, duration: 60, yoyo: true, repeat: 2 });
+        return;
+      }
       a.add(artImage(ctx.scene, 48, -48, 'icon_check', 54, 54));
       step++;
       next();

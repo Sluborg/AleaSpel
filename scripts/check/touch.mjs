@@ -2128,6 +2128,34 @@ const TESTS = {
     await q.tap(180, 1175, 200);
     ok('tooearly: until she takes the wrong one', await calls());
   },
+  // Many pets: no two on the same spot, each with a name of its own, and the first one a tap away.
+  manypets: async (open) => {
+    const p = await open('Clubhouse', undefined, (s) => {
+      const b = s.pets[0];
+      s.pets = Array.from({ length: 16 }, (_, i) => ({ ...b, id: `p${i}`, name: `Djur ${i}` }));
+      s.clubhouse.pets = {};
+    });
+    const at = await p.x(
+      `return x.placeables().filter((o)=>o.id.startsWith('pet:')).map((o)=>[o.x,o.y])`,
+    );
+    const gaps = at.flatMap((a, i) =>
+      at.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])),
+    );
+    ok('manypets: none on top of another', Math.min(...gaps) > 90, Math.round(Math.min(...gaps)));
+    const q = await open('Clubhouse', undefined, (s) => {
+      s.pets = [];
+    });
+    await q.press('Hämta ett djur', 2500);
+    ok('manypets: the first one is one tap away', (await q.said()).includes('Välj ett djur'));
+    const r = await open('Wardrobe', { gymnastId: 'g1' });
+    await r.x('x.palette=true;x.renderPanel()');
+    await r.x('x.goBack()');
+    await r.waitForTimeout(500);
+    ok(
+      'manypets: back closes the colours, not the wardrobe',
+      (await r.scene()) === 'Wardrobe' && !(await r.x('return x.palette')),
+    );
+  },
   // She keeps clear of the signs at the top of the menu, and her name stays on the screen.
   menuwalk: async (open) => {
     const p = await open('MainMenu');
