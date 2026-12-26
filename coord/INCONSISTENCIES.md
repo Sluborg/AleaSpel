@@ -700,3 +700,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6920 | Djur, Trick | An arrow that is not lit gives no answer | | low | Lead | Fixed (T-516): it shakes |
 | I-6930 | Bom, level 1 | Doing nothing gives 0 to 5 stars of 15 | | low | Lead | Won't fix: 0.7 of 15 on average over 4000 simulated games, the same at 60 and 7 pictures a second; none from level 5. Less would change difficulty |
 | I-6940 | Lagrum without pets | "Hämta ett djur" must be pressed twice | | low | Lead | Fixed (T-516): opens "Välj ett djur" at once |
+| I-6950 | Bom, tips over | The dot stays in the red while she straightens up, then jumps to the middle (round 22, look) | find-beamscale.png | low | Lead | Fixed (T-516): it follows her |
+| I-6960 | Sandaler with coloured socks | A hole in the middle of the flower, splinters under the toes | find-sandals.png | low | Lead | Fixed (T-516) from the picture we had |
+| I-6970 | Knästrumpor | A small step at the ankle | | low | Lead | Fixed (T-516) |
