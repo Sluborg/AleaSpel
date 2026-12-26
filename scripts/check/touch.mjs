@@ -1989,6 +1989,22 @@ const TESTS = {
     ok('closetwice: the pop-up is closed', !(await p.panels()));
     ok('closetwice: the party did not start', !(await p.x('return x.party')), await p.said());
   },
+  // The second of two quick taps on Hopplek is not its first pat.
+  hoptwice: async (open) => {
+    const p = await open('Pets');
+    await p.press('Leka', 900);
+    await p.x(`let at;const walk=(o)=>{for(const c of o.list||[]){if(c.text==='Hopplek'){
+        const m=c.getWorldTransformMatrix();at=[m.tx,m.ty]}walk(c)}};walk(x.children);
+      const c=x.game.canvas,q=c.getBoundingClientRect(),m=x.cameras.main;
+      const send=(type,buttons)=>c.dispatchEvent(new MouseEvent(type,{bubbles:true,button:0,buttons,
+        clientX:q.left+at[0]*q.width/m.width,clientY:q.top+(at[1]-m.scrollY)*q.height/m.height}));
+      send('mousemove',0);
+      ['mousedown','mouseup','mousedown','mouseup'].forEach((e,i)=>
+        setTimeout(()=>send(e,1-(i%2)),[0,50,220,270][i]))`);
+    await p.waitForTimeout(1500);
+    const said = await p.said();
+    ok('hoptwice: no pat yet', said.includes('0 / 6'), said);
+  },
   // Djur opens with the pet she looked at last, also after a visit from a room.
   samepet: async (open) => {
     const p = await open('Pets', {}, (s) => {

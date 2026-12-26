@@ -5,7 +5,7 @@ import { artImage, hasArt } from '../../ui/art';
 import { tileShape } from '../../ui/Panel';
 import type { Spark } from '../../ui/effects';
 import { iconText } from '../../ui/IconText';
-import { onTap } from '../../ui/tap';
+import { isTap, onTap } from '../../ui/tap';
 
 // Toy art from the manifest (Visuals), or the placeholder shape when the id is missing.
 function toy(
@@ -159,8 +159,8 @@ const tapfast: Runner = (ctx) => {
     squash?.remove();
     ctx.pet.scaleY = tall;
   };
-  const patted = () => {
-    if (done) return;
+  const patted = (p: Phaser.Input.Pointer) => {
+    if (done || !isTap(p)) return; // the second of two quick taps on Hopplek is no pat
     timer ??= ctx.scene.time.delayedCall(4000, end);
     taps++;
     counter.setText(`${taps} / 6`);
@@ -220,8 +220,8 @@ const pattern: Runner = (ctx) => {
       artImage(ctx.scene, 0, 0, 'icon_back', 90, 90).setAngle(way.angle),
     ]);
     a.setSize(150, 150).setInteractive({ useHandCursor: true });
-    a.on('pointerdown', () => {
-      if (i !== step) return;
+    a.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (i !== step || !isTap(p)) return;
       a.add(artImage(ctx.scene, 48, -48, 'icon_check', 54, 54));
       step++;
       next();
@@ -507,8 +507,8 @@ const frisbee: Runner = (ctx) => {
     });
   };
   let ready = true;
-  zone.on('pointerdown', () => {
-    if (!ready) return;
+  zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+    if (!ready || !isTap(p)) return;
     ready = false;
     flying = true;
     ctx.hint('');
