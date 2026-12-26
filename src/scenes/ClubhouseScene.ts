@@ -37,10 +37,10 @@ const GYMNAST_H = 320; // pets are drawn to scale next to the gymnast (PetSpecie
 const PET_SPOTS = [
   [400, 1430],
   [690, 1450],
-  [1000, 1050],
+  [975, 1450],
   [160, 1450],
   [1260, 1450],
-  [975, 1450],
+  [1120, 1230],
 ];
 // Where the gymnasts stand until she moves them: side by side, so all three are in sight when they dance.
 // Their own spots are kept with the pets', by id.

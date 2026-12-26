@@ -15,6 +15,8 @@ const TAPS = 3; // landings to tap at in a round
 const LOW = 150; // the first bounce of a round, and how much each good tap adds
 const HIGHER = 85;
 
+const TAP_NOW = 'Tryck när hon landar!';
+
 // Studsmatta: tap when she lands and she bounces higher, three times. Then she does her move on the
 // highest jump. A star for every landing.
 export class TrampolineScene extends PatternGameScene {
@@ -23,6 +25,9 @@ export class TrampolineScene extends PatternGameScene {
   private hits = 0;
   private clock = 0; // ms into the round, on the game's own clock
   private landAt?: number; // the landing she should tap at now
+  private late = false; // that landing went by without a tap, and she is still on her way up
+  private asking = false; // there is a landing left to tap at in this round
+  private told?: Phaser.Time.TimerEvent; // how her last tap was, on the sign
   private boost = 0; // extra height for the bounce under way
   private good = 0; // ms from the landing that count
   private cue!: Phaser.GameObjects.Graphics;
@@ -77,6 +82,8 @@ export class TrampolineScene extends PatternGameScene {
     this.children.moveBelow(shadow, this.view);
     this.cue = this.add.graphics().setDepth(90);
     this.landAt = undefined;
+    this.told = undefined;
+    this.late = false;
     this.good = goodMs(this.level);
     this.input.on('pointerdown', () => this.tap());
   }
@@ -84,7 +91,9 @@ export class TrampolineScene extends PatternGameScene {
   protected playRound(): void {
     this.hits = 0;
     this.clock = 0;
-    this.say('Tryck när hon landar!');
+    this.late = false;
+    this.asking = true;
+    this.say(TAP_NOW);
     this.hop(1);
   }
 
@@ -92,11 +101,14 @@ export class TrampolineScene extends PatternGameScene {
   private hop(no: number): void {
     const last = no > TAPS;
     if (last) {
-      this.say();
+      this.asking = false;
+      if (!this.told) this.say();
       this.time.delayedCall(this.good, () => this.hits && this.performPose());
     }
     this.bounceUp(LOW + HIGHER * this.hits, !last, () => {
       if (!last) return this.hop(no + 1);
+      this.told?.remove();
+      this.told = undefined;
       this.award(this.hits);
       this.roundDone();
     });
@@ -123,6 +135,7 @@ export class TrampolineScene extends PatternGameScene {
           toAsk = false;
           this.landAt = land;
         }
+        if (t > 0.5) this.late = false;
         lift += (this.boost - lift) * 0.2;
         this.view.setY(STAND_Y - 4 * (height + lift) * t * (1 - t));
         this.showCue();
@@ -144,18 +157,35 @@ export class TrampolineScene extends PatternGameScene {
     const left = this.landAt - this.clock;
     if (left < -this.good) {
       this.landAt = undefined; // missed
+      this.late = true;
       return void this.cue.clear();
     }
     drawCue(this.cue, GAME_WIDTH / 2, MAT_Y + 6, left, 74, this.good);
   }
 
+  // How her tap was, long enough to read; then what to do, if there is more to do.
+  private tell(words: string): void {
+    Sound.play('almost');
+    this.say(words);
+    this.told?.remove();
+    this.told = this.time.delayedCall(1000, () => {
+      this.told = undefined;
+      this.say(this.asking ? TAP_NOW : undefined);
+    });
+  }
+
   private tap(): void {
+    // On her way up it is an answer to the landing she just missed, not to the next one.
+    if (this.late) {
+      this.late = false;
+      return this.tell('Lite för sent!');
+    }
     if (this.landAt === undefined) return;
     const left = this.landAt - this.clock;
     if (left > this.good * 2.2) return; // far too early: she can still get this one
     this.landAt = undefined;
     this.cue.clear();
-    if (Math.abs(left) > this.good) return void Sound.play('almost');
+    if (left > this.good) return this.tell('Lite för tidigt!');
     this.hits++;
     this.boost = left < 0 ? HIGHER : 0; // the next bounce has begun already
     Sound.play('star1');

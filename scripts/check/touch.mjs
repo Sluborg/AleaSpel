@@ -2079,6 +2079,99 @@ const TESTS = {
     await p.press('Klar', 700);
     ok('petstyle: plain again with Klar', !(await look())[0], await look());
   },
+  // What went wrong is said or shown at once: a tap too early on the trampoline, the wrong foot.
+  tooearly: async (open) => {
+    const p = await open('Trampoline', { gymnastId: 'g1', practice: true });
+    await p.begin();
+    await p.x(`window.__said=[];const say=x.say.bind(x);x.say=(m)=>{window.__said.push(m);say(m)}`);
+    await p.tapWhen(
+      `const l=x.landAt===undefined?0:x.landAt-x.clock;return l>x.good*1.2&&l<x.good*2&&[360,700]`,
+    );
+    await p
+      .waitForFunction(() => window.__said.filter(Boolean).length > 4, null, { timeout: 30000 })
+      .catch(() => {});
+    const all = (await p.evaluate(() => window.__said)).filter(Boolean);
+    const said = all.filter((m, i) => m !== all[i - 1]).slice(0, 3);
+    ok(
+      'tooearly: said at once, then what to do again',
+      said.join() === 'Tryck när hon landar!,Lite för tidigt!,Tryck när hon landar!',
+      said,
+    );
+    // Slow taps, on her way up: too late, never too early, and the next landing is still there to take.
+    const r = await open('Trampoline', { gymnastId: 'g1', practice: true });
+    await r.begin();
+    await r.x(`window.__said=[];const say=x.say.bind(x);x.say=(m)=>{window.__said.push(m);say(m)}`);
+    await r.tapWhen(
+      `x.was=x.late?x.was||x.clock:0;const c=x.was&&x.clock-x.was>90;if(c)x.was=0;return c&&[360,700]`,
+    );
+    await r
+      .waitForFunction(() => window.__said.includes('Lite för sent!'), null, { timeout: 30000 })
+      .catch(() => {});
+    await r.waitForTimeout(2500);
+    const slow = await r.evaluate(() => window.__said);
+    ok(
+      'tooearly: a slow tap is too late, not too early',
+      slow.includes('Lite för sent!') && !slow.includes('Lite för tidigt!'),
+      slow,
+    );
+    const q = await open('Vault', { gymnastId: 'g1', practice: true });
+    await q.begin();
+    await q.waitForFunction(() => window.__game.scene.getScene('Vault').mode === 'run', null, {
+      timeout: 20000,
+    });
+    await q.tap(180, 1175, 200);
+    const calls = () => q.x('return !!x.pads.pulse');
+    ok('tooearly: the right foot stands still', !(await calls()));
+    await q.tap(180, 1175, 200);
+    ok('tooearly: until she takes the wrong one', await calls());
+  },
+  // She keeps clear of the signs at the top of the menu, and her name stays on the screen.
+  menuwalk: async (open) => {
+    const p = await open('MainMenu');
+    for (const [x, y] of [
+      [610, 300],
+      [712, 330],
+      [712, 900],
+      [8, 900],
+    ]) {
+      await p.tap(x, y, 1500);
+      const at =
+        await p.x(`const v=x.children.list.find((o)=>o.type==='Container'&&typeof o.play==='function');
+        const n=x.children.list.filter((o)=>o.type==='Container').find((o)=>o.list.some((t)=>t.text==='Alma'));
+        const b=n.getBounds();return{y:v.y,x:v.x,left:b.left,right:b.right}`);
+      ok(
+        `menuwalk: ${x},${y}`,
+        at.y >= 300 && at.left >= 6 && at.right <= 714 && (at.y > 440 || at.x <= 425),
+        at,
+      );
+    }
+  },
+  // A phone on its side in the browser: a sign, and the game waits.
+  sideways: async () => {
+    const context = await browser.newContext({
+      viewport: { width: 412, height: 915 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    await page.goto(`${url}?debug`);
+    await ready(page, 'MainMenu');
+    const now = async (width, height) => {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(700);
+      return page.evaluate(() =>
+        [window.__game.isPaused, getComputedStyle(document.getElementById('turn')).display].join(),
+      );
+    };
+    ok('sideways: a sign, and the game waits', (await now(915, 412)) === 'true,flex');
+    ok('sideways: goes on when it stands again', (await now(412, 915)) === 'false,none');
+    // Upright, but the page is low (a keyboard, half the screen): no sign.
+    await page.evaluate(() =>
+      Object.defineProperty(screen.orientation, 'type', { get: () => 'portrait-primary' }),
+    );
+    ok('sideways: not for a low page on an upright phone', (await now(412, 400)) === 'false,none');
+    await context.close();
+  },
   // Lip colour takes the shape of an open mouth by itself; those shapes are nothing to choose. And
   // the brim of the sun hat is drawn behind her, never over her face.
   lipshape: async (open) => {

@@ -255,7 +255,6 @@ export class MakeupScene extends BaseScene {
     // The dots start where her colour is.
     const at = COLOURS.indexOf(this.layers.get(tool?.layer ?? '')?.tint ?? DEFAULT_TINT);
     this.colourPage = Math.max(0, Math.floor(at / SWATCHES));
-    this.hint?.setText(tool ? tool.hint : 'Inget smink än');
     this.drawUi();
     if (!tool) return;
     // Show where to rub: a soft blinking outline over the spot, one on each cheek or eyelid.
@@ -279,6 +278,8 @@ export class MakeupScene extends BaseScene {
 
   private colourPage = 0;
   private drawUi(): void {
+    const both = this.layers.get(this.tool?.layer ?? '')?.item === 'paint_freckles'; // on both cheeks
+    this.hint?.setText(both ? 'Gnid på kinderna!' : (this.tool?.hint ?? 'Inget smink än'));
     this.ui?.destroy();
     const ui = this.add.container(0, this.lower).setDepth(30);
     this.ui = ui;

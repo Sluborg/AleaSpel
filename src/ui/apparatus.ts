@@ -13,6 +13,7 @@ export function equipment(
   y: number,
   width: number,
   hue?: number | Tone, // a bought one in its own colours
+  feet?: [number, number, number][], // one that stands on feet: where each one is (share of the picture) and how wide
 ): Phaser.GameObjects.Image | undefined {
   if (!scene.textures.exists(key)) return undefined;
   const image = artImage(scene, x, y, key, width, 4096);
@@ -20,6 +21,15 @@ export function equipment(
   const b = visibleBox(scene, key);
   const wide = (b.right - b.left) * image.displayWidth;
   const foot = image.getTopCenter().y! + b.bottom * image.displayHeight;
+  if (feet) {
+    const top = foot - (b.bottom - b.top) * image.displayHeight;
+    for (const [fx, fy, w] of feet) {
+      const s = groundShadow(scene, x - wide / 2 + fx * wide, 0, w);
+      s.setY(top + fy * (foot - top)).setDisplaySize(w, w * 0.3);
+      scene.children.moveBelow(s, image);
+    }
+    return applyHue(image, hue);
+  }
   const high = Math.min(120, wide * 0.3);
   const shadow = groundShadow(scene, x, 0, wide * 1.1).setY(foot + 26 - high * 0.47);
   shadow.setDisplaySize(wide * 1.1, high);
