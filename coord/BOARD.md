@@ -408,6 +408,8 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
    `coord/img/find/T-474-necklace.jpg`). Same heart and place, one whole thin chain up to the neck on both sides.
 7. Pokalhylla (12 medals in Butiken, `furniture.ts`) looks exactly like the free Prisskåpet. Its own picture: a wide, fine shelf with gold
    cups, 300 x 234 in the room, same angle and light as `club_trophies`.
+8. `furn_julgran` (and its rosa and isblå rows, same picture): the same tree, with a red pot that is smoothly shaded. Today it has hard
+   patches of light and dark red (`coord/img/find/find-julgran-pot.jpg`). Same size, angle and place; look at `furn_julklappar` for the red.
 
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.
