@@ -651,3 +651,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6430 | Everywhere | When the phone's storage is full nothing is saved and the game does not say so (round 17) |  | medium | Lead | Fixed (T-512): told at once and in the menu, no automatic reload meanwhile |
 | I-6440 | Every button | Two fingers on one button do nothing when the first one lifts first (round 17) |  | low | Lead | Fixed (T-512) |
 | I-6450 | Present | The Christmas pile is gone after 6 January, never said (round 17) |  | low | Lead | Fixed (T-512): "Öppna senast 6 januari!" the last three days |
+| I-6460 | Result cards | With a full phone, "Det går inte att spara just nu" lies over "Nytt rekord!" for 5 seconds (review of T-512) |  | low | Lead | Won't fix: rare, and it goes away by itself. Lower down it covered words on more screens |
+| I-6470 | Present | Opened while the phone is full and saved later: the present is there again after a reload, and she keeps the thing (review of T-512) |  | low | Lead | Won't fix: rare, only a gain |
