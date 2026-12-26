@@ -691,3 +691,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6830 | Browser, phone on its side | The game is a cut strip and goes on playing | find-sideways.jpg | low | Lead | Live (Ronja): "Vänd på telefonen!" and the game waits (not when only the page is low: keyboard, half screen) |
 | I-6840 | Menu | She can stand over the medal count; her name is cut at the edge | find-menu-walk.jpg | low | Lead | Live (Ronja) |
 | I-6850 | Butik | A tab where she owns everything says nothing about it | | low | Lead | Live (Ronja): "Du har allt här!" |
+| I-6860 | Djur, Balans | The ring fills by pictures drawn, not by time: 13 s instead of 2.5 on a very slow machine (found by the live check) | | low | Lead | Fixed (T-516): counts by the clock |
