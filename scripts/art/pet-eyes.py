@@ -3,7 +3,7 @@
 split-pet.mjs counts everything light and grey as fur, so the white of the eye and the glints in it
 took the fur colour. Inside the eyes below, the face layer gets the whole picture, untinted.
 Run once on a freshly split pet (PNG or WebP): python3 scripts/art/pet-eyes.py cat [dog ...]
-The second run changes nothing. A new pet needs its two eyes here: points along the middle of the
+A second run changes nothing more. A new pet needs its two eyes here (and a glint on the nose, if it has one): points along the middle of the
 lid line, in the 1024 picture. Hair that lies over the eye stays outside.
 
 --collar also lets the ends of a painted collar sink into the fur, for pets wider than the collar.
@@ -20,6 +20,7 @@ EYES = {
     "cat": [
         [(371, 372), (376, 352), (388, 336), (404, 321), (424, 316), (448, 320), (466, 336), (474, 356), (479, 380), (479, 406), (460, 414), (436, 419), (412, 417), (394, 408), (380, 394)],
         [(585, 398), (585, 372), (590, 348), (600, 328), (618, 311), (640, 308), (664, 315), (682, 332), (691, 350), (692, 368), (686, 384), (672, 400), (652, 410), (628, 412), (604, 406)],
+        [(532, 424), (536, 417), (546, 415), (556, 418), (557, 426), (546, 430), (536, 429)],  # the nose glint
     ],
     "dog": [
         [(382, 294), (386, 274), (400, 256), (420, 244), (440, 243), (457, 250), (469, 268), (474, 290), (474, 307), (462, 318), (442, 326), (420, 328), (400, 322), (387, 310)],
@@ -92,11 +93,8 @@ def collar(species, soft=52):
     path = find(f"pet_{species}_collar")
     img = load(path)
     xs = np.nonzero((img[..., 3] > 60).any(axis=0))[0]
-    # Uneven like tufts of hair over the ends, the same every run.
-    rng = np.random.default_rng(7)
-    tufts = np.convolve(rng.uniform(-1, 1, SIZE + 8), np.ones(5) / 5, "same")[:SIZE, None] * 34
     x = np.arange(SIZE)[None, :]
-    edge = np.minimum(x - xs.min(), xs.max() - x) + tufts
+    edge = np.minimum(x - xs.min(), xs.max() - x)
     t = (edge / soft).clip(0, 1)
     img[..., 3] *= t * t * (3 - 2 * t)
     save(path, img)
