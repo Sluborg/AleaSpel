@@ -692,3 +692,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6840 | Menu | She can stand over the medal count; her name is cut at the edge | find-menu-walk.jpg | low | Lead | Live (Ronja) |
 | I-6850 | Butik | A tab where she owns everything says nothing about it | | low | Lead | Live (Ronja): "Du har allt här!" |
 | I-6860 | Djur, Balans | The ring fills by pictures drawn, not by time: 13 s instead of 2.5 on a very slow machine (found by the live check) | | low | Lead | Fixed (T-516): counts by the clock |
+| I-6870 | Garderob, Ballerinaskor | The lining beside the ankle is dark, jagged blocks; clear in light colours when zoomed (round 21, look) | find-shoes-socks.jpg | low | Lead | Fixed (T-516): one even shade, no new art |
+| I-6880 | Garderob, socks with low shoes | A strip of the sock's colour runs down the outside of the shoe | find-shoes-socks.jpg | low | Lead | Fixed (T-516): the sock's foot is at most 4 px narrower a side |
