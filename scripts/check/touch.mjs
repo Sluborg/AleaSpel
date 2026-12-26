@@ -2177,6 +2177,55 @@ const TESTS = {
       );
     }
   },
+  // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
+  twodoors: async () => {
+    const context = await browser.newContext({
+      viewport: { width: 412, height: 915 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await context.addInitScript((v) => {
+      localStorage['aleaspel.save'] ??= v;
+    }, JSON.stringify(oldSave()));
+    const page = await context.newPage();
+    await page.goto(`${url}?debug`);
+    await ready(page, 'MainMenu');
+    await page.waitForTimeout(800);
+    const fingers = await context.newCDPSession(page);
+    const send = (type, spots) =>
+      fingers.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: spots.map(([x, y], id) => ({ x: x * SCALE, y: y * SCALE, id })),
+      });
+    const places = () =>
+      page.evaluate(() => window.__game.scene.getScenes(true).map((s) => s.scene.key));
+    const both = async (rule, ...words) => {
+      // Where the words are, or the back arrow, on the screen in design units.
+      const spots = await inScene(
+        page,
+        `const cam=x.cameras.main;return ${JSON.stringify(words)}.map((w)=>{let r=[75,75];
+        const walk=(o)=>{for(const c of o.list||[]){if(c.text===w){const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};
+        walk(x.children);return[r[0],r[1]-cam.scrollY]})`,
+      );
+      for (const together of [true, false]) {
+        const from = (await places())[0];
+        await send('touchStart', spots);
+        await page.waitForTimeout(120);
+        if (!together) await send('touchEnd', [spots[0]]);
+        await send('touchEnd', []);
+        await page.waitForTimeout(2500);
+        const at = await places();
+        ok(`twodoors: ${rule}`, at.length === 1 && at[0] !== from, at.join());
+        await toScene(page, from);
+        await page.waitForTimeout(900);
+      }
+    };
+    await both('two places in the menu', 'Gym', 'Hus');
+    await toScene(page, 'Home');
+    await page.waitForTimeout(900);
+    await both('back and the room next door', '', 'Lagrum');
+    await context.close();
+  },
   // A phone on its side in the browser: a sign, and the game waits.
   sideways: async () => {
     const context = await browser.newContext({

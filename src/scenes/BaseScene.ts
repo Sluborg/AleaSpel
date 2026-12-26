@@ -30,6 +30,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   init(): void {
     // A visit to a friend lasts as long as she is in the friend's rooms.
     if (!GUEST_ROOMS.has(this.scene.key)) SaveService.visit(undefined);
+    this.leaveOnce();
     fitCamera(this);
     letGoOfLayers(this); // the scene before is gone, and so are its clothes
     Sound.enter(this);
@@ -89,6 +90,21 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     });
     queueAssets(this, missing);
   }
+
+  // She leaves for one place: two thumbs that lift together on two doors would open both, one on top
+  // of the other. The first counts, and what the other one pressed is no longer a tap.
+  private leaveOnce(): void {
+    const { start, restart } = Phaser.Scenes.ScenePlugin.prototype;
+    let left = false;
+    const first = () => {
+      if (left) return false;
+      settleTaps();
+      return (left = true);
+    };
+    this.scene.start = (key, data) => (first() ? start.call(this.scene, key, data) : this.scene);
+    this.scene.restart = (data) => (first() ? restart.call(this.scene, data) : this.scene);
+  }
+
   private offline(): void {
     toast(this, 'Inget internet just nu.\nEn del bilder saknas.');
   }
