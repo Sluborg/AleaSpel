@@ -193,14 +193,14 @@
     "y": 616,
     "w": 432,
     "h": 216,
-    "version": "1a13f5"
+    "version": "3bad36"
   },
   "skirt_tutu_low": {
     "x": 296,
     "y": 704,
     "w": 432,
     "h": 216,
-    "version": "5f08ff"
+    "version": "df6e9e"
   },
   "top_crop": {
     "x": 416,
@@ -263,7 +263,7 @@
     "y": 392,
     "w": 240,
     "h": 400,
-    "version": "83b5a6"
+    "version": "5b96b2"
   },
   "bow_hair": {
     "x": 536,
@@ -319,7 +319,7 @@
     "y": 56,
     "w": 232,
     "h": 232,
-    "version": "d70f48"
+    "version": "910d71"
   },
   "hat_sun": {
     "x": 304,
@@ -515,14 +515,14 @@
     "y": 368,
     "w": 384,
     "h": 432,
-    "version": "6bcdec"
+    "version": "2b7b6c"
   },
   "top_bow": {
     "x": 336,
     "y": 376,
     "w": 352,
     "h": 336,
-    "version": "fc4f3d"
+    "version": "5dae63"
   },
   "top_sport": {
     "x": 384,
@@ -571,7 +571,7 @@
     "y": 392,
     "w": 352,
     "h": 800,
-    "version": "7ab208"
+    "version": "45eedb"
   },
   "jacket_cloud": {
     "x": 264,
@@ -592,7 +592,7 @@
     "y": 1296,
     "w": 240,
     "h": 160,
-    "version": "c83a86"
+    "version": "4425a7"
   },
   "shoes_high": {
     "x": 384,
@@ -613,21 +613,21 @@
     "y": 64,
     "w": 232,
     "h": 224,
-    "version": "2b4e08"
+    "version": "951890"
   },
   "mittens_frost": {
     "x": 232,
     "y": 720,
     "w": 560,
     "h": 200,
-    "version": "b5f896"
+    "version": "76e657"
   },
   "scarf_frost": {
     "x": 408,
     "y": 328,
     "w": 208,
     "h": 136,
-    "version": "b55302"
+    "version": "02f761"
   },
   "skates_frost": {
     "x": 376,

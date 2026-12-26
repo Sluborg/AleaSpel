@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { FONT, MIN_TOUCH } from '../config';
-import { artImage, hasArt } from './art';
+import { artImage, hasArt, unlitArt } from './art';
 import { paint } from './Button';
 import { onTap } from './tap';
 import theme from './theme.json';
@@ -11,6 +11,7 @@ export const SIGNS: Record<string, string> = {
   '🏅': 'icon_medal',
   '⭐': 'icon_star',
   '❤': 'icon_heart',
+  '🤍': 'icon_heart', // unlit
   '🏆': 'trophy_gold',
   '🥇': 'trophy_gold',
   '🥈': 'trophy_silver',
@@ -76,8 +77,10 @@ export class IconText extends Phaser.GameObjects.Container {
         .filter(Boolean)
         .map((part) => {
           const key = SIGNS[part];
-          if (key && hasArt(this.scene, key))
-            return { obj: artImage(this.scene, 0, 0, key, icon, icon), w: icon };
+          if (key && hasArt(this.scene, key)) {
+            const art = part === '🤍' ? unlitArt(this.scene, key) : key;
+            return { obj: artImage(this.scene, 0, 0, art, icon, icon), w: icon };
+          }
           const obj = this.scene.add
             .text(0, 0, part, {
               fontFamily: FONT,

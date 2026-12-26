@@ -572,7 +572,7 @@ export class PetsScene extends BaseScene {
     const groups = [
       { label: '❤ Älskar', value: 1 },
       { label: '⭐ Gillar', value: 0 },
-      { label: 'Gillar inte', value: -1 },
+      { label: '🤍 Gillar inte', value: -1 },
     ].map((g) => {
       const items = known.filter((a) => (pet.traits[a.id] ?? 0) === g.value);
       return { ...g, items, h: Math.max(1, Math.ceil(items.length / perRow)) * cell + 24 };
