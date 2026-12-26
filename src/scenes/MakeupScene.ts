@@ -34,7 +34,7 @@ const TOOLS: Tool[] = [
   { layer: 'blush', name: 'Rouge', hint: 'Gnid på kinderna!', pair: 'cheeks' },
   { layer: 'eyeshadow', name: 'Ögon', hint: 'Gnid på ögonlocken!', pair: 'lids' },
   { layer: 'lips', name: 'Läppar', hint: 'Gnid på läpparna!' },
-  { layer: 'facepaint', name: 'Ansikte', hint: 'Gnid på kinden!' },
+  { layer: 'facepaint', name: 'Ansikte', hint: 'Gnid på kinderna!' },
 ];
 const COLOURS = [0xff6fae, 0xff4f7b, 0xff8a3d, 0xffd84d, 0x7ed957, 0x5aa9ff, 0x8f7bff, 0xc77dff];
 const MASTER_W = 1024;

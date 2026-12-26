@@ -375,14 +375,13 @@ export class GiftScene extends BaseScene {
     });
 
     const names = reward.items.map((item) => item.name);
-    const special = n === 1 && FURNITURE.find((f) => f.id === reward.items[0].id)?.giftOnly;
     const lines =
       n > 1
         ? [
             `Du fick: ${names[0]}${n > 2 ? ',' : ''}`,
             `${n > 2 ? '' : 'och '}${names.slice(1).join(' och ')}!`,
           ]
-        : [n ? `${special ? '⭐ ' : ''}Du fick: ${names[0]}!` : 'Du fick medaljer!'];
+        : [n ? `Du fick: ${names[0]}!` : 'Du fick medaljer!'];
     if (n) lines.push(n > 1 ? 'Tryck på en sak så går vi dit!' : whereIs(reward.items[0]).text);
     lines.push(`+${reward.medals} 🏅`);
     iconText(this, GAME_WIDTH / 2, 985, lines.join('\n'), {
