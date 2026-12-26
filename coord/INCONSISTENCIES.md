@@ -630,3 +630,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6220 | Present, clock set back | Promises one tomorrow, and nothing comes (round 15) |  | low | Lead | Live (Mimmi): says which day |
 | I-6230 | Djur, Leka, Hopplek | The second of two quick taps on the tile is already the first pat, and the game can end without her (review of T-510) |  | low | Lead | Live (Mimmi) |
 | I-6240 | Present, new player, clock set back | One who has opened nothing loses the waiting present when the phone's clock goes back (review of T-510) |  | low | Lead | Won't fix: only after a wrong clock, and undoing it could give endless presents |
+| I-6250 | Lagrum, on opening | An arrow to the left that only leads 17 units (round 16) |  | low | Lead | Fixed (T-511) |
+| I-6260 | Mitt rum, Julgran | The pot has hard patches of light and dark red, like a bad cut-out (round 16) | find-julgran-pot.jpg | low | Astra | Ordered (T-474): the same tree with a smoothly shaded red pot, same size and angle |
+| I-6270 | Result card | The unlit star is flat and sharp beside the rounded ones (round 16) |  | low | Lead | Fixed (T-511) |
+| I-6280 | Djur, the cat | The root of the tail and a spot between the legs stay blue-grey in every fur colour (round 16) | find-cat-grey-tail.jpg | low | Lead | Fixed (T-511) |
+| I-6290 | Present, silver and gold | The beams of light have hard steps and blunt ends (round 16) | find-present-beams.jpg | low | Lead | Fixed (T-511) |
+| I-6300 | Djur, Leka, Balans | The tile shows a see-saw, the game a bench (round 16) |  | low | Lead | Won't fix: tried the bench on the tile, it reads worse; the see-saw shows the idea |
+| I-6310 | Djur, hints | Some instructions end with an exclamation mark, some do not (round 16) |  | low | Lead | Fixed (T-511): all do |
+| I-6320 | Name pop-ups | "Vad ska hon heta?" but "Vad heter djuret?" for a new one (round 16) |  | low | Lead | Fixed (T-511) |
