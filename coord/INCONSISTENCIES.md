@@ -676,3 +676,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6680 | Sminkbordet, Läppar | On an open mouth the heart looks like the ordinary lips | | low | Lead | Fixed (T-514): one shape only, so no choice is shown |
 | I-6690 | Sminkbordet, Ögon, first shape at full strength | The inner end runs down as a point beside the nose; the guide ring sits too far out | | low | Lead | Fixed (T-514): the inner end fades out, the ring sits on the lid |
 | I-6700 | Presenter, Huset, Låda | Rosa klappar: the biggest box is red, the others peach and lilac (round 19, play) | find-pink-presents.jpg | low | Lead | Fixed (T-514) |
+| I-6710 | Barr | The guide ring is still pale where it runs along a white post | | low | Lead | Open: one step darker (next round) |
+| I-6720 | Huset, Rosa klappar | The middle bow and the top box are a dull plum | | low | Lead | Open: lighter (next round) |
