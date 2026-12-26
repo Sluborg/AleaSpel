@@ -410,6 +410,11 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
    cups, 300 x 234 in the room, same angle and light as `club_trophies`.
 8. `furn_julgran` (and its rosa and isblå rows, same picture): the same tree, with a red pot that is smoothly shaded. Today it has hard
    patches of light and dark red (`coord/img/find/find-julgran-pot.jpg`). Same size, angle and place; look at `furn_julklappar` for the red.
+9. `hair_long_tint`, `hair_wavy_tint`: the hairline on both sides of the parting (y 184 to 226) solid to the edge, no half see-through
+   spots (`coord/img/find/find-hairline-smudge.jpg`).
+10. `hair_ponytail`, `hair_bun_top`, `hair_buns_space` (front and back): the same light grey as `hair_bun`, so one colour looks the same
+   on every hairstyle. Look at them in white and blond.
+11. `brows_bold`, `brows_thin`: the same warm brown as her own brows, not red. Only the brow, no skin or hair around it.
 
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.

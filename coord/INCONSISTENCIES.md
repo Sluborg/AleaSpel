@@ -640,3 +640,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6320 | Name pop-ups | "Vad ska hon heta?" but "Vad heter djuret?" for a new one (round 16) |  | low | Lead | Live (Nova) |
 | I-6330 | Djur, Frisbee | Left while the disc flies home, "Tryck för att kasta" stays on the pet's page (round 16) |  | low | Lead | Live (Nova) |
 | I-6340 | Mitt rum, Lagrum | The phone's back button with a furniture card open leaves the house at once (round 16) |  | low | Lead | Live (Nova): the card goes first |
+| I-6350 | Ansikte, Smink | Red strands and dark corners at her temples with every chosen brow, seen with updos (round 17) | img/find/find-brow-strands.jpg | medium | Lead | Fixed (T-512): cut away in `brows_*` |
+| I-6360 | Lag, heads on the left | High buns are cut by the circle (round 17) | img/find/find-heads-cut-buns.jpg | medium | Lead | Fixed (T-512) |
+| I-6370 | Långt hår, Vågigt hår | Half see-through spots at the hairline look like pale smudges on dark hair (round 17) | img/find/find-hairline-smudge.jpg | low | Astra | Ordered (T-474). Lead tried three ways in code, all got ragged edges |
+| I-6380 | Hår | Ponytail, Knut på huvudet and Rymdbullar are darker or browner than the other hairstyles in the same colour (round 17) |  | low | Astra | Ordered (T-474) |
+| I-6390 | Bryn | Tjocka and tunna bryn are redder than her own brown ones (round 17) | img/find/find-brow-strands.jpg | low | Astra | Ordered (T-474) |
+| I-6400 | Lagrum | Lagets julgran: star, garland and baubles turned green and brown with the tree (round 17) |  | low | Lead | Fixed (T-512): the painted colours |
+| I-6410 | Mitt rum | Röd julstjärna is flat, folds and holes hardly show (round 17) |  | low | Lead | Fixed (T-512) |
+| I-6420 | Hopp | Her somersault for joy after landing reaches past the edge of the screen (round 17) |  | low | Lead | Fixed (T-512): a step in first |
