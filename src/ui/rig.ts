@@ -284,7 +284,8 @@ function measuredRule(rule: RigLayerRule, src: Uint8ClampedArray, w: number, res
     // The body's round end stays just inside the clothes', so no skin shows as a line around it.
     return d >= 12 ? (rule.hardEdge ? d : d - 4) : undefined;
   };
-  const elbowRound = at(['lowerArmL', 'lowerArmR']);
+  const elbow = at(['lowerArmL', 'lowerArmR']);
+  const elbowRound = elbow && rule.hardEdge ? elbow + 3 : elbow; // or a bent sleeve gets a nick
   const kneeRound = at(['shinL', 'shinR']);
   return {
     ...rule,

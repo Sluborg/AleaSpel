@@ -50,7 +50,11 @@ const layerOf = {};
   const { assets } = JSON.parse(readFileSync('public/assets/manifest.json', 'utf8'));
   for (const c of wardrobe.categories) layerOf[c.id] = c.layer;
   for (const a of assets)
-    if (layerOf[a.category] && !a.id.endsWith('_front') && a.category !== 'hair_back')
+    if (
+      layerOf[a.category] &&
+      a.category !== 'hair_back' &&
+      !/_(front|low|wide)$|^lips_on_/.test(a.id) // parts, and what an item turns into
+    )
       (items[layerOf[a.category]] ??= []).push(a);
 }
 

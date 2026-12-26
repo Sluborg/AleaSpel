@@ -26,6 +26,9 @@ alpha = ((pink - low) / 34).clip(0, 1)
 found = Image.fromarray(((alpha > 0.15) * 255).astype("uint8")).filter(ImageFilter.MaxFilter(3)).copy()
 ImageDraw.floodfill(found, (512 - BOX[0], 448 - BOX[1]), 100)
 alpha[np.array(found) != 100] = 0
+alone = Image.fromarray(((alpha * 255).round() > 0).astype("uint8"))  # nor a pixel by itself
+beside = sum(np.roll(np.array(alone).astype(int), (dy, dx), (0, 1)) for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+alpha[beside < 2] = 0
 
 shade = np.full(alpha.shape, float(STRING))
 rows = np.arange(BOX[1], BOX[3])[:, None] * np.ones(alpha.shape)
