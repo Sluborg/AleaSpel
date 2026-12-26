@@ -3,6 +3,21 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Quinny, 26 december
+
+- **Solhatten** är en hel hatt med kulle och brätte, och håret och ansiktet syns som de ska.
+- **Hårrosetten** är hel: två öglor och två band. Förut var den halv.
+- **Hjärthalsbandet** har en hel kedja. **Remmen på den lilla väskan** har inga lösa bitar.
+- **Vinterjackan** är hel mellan ärm och kropp, även när hon lyfter armarna.
+- **Svettbanden** sitter runt armen, även utanpå en jacka.
+- **Diademen, kattöronen, kaninöronen och mössan** har rena kanter.
+- **Smink, Läppar:** färgen följer munnen när den är öppen. Förut blev tungan målad.
+- **Smink, Ögon:** ingen spets bredvid näsan.
+- **Studsmatta, Fristående, Hopp, Bom och Barr:** redskapen har skugga och står på golvet.
+- **Barr:** ringen man snurrar längs syns tydligare. **Pricka rätt:** pilen håller sig på banan.
+- **Tävlingsdag:** lag med lika många stjärnor får samma plats. Medaljerna är som förut.
+- **Rosa klappar** är rosa.
+
 ## Pippi, 26 december
 
 - **Tyllkjolen** är hel i kanterna. Förut var den trasig på båda sidor.

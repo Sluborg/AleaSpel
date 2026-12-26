@@ -96,13 +96,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-880 | Lucia dress in moves | Red scrap of the sash on her sleeve |  | medium | Lead | Live (Tindra) |
 | I-890 | Necklace in moves | The chain is gone, only the heart is left |  | medium | Lead | Live (Tindra) |
 | I-900 | Sleeveless dress in moves | Loose dress-coloured scrap under the arm |  | medium | Lead | Live (Tindra) |
-| I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Astra | Ordered (T-474) |
+| I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Lead | Live (Quinny): the band lies round the sleeve; under a padded cuff a sliver shows |
 | I-920 | Tutu under a jacket in tuck | The front almost disappears |  | medium | Lead | Live (Tindra) |
 | I-930 | Ponytail and pigtails with arms out | Hair tips stick out as loose scraps below the arm; braids cut flat where the sleeve crosses |  | medium | Lead | Live (Xena) |
 | I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | low (seen at 500 % only) | Lead | Open |
 | I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | low (seen at 500 % only) | Lead | Open |
 | I-960 | Puffer jacket armpit; team jacket elbow in tuck | Hard right-angle cut; dark step at the elbow |  | low (seen at 500 % only) | Lead | Open |
-| I-970 | Small bag over a jacket | Rear strap end is a loose spike; hole in the strap |  | medium | Astra | Ordered (T-474) |
+| I-970 | Small bag over a jacket | Rear strap end is a loose spike; hole in the strap |  | medium | Lead | Live (Quinny): whole strap, no loose end |
 | I-980 | Dress in bar tuck | The hem ends in a sharp corner behind her |  | low | Lead | Open |
 | I-990 | Extra uppgift | 'Bra!' covers half the heading |  | medium | Lead | Live (Tindra) |
 | I-1000 | Frisbee | The throw flies over the text |  | medium | Lead | Live (Tindra) |
@@ -115,7 +115,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1070 | Bracelet, arms up | Floats beside the wrist (caused by a repair the same evening) |  | high | Lead | Live (Tindra) |
 | I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers | review-frost-shoulders.jpg | high | Astra | Ordered (T-474) |
 | I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Live (Xena) |
-| I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Astra | Ordered (T-474) |
+| I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Lead | Live (Quinny): cut out again, no slits; the narrow chest in moves is I-6670 |
 | I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | low (whole in every other move; two tries were worse, taken back) | Lead | Open |
 | I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | low (seen at 500 % only) | Lead | Open |
 | I-1130 | Simple dress and puffer jacket, hands low | Square step at the elbow, forearms look laid on |  | low (seen at 500 % only) | Lead | Open |
@@ -137,7 +137,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1290 | Tävlingsdag, result | '4:a plats' (should be 4:e, 3:e) |  | medium | Lead | Live (Wilma). Fixed (T-475) |
 | I-1300 | Bom, Knäböj | No squat: she hangs above the beam |  | medium | Lead | Live (Wilma). Fixed (T-475) |
 | I-1310 | Barr, extra task, small phone | She is cut off by the bottom edge |  | medium | Lead | Live (Wilma). Fixed (T-475) |
-| I-1320 | Smink, Läppar on an open mouth | The colour fills the whole mouth, tongue too |  | medium | Astra | Ordered (T-474) |
+| I-1320 | Smink, Läppar on an open mouth | The colour fills the whole mouth, tongue too |  | medium | Lead | Live (Quinny): the colour follows the open mouth |
 | I-1330 | Lucia dress with skates | Skates lie on top of the hem (I-850 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1340 | Djur, Frisbee | The caught frisbee covers nose and mouth (I-560 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1350 | Extra task, all apparatus | Her old shadow stays on the mat; the small one has none |  | low | Lead | Live (Wilma). Old shadow fixed (T-475); small one open |
@@ -264,7 +264,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2560 | Shorts, knees up | Proof 2: they split into patches with bare tights between | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva), again Live (Bella); a red corner of the Lucia bow is left, low |
-| I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Astra | Ordered (T-474) |
+| I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Lead | Live (Quinny): the band lies round the sleeve |
 | I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Live (Zelda) |
 | I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Open |
 | I-2620 | Festklänning, Luciaklänning in moves | Proof 2: bow tails and sash cut where the skirt begins |  | low | Lead | Open |
@@ -480,7 +480,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4720 | Garderob, Smink | 240 and 286 MB after a long visit |  | medium | Lead | Live (Fia) |
 | I-4730 | Fristående | "Rita: hus": a house with a floor gives 0 stars |  | medium | Lead | Live (Fia) |
 | I-4740 | Fristående | Lifting the finger ends the drawing; a triangle line by line gives 0 stars and nothing says why |  | medium | Lead | Live (Fia): she may go on with the next line |
-| I-4750 | Garderob, Smink | Solhatt looks torn close up: brown streaks on the brim, square patches over the hair, ragged crown (more than I-3550) |  | medium | Astra | Ordered (T-499) |
+| I-4750 | Garderob, Smink | Solhatt looks torn close up: brown streaks on the brim, square patches over the hair, ragged crown (more than I-3550) |  | medium | Lead | Live (Quinny): cut out again, whole crown and brim, behind her head |
 | I-4760 | Lagrum | The message why Fest is closed is gone after 2.6 s |  | medium | Lead | Live (Fia): time follows the length |
 | I-4770 | Tävlingsdag | Each girl always gets the same apparatus; a team of one only Fristående |  | low | Lead | Live (Fia): another one each day |
 | I-4780 | Djur | Hopplek plays itself after 4 s |  | low | Lead | Live (Fia): waits for her first tap |
@@ -496,7 +496,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-4880 | Fristående | Review: almost any closed shape passed as Hus, and a box ended the drawing before the roof |  | medium | Lead | Live (Fia): known by the picture, never came out |
 | I-4890 | Fristående | A box with any mark above it gives 3 stars for Hus; two boxes give 3 for åtta |  | low | Lead | By design (kind) |
 | I-4900 | Garderob | Review: jagged edges on small tiles, eyeshadow tiles smaller |  | low | Lead | Live (Fia): never came out |
-| I-4910 | Julklappar | The inside of Solhatt is a rough dark patch |  | low | Astra | Ordered (T-499) |
+| I-4910 | Julklappar | The inside of Solhatt is a rough dark patch |  | low | Lead | Live (Quinny): a clean opening |
 | I-4920 | Hela spelet | Round 9: does not start without network: the service worker listed one file twice and never kept anything (high) |  | high | Lead | Live (Greta) |
 | I-4930 | Hela spelet | Round 9: a new release reloads the page in the middle of a game or a name (high) |  | high | Lead | Live (Greta) |
 | I-4940 | Fristående | Round 9: the teaching hand stands still (I-4210 was marked Live) |  | medium | Lead | Live (Greta) |
@@ -653,7 +653,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6450 | Present | The Christmas pile is gone after 6 January, never said (round 17) |  | low | Lead | Live (Oda): "Öppna senast 6 januari!" the last three days |
 | I-6460 | Result cards | With a full phone, "Det går inte att spara just nu" lies over "Nytt rekord!" for 5 seconds (review of T-512) |  | low | Lead | Won't fix: rare, and it goes away by itself. Lower down it covered words on more screens |
 | I-6470 | Present | Opened while the phone is full and saved later: the present is there again after a reload, and she keeps the thing (review of T-512) |  | low | Lead | Won't fix: rare, only a gain |
-| I-6480 | Garderob, Hattar | Hårrosett is half a bow: one loop, one tail (round 18) | img/find/find-bow-half.jpg | medium | Astra | Ordered (T-474): the raw picture hides the other half behind her ear |
+| I-6480 | Garderob, Hattar | Hårrosett is half a bow: one loop, one tail (round 18) | img/find/find-bow-half.jpg | medium | Lead | Live (Quinny): the whole bow was in the source, mirrored loop where her ear hid it |
 | I-6490 | Garderob, Byxor | Tyllkjol is torn at both sides: loose scraps, holes, a see-through square in the hem (round 18) | img/find/find-tutu-torn.jpg | medium | Lead | Live (Pippi): cut out again from its source |
 | I-6500 | Butik, Rosklänning | A hole in the belt (round 18) | img/find/find-rose-belt.jpg | low | Lead | Live (Pippi) |
 | I-6510 | Garderob | Medalj and Hjärthalsband lie on top of hoods and high collars, with cut ends. The heart's string has gaps (round 18) | img/find/find-medal-collar.jpg | low | Astra | Ordered (T-474) |
@@ -665,16 +665,16 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6570 | Djur, Om mig | "Gillar inte" has no picture, "Älskar" and "Gillar" have (round 18) |  | low | Lead | Live (Pippi): an unlit heart |
 | I-6580 | Gymmet, bought apparatus | The pop-up says Mintbom, the game's card Bom (round 18) |  | low | Lead | Won't fix: the card names the event, and level and record belong to the event |
 | I-6590 | Djur, Stil | A chosen style is thrown away without a word unless she taps Klar (round 18, play) |  | low | Lead | Live (Pippi): on at once, any way of closing keeps it |
-| I-6600 | Studsmatta, Fristående, Hopp, Bom, Barr | The apparatus and mats have no shadow on the floor and seem to float | find-apparatus-no-shadow.jpg | medium | Lead | Fixed (T-514) |
+| I-6600 | Studsmatta, Fristående, Hopp, Bom, Barr | The apparatus and mats have no shadow on the floor and seem to float | find-apparatus-no-shadow.jpg | medium | Lead | Live (Quinny) |
 | I-6610 | The five apparatus games | The painted ceiling lamp sticks out under the star pill | find-lamp-behind-stars.jpg | low | Lead | Won't fix: at normal size it reads as the shadow of the pill |
-| I-6620 | Djur, Bubblor | Bubbles float over the counter | find-bubble-over-counter.jpg | low | Lead | Fixed (T-514) |
-| I-6630 | Tävlingsdag, result | Two teams with the same stars get different places | | low | Lead | Fixed (T-514): they share the place |
-| I-6640 | Barr | Thin seams in the white guide ring, only at 3x | | low | Lead | Fixed (T-514) |
-| I-6650 | Pricka rätt | The marker starts outside the round end of the bar | | low | Lead | Fixed (T-514) |
+| I-6620 | Djur, Bubblor | Bubbles float over the counter | find-bubble-over-counter.jpg | low | Lead | Live (Quinny) |
+| I-6630 | Tävlingsdag, result | Two teams with the same stars get different places | | low | Lead | Live (Quinny): they share the place |
+| I-6640 | Barr | Thin seams in the white guide ring, only at 3x | | low | Lead | Live (Quinny) |
+| I-6650 | Pricka rätt | The marker starts outside the round end of the bar | | low | Lead | Live (Quinny) |
 | I-6660 | Molnjacka and Svettband | Only a sliver of the wristband shows under the padded cuff | find-wristband-under-cloud.jpg | low | Lead | Won't fix: a padded cuff covers it |
 | I-6670 | All jackets, arms up or out | The chest gets narrow with square corners | find-jacket-frost-moves.jpg | medium | Motion | Ordered (T-469) |
-| I-6680 | Sminkbordet, Läppar | On an open mouth the heart looks like the ordinary lips | | low | Lead | Fixed (T-514): one shape only, so no choice is shown |
-| I-6690 | Sminkbordet, Ögon, first shape at full strength | The inner end runs down as a point beside the nose; the guide ring sits too far out | | low | Lead | Fixed (T-514): the inner end fades out, the ring sits on the lid |
-| I-6700 | Presenter, Huset, Låda | Rosa klappar: the biggest box is red, the others peach and lilac (round 19, play) | find-pink-presents.jpg | low | Lead | Fixed (T-514) |
-| I-6710 | Barr | The guide ring is still pale where it runs along a white post | | low | Lead | Fixed (T-514) |
-| I-6720 | Huset, Rosa klappar | The middle bow and the top box are a dull plum | | low | Lead | Fixed (T-514) |
+| I-6680 | Sminkbordet, Läppar | On an open mouth the heart looks like the ordinary lips | | low | Lead | Live (Quinny): one shape only, so no choice is shown |
+| I-6690 | Sminkbordet, Ögon, first shape at full strength | The inner end runs down as a point beside the nose; the guide ring sits too far out | | low | Lead | Live (Quinny): the inner end fades out, the ring sits on the lid |
+| I-6700 | Presenter, Huset, Låda | Rosa klappar: the biggest box is red, the others peach and lilac (round 19, play) | find-pink-presents.jpg | low | Lead | Live (Quinny) |
+| I-6710 | Barr | The guide ring is still pale where it runs along a white post | | low | Lead | Live (Quinny) |
+| I-6720 | Huset, Rosa klappar | The middle bow and the top box are a dull plum | | low | Lead | Live (Quinny) |
