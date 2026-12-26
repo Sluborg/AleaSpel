@@ -207,7 +207,14 @@ export abstract class PatternGameScene extends BaseScene {
     introCard(this, {
       title: this.def.name,
       how: this.introText.replace('{name}', this.gymnast.name),
-      status: `${this.practice ? 'Träning   ·   ' : ''}Nivå ${this.level}   ·   ${recordText(best)}`,
+      status: [
+        this.practice && 'Träning',
+        `Nivå ${this.level}`,
+        // Practice keeps no record: it is not the first time again and again.
+        !(this.practice && best === undefined) && recordText(best),
+      ]
+        .filter(Boolean)
+        .join('   ·   '),
       go: () => this.time.delayedCall(300, () => this.nextRound()),
     });
   }

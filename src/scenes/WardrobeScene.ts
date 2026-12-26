@@ -519,10 +519,14 @@ export class WardrobeScene extends BaseScene {
   private shown(g: Gymnast, bare = this.bare): Gymnast {
     return bare ? bareHead(g, this.occasion) : g;
   }
-  // The arrow leaves the two girls first, with the new look on.
+  // The arrow leaves the colours first, or the two girls, with the new look on.
   goBack(): boolean {
-    if (!this.comparing || panelCount(this)) return super.goBack();
-    this.compare(false);
+    if ((!this.comparing && !this.palette) || panelCount(this)) return super.goBack();
+    if (this.palette) {
+      this.palette = false;
+      this.list!.offset = 0;
+      this.renderPanel();
+    } else this.compare(false);
     return true;
   }
   private compare(on: boolean) {

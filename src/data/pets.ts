@@ -5,7 +5,7 @@ export type TailType = 'cat' | 'dog' | 'puff' | 'none' | 'pony';
 export interface PetSpecies {
   id: string;
   name: string; // Swedish
-  defaultName: string;
+  names: string[]; // suggested, the first that no other pet has
   ears: EarType;
   tail: TailType;
   headR: number; // head radius in the 400x400 SVG
@@ -21,7 +21,7 @@ export const PET_SPECIES: PetSpecies[] = [
   {
     id: 'cat',
     name: 'Katt',
-    defaultName: 'Misse',
+    names: ['Misse', 'Smulan', 'Tusse', 'Sixten', 'Lova', 'Tiger'],
     ears: 'cat',
     tail: 'cat',
     headR: 88,
@@ -34,7 +34,7 @@ export const PET_SPECIES: PetSpecies[] = [
   {
     id: 'dog',
     name: 'Hund',
-    defaultName: 'Bella',
+    names: ['Bella', 'Ludde', 'Molly', 'Zorro', 'Vilda', 'Charlie'],
     ears: 'dog',
     tail: 'dog',
     headR: 90,
@@ -47,7 +47,7 @@ export const PET_SPECIES: PetSpecies[] = [
   {
     id: 'rabbit',
     name: 'Kanin',
-    defaultName: 'Stampe',
+    names: ['Stampe', 'Skutt', 'Majken', 'Klöver', 'Snövit', 'Hoppsan'],
     ears: 'rabbit',
     tail: 'puff',
     headR: 80,
@@ -60,7 +60,7 @@ export const PET_SPECIES: PetSpecies[] = [
   {
     id: 'guinea',
     name: 'Marsvin',
-    defaultName: 'Nöff',
+    names: ['Nöff', 'Pudding', 'Kaka', 'Bullen', 'Rosa', 'Sigge'],
     ears: 'round',
     tail: 'none',
     headR: 84,
@@ -73,7 +73,7 @@ export const PET_SPECIES: PetSpecies[] = [
   {
     id: 'hamster',
     name: 'Hamster',
-    defaultName: 'Pippi',
+    names: ['Pippi', 'Nöten', 'Kotte', 'Pyret', 'Knyttet', 'Popcorn'],
     ears: 'round',
     tail: 'none',
     headR: 96,
@@ -86,7 +86,7 @@ export const PET_SPECIES: PetSpecies[] = [
   {
     id: 'pony',
     name: 'Ponny',
-    defaultName: 'Stjärna',
+    names: ['Stjärna', 'Blixten', 'Måne', 'Prinsen', 'Saga', 'Silver'],
     ears: 'pony',
     tail: 'pony',
     headR: 84,
