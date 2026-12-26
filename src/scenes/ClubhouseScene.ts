@@ -378,7 +378,14 @@ export class ClubhouseScene extends RoomScene {
     return [...gymnastItems, ...petItems];
   }
 
+  // The others stay where they stand too, also close beside the one she moves.
   protected savePosition(id: string, pos: Position): void {
-    this.standAt(id.split(':')[1], pos);
+    const { pets } = SaveService.get().clubhouse;
+    const key = id.split(':')[1];
+    for (const g of [...this.team].reverse()) {
+      const at = ClubhouseScene.stood.get(g.id);
+      if (id.startsWith('gymnast:') && g.id !== key && at && !pets[g.id]) this.standAt(g.id, at);
+    }
+    this.standAt(key, pos);
   }
 }

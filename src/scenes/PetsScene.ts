@@ -26,6 +26,7 @@ import { BaseScene } from './BaseScene';
 import { PET_GAME_RUNNERS } from './pets/petGames';
 import { SOUNDS, type SoundId } from '../data/sounds';
 import { Sound } from '../services/Sound';
+import { onResize } from '../ui/fit';
 
 const PET_X = GAME_WIDTH / 2;
 const PET_Y = 540;
@@ -98,6 +99,7 @@ export class PetsScene extends BaseScene {
       this.meal?.();
     });
     this.build();
+    onResize(this, () => this.mode === 'idle' && this.build());
     if (data.adopt && !pets.length) this.openAdopt();
   }
 

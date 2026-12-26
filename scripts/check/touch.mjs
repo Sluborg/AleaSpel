@@ -2274,6 +2274,50 @@ const TESTS = {
       pynt,
     );
   },
+  // Two friends side by side stay so, also the one who was never moved; the same trick never comes
+  // twice in a row; and what stands low follows the height of the screen.
+  sidebyside: async (open) => {
+    const p = await open('Clubhouse', 0, (s) => (s.clubhouse.pets = {}));
+    const girls = () =>
+      p.x(`return Object.fromEntries(x.items().filter(o=>/^gymnast/.test(o.getData('id')))
+        .map(o=>[o.getData('id').split(':')[1],[Math.round(o.x),Math.round(o.y)]]))`);
+    const { g3 } = await girls();
+    await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g2');x.lookTo(${g3[0]})`);
+    await p.waitForTimeout(700);
+    const [x, y, to] = await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g2');
+      return[o.x-x.cameras.main.scrollX,o.y,${g3[0]}-x.cameras.main.scrollX]`);
+    await p.drag(x, y, to - 65, g3[1]);
+    const put = await girls();
+    ok('sidebyside: put close beside her', Math.abs(put.g2[0] - put.g3[0]) < 110, put);
+    await p.go('Home');
+    await p.go('Clubhouse');
+    const again = await girls();
+    ok('sidebyside: both stand there next time', String(put.g3) === String(again.g3), again);
+    await p.go('Vault', { gymnastId: 'g1' });
+    const twice =
+      await p.x(`x.level=1;x.seen=[];const m=[];for(let i=0;i<40;i++)m.push(x.pickMove().id);
+      return m.filter((id,i)=>id===m[i-1]).length`);
+    ok('sidebyside: never the same jump twice in a row', twice === 0, twice);
+    await p.setViewportSize({ width: 412, height: 732 });
+    await p.waitForTimeout(900);
+    for (const [scene, low] of [
+      ['Vault', 'x.pads.pads[0].getBounds().bottom'],
+      ['Beam', 'x.pads.pads[0].getBounds().bottom'],
+      ['Pets', 'Math.max(...x.layer.list.filter(o=>o.input).map(o=>o.getBounds().bottom))'],
+      [
+        'TeamCompetition',
+        'Math.max(...x.children.list.filter(o=>o.input).map(o=>o.getBounds().bottom))',
+      ],
+    ]) {
+      await p.setViewportSize({ width: 412, height: 915 });
+      await p.waitForTimeout(700);
+      await p.go(scene, { gymnastId: 'g1' });
+      await p.setViewportSize({ width: 412, height: 732 });
+      await p.waitForTimeout(1200);
+      const at = await p.x(`return [${low}, x.cameras.main.scrollY+x.cameras.main.height]`);
+      ok(`sidebyside: ${scene} follows a lower screen`, at[0] <= at[1], at.map(Math.round));
+    }
+  },
   // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
   twodoors: async () => {
     const context = await browser.newContext({

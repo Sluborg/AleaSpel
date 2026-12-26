@@ -21,6 +21,7 @@ import theme from '../ui/theme.json';
 import { TeamDays, type TeamDay } from '../services/TeamDay';
 import { BaseScene } from './BaseScene';
 import { Sound } from '../services/Sound';
+import { onResize } from '../ui/fit';
 
 const ROW_Y = 330;
 const ROW_H = 96;
@@ -95,6 +96,7 @@ export class TeamCompetitionScene extends BaseScene {
 
     const end = this.rivals(ROW_Y + lineup.length * ROW_H + 30);
     const low = Math.min(view.bleed, 90);
+    onResize(this, () => this.scene.restart());
     createButton(this, GAME_WIDTH / 2, 1170 + low, 'Kör!', () =>
       this.scene.start(next.game.scene, {
         gymnastId: next.gymnast.id,
