@@ -3,6 +3,15 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Pippi, 26 december
+
+- **Tyllkjolen** är hel i kanterna. Förut var den trasig på båda sidor.
+- **Stickade mössor, halsduk och vantar** visar sina maskor, och håret lyser inte igenom.
+- **Små hål är lagade** i Rosklänning, Sjömanströja, tröjan med rosett och remmen på den lilla väskan.
+- **Finskor:** lösa bitar vid anklarna är borta.
+- **Djur, Stil:** det man trycker på sitter på djuret direkt. Förut försvann det om man inte tryckte på Klar.
+- **Djur, Om mig:** "Gillar inte" har ett släckt hjärta.
+
 ## Oda, 26 december
 
 - **Full telefon:** spelet säger till när det inte går att spara, och sparar själv när det finns plats igen.
