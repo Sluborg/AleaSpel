@@ -21,7 +21,8 @@ import { burst } from '../ui/effects';
 import { iconText } from '../ui/IconText';
 import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
 import { letGoOfLayers, thumbId } from '../services/AssetStream';
-import { putOn } from '../services/Dress';
+import { tryOn } from '../services/Dress';
+import { onResize } from '../ui/fit';
 import { GymnastView } from '../ui/GymnastView';
 import { openPanel, PANEL_DEPTH, panelText, PICTURE_BG, tileShape } from '../ui/Panel';
 import { onTap } from '../ui/tap';
@@ -85,6 +86,7 @@ export class ShopScene extends BaseScene {
     this.addBackButton(undefined, trip?.closet);
     this.build(this.place);
     this.place = 0;
+    onResize(this, () => this.build(this.list?.offset));
   }
 
   // `keep`: stay at the same place in the list (after buying something).
@@ -255,7 +257,7 @@ export class ShopScene extends BaseScene {
       SaveService.activeGymnast();
     const occasion = this.trip?.occasion ?? DEFAULT_OCCASION;
     const outfit = outfitFor(gymnast, occasion);
-    if (entry) putOn(outfit, entry, undefined);
+    if (entry) tryOn(outfit, entry);
     const dressed = { ...gymnast, outfit, looks: { [occasion]: outfit } };
     const view = new GymnastView(this, 270, y, h, dressed, occasion);
     // The thing itself up close beside her: shoes and bracelets are small on a whole gymnast.

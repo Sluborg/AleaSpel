@@ -34,7 +34,7 @@ import {
 import { isLockedClothing, shopItems } from '../data/shop';
 import { SaveService, type Gymnast } from '../services/SaveService';
 
-import { putOn } from '../services/Dress';
+import { putOn, tryOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
 import { backdrop, clothesPicture, groundShadow, iconOrEmoji } from '../ui/art';
 import type { IconText } from '../ui/IconText';
@@ -48,6 +48,7 @@ import {
   tileShape,
   panelCount,
 } from '../ui/Panel';
+import { onResize } from '../ui/fit';
 import { GymnastView, MASTER_H } from '../ui/GymnastView';
 import { BaseScene, LOOK } from './BaseScene';
 import type { ShopTrip } from './ShopScene';
@@ -81,6 +82,7 @@ export interface WardrobeVisit {
   start: Gymnast;
   past: Gymnast[];
   future?: Gymnast[];
+  chosen?: [string, number][]; // the colours she gave things
 }
 export interface WardrobeData {
   gymnastId?: string;
@@ -159,6 +161,7 @@ export class WardrobeScene extends BaseScene {
     this.palette = false;
     this.comparing = false;
     this.chosen.clear();
+    for (const [item, tint] of data.visit?.chosen ?? []) this.chosen.set(item, tint);
     this.remember();
     const start = this.tabs().find((t) => t.label === data.tab) ?? this.tabs()[0];
     const bought = this.items.find((i) => i.id === data.wear);
@@ -179,8 +182,16 @@ export class WardrobeScene extends BaseScene {
     this.wasBare = this.bare;
     this.snapBefore();
     this.renderPanel();
-    if (bought && this.look()[layerOfCategory(bought.category) ?? '']?.item !== bought.id)
-      this.wear(bought);
+    // New things show: a jacket over a new top comes off, and Ångra brings it back.
+    if (bought)
+      this.save((g) => {
+        const layer = layerOfCategory(bought.category);
+        if (!layer) return;
+        this.focusLayer = layer;
+        const target = lookTarget(g, this.occasion, layer);
+        const worn = target[layer]?.item === bought.id ? target[layer].tint : undefined;
+        tryOn(target, bought, worn ?? this.chosen.get(bought.id));
+      });
     // Whose look this is, in one pill: a second one would lie over her head.
     const look = OCCASIONS.find((o) => o.id === this.occasion)?.name ?? '';
     const about = this.mode === 'face' ? 'Ansikte' : look;
@@ -192,6 +203,7 @@ export class WardrobeScene extends BaseScene {
     }
     this.placeTitle();
     this.addBackButton();
+    onResize(this, () => this.renderPanel());
   }
   private tabs() {
     return CATEGORY_TABS.filter(
@@ -441,14 +453,37 @@ export class WardrobeScene extends BaseScene {
       const palette = paletteFor(this.focusLayer);
       // A colour from the start of the game may lie between two dots: the closest one is hers.
       const nearest = nearestColour(palette, colour);
+      // With two things on, she picks here which one the colours are for.
+      const worn = options.filter(
+        (i) => i.tintable && layers.some((l) => this.look()[l]?.item === i.id),
+      );
+      const top = worn.length > 1 ? CLOTHES.h : 0;
+      if (top)
+        worn.forEach((item, i) => {
+          const layer = layerOfCategory(item.category) ?? '';
+          const c = this.add.container(cell(i, worn.length, CLOTHES.w).x, 10 + top / 2 - 6);
+          const on = layer === this.focusLayer;
+          c.add([
+            tileShape(this, 0, 0, 150, 150, { selected: on }),
+            tileShape(this, 0, 0, 134, 134, { radius: 20, fill: PICTURE_BG }),
+            ...this.itemPicture(item, 120, 120),
+          ]);
+          c.setSize(150, 150).setInteractive({ useHandCursor: true });
+          onTap(c, () => {
+            this.focusLayer = layer;
+            this.renderPanel();
+          });
+          this.list!.content.add(c);
+        });
       palette.forEach((c, i) => {
-        const { x, y } = cell(i, 5, theme.touch);
+        const { x, y: row } = cell(i, 5, theme.touch);
+        const y = top + row;
         const dot = this.add.circle(x, y, 38, c).setStrokeStyle(4, 0xffffff);
         if (nearest === c) this.list!.content.add(this.add.circle(x, y, 47, paint(theme.accent)));
         const hit = this.add.zone(x, y, theme.touch, theme.touch).setInteractive();
         this.list!.content.add([dot, onTap(hit, () => this.setTint(this.focusLayer, c))]);
       });
-      this.list.setContentHeight(30 + Math.ceil(palette.length / 5) * theme.touch);
+      this.list.setContentHeight(30 + top + Math.ceil(palette.length / 5) * theme.touch);
     } else {
       const list = hair ? options : [null, ...options];
       const size = tab?.near ? NEAR : hair ? HEADS : CLOTHES;
@@ -554,7 +589,12 @@ export class WardrobeScene extends BaseScene {
       occasion: this.occasion,
       mode: this.mode,
       tab: this.tab,
-      visit: { start: this.startLook, past: this.past, future: this.future },
+      visit: {
+        start: this.startLook,
+        past: this.past,
+        future: this.future,
+        chosen: [...this.chosen],
+      },
     };
     const trip: ShopTrip = {
       gymnastId: this.gymnast.id,
@@ -569,7 +609,11 @@ export class WardrobeScene extends BaseScene {
       gymnastId: this.gymnast.id,
       occasion: this.occasion,
       tab: this.tab,
-      visit: { start: this.startLook, past: [...this.past, snapshot(this.gymnast)] },
+      visit: {
+        start: this.startLook,
+        past: [...this.past, snapshot(this.gymnast)],
+        chosen: [...this.chosen],
+      },
     });
   }
   private restore(from: Gymnast[], to: Gymnast[]) {

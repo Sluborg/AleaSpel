@@ -2230,6 +2230,50 @@ const TESTS = {
         ok(`barr: ${task} can be done, level ${level}`, n === 1);
     }
   },
+  // What she just got shows on her, colours survive the way to Butiken, and in Pynt she picks what
+  // the colours are for.
+  newshows: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, (s) => {
+      s.medals = 60;
+      s.owned = [...s.owned.filter((i) => i !== 'top_jul'), 'necklace_heart', 'bracelet_beads'];
+      s.gymnasts.find((g) => g.id === 'g1').looks.vardag = {
+        outerwear: { item: 'jacket_track' },
+        tops: { item: 'tshirt_basic' },
+        acc_neck: { item: 'necklace_heart' },
+        acc_wrist: { item: 'bracelet_beads' },
+      };
+    });
+    const look = async () => (await p.save()).gymnasts.find((g) => g.id === 'g1').looks.vardag;
+    await p.press('Tröjor');
+    await p.press('Färg');
+    await p.tap(290, 775);
+    await p.press('Klar');
+    const { tint } = (await look()).tops;
+    ok('newshows: the shirt gets a colour', tint !== undefined, tint);
+    await p.press('Butik', 2000);
+    await p.press('Jultröja', 1500);
+    const tried =
+      await p.x(`let l;const w=(o)=>{for(const c of o.list||[]){if(c.layers)l=c;else w(c)}};
+      w(x.children);return l.layers.map((i)=>i.key).filter((k)=>/^(jacket|top)_/.test(k))`);
+    ok('newshows: tried on without the jacket over it', tried.join() === 'top_jul', tried);
+    await p.press('Köp för 6 medaljer', 1500);
+    await p.press('Ta på', 2500);
+    const on = await look();
+    ok('newshows: Ta på, no jacket over it', on.tops.item === 'top_jul' && !on.outerwear, on);
+    await p.tap(631, 405);
+    const back = await look();
+    ok('newshows: Ångra brings the jacket back', !!back.outerwear && back.tops.tint === tint, back);
+    await p.press('Pynt');
+    await p.press('Färg');
+    await p.tap(357, 790);
+    await p.tap(290, 960);
+    const pynt = await look();
+    ok(
+      'newshows: the colour is for the thing she picked',
+      pynt.acc_wrist.tint !== undefined && pynt.acc_neck.tint === undefined,
+      pynt,
+    );
+  },
   // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
   twodoors: async () => {
     const context = await browser.newContext({

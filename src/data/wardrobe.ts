@@ -162,6 +162,19 @@ export const ITEM_RULES: ItemRule[] = [
   { match: /^hat_sun$/, order: 5, front: 'hat_sun_front' },
 ];
 
+// What hides a thing. It comes off when she tries the thing on in Butiken or gets it as a present, so
+// what is new always shows. In Garderob she chooses herself what goes over what.
+const COVERS: { match: RegExp; by: RegExp }[] = [
+  { match: /^(top|tshirt|dress)_/, by: /^jacket_/ },
+  { match: /^(shorts|skirt)_/, by: /^dress_/ },
+  { match: /^(leggings|pants|socks|shoes|skates)_/, by: /^dress_lucia/ },
+  { match: /^socks_knee/, by: /^(leggings|pants)_/ },
+];
+
+export function covers(over: string, itemId: string): boolean {
+  return COVERS.some((c) => c.match.test(itemId) && c.by.test(over));
+}
+
 export function itemRule(itemId: string): ItemRule | undefined {
   return ITEM_RULES.find((r) => r.match.test(itemId));
 }

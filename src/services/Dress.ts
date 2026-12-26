@@ -1,5 +1,5 @@
 import type { AssetEntry } from '../data/assets';
-import { itemRule, layerOfCategory } from '../data/wardrobe';
+import { covers, itemRule, layerOfCategory } from '../data/wardrobe';
 import type { WornItem } from './SaveService';
 
 // Puts an item on a look, for Garderob and for trying on in Butiken. Clipping rules: the item takes
@@ -25,4 +25,10 @@ export function putOn(
     )
       delete look[l];
   }
+}
+
+// The same with something new, which must show: what would hide it comes off too.
+export function tryOn(look: Record<string, WornItem>, item: AssetEntry, tint?: number): void {
+  putOn(look, item, tint);
+  for (const [l, w] of Object.entries(look)) if (covers(w.item, item.id)) delete look[l];
 }
