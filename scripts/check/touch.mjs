@@ -1763,6 +1763,7 @@ const TESTS = {
       await q.begin();
       await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, slow);
       await q.x(`
+        x.tasks=['lap','lap','lap'];x.begin();
         const thumb={x:30,worldY:1200}, finger={isDown:true};
         const at=(i)=>{finger.x=360+250*Math.sin(-i/30*6.28);finger.worldY=655+250*Math.cos(-i/30*6.28)};
         const lay=()=>{thumb.isDown=true;x.input.emit('pointerdown',thumb)};
@@ -2195,7 +2196,7 @@ const TESTS = {
         let a=Math.PI/2,ms=0;f.isDown=true;put('pointerdown');
         await tick((d)=>{ms+=d;a+=x.side*0.005*d;put('pointermove',240-x.half-40);return ms>2500});
         const out=[['beside',Math.round(x.gone)]];up();
-        for(const task of ['lap','turn','hold','catch','off']){
+        for(const task of ['lap','turn','two','hold','catch','off']){
           x.tasks=[task,task,task];x.did=0;x.from=x.turned=x.wanted=0;x.begin();
           a=Math.PI/2;f.isDown=true;put('pointerdown');ms=0;
           await tick((d)=>{ms+=d;if(x.did||ms>15000)return true;

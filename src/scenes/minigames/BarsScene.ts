@@ -20,65 +20,80 @@ const TOP_SPEED = 620; // degrees per second: how fast she can follow the finger
 const RING = 240; // the middle of the track around the bar
 // Half the width of the track: narrower with the level, and with every round. Never narrower than
 // a child's finger.
-const HALF = [94, 86, 78, 70, 62];
+const HALF = [92, 82, 72, 62, 54];
 const NARROWER = 5;
 const NARROWEST = 48;
 const NEAR = 14; // this far beside it is still on it
 
 // What she does, three things a round and a star for each.
-//   lap: once around. turn: once around the other way. hold: a handstand, still on top.
-//   catch: let go at the star and take the bar again. off: let go in the green, down on the mat.
-type Task = 'lap' | 'turn' | 'hold' | 'catch' | 'off';
-const EXTRA: Record<Task, number> = { lap: 0, turn: 700, hold: 1800, catch: 1800, off: 1800 };
+//   lap: once around. turn: once around the other way. two: twice around in one go.
+//   hold: a handstand, still on top. catch: let go at the star and take the bar again.
+//   off: let go in the green, down on the mat.
+type Task = 'lap' | 'turn' | 'two' | 'hold' | 'catch' | 'off';
+const EXTRA: Record<Task, number> = {
+  lap: 0,
+  turn: 700,
+  two: 2200,
+  hold: 1800,
+  catch: 1800,
+  off: 1800,
+};
 const SAY: Record<Task, string> = {
   lap: 'Snurra med fingret!',
   turn: 'Byt håll!',
+  two: 'Två varv i rad!',
   hold: 'Stanna högst upp!',
   catch: 'Släpp vid stjärnan!',
   off: 'Snurra och släpp i det gröna!',
 };
-const ROUTINES: Task[][][] = [
-  [
-    ['lap', 'lap', 'lap'],
-    ['lap', 'turn', 'lap'],
-    ['lap', 'lap', 'hold'],
-    ['lap', 'turn', 'turn'],
-    ['lap', 'lap', 'off'],
-  ],
-  [
-    ['lap', 'turn', 'lap'],
-    ['lap', 'lap', 'hold'],
-    ['lap', 'catch', 'lap'],
-    ['turn', 'lap', 'hold'],
-    ['lap', 'turn', 'off'],
-  ],
-  [
-    ['lap', 'turn', 'hold'],
-    ['lap', 'catch', 'lap'],
-    ['hold', 'turn', 'lap'],
-    ['lap', 'catch', 'turn'],
-    ['turn', 'hold', 'off'],
-  ],
-  [
-    ['lap', 'turn', 'hold'],
-    ['catch', 'lap', 'hold'],
-    ['turn', 'lap', 'catch'],
-    ['hold', 'turn', 'catch'],
-    ['turn', 'catch', 'off'],
-  ],
-  [
-    ['turn', 'hold', 'catch'],
-    ['catch', 'turn', 'hold'],
-    ['hold', 'catch', 'turn'],
-    ['turn', 'catch', 'hold'],
-    ['catch', 'hold', 'off'],
-  ],
+// How many of a round's three are tricks, by level and round; the rest are laps. Which ones and in
+// what order is new every game. The last round always ends with the way down.
+const TRICKS = [
+  [1, 1, 2, 2, 2],
+  [1, 2, 2, 2, 2],
+  [2, 2, 2, 3, 3],
+  [2, 3, 3, 3, 3],
+  [3, 3, 3, 3, 3],
 ];
+const KNOWN: Task[][] = [
+  ['turn', 'hold'],
+  ['turn', 'hold', 'catch'],
+  ['turn', 'hold', 'catch'],
+  ['turn', 'hold', 'catch', 'two'],
+  ['turn', 'hold', 'catch', 'two'],
+];
+
+function routine(level: number): Task[][] {
+  const { Shuffle } = Phaser.Utils.Array;
+  let bag: Task[] = [];
+  return TRICKS[level - 1].map((n, round, all) => {
+    const last = round === all.length - 1;
+    const picked: Task[] = [];
+    while (picked.length < (last ? n - 1 : n)) {
+      if (!bag.some((t) => !picked.includes(t))) bag = [...bag, ...Shuffle([...KNOWN[level - 1]])];
+      const at = bag.findIndex((t) => !picked.includes(t));
+      picked.push(...bag.splice(at, 1));
+    }
+    // The first trick of a game comes after a lap, so she has the feel of it.
+    if (!round && n === 1) return ['lap', ...picked, 'lap'];
+    while (picked.length < (last ? 2 : 3)) picked.push('lap');
+    return last ? [...Shuffle(picked), 'off'] : Shuffle(picked);
+  });
+}
+
 // The green on the track, in degrees from where she hangs, the way she goes: its middle, and how
 // far to each side by level.
-const GREEN = { hold: 180, catch: 120, off: 120 };
+const GREEN = { hold: [180], catch: [100, 120, 140], off: [110, 130] };
 const GREEN_HALF = [38, 34, 30, 27, 24];
 const HOLD_MS = [600, 700, 800, 900, 1000];
+const CATCH_MS = [900, 800, 700, 550, 400]; // she still counts as caught this long after a flight
+
+interface Hand {
+  angle?: number;
+  turned: number;
+  x: number; // where it came down
+  y: number;
+}
 
 // Barr: she hangs from the high bar. Draw circles around the bar with a finger and she swings
 // along. The finger stays on a track that gets narrower, and each round has its own three things to
@@ -88,7 +103,9 @@ export class BarsScene extends PatternGameScene {
   protected readonly introText = `Snurra runt stången\nmed fingret, så snurrar {name}!\nHåll dig på banan.`;
   private pivot!: Phaser.GameObjects.Container;
   private spinning = false;
+  private routine: Task[][] = [];
   private tasks: Task[] = [];
+  private greenAt = 0; // the middle of the green in this task
   private did = 0; // how many of them she has done
   private from = 0; // where she hung when the task began, in degrees
   private wrong = false; // she has been told that she goes the wrong way
@@ -104,7 +121,7 @@ export class BarsScene extends PatternGameScene {
   private left = 0; // ms
   // Every finger on the screen: its angle around the bar and how far it has turned. The one that
   // has turned the most is hers, so a thumb that holds the phone does nothing.
-  private readonly hands = new Map<Phaser.Input.Pointer, { angle?: number; turned: number }>();
+  private readonly hands = new Map<Phaser.Input.Pointer, Hand>();
   private turner?: Phaser.Input.Pointer;
   private touched = false;
   private guide!: Phaser.GameObjects.Graphics;
@@ -153,6 +170,7 @@ export class BarsScene extends PatternGameScene {
     this.children.moveBelow(shadow, this.pivot);
     void this.view.setGripMode(true);
     this.spinning = false;
+    this.routine = routine(this.level);
     this.guide = this.add.graphics();
     this.children.moveBelow(this.guide, this.frame);
     this.signs = this.add.graphics();
@@ -165,7 +183,7 @@ export class BarsScene extends PatternGameScene {
     this.turner = undefined;
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       for (const f of this.hands.values()) f.turned = 0;
-      this.hands.set(p, { angle: this.angleOf(p), turned: 0 });
+      this.hands.set(p, { angle: this.angleOf(p), turned: 0, x: p.x, y: p.worldY });
       if (!this.turner?.isDown) this.turner = p;
       if (this.flying) this.caught = true;
     });
@@ -198,7 +216,7 @@ export class BarsScene extends PatternGameScene {
     this.view.setPosition(0, this.hangY);
     void this.view.setGripMode(true);
     this.side = 1;
-    this.tasks = ROUTINES[this.level - 1][this.round - 1];
+    this.tasks = this.routine[this.round - 1];
     this.limit = this.tasks.reduce((ms, t) => ms + TIME_MS[this.level - 1] / 3 + EXTRA[t], 0);
     this.wanted = this.turned = this.from = 0;
     this.did = this.held = this.off = 0;
@@ -217,6 +235,10 @@ export class BarsScene extends PatternGameScene {
   private begin(): void {
     this.held = 0;
     this.wrong = false;
+    const greens = GREEN[this.task as keyof typeof GREEN];
+    this.greenAt = greens ? Phaser.Utils.Array.GetRandom(greens) : 0;
+    // The finger points out where to stay; at the star she lets go.
+    this.star.setTexture(this.task === 'hold' ? 'icon_hand' : 'icon_star').setDisplaySize(72, 72);
     if (this.task === 'turn') this.side = this.side > 0 ? -1 : 1;
     this.tell();
   }
@@ -261,10 +283,9 @@ export class BarsScene extends PatternGameScene {
   }
 
   private get green(): boolean {
-    const at = GREEN[this.task as keyof typeof GREEN];
-    if (at === undefined || (this.task === 'off' && this.gone < 270)) return false;
+    if (!this.greenAt || (this.task === 'off' && this.gone < 270)) return false;
     // The handstand is on top whichever way she comes.
-    const off = Phaser.Math.Angle.WrapDegrees(this.gone - at);
+    const off = Phaser.Math.Angle.WrapDegrees(this.gone - this.greenAt);
     return Math.abs(off) <= GREEN_HALF[this.level - 1];
   }
 
@@ -283,7 +304,11 @@ export class BarsScene extends PatternGameScene {
       const to = Phaser.Math.Angle.WrapDegrees(finger.angle - 90 - this.wanted);
       this.wanted += Phaser.Math.Clamp(to, -ms * 0.12, ms * 0.12);
     }
-    this.stray(!!finger && finger.angle === undefined && this.touched);
+    // Beside the track; before she has begun a finger that only rests there says nothing.
+    const p = this.turner;
+    const moves =
+      this.touched || (!!p && !!finger && Math.hypot(p.x - finger.x, p.worldY - finger.y) > 60);
+    this.stray(!!finger && finger.angle === undefined && moves);
     const most = (TOP_SPEED * ms) / 1000;
     this.turned += Phaser.Math.Clamp(this.wanted - this.turned, -most, most);
     // The first lap goes whichever way she likes.
@@ -292,8 +317,9 @@ export class BarsScene extends PatternGameScene {
     // The wrong way: never more than a lap to turn back.
     if (this.gone < -270) this.from -= 360 * this.side;
     this.pivot.setAngle(this.turned);
-    if (this.task === 'lap' || this.task === 'turn') {
-      if (this.gone >= 359) this.next(this.from + 360 * this.side);
+    if (!this.greenAt) {
+      const around = this.task === 'two' ? 720 : 360;
+      if (this.gone >= around - 1) this.next(this.from + around * this.side);
       else if (!this.wrong && this.gone < -120) {
         this.wrong = true;
         this.say('Åt andra hållet!');
@@ -333,25 +359,51 @@ export class BarsScene extends PatternGameScene {
 
   // The finger lifts. In the green she flies: up over the bar, and a press takes it again.
   private letGo(): void {
-    if (!this.spinning || this.flying || !this.green) return;
+    if (!this.spinning || this.flying || !this.greenAt) return;
+    if (!this.green) return this.missed();
+    if (this.task === 'hold') return this.answer('Håll kvar!');
     if (this.task === 'off') return this.next(this.from);
-    if (this.task !== 'catch') return;
     this.flying = true;
     this.caught = false;
     this.say('Ta tag igen!');
     Sound.play('whoosh');
     const down = Math.round(this.turned / 360) * 360;
     this.fly(() => {
-      this.flying = false;
       this.wanted = this.turned = down;
       this.pivot.setAngle(down);
-      for (const f of this.hands.values()) f.angle = undefined;
-      if (this.caught) this.next(down);
-      else {
-        // She has the bar all the same, and may try again.
+      // She has the bar all the same. A press a little late counts too, else she may try again.
+      const late = this.time.now + CATCH_MS[this.level - 1];
+      const look = () => {
+        if (!this.spinning || (!this.caught && this.time.now < late)) return;
+        this.events.off('update', look);
+        this.flying = false;
+        for (const [p, f] of this.hands) f.angle = this.angleOf(p);
+        if (this.caught) return this.next(down);
         this.from = down;
         this.begin();
-      }
+        this.answer('Ta tag lite snabbare!');
+      };
+      this.events.off('update', look).on('update', look);
+      this.events.once('shutdown', () => this.events.off('update', look));
+    });
+  }
+
+  // She let go outside the green: too early or too late. Down at the bottom it says nothing.
+  private missed(): void {
+    const at = Phaser.Math.Wrap(this.gone, 0, 360);
+    if (at < 40 || at > 320) return;
+    if (this.task === 'off' && this.gone < 270) this.answer('Ett varv först!');
+    else this.answer(at < this.greenAt ? 'Lite för tidigt!' : 'Lite för sent!');
+  }
+
+  // A word about what she just did, then what to do again.
+  private answer(word: string): void {
+    Sound.play('almost');
+    this.say(word);
+    const { did, round } = this;
+    this.time.delayedCall(1300 * this.time.timeScale, () => {
+      const same = this.spinning && !this.flying && did === this.did && round === this.round;
+      if (same && !this.off) this.tell();
     });
   }
 
@@ -392,10 +444,9 @@ export class BarsScene extends PatternGameScene {
     };
     ring(wide + 12, blink ? 0xff8fb0 : 0xb79be8);
     ring(wide, blink ? 0xffdbe6 : 0xe6dafb);
-    const at = GREEN[this.task as keyof typeof GREEN];
-    const shown = at !== undefined && !this.flying;
+    const shown = this.greenAt > 0 && !this.flying;
     if (shown) {
-      const mid = 90 + this.from + at * this.side;
+      const mid = 90 + this.from + this.greenAt * this.side;
       const h = GREEN_HALF[this.level - 1];
       const open = this.task !== 'off' || this.gone >= 270;
       const [a, b] = [mid - h, mid + h].map(Phaser.Math.DegToRad);
@@ -449,8 +500,11 @@ export class BarsScene extends PatternGameScene {
     this.star.setVisible(false);
     this.hand.setVisible(false);
     this.award(got);
-    // Down to hanging, the way she was going.
-    const to = Math.ceil((this.turned * this.side - 1) / 360) * 360 * this.side;
+    if (this.task === 'off' && got === this.tasks.length) return this.away();
+    // Down to hanging: the way she was going, or a little back when she has just passed it.
+    const past = Phaser.Math.Wrap(this.turned * this.side, 0, 360);
+    const to =
+      Math[past < 150 ? 'floor' : 'ceil']((this.turned * this.side) / 360) * 360 * this.side;
     this.tweens.add({
       targets: this.pivot,
       angle: { from: this.turned, to: got ? to : Math.round(this.turned / 360) * 360 },
@@ -459,6 +513,35 @@ export class BarsScene extends PatternGameScene {
       onComplete: () => {
         this.pivot.setAngle(0);
         this.perform(got);
+      },
+    });
+  }
+
+  // The way down begins where she let go: up in a bow and onto the mat, feet first.
+  private away(): void {
+    const a = Phaser.Math.DegToRad(this.turned);
+    const angle = Phaser.Math.Angle.WrapDegrees(this.turned);
+    void this.view.setGripMode(false);
+    this.pivot.remove(this.view);
+    this.add.existing(this.view);
+    this.view
+      .setPosition(BAR_X - Math.sin(a) * this.hangY, BAR_Y + Math.cos(a) * this.hangY)
+      .setAngle(angle);
+    // On around to standing.
+    const stand = angle * this.side > 0 ? 360 * this.side : 0;
+    Sound.play('whoosh');
+    this.tweens.add({ targets: this.view, angle: stand, duration: 800, ease: 'Sine.out' });
+    this.tweens.add({ targets: this.view, x: BAR_X + 90 * this.side, duration: 850 });
+    this.tweens.chain({
+      targets: this.view,
+      tweens: [
+        { y: this.view.y - 70, duration: 280, ease: 'Quad.out' },
+        { y: 1070 - GYMNAST_H / 2 + 8, duration: 570, ease: 'Quad.in' },
+      ],
+      onComplete: () => {
+        this.view.setAngle(0);
+        Sound.play('thud');
+        this.roundDone();
       },
     });
   }
@@ -511,7 +594,7 @@ export class BarsScene extends PatternGameScene {
           this.time.delayedCall(320, () => {
             this.tweens.add({
               targets: this.pivot,
-              angle: 360,
+              angle: { from: 180, to: 360 },
               duration: 520,
               ease: 'Quad.in',
               onComplete: done,
