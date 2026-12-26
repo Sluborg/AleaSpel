@@ -628,3 +628,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6200 | Butik, "Vinn medaljer" and back | The list is at the top again (round 15) |  | low | Lead | Fixed (T-510) |
 | I-6210 | Present, new player | Unopened ones are gone at midnight (round 15) |  | low | Lead | Fixed (T-510) |
 | I-6220 | Present, clock set back | Promises one tomorrow, and nothing comes (round 15) |  | low | Lead | Fixed (T-510): says which day |
+| I-6230 | Djur, Leka, Hopplek | The second of two quick taps on the tile is already the first pat, and the game can end without her (review of T-510) |  | low | Lead | Fixed (T-510) |
+| I-6240 | Present, new player, clock set back | One who has opened nothing loses the waiting present when the phone's clock goes back (review of T-510) |  | low | Lead | Won't fix: only after a wrong clock, and undoing it could give endless presents |
