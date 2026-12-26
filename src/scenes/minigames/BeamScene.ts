@@ -8,7 +8,7 @@ import { Sound } from '../../services/Sound';
 import { SidePads } from '../../ui/cues';
 import theme from '../../ui/theme.json';
 
-const BEAM_Y = 900; // top of the beam
+const BEAM_Y = 860; // top of the beam
 const BEAM_LEFT = 70;
 const BEAM_RIGHT = GAME_WIDTH - 70;
 const GYMNAST_H = 320;
