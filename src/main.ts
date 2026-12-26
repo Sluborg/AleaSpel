@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { registerSW } from 'virtual:pwa-register';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, measureBleed, view } from './config';
+import { BaseScene } from './scenes/BaseScene';
 import { AvatarEditorScene } from './scenes/AvatarEditorScene';
 import { BootScene } from './scenes/BootScene';
 import { ClubhouseScene } from './scenes/ClubhouseScene';
@@ -39,7 +40,13 @@ import { fitCamera } from './ui/fit';
 // never in the middle of a game or a name.
 let newer = false;
 const useNewer = () => {
-  if (newer && game.scene.isActive('MainMenu') && !game.input.activePointer?.isDown)
+  // Not while the phone refuses her save: it would be gone.
+  if (
+    newer &&
+    !SaveService.full &&
+    game.scene.isActive('MainMenu') &&
+    !game.input.activePointer?.isDown
+  )
     location.reload();
 };
 setInterval(useNewer, 1000);
@@ -136,6 +143,11 @@ const catchUp = () => SaveService.behind && !document.hidden && location.reload(
 document.addEventListener('visibilitychange', catchUp);
 window.addEventListener('focus', catchUp);
 window.addEventListener('pointerdown', catchUp, true);
+
+SaveService.onFull = () => {
+  const scene = game.scene.getScenes(true)[0];
+  if (scene instanceof BaseScene) scene.notSaved();
+};
 
 // Test hook: with ?debug in the URL the game object is reachable from the browser console and
 // from the headless test runner. Never used by game code.

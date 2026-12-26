@@ -10,6 +10,7 @@ import {
   nextGift,
   nextGiftAt,
   openGift,
+  pileUntil,
   waitingGifts,
   type GiftKind,
   type GiftReward,
@@ -113,7 +114,9 @@ export class GiftScene extends BaseScene {
       });
       return;
     }
-    this.say(waiting > 1 ? `${waiting} ${many} väntar!\nTryck på paketet!` : 'Tryck på paketet!');
+    const last = pileUntil(this.now);
+    const how = last ? `Öppna senast ${last}!` : 'Tryck på paketet!';
+    this.say(waiting > 1 ? `${waiting} ${many} väntar!\n${how}` : how);
   }
 
   private get stage(): Stage {

@@ -392,6 +392,8 @@ class SaveServiceImpl {
 
   // The phone did not take the last change (full or closed storage): it lasts until the page closes.
   refused = false;
+  full = false; // refused by the phone, not because another window is ahead
+  onFull?: () => void; // the first time it happens
 
   // Another window with the game has saved since this one read the save.
   behind = false;
@@ -405,10 +407,12 @@ class SaveServiceImpl {
     if (this.behind) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
-      this.refused = false;
+      this.refused = this.full = false;
     } catch (err) {
       this.refused = true;
       console.warn('SaveService: could not write save', err);
+      if (!this.full) this.onFull?.();
+      this.full = true;
     }
   }
 }

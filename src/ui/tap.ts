@@ -28,13 +28,13 @@ export function onTap<T extends Phaser.GameObjects.GameObject>(
   obj: T,
   run: (p: Phaser.Input.Pointer) => void,
 ): T {
-  let owner: number | undefined;
-  obj.on('pointerdown', (p: Phaser.Input.Pointer) => (owner = p.id));
-  obj.on('pointerout', () => (owner = undefined));
+  const down = new Set<number>(); // the fingers that pressed it: with two, the first to lift counts
+  obj.on('pointerdown', (p: Phaser.Input.Pointer) => down.add(p.id));
+  obj.on('pointerout', (p: Phaser.Input.Pointer) => down.delete(p.id));
   obj.on('pointerup', (p: Phaser.Input.Pointer) => {
-    const fire = owner === p.id && isTap(p);
-    owner = undefined;
-    if (fire) run(p);
+    if (!down.delete(p.id) || !isTap(p)) return;
+    down.clear();
+    run(p);
   });
   return obj;
 }

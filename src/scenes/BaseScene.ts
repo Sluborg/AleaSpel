@@ -44,6 +44,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
         // Set by Preload when a picture did not come.
         if (this.registry.get(OFFLINE)) this.offline();
         this.registry.remove(OFFLINE);
+        if (SaveService.full) this.notSaved();
       });
       return;
     }
@@ -83,6 +84,11 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   }
   private offline(): void {
     toast(this, 'Inget internet just nu.\nEn del bilder saknas.');
+  }
+
+  // The phone does not take her save: told when it happens, and again in the menu while it lasts.
+  notSaved(): void {
+    toast(this, 'Det går inte att spara just nu.\nTelefonen kan vara full!', undefined, 5000);
   }
 
   // The scene's name on a light pill, at the same place everywhere. `x` and `maxWidth` make room
