@@ -428,6 +428,8 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 13. `scarf_frost`: the back of the ring too, as its own picture for tiles and presents (`coord/img/find/find-halsvarmare-open.jpg`).
 14. `medal_gold`, `necklace_heart`: with a hood or a high collar the ribbon ends in the air on top of it
    (`coord/img/find/find-medal-collar.jpg`). Ribbon ends that go in under the collar, or tell Lead which mask to use.
+15. `shadow_wing`: the outer end tapers off softly instead of a straight cut, and the shadow lies on the lid down to the lash line on the
+   open eyes too (`coord/img/find/find-wing-shadow.jpg`).
 
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.

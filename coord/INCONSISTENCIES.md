@@ -718,3 +718,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7100 | Barr (T-517, never live) | Review 2: wrong word at two misses, an arrow behind the hand, nothing after the first of two laps, level 5 no narrower after round 2 | | low | Lead | Live (Tindra). Fixed (T-517) |
 | I-7110 | Barr (T-517, never live) | Review 3: a still finger at the top after a catch, she goes the wrong way round and is told so | | low | Lead | Live (Tindra). Fixed (T-517) |
 | I-7120 | Barr | The moving arrows pass under the star in the green | releases/tindra.jpg | low | Lead | Fixed (T-518): the arrows fade by the star |
+| I-7130 | Butik and presents, trying on | Round 23: a new top is hidden under the jacket she wears, shorts under a dress. It looks as if nothing was bought or put on | img/find/find-top-under-jacket.jpg | medium | Lead | Fixed (T-518): what hides the new thing comes off, Ångra brings it back |
+| I-7140 | Garderob, Mjukisbyxor | Round 23: the knee patches look like metal knee pads | img/find/find-jogger-knees.jpg | low | Lead | Fixed (T-518): the shade in them lifted by script, the drawing is the same |
+| I-7150 | Garderob, Pynt | Round 23: with two things on, nothing shows which one Färg is about | img/find/find-pynt-colour.jpg | low | Lead | Fixed (T-518): both are shown over the colours and she picks |
+| I-7160 | Garderob, trip to Butik or Smink | Round 23: a colour she gave a thing she has taken off is forgotten |  | low | Lead | Fixed (T-518) |
+| I-7170 | Butik, Garderob | Round 23: when the window gets lower the end of the lists lies outside it | img/find/find-shrunk-list.jpg | low | Lead | Fixed (T-518) |
+| I-7180 | Smink, Ögon, second shape | Round 23: the outer end is cut off straight, and a strip of skin shows above some eyes | img/find/find-wing-shadow.jpg | low | Astra | Ordered (T-474, 15) |
