@@ -110,20 +110,12 @@ export function lightBeams(
 ): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics({ x, y });
   const n = 12;
-  for (const [reach, alpha] of [
-    [1, 0.22],
-    [0.8, 0.22],
-    [0.6, 0.22],
-  ]) {
-    g.fillStyle(colour, alpha);
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const [p, q] = [a - 0.12, a + 0.12].map((b) => [
-        Math.cos(b) * r * reach,
-        Math.sin(b) * r * reach,
-      ]);
-      g.fillTriangle(0, 0, p[0], p[1], q[0], q[1]);
-    }
+  // Strong in the middle and gone at the end.
+  g.fillGradientStyle(colour, colour, colour, colour, 0.62, 0, 0, 0);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const [p, q] = [a - 0.12, a + 0.12].map((b) => [Math.cos(b) * r, Math.sin(b) * r]);
+    g.fillTriangle(0, 0, p[0], p[1], q[0], q[1]);
   }
   scene.tweens.add({ targets: g, angle: 360, duration: 24000, repeat: -1 });
   return g;

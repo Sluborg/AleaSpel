@@ -3,7 +3,7 @@ import { GAME_WIDTH } from '../config';
 import type { CanGoBack } from '../services/Back';
 import { SaveService } from '../services/SaveService';
 import { artImage } from './art';
-import { createButton, paint } from './Button';
+import { createButton } from './Button';
 import { confetti } from './effects';
 import { iconText } from './IconText';
 import { openPanel, PANEL_DEPTH, panelText } from './Panel';
@@ -92,6 +92,22 @@ export function wonText(
   };
 }
 
+// The golden star as a flat shape in the colour of the lines. (A tint fill leaves a white rim.)
+function unlitStar(scene: Phaser.Scene): string {
+  const key = '__star_unlit';
+  if (scene.textures.exists(key)) return key;
+  const star = scene.textures.get('icon_star').getSourceImage() as HTMLImageElement;
+  const texture = scene.textures.createCanvas(key, star.width, star.height);
+  if (!texture) return 'icon_star';
+  const { context } = texture;
+  context.drawImage(star, 0, 0);
+  context.globalCompositeOperation = 'source-in';
+  context.fillStyle = theme.line;
+  context.fillRect(0, 0, star.width, star.height);
+  texture.refresh();
+  return key;
+}
+
 // ... and ends with the same card: up to three big stars, the score, Igen to the left and Klar to
 // the right.
 export function resultCard(scene: Phaser.Scene, r: Result): void {
@@ -105,7 +121,7 @@ export function resultCard(scene: Phaser.Scene, r: Result): void {
     const at = [MID + i * 150, i === 0 ? 452 : 470] as const;
     const star = on
       ? artImage(scene, ...at, 'icon_star', size * 2.1, size * 2.1)
-      : scene.add.star(...at, 5, size * 0.52, size, paint(theme.line));
+      : artImage(scene, ...at, unlitStar(scene), size * 1.9, size * 1.9);
     star.setAngle(i * 10);
     const full = star.scale;
     panel.add(star);
