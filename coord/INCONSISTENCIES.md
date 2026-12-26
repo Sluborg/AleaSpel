@@ -619,14 +619,14 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6110 | Mitt rum, the hand in a crowded room | Review of T-509: it lay on the sofa while the bed behind it moved |  | low | Lead | Live (Lova) |
 | I-6120 | Rooms, up-and-down slide on the floor | Review of T-509: it let go of the chosen thing like a tap |  | low | Lead | Live (Lova) |
 | I-6130 | Rooms, one finger on a thing | Review of T-509: while a finger holds a thing the room does not slide with another |  | low | Lead | By design: the thing in her hand goes first |
-| I-6140 | Djur, all six pets | The white of the eyes and the glints take the fur colour (round 15) | find-pet-eyes-fur-colour.jpg | low | Lead | Fixed (T-510) |
-| I-6150 | Djur, Hamster and Marsvin | The collar ends with a hard edge inside the fur (round 15) |  | low | Lead | Fixed (T-510) |
-| I-6160 | Djur, thought bubble | Own white and brown, no shadow, unlike every other pill (round 15) |  | low | Lead | Fixed (T-510) |
-| I-6170 | Bom and Hopp, small phone | The left pad covers the front foot of the beam, the right one touches the landing mat (round 15, see I-4300) | find-pads-on-beam.jpg | low | Lead | Fixed (T-510) |
-| I-6180 | Every pop-up | A quick double tap that closes it also presses what lies behind: the party starts, another pet, another thing in Butiken, a box in Kurragömma (round 15) | find-double-tap-closes.jpg | medium | Lead | Fixed (T-510) |
-| I-6190 | Djur, after "Lek med X" in Lagrum | Always opens with that pet until a reload (round 15) |  | low | Lead | Fixed (T-510) |
-| I-6200 | Butik, "Vinn medaljer" and back | The list is at the top again (round 15) |  | low | Lead | Fixed (T-510) |
-| I-6210 | Present, new player | Unopened ones are gone at midnight (round 15) |  | low | Lead | Fixed (T-510) |
-| I-6220 | Present, clock set back | Promises one tomorrow, and nothing comes (round 15) |  | low | Lead | Fixed (T-510): says which day |
-| I-6230 | Djur, Leka, Hopplek | The second of two quick taps on the tile is already the first pat, and the game can end without her (review of T-510) |  | low | Lead | Fixed (T-510) |
+| I-6140 | Djur, all six pets | The white of the eyes and the glints take the fur colour (round 15) | find-pet-eyes-fur-colour.jpg | low | Lead | Live (Mimmi) |
+| I-6150 | Djur, Hamster and Marsvin | The collar ends with a hard edge inside the fur (round 15) |  | low | Lead | Live (Mimmi) |
+| I-6160 | Djur, thought bubble | Own white and brown, no shadow, unlike every other pill (round 15) |  | low | Lead | Live (Mimmi) |
+| I-6170 | Bom and Hopp, small phone | The left pad covers the front foot of the beam, the right one touches the landing mat (round 15, see I-4300) | find-pads-on-beam.jpg | low | Lead | Live (Mimmi) |
+| I-6180 | Every pop-up | A quick double tap that closes it also presses what lies behind: the party starts, another pet, another thing in Butiken, a box in Kurragömma (round 15) | find-double-tap-closes.jpg | medium | Lead | Live (Mimmi) |
+| I-6190 | Djur, after "Lek med X" in Lagrum | Always opens with that pet until a reload (round 15) |  | low | Lead | Live (Mimmi) |
+| I-6200 | Butik, "Vinn medaljer" and back | The list is at the top again (round 15) |  | low | Lead | Live (Mimmi) |
+| I-6210 | Present, new player | Unopened ones are gone at midnight (round 15) |  | low | Lead | Live (Mimmi) |
+| I-6220 | Present, clock set back | Promises one tomorrow, and nothing comes (round 15) |  | low | Lead | Live (Mimmi): says which day |
+| I-6230 | Djur, Leka, Hopplek | The second of two quick taps on the tile is already the first pat, and the game can end without her (review of T-510) |  | low | Lead | Live (Mimmi) |
 | I-6240 | Present, new player, clock set back | One who has opened nothing loses the waiting present when the phone's clock goes back (review of T-510) |  | low | Lead | Won't fix: only after a wrong clock, and undoing it could give endless presents |

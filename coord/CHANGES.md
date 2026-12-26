@@ -3,6 +3,18 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Mimmi, 26 december
+
+- **Djuren har fått riktiga ögon:** vitt och glans i ögonen är vitt. Förut tog de pälsens färg.
+- **Rutor:** ett snabbt dubbeltryck som stänger en ruta trycker inte längre på det som låg bakom. Förut kunde festen starta eller djuret bytas.
+- **Djur** öppnas med det djur man tittade på sist.
+- **Butik:** samma plats i listan när man kommer tillbaka från "Vinn medaljer".
+- **Present:** en ny spelares oöppnade paket ligger kvar över natten.
+- **Present:** har telefonens klocka gått bakåt står det vilken dag nästa kommer.
+- **Bom och Hopp:** knapparna täcker inte redskapen på en liten telefon.
+- **Halsbandet** på Hamster och Marsvin går mjukt in i pälsen.
+- **Hopplek, Trick och Frisbee:** ett dubbeltryck på bilden räknas inte som första trycket i leken.
+
 ## Lova, 26 december
 
 - **Listor:** en snabb bläddring rullar alltid åt rätt håll. Förut kunde den hoppa tillbaka till början.
