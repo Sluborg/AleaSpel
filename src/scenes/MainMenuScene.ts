@@ -200,7 +200,7 @@ export class MainMenuScene extends BaseScene {
       .on('pointerup', (p: Phaser.Input.Pointer) => {
         // Clear of her medals at the top and the sound button below them, and not on the roof of the gym.
         const y = Phaser.Math.Clamp(p.worldY - 60, 310, heroAt.y);
-        move(Phaser.Math.Clamp(p.x, 60, y < 440 ? 420 : GAME_WIDTH - 60), y);
+        move(Phaser.Math.Clamp(p.x, 60, y < 440 ? 410 - (y - 310) * 1.3 : GAME_WIDTH - 60), y);
       });
     pill(360, 1164, 580, 175);
     for (const { scene, label: name, art: id, x, y, width } of MENU_ROW) {

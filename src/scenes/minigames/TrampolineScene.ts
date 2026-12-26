@@ -83,6 +83,7 @@ export class TrampolineScene extends PatternGameScene {
     this.cue = this.add.graphics().setDepth(90);
     this.landAt = undefined;
     this.told = undefined;
+    this.late = false;
     this.good = goodMs(this.level);
     this.input.on('pointerdown', () => this.tap());
   }
