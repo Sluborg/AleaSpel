@@ -17,6 +17,8 @@ const HIGHER = 85;
 
 // Studsmatta: tap when she lands and she bounces higher, three times. Then she does her move on the
 // highest jump. A star for every landing.
+const TAP_NOW = 'Tryck när hon landar!';
+
 export class TrampolineScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'trampoline')!;
   protected readonly introText = `Tryck när {name} landar,\nså studsar hon högre!\nSedan gör hon sin rörelse.`;
@@ -84,7 +86,7 @@ export class TrampolineScene extends PatternGameScene {
   protected playRound(): void {
     this.hits = 0;
     this.clock = 0;
-    this.say('Tryck när hon landar!');
+    this.say(TAP_NOW);
     this.hop(1);
   }
 
@@ -122,6 +124,7 @@ export class TrampolineScene extends PatternGameScene {
         if (toAsk && t > 0.35) {
           toAsk = false;
           this.landAt = land;
+          this.say(TAP_NOW);
         }
         lift += (this.boost - lift) * 0.2;
         this.view.setY(STAND_Y - 4 * (height + lift) * t * (1 - t));
@@ -155,7 +158,12 @@ export class TrampolineScene extends PatternGameScene {
     if (left > this.good * 2.2) return; // far too early: she can still get this one
     this.landAt = undefined;
     this.cue.clear();
-    if (Math.abs(left) > this.good) return void Sound.play('almost');
+    if (Math.abs(left) > this.good) {
+      // Said at once, or she can not know what to change.
+      Sound.play('almost');
+      this.say('Lite för tidigt!');
+      return;
+    }
     this.hits++;
     this.boost = left < 0 ? HIGHER : 0; // the next bounce has begun already
     Sound.play('star1');

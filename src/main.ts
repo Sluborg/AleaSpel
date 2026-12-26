@@ -157,6 +157,14 @@ if (new URLSearchParams(location.search).has('debug')) {
   });
 }
 
+// On its side the phone shows a sign instead of the game (index.html, #turn), and the game waits.
+const onItsSide = matchMedia(
+  '(orientation: landscape) and (max-height: 480px) and (pointer: coarse)',
+);
+const waitForTurn = () => (onItsSide.matches ? game.pause() : game.resume());
+onItsSide.addEventListener('change', waitForTurn);
+game.events.once(Phaser.Core.Events.READY, () => onItsSide.matches && game.pause());
+
 // Follow the screen: rotation, a split screen or the browser bar changing the height.
 let resizeTimer: number | undefined;
 window.addEventListener('resize', () => {
