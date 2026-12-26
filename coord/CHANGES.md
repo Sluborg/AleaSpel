@@ -3,6 +3,13 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Tindra, 26 december
+
+- **Barr är ett nytt spel.** Fingret ska hålla sig på en bana runt stången, och banan smalnar för varje omgång och nivå.
+- **Trick på banan:** byt håll, två varv, handstående, släpp och fång, och avhopp där hon flyger iväg när fingret släpper.
+- **Nytt varje gång:** tricken och ordningen lottas. Fler trick på högre nivåer.
+- **Svar på varje miss:** "Lite för tidigt!", "Håll kvar!", "Åt andra hållet!". Inget som är klart går förlorat.
+
 ## Saga, 26 december
 
 - **Två fingrar samtidigt** på två knappar öppnar bara en plats. Förut kunde två platser öppnas ovanpå varandra, och en säng flyttades av misstag.
