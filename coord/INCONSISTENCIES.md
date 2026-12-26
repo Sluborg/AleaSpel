@@ -113,7 +113,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1050 | Her raised arms, everywhere (Stefan) | They go behind her head; they belong beside it |  | high | Lead | Live (Tindra) |
 | I-1060 | Tutu in bar tuck | Lies like a plate and does not cover the lap |  | low (a tutu is stiff; the lap is covered by the leotard) | Lead | Open |
 | I-1070 | Bracelet, arms up | Floats beside the wrist (caused by a repair the same evening) |  | high | Lead | Live (Tindra) |
-| I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers | review-frost-shoulders.jpg | high | Astra | Ordered (T-474) |
+| I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers | review-frost-shoulders.jpg | high | Lead | Live (Quinny): cut out again, no notch and no grey; what is left, the narrow chest in every jacket, is I-6670 (Motion) |
 | I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Live (Xena) |
 | I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Lead | Live (Quinny): cut out again, no slits; the narrow chest in moves is I-6670 |
 | I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | low (whole in every other move; two tries were worse, taken back) | Lead | Open |
@@ -259,7 +259,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2510 | Collegejacka, arms lifted | A small tooth under the sleeve and tiny spikes by the collar (before too) |  | low | Lead | Open |
 | I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Open |
 | I-2530 | Studsmatta, last level, one good tap | The arms snap down on landing |  | low | Lead | Open |
-| I-2540 | Vinterjacka, arms out or up | Proof 2: the sleeves leave from the collar, empty shoulders below them (T-474 orders new shoulders) | proof2-round3.jpg | high | Lead, Astra | Open |
+| I-2540 | Vinterjacka, arms out or up | Proof 2: the sleeves leave from the collar, empty shoulders below them (T-474 orders new shoulders) | proof2-round3.jpg | high | Lead | Live (Quinny): cut out again, no notch and no grey; what is left, the narrow chest in every jacket, is I-6670 (Motion) |
 | I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2560 | Shorts, knees up | Proof 2: they split into patches with bare tights between | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2570 | Rosenklänning in moves | Proof 2: the pleats end in a straight edge standing out over the skirt | proof2-round3.jpg | medium | Lead | Live (Ylva) |
@@ -279,7 +279,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2710 | Fräknar, Hjärtan (ansiktsmålning) in moves | Proof 2, round 4: the paint disappears as soon as she moves |  | medium | Lead | Live (Zelda) |
 | I-2720 | Stickade vantar on the bar | Proof 2, round 4: bare fists drawn on top of the mittens |  | medium | Lead | Live (Zelda) |
 | I-2730 | Kaninväska | Proof 2, round 4: a dot in the bag's colour on her mouth (stray pixels in the picture, 25 px cleared, nothing painted) |  | medium | Lead | Live (Zelda) |
-| I-2740 | Hjärthalsband | Proof 2, round 4: the chain is broken into dashes | T-474-necklace.jpg | medium | Astra | Ordered (T-474) |
+| I-2740 | Hjärthalsband | Proof 2, round 4: the chain is broken into dashes | T-474-necklace.jpg | medium | Lead | Live (Quinny): the chain is whole, seen again 26 December |
 | I-2750 | Shoulders, arms a little out | Review T-485: a dot of 2x2 px shows what is under, seen only zoomed in |  | low | Lead | Open |
 | I-2760 | Molnjacka with a scarf, tuck | Proof 2, round 4: a slit through the hood |  | low | Lead | Open |
 | I-2770 | Side braid with a scarf | Proof 2, round 4: the braid is cut straight with a white wedge |  | low | Lead | Open |

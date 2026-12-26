@@ -98,3 +98,8 @@ Hus, Gym, Djur, Lag, Butik, Lagrum, Låda, on signs, titles and buttons. It also
 Astra is out of usage until 26 December 23:00. A new Gemini chat, Art02, takes the art orders T-490, T-491, T-472,
 T-474, T-481 and T-483. It has no access to the repo: it paints, Stefan passes the pictures on, Lead cuts them with
 `scripts/art/` and shows them in the game. When Astra is back it reads the board before it starts anything.
+
+## D-121 Astra and Art02 share the art (Accepted 2026-12-26, Lead, follows D-120)
+
+Astra is back from 26 December 23:00 and takes what replaces pictures already in the repo: T-472, then T-474
+(what is left), T-483 and T-499. New things stay with Art02: T-490, T-491 and T-481. Nobody paints the other's.

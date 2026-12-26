@@ -75,7 +75,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-514 | Lead   | Finding round 19 on Pippi, fixes and release                     | Done (Quinny) | T-513        | `lead/T-514-round19`         |
 | T-515 | Lead   | Finding round 20 on Quinny, fixes and release                    | Done (Ronja) | T-514        | `lead/T-515-round20`         |
 | T-516 | Lead   | Rounds 21 and 22, fixes and release                              | Done (Saga)  | T-515        | `lead/T-516-round21`         |
-| T-517 | Lead   | Barr: a track that gets narrower, five kinds of tricks (Stefan)  | Active       | T-516        | `lead/T-517-barr`            |
+| T-517 | Lead   | Barr: a track that gets narrower, five kinds of tricks (Stefan)  | In test      | T-516        | `lead/T-517-barr`            |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | (Solhatt: withdrawn, solved in Quinny.) The top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |
@@ -105,10 +105,10 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-469 | Motion | Arabesque, leg lift, pike and the vault run that look real  | Ready to start (Stefan pastes go) | T-468 | `motion/T-469-moves` |
 | T-470 | Astra  | Pet patterns and collars in fur style, rabbit ears whole    | Done (#120)   | -          | `astra/T-470-pet-looks`  |
 | T-471 | Lead   | Wire the painted pet looks; release of round 1               | Done, live   | T-468, T-470 | `lead/T-471-pet-looks` (#121) |
-| T-472 | Art02 | Seven things that stand and hang right in the rooms          | Ready, after T-490/T-491    | -          | `astra/T-472-room-things` |
+| T-472 | Astra  | Seven things that stand and hang right in the rooms          | Ready to start | -          | `astra/T-472-room-things` |
 | T-475 | Lead   | Round 2: shadows on the apparatus, shoulder spike, what the finders see | Done, live | T-471 | `lead/T-475-round-2` |
 | T-476 | Lead   | Hotfix: the party froze the game                            | Done, live   | T-471      | `lead/T-476-party-freeze` |
-| T-474 | Art02 | Winter jacket shoulders, wristband, bag strap                 | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
+| T-474 | Astra  | What is left: 4, 7 to 11, 13, 14 (toy box, cup shelf, tree pot, hair, brows, scarf, medal) | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
 | T-478 | Lead   | Small things from finding round 2                             | Done, live | T-475      | `lead/T-478-small-things` |
 | T-480 | Lead   | Stefan's list: one game per apparatus, what lies on what, tutu, boots, free basics | Done, live | T-478 | `lead/T-480-stefans-list` |
 | T-481 | Art02 | Everyday clothes, free from the start, and a picture for Fristående | Ready to start | T-472 | `astra/T-481-everyday` |
@@ -121,7 +121,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-492 | Lead | Find what she got: from a present to the thing, NY!, cups from every shelf, the girl opens Lag | Done, live (Dixi) (#141, #142) | T-488 | `lead/T-492-find-things` |
 | T-490 | Art02 | More Christmas things, painted like furn_julgran and furn_pepparkakshus (same light, outline, front angle, transparent, 1024 px): julstrumpa and krans (hang on the wall), tomte, ren (plush), snöglob, ljusslinga (wide, on the wall), pepparkaksgubbe (plush), julmatta (like furn_rug). Clothes on the master: renhorn (headband), julklänning. Goal: Alea asked for more on 24 December | Ready, prompt `coord/prompts/ART02.md` |  |  |
 | T-491 | Art02 | New pets, wished for by Stefan and Alea on 24 December. In this order: ren (baby reindeer, small antlers), capybara, rund katt (a real cat, very round, short legs, small ears, grey: our own design, not a copy of Pusheen), lama (baby llama), then röd panda, räv, pingvin, utter. Each as today's six: 1024x1024, transparent, front view, sitting (lama and ren may stand), feet on y = 940, centred, same light, fur and big eyes as pet_cat. Files per animal: pet_<id>_fur (light grey, tinted in code), _face (eyes, nose, inner ears, natural colour), _spots, _stripes, _tabby, _collar, _bow, _blanket. Ids: reindeer, capybara, roundcat, llama, redpanda, fox, penguin, otter. Deliver the reindeer first | Ready, prompt `coord/prompts/ART02.md` | T-490 |  |
-| T-483 | Art02 | One Barr in the game and in Gymmet                            | Ready to start | T-472 | `astra/T-483-bars` |
+| T-483 | Astra  | One Barr in the game and in Gymmet                            | Ready to start | T-472 | `astra/T-483-bars` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
 | T-220 | Lead   | Room editing: drag, undo/redo, storage, layers              | Backlog      | T-040, T-110 | `lead/T-220-room-edit`       |
