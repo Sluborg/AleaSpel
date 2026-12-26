@@ -188,8 +188,9 @@ export class TeamCompetitionScene extends BaseScene {
       },
     );
 
-    rows.forEach((r, i) => {
-      const y = 340 + i * 104;
+    rows.forEach((r, n) => {
+      const i = rows.findIndex((o) => o.score === r.score); // the same stars share a place
+      const y = 340 + n * 104;
       const mine = !r.team;
       this.row(y, mine);
       if (PLACEMENT_ICONS[i]) iconText(this, 92, y, PLACEMENT_ICONS[i], { size: 48 });

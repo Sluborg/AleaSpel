@@ -1,4 +1,4 @@
-"""Takes the shades of the knitted hats, scarf and mittens from their source pictures again.
+"""Takes the shades of the Frost hat, scarf and mittens from their source pictures again.
 
 The first cut made almost half of each one plain white, so the stitches were gone. The outline stays
 as it is; nothing is painted. Can be run again: python3 scripts/art/knit-shades.py
@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-ITEMS = ["acc_head/hat_frost", "acc_head/hat_beanie", "acc_neck/scarf_frost", "acc_wrist/mittens_frost"]
+ITEMS = ["acc_head/hat_frost", "acc_neck/scarf_frost", "acc_wrist/mittens_frost"]
 MIDDLE = 212  # as light as the other clothes, with room for the light stitches above it
 
 for item in ITEMS:

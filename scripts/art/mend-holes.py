@@ -15,7 +15,6 @@ ITEMS = [
     "tops/top_bow",
     "shoes/shoes_strap",
     "acc_bag/bag_small",
-    "acc_head/hat_beanie",
     "acc_head/hat_frost",
     "acc_neck/scarf_frost",
     "acc_wrist/mittens_frost",
@@ -29,6 +28,9 @@ SPLINTERS = {
 
 # Cloth that is half see-through right out to its edge, in the same kind of box: made solid.
 SHEER = {"acc_bag/bag_small": [(440, 520, 440, 520)]}
+
+# The strap behind her back: over a jacket it was a loose spike. Below the line (x, y) to (x, y) is the bag.
+BEHIND = {"acc_bag/bag_small": (566, 667, 632, 661)}
 
 
 def pieces(m: np.ndarray) -> list[np.ndarray]:
@@ -58,6 +60,11 @@ for item in ITEMS:
     a = np.array(Image.open(path).convert("RGBA"))
     for x0, x1, y0, y1 in SPLINTERS.get(item, []):
         a[y0:y1, x0:x1] = 0
+    if item in BEHIND:
+        x0, y0, x1, y1 = BEHIND[item]
+        ys, xs = np.mgrid[0 : a.shape[0], 0 : a.shape[1]]
+        above = ys < y0 + (xs - x0) * (y1 - y0) / (x1 - x0)
+        a[above & (ys > 620) & (xs > 547 + (ys - 620) * 0.52 + 3)] = 0
     for x0, x1, y0, y1 in SHEER.get(item, []):
         part = a[y0:y1, x0:x1, 3]
         part[part >= 48] = 255

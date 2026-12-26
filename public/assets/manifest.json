@@ -506,6 +506,42 @@
       "source": "ChatGPT image generation 2026-09-30, batch B2 on the face_blank template (assets/source/face/makeup/lips_gloss-raw.png), extracted by scripts/art/extract-makeup.mjs"
     },
     {
+      "id": "lips_on_open",
+      "category": "lips",
+      "layer": "lips",
+      "file": "wardrobe/lips/lips_on_open_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Derived from the shape of mouth_open by scripts/art/open-lips.py"
+    },
+    {
+      "id": "lips_on_o",
+      "category": "lips",
+      "layer": "lips",
+      "file": "wardrobe/lips/lips_on_o_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Derived from the shape of mouth_o by scripts/art/open-lips.py"
+    },
+    {
+      "id": "lips_on_tongue",
+      "category": "lips",
+      "layer": "lips",
+      "file": "wardrobe/lips/lips_on_tongue_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Derived from the shape of mouth_tongue by scripts/art/open-lips.py"
+    },
+    {
+      "id": "lips_on_grin",
+      "category": "lips",
+      "layer": "lips",
+      "file": "wardrobe/lips/lips_on_grin_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Derived from the shape of mouth_grin by scripts/art/open-lips.py"
+    },
+    {
       "id": "paint_hearts",
       "category": "facepaint",
       "layer": "facepaint",
@@ -1017,6 +1053,15 @@
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-09-30, batch B13 (assets/source/wardrobe/acc_wrist/wristbands-raw.png), extracted by scripts/art/extract-item.mjs"
+    },
+    {
+      "id": "wristbands_wide",
+      "category": "acc_wrist",
+      "layer": "acc_wrist",
+      "file": "wardrobe/acc_wrist/wristbands_wide_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Derived from wristbands by scripts/art/bands-on-arm.py"
     },
     {
       "id": "headband_basic",

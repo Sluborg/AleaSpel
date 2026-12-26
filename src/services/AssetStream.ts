@@ -10,7 +10,7 @@ import { PET_SPECIES } from '../data/pets';
 import { SHOP_TABS, shopItems } from '../data/shop';
 import { BALD_BASE_ID } from '../data/hair';
 import { DEFAULT_OCCASION, headLook, outfitFor } from '../data/occasions';
-import { BASE_BODY_ID, itemArt } from '../data/wardrobe';
+import { BASE_BODY_ID, isPart, itemArt } from '../data/wardrobe';
 import { layerFile } from '../ui/layerPixels';
 import { TeamDays } from './TeamDay';
 import { localDate, SaveService, type Gymnast } from './SaveService';
@@ -198,9 +198,9 @@ const SCENE_ART: Record<string, Pick> = {
   Wardrobe: join(ids('bg_dressing_room', 'ui_tile', 'icon_menu_shop', BALD_BASE_ID), CLOSET),
   // Small pictures of every shape, and whole only the first of each kind (what she rubs on).
   Makeup: join(ids('bg_dressing_room', 'ui_tile'), (all) => {
-    const paint = all.filter((a) => isLayer(a) && MAKEUP.has(a.category));
+    const paint = all.filter((a) => isLayer(a) && MAKEUP.has(a.category) && !isPart(a.id));
     const first = paint.filter((a) => paint.find((b) => b.category === a.category) === a);
-    return [...paint.map((a) => thumbId(a.id)), ...first.map((a) => a.id)];
+    return [...paint.map((a) => thumbId(a.id)), ...first.flatMap((a) => itemArt(a.id))];
   }),
   Gift: join(ids('bg_welcome', 'ui_gift', 'ui_gift_open'), () =>
     (giftEvent(localDate())?.gifts?.around ?? []).map((a) => a.art),

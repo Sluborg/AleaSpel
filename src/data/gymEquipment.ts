@@ -3,6 +3,7 @@
 export interface Tone {
   rgb: [number, number, number];
   keep: number;
+  light?: [number, number, number]; // how bright red, green and blue count; more red = red things paler
 }
 
 // Apparatus in Mitt gym. Each row is placeable like furniture and starts a minigame when tapped.

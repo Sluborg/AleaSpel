@@ -577,7 +577,7 @@ const bubbles: Runner = (ctx) => {
     ctx.add(b);
     const rise = ctx.scene.tweens.add({
       targets: b,
-      y: 300,
+      y: 300 + r + 36, // below the counter
       x: x + Phaser.Math.Between(-90, 90),
       duration: Phaser.Math.Between(3200, 4200),
       ease: 'Sine.inOut',

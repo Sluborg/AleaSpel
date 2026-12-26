@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, MIN_TOUCH, view } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, OCCASIONS, bareHead, lookTarget, outfitFor } from '../data/occasions';
-import { DEFAULT_TINT, drawnLayers, FACE_REGION } from '../data/wardrobe';
+import { DEFAULT_TINT, drawnLayers, FACE_REGION, isPart, itemArt } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, backdrop, visibleBox } from '../ui/art';
 import { onResize } from '../ui/fit';
@@ -212,7 +212,7 @@ export class MakeupScene extends BaseScene {
   }
 
   private focus(layer: string) {
-    const b = visibleBox(this, this.layers.get(layer)!.item);
+    const b = visibleBox(this, this.shown(layer));
     const scale = this.zoomed
       ? Math.min(4, 580 / ((b.right - b.left) * MASTER_W), 330 / ((b.bottom - b.top) * MASTER_H))
       : SCALE;
@@ -235,7 +235,7 @@ export class MakeupScene extends BaseScene {
   // `least`: small paint still has a spot a finger can find.
   private zone(layer: string, least = 0): Phaser.Geom.Rectangle {
     const img = this.images.get(layer)!;
-    const b = visibleBox(this, this.layers.get(layer)!.item);
+    const b = visibleBox(this, this.shown(layer));
     const [w, h] = [MASTER_W * img.scaleX, MASTER_H * img.scaleY];
     const left = img.x - w / 2;
     const top = img.y - h / 2;
@@ -268,7 +268,7 @@ export class MakeupScene extends BaseScene {
       const w = z.width * (cheeks ? 0.27 : PAIR_SHARE);
       const h = cheeks ? z.height * 0.52 : z.height - ZONE_ROOM;
       const y = z.top + z.height * (cheeks ? 0.58 : 0.5);
-      const side = z.width * (cheeks ? 0.225 : PAIR_SHARE / 2);
+      const side = z.width * (cheeks ? 0.225 : PAIR_SHARE / 2) + (cheeks ? 0 : ZONE_ROOM / 2);
       for (const x of [z.left + side, z.right - side])
         mark.fillEllipse(x, y, w, h).strokeEllipse(x, y, w, h);
     } else mark.strokeRoundedRect(z.x, z.y, z.width, z.height, 30);
@@ -386,10 +386,12 @@ export class MakeupScene extends BaseScene {
 
   private variants(layer: string): string[] {
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
-    return (manifest?.assets ?? [])
-      .filter((a) => a.category === layer && this.textures.exists(thumbId(a.id)))
+    const all = (manifest?.assets ?? [])
+      .filter((a) => a.category === layer && !isPart(a.id) && this.textures.exists(thumbId(a.id)))
       .map((a) => a.id)
       .slice(0, 5);
+    // Round an open mouth every lip shape looks the same: nothing to choose.
+    return new Set(all.map((id) => this.shown(layer, id))).size > 1 ? all : [];
   }
 
   private setVariant(id: string): void {
@@ -398,7 +400,7 @@ export class MakeupScene extends BaseScene {
     const cur = this.layers.get(layer)!;
     if (cur.item === id) return;
     // Only the shapes she uses are in memory whole; the tiles are small pictures.
-    ensureArt(this, [id], () => {
+    ensureArt(this, itemArt(id), () => {
       if (!this.textures.exists(id)) return;
       this.endStroke();
       const now = this.layers.get(layer)!;
@@ -464,10 +466,17 @@ export class MakeupScene extends BaseScene {
     }
   }
 
+  // The picture of a layer: lip colour takes the shape of her mouth.
+  private shown(layer: string, item = this.layers.get(layer)!.item): string {
+    const all = { ...outfitFor(this.gymnast, this.occasion), [layer]: { item } };
+    const drawn = drawnLayers(all, (id) => id === item || this.textures.exists(id));
+    return drawn.find((d) => d.layer === layer)?.key ?? item;
+  }
+
   private apply(layer: string, value: Layer): void {
     this.layers.set(layer, value);
     const img = this.images.get(layer)!;
-    this.soften(img, value.item);
+    this.soften(img, this.shown(layer));
     img.setAlpha(value.amount);
     if (value.tint !== undefined) wornTint(img, value.tint);
     else img.clearTint();

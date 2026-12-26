@@ -11,7 +11,7 @@
 // Usage: npm run art:thumbs [-- --pets]   (--pets: only the pets, the clothes take two minutes)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { readPng, alphaOf } from './lib.mjs';
 
 const ROOT = 'public/assets';
@@ -99,23 +99,25 @@ for (const a of manifest.assets.filter((x) => x.file.startsWith('pets/'))) {
 writeFileSync('src/data/layerBoxes.json', JSON.stringify(boxes, null, 2) + '\n');
 mkdirSync(`${ROOT}/thumbs`, { recursive: true });
 const made = {};
-// Where on her a shoe or the sun hat was cut out, to show the foot in it or its inside (ui/art.ts).
+// Where on her a shoe was cut out, to show the foot in it (ui/art.ts).
 const worn = {};
 for (const a of clothes(/^wardrobe\//)) {
-  const src = `${ROOT}/${a.file}`;
+  // Some are clearer off her than on her: a wristband with its opening.
+  const tile = `assets/source/wardrobe/${a.category}/${a.id}-tile.png`;
+  const src = existsSync(tile) ? tile : `${ROOT}/${a.file}`;
   const r = a.category.startsWith('hair_')
     ? hairRegion
     : FACE.has(a.category)
       ? faceRegion
       : visible(readPng(src));
-  if (a.category === 'shoes' || a.id === 'hat_sun') worn[a.id] = [r.x, r.y, r.w, r.h];
+  if (a.category === 'shoes') worn[a.id] = [r.x, r.y, r.w, r.h];
   const whole = r === hairRegion || r === faceRegion;
   const args = [src, '-crop', `${r.w}x${r.h}+${r.x}+${r.y}`, '+repage'];
   if (!whole) args.push('-resize', `${SIZE}x${SIZE}>`);
   else if (r === hairRegion) args.push('-resize', '50%');
   args.push('-quality', '88', '-define', 'webp:alpha-quality=100', '-define', 'webp:method=6');
   execFileSync('convert', [...args, `${ROOT}/thumbs/${a.id}.webp`]);
-  made[a.id] = sha(src).slice(0, 12);
+  made[a.id] = sha(`${ROOT}/${a.file}`).slice(0, 12);
 }
 if (petsOnly) process.exit();
 writeFileSync('assets/source/thumbs.json', JSON.stringify(made, null, 2) + '\n');
