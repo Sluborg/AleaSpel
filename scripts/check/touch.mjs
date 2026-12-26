@@ -1374,10 +1374,10 @@ const TESTS = {
       !!w.tops && w.tops.tint === undefined,
       JSON.stringify(w.tops),
     );
-    ok(
-      'ward: drawn on her',
-      await p.x(`return x.view.layers.some(l=>l.layer==='tops'&&l.tint!==0xffffff)`),
-    );
+    // Her new clothes are fetched first: on the live site that takes a moment.
+    const drawn = () => p.x(`return x.view.layers.some(l=>l.layer==='tops'&&l.tint!==0xffffff)`);
+    for (let k = 0; k < 40 && !(await drawn()); k++) await p.waitForTimeout(200);
+    ok('ward: drawn on her', await drawn());
     await p.tap(631, 637);
     ok('ward: Färg', await p.x('return x.palette'));
     await p.tap(...(await cell(0)), 900);
@@ -1796,7 +1796,10 @@ const TESTS = {
       return q;
     };
     const won = async (q) => {
-      for (let k = 0; k < 60 && (await fun(q)) === q.before; k++) await q.waitForTimeout(200);
+      // 12 seconds of the game's own clock, which is slower than ours on a busy machine.
+      const until = (await q.x('return x.time.now')) + 12000;
+      while ((await fun(q)) === q.before && (await q.x('return x.time.now')) < until)
+        await q.waitForTimeout(200);
       const yes = (await fun(q)) !== q.before;
       await q.evaluate(() => window.__game.loop.stop()); // it does not take the next one's time
       return yes;

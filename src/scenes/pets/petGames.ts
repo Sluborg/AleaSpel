@@ -270,7 +270,8 @@ const hold: Runner = (ctx) => {
     repeat: -1,
     ease: 'Sine.inOut',
   });
-  let held = 0;
+  let held = 0; // ms
+  let last = ctx.scene.time.now;
   const fingers = new Set<Phaser.Input.Pointer>(); // those that hold the pet
   let finished = false;
   const down = (p: Phaser.Input.Pointer) => fingers.add(p);
@@ -283,7 +284,10 @@ const hold: Runner = (ctx) => {
     callback: () => {
       if (finished) return;
       const holding = [...fingers].some((p) => p.isDown);
-      held = holding ? held + 50 : Math.max(0, held - 25);
+      // By the clock, not by the picture: a slow phone draws fewer of them.
+      const ms = Math.min(250, ctx.scene.time.now - last);
+      last = ctx.scene.time.now;
+      held = holding ? held + ms : Math.max(0, held - ms / 2);
       ring.clear().lineStyle(26, 0xffffff, 0.7).strokeCircle(ctx.pet.x, ctx.pet.y, 228);
       if (held)
         ring
