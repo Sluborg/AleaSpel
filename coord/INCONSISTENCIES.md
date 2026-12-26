@@ -638,3 +638,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6300 | Djur, Leka, Balans | The tile shows a see-saw, the game a bench (round 16) |  | low | Lead | Won't fix: tried the bench on the tile, it reads worse; the see-saw shows the idea |
 | I-6310 | Djur, hints | Some instructions end with an exclamation mark, some do not (round 16) |  | low | Lead | Fixed (T-511): all do |
 | I-6320 | Name pop-ups | "Vad ska hon heta?" but "Vad heter djuret?" for a new one (round 16) |  | low | Lead | Fixed (T-511) |
+| I-6330 | Djur, Frisbee | Left while the disc flies home, "Tryck för att kasta" stays on the pet's page (round 16) |  | low | Lead | Fixed (T-511) |
+| I-6340 | Mitt rum, Lagrum | The phone's back button with a furniture card open leaves the house at once (round 16) |  | low | Lead | Fixed (T-511): the card goes first |
