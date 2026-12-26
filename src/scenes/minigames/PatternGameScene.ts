@@ -27,6 +27,7 @@ import { Sound } from '../../services/Sound';
 const MIN_STROKE = 60; // design px: shorter strokes are taps, not patterns
 const LIFT_MS = 650; // she may lift her finger this long and go on with the next line
 // Between rounds she reacts with one of these, picked at random so it is not the same every time.
+const TURN_ROOM = 180; // from her middle to the side of the screen when she turns a somersault
 const REACT_GREAT = ['victory', 'arms_up', 'flip', 'happy'];
 const REACT_GOOD = ['happy', 'wave', 'bow'];
 const REACT_MISS = ['wobble'];
@@ -384,7 +385,12 @@ export abstract class PatternGameScene extends BaseScene {
 
   protected react(got: number): Promise<void> {
     const pool = got >= 3 ? REACT_GREAT : got > 0 ? REACT_GOOD : REACT_MISS;
-    return this.view.play(Phaser.Utils.Array.GetRandom(pool));
+    const move = Phaser.Utils.Array.GetRandom(pool);
+    // Upside down she reaches wide: a step in from the side first.
+    const x = Phaser.Math.Clamp(this.view.x, TURN_ROOM, GAME_WIDTH - TURN_ROOM);
+    if (move === 'flip' && x !== this.view.x)
+      this.tweens.add({ targets: this.view, x, duration: 220 });
+    return this.view.play(move);
   }
 
   // --- drawing -----------------------------------------------------------------

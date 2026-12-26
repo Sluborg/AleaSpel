@@ -20,6 +20,7 @@ export const OFFLINE = 'offline';
 // The look she works on (Vardag, Träning, Fest), until she is back in the menu.
 export const LOOK = 'look';
 export const VISITED = 'visited'; // the pet she went to from Lagrummet, on the same walk
+let told = false; // that the phone does not take her save
 const GUEST_ROOMS = new Set(['Home', 'Clubhouse']);
 
 export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
@@ -35,6 +36,13 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     this.back = undefined;
     this.events.once(Phaser.Scenes.Events.CREATE, () => settleTaps());
     this.input.on('gameobjectup', (p: Phaser.Input.Pointer) => isTap(p) && Sound.tap());
+    this.events.once(Phaser.Scenes.Events.CREATE, () => {
+      if (!SaveService.retry() && (!told || this.scene.key === 'MainMenu')) this.notSaved();
+    });
+    SaveService.onFull = () => {
+      told = false; // a scene that is still being made says it when it is there
+      if (this.scene.isActive()) this.notSaved();
+    };
     if (this.scene.key === 'MainMenu') {
       for (const key of Object.keys(this.registry.getAll()))
         if ([LOOK, VISITED].includes(key) || key.startsWith(cameFrom('')))
@@ -83,6 +91,12 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   }
   private offline(): void {
     toast(this, 'Inget internet just nu.\nEn del bilder saknas.');
+  }
+
+  // The phone does not take her save: told when it happens, and again in the menu while it lasts.
+  private notSaved(): void {
+    told = true;
+    toast(this, 'Det går inte att spara just nu.\nTelefonen kan vara full!', 330, 5000);
   }
 
   // The scene's name on a light pill, at the same place everywhere. `x` and `maxWidth` make room

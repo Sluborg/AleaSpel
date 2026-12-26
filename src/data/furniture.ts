@@ -166,7 +166,6 @@ export const FURNITURE: FurnitureDef[] = [
     icon: '🎄',
     reaction: 'star',
     art: 'furn_julgran',
-    hue: 45,
   },
   {
     id: 'julklappar_rosa',
@@ -215,7 +214,7 @@ export const FURNITURE: FurnitureDef[] = [
     flat: true,
     hangs: true,
     art: 'furn_julstjarna',
-    hue: { rgb: [1.35, 0.32, 0.3], keep: 0.1 },
+    hue: { rgb: [1, 0.12, 0.17], keep: 0.25 },
   },
   {
     id: 'pepparkakshus_rosa',
