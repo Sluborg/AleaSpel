@@ -90,6 +90,7 @@ export class PetsScene extends BaseScene {
     SaveService.update(() => pets.forEach((p) => applyDecay(p)));
     const wanted = pets.findIndex((p) => p.id === data.petId);
     if (wanted >= 0) this.index = wanted;
+    this.sys.settings.data = {}; // Phaser would give her that one the next time too
     this.index = Math.min(this.index, Math.max(0, pets.length - 1));
     this.meal = undefined;
     this.events.once('shutdown', () => {
@@ -255,9 +256,14 @@ export class PetsScene extends BaseScene {
     const text = NEEDS.find((n) => n.key === w)!.wish;
     const bubble = this.add.container(GAME_WIDTH / 2 + 150, 250).setDepth(40);
     const g = this.add.graphics();
-    g.fillStyle(0xffffff, 1).fillRoundedRect(-150, -45, 300, 90, 40);
-    g.fillCircle(-90, 60, 14).fillCircle(-115, 85, 8);
-    bubble.add([g, this.text(0, 0, text, 32, '#6b4a55')]);
+    for (const [colour, alpha, dy] of [
+      [theme.shadow, 0.17, 6],
+      [theme.paper, 1, 0],
+    ] as const) {
+      g.fillStyle(paint(colour), alpha).fillRoundedRect(-150, dy - 45, 300, 90, 40);
+      g.fillCircle(-90, dy + 60, 14).fillCircle(-115, dy + 85, 8);
+    }
+    bubble.add([g, this.text(0, 0, text, 32, theme.plum)]);
     this.bubble = bubble;
     this.layer?.add(bubble);
     this.wordFirst();

@@ -89,7 +89,7 @@ export class SidePads {
       const pad = createButton(
         scene,
         GAME_WIDTH / 2 + side * 180,
-        GAME_HEIGHT - 105 + Math.min(view.bleed, 90), // nearer her thumbs on a tall phone
+        GAME_HEIGHT - 95 + Math.min(view.bleed, 80), // nearer her thumbs on a tall phone
         '',
         () => {},
         { width: 320, size: 'huge', tone: 'light' },

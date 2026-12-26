@@ -866,7 +866,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "1438f3",
+    "version": "6d42b1",
     "of": [1024, 1024]
   },
   "pet_dog_fur": {
@@ -882,7 +882,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "9983e9",
+    "version": "c1734d",
     "of": [1024, 1024]
   },
   "pet_rabbit_fur": {
@@ -898,7 +898,7 @@
     "y": 0,
     "w": 512,
     "h": 1024,
-    "version": "db1c48",
+    "version": "d448cb",
     "of": [1024, 1024]
   },
   "pet_guinea_fur": {
@@ -914,7 +914,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "6c47e4",
+    "version": "c8de87",
     "of": [1024, 1024]
   },
   "pet_hamster_fur": {
@@ -930,7 +930,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "6ccf91",
+    "version": "83d986",
     "of": [1024, 1024]
   },
   "pet_pony_fur": {
@@ -946,7 +946,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "e0f404",
+    "version": "e25fa2",
     "of": [1024, 1024]
   },
   "pet_cat_spots": {
@@ -1118,11 +1118,11 @@
     "of": [1024, 1024]
   },
   "pet_hamster_collar": {
-    "x": 267,
-    "y": 471,
+    "x": 268,
+    "y": 473,
     "w": 512,
     "h": 256,
-    "version": "eb7f4f",
+    "version": "5ec8ef",
     "of": [1024, 1024]
   },
   "pet_hamster_bow": {
@@ -1167,10 +1167,10 @@
   },
   "pet_guinea_collar": {
     "x": 256,
-    "y": 479,
+    "y": 481,
     "w": 512,
     "h": 256,
-    "version": "025190",
+    "version": "40097f",
     "of": [1024, 1024]
   },
   "pet_guinea_bow": {

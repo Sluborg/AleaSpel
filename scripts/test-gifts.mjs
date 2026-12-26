@@ -91,6 +91,20 @@ assert.equal(waiting('2027-03-01 08:00'), 1);
 assert.equal(waiting('2027-03-01 16:00'), 2);
 ok('a new player has one at once');
 
+g = await fresh('');
+assert.equal(waiting('2027-03-01 17:00'), 2);
+assert.equal(waiting('2027-03-02 00:01'), 2);
+assert.equal(waiting('2027-03-02 09:00'), 3);
+assert.equal(openAll(g, at('2027-03-02 09:00')).length, 3);
+ok("a new player's unopened ones wait too");
+
+g = await fresh('2027-03-22');
+assert.equal(waiting('2027-03-10 12:00'), 0);
+assert.equal(g.nextGiftAt(at('2027-03-10 12:00')), 'den 23 mars');
+assert.equal(g.nextGiftAt(at('2027-03-21 12:00')), 'den 23 mars');
+assert.equal(g.nextGiftAt(at('2027-03-22 12:00')), 'i morgon klockan 8');
+ok('with the clock set back it says which day the next one comes');
+
 g = await fresh('2026-12-23');
 assert.equal(waiting('2026-12-24 07:00'), 10);
 assert.equal(waiting('2026-12-27 17:00'), 18);
