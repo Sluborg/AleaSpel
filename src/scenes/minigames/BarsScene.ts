@@ -311,7 +311,9 @@ export class BarsScene extends PatternGameScene {
       this.wanted = Phaser.Math.Linear(this.wanted, down, 1 - Math.exp(-ms / 260));
     } else {
       // Her feet come to the finger, wherever on the track it took hold.
-      const to = Phaser.Math.Angle.WrapDegrees(finger.angle - 90 - this.wanted);
+      let to = Phaser.Math.Angle.WrapDegrees(finger.angle - 90 - this.wanted);
+      // About as far both ways: she goes the way of the arrows.
+      if (to * this.side < -140) to += 360 * this.side;
       this.wanted += Phaser.Math.Clamp(to, -ms * 0.12, ms * 0.12);
     }
     // Beside the track; before she has begun a finger that only rests there says nothing.

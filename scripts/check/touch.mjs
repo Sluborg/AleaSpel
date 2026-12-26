@@ -2195,6 +2195,16 @@ const TESTS = {
       const lies = await p.x('return [x.off, [...x.hands.values()].map((f) => f.angle)]');
       ok(`barr: a still finger is on the track, level ${level}`, !lies[0] && lies[1][0] > 60, lies);
       await p.mouse.up();
+      // From the bottom the top is as far both ways: she goes the way of the arrows.
+      const ways = await p.x(`return (async()=>{const out=[];x.limit=x.left=1e6;
+        for(const side of [1,-1]){x.tasks=['lap','lap','hold'];x.did=1;x.turned=x.wanted=x.from=0;x.side=side;x.begin();
+          const f={id:9,isDown:true,x:360,worldY:415};x.input.emit('pointerdown',f);
+          await new Promise((r)=>x.time.delayedCall(1200,r));out.push(x.turned*side>0);x.input.emit('pointerup',f);x.did=0}
+        return out})()`);
+      ok(
+        `barr: up to a finger at the top the way of the arrows, level ${level}`,
+        ways.every(Boolean),
+      );
       const did = await p.x(`return (async()=>{
         x.limit=x.left=1e6;const f={id:1};
         const put=(type,r=240)=>{f.x=360+Math.cos(a)*r;f.worldY=655+Math.sin(a)*r;x.input.emit(type,f)};
