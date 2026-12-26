@@ -691,18 +691,18 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6830 | Browser, phone on its side | The game is a cut strip and goes on playing | find-sideways.jpg | low | Lead | Live (Ronja): "Vänd på telefonen!" and the game waits (not when only the page is low: keyboard, half screen) |
 | I-6840 | Menu | She can stand over the medal count; her name is cut at the edge | find-menu-walk.jpg | low | Lead | Live (Ronja) |
 | I-6850 | Butik | A tab where she owns everything says nothing about it | | low | Lead | Live (Ronja): "Du har allt här!" |
-| I-6860 | Djur, Balans | The ring fills by pictures drawn, not by time: 13 s instead of 2.5 on a very slow machine (found by the live check) | | low | Lead | Fixed (T-516): counts by the clock |
-| I-6870 | Garderob, Ballerinaskor | The lining beside the ankle is dark, jagged blocks; clear in light colours when zoomed (round 21, look) | find-shoes-socks.jpg | low | Lead | Fixed (T-516): one even shade, no new art |
-| I-6880 | Garderob, socks with low shoes | A strip of the sock's colour runs down the outside of the shoe | find-shoes-socks.jpg | low | Lead | Fixed (T-516): the sock's foot is at most 4 px narrower a side |
-| I-6890 | Lagrum, 12 pets or more | Later pets stand on the same spot by the right wall (round 21, play) | find-13pets.jpg | low | Lead | Fixed (T-516): spread over the whole floor |
-| I-6900 | Djur, + Nytt | The suggested name is one she already has | | low | Lead | Fixed (T-516): six names a species |
-| I-6910 | Garderob, Färg | Back leaves the whole Garderob while the colours are open | | low | Lead | Fixed (T-516) |
-| I-6920 | Djur, Trick | An arrow that is not lit gives no answer | | low | Lead | Fixed (T-516): it shakes |
+| I-6860 | Djur, Balans | The ring fills by pictures drawn, not by time: 13 s instead of 2.5 on a very slow machine (found by the live check) | | low | Lead | Live (Saga). Fixed (T-516): counts by the clock |
+| I-6870 | Garderob, Ballerinaskor | The lining beside the ankle is dark, jagged blocks; clear in light colours when zoomed (round 21, look) | find-shoes-socks.jpg | low | Lead | Live (Saga). Fixed (T-516): one even shade, no new art |
+| I-6880 | Garderob, socks with low shoes | A strip of the sock's colour runs down the outside of the shoe | find-shoes-socks.jpg | low | Lead | Live (Saga). Fixed (T-516): the sock's foot is at most 4 px narrower a side |
+| I-6890 | Lagrum, 12 pets or more | Later pets stand on the same spot by the right wall (round 21, play) | find-13pets.jpg | low | Lead | Live (Saga). Fixed (T-516): spread over the whole floor |
+| I-6900 | Djur, + Nytt | The suggested name is one she already has | | low | Lead | Live (Saga). Fixed (T-516): six names a species |
+| I-6910 | Garderob, Färg | Back leaves the whole Garderob while the colours are open | | low | Lead | Live (Saga). Fixed (T-516) |
+| I-6920 | Djur, Trick | An arrow that is not lit gives no answer | | low | Lead | Live (Saga). Fixed (T-516): it shakes |
 | I-6930 | Bom, level 1 | Doing nothing gives 0 to 5 stars of 15 | | low | Lead | Won't fix: 0.7 of 15 on average over 4000 simulated games, the same at 60 and 7 pictures a second; none from level 5. Less would change difficulty |
-| I-6940 | Lagrum without pets | "Hämta ett djur" must be pressed twice | | low | Lead | Fixed (T-516): opens "Välj ett djur" at once |
-| I-6950 | Bom, tips over | The dot stays in the red while she straightens up, then jumps to the middle (round 22, look) | find-beamscale.png | low | Lead | Fixed (T-516): it follows her |
-| I-6960 | Sandaler with coloured socks | A hole in the middle of the flower, splinters under the toes | find-sandals.png | low | Lead | Fixed (T-516) from the picture we had |
-| I-6970 | Knästrumpor | A small step at the ankle | | low | Lead | Fixed (T-516) |
-| I-6980 | Menu and every place with two doors | Two thumbs that lift in the same moment open two places at once: the hidden one gets her touches too, and a bed was moved. Old fault, in Ronja as well (round 22, play) | find-twodoors.png | medium | Lead | Fixed (T-516): a scene leaves for one place only; check `twodoors` |
-| I-6990 | Träning, start card | "Första gången!" every time, practice keeps no record | find-firsttime.png | low | Lead | Fixed (T-516): not said in Träning |
-| I-7000 | Barr | Stefan: the same circle time after time. Only the time gets shorter with the level (9 to 4.9 s for three laps), five rounds alike | | medium | Stefan | Waits for yes: each round its own task (Sväng, Byt håll, Handstående, Släpp och fång, Avhopp), same stars and medals |
+| I-6940 | Lagrum without pets | "Hämta ett djur" must be pressed twice | | low | Lead | Live (Saga). Fixed (T-516): opens "Välj ett djur" at once |
+| I-6950 | Bom, tips over | The dot stays in the red while she straightens up, then jumps to the middle (round 22, look) | find-beamscale.png | low | Lead | Live (Saga). Fixed (T-516): it follows her |
+| I-6960 | Sandaler with coloured socks | A hole in the middle of the flower, splinters under the toes | find-sandals.png | low | Lead | Live (Saga). Fixed (T-516) from the picture we had |
+| I-6970 | Knästrumpor | A small step at the ankle | | low | Lead | Live (Saga). Fixed (T-516) |
+| I-6980 | Menu and every place with two doors | Two thumbs that lift in the same moment open two places at once: the hidden one gets her touches too, and a bed was moved. Old fault, in Ronja as well (round 22, play) | find-twodoors.png | medium | Lead | Live (Saga). Fixed (T-516): a scene leaves for one place only; check `twodoors` |
+| I-6990 | Träning, start card | "Första gången!" every time, practice keeps no record | find-firsttime.png | low | Lead | Live (Saga). Fixed (T-516): not said in Träning |
+| I-7000 | Barr | Stefan: the same circle time after time. Only the time gets shorter with the level (9 to 4.9 s for three laps), five rounds alike | | medium | Lead | Stefan: a track that gets narrower, with the tricks on it. Built (T-517), in review |

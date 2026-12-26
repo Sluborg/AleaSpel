@@ -3,6 +3,16 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Saga, 26 december
+
+- **Två fingrar samtidigt** på två knappar öppnar bara en plats. Förut kunde två platser öppnas ovanpå varandra, och en säng flyttades av misstag.
+- **Lagrum:** många djur sprider ut sig över hela golvet. "Hämta ett djur" öppnar valet direkt.
+- **Djur:** ett nytt djur får ett namnförslag som inget annat djur har. **Trick** svarar när hon trycker på fel pil. **Balans** går lika fort på alla telefoner.
+- **Garderob:** tillbaka stänger färgerna först, i stället för hela garderoben.
+- **Bom:** pricken på skalan följer med när hon reser sig.
+- **Träning** säger inte längre "Första gången!" varje gång.
+- **Skor och strumpor:** strumporna sticker inte ut utanför låga skor, knästrumporna är jämna vid ankeln, sandalerna är hela och ballerinaskorna har ett lugnt foder.
+
 ## Ronja, 26 december
 
 - **Djurens päls** har alla hårstrån igen, i alla färger. Förut var ljusa djur släta i ansiktet. Vita djur är fortfarande vita.
