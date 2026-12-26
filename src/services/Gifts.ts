@@ -73,6 +73,14 @@ function pile(now: Date): { id: string; opened: number; waiting: number } | unde
   return { id: event.id, opened, waiting: Math.max(0, event.gifts.pile - opened) };
 }
 
+// The last day for the pile, in her words, when it is close: what she has not opened then is gone.
+const LAST_DAYS = 3;
+export function pileUntil(now = new Date()): string | undefined {
+  const event = pile(now)?.waiting ? giftEvent(localDate(now)) : undefined;
+  if (!event || localDate(now) < addDays(event.to, -LAST_DAYS)) return undefined;
+  return parseDay(event.to).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' });
+}
+
 // When the next one comes, in her words.
 export function nextGiftAt(now = new Date()): string {
   const h = HOURS.find((x) => x > now.getHours());

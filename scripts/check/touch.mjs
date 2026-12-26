@@ -2067,6 +2067,72 @@ const TESTS = {
     await p.settle('Shop');
     ok('shop: back at the same place', (await p.x('return x.list.offset')) === 700);
   },
+  // The phone refuses to save: she is told at once and in the menu, and it is saved when it can be.
+  fullphone: async (open) => {
+    const p = await open('Home');
+    await p.evaluate(() => {
+      Storage.prototype.setItem0 = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => {
+        throw new Error('full');
+      };
+      window.__save.update((d) => (d.medals += 7));
+    });
+    const told = async () => (await p.said()).some((s) => s.includes('går inte att spara'));
+    ok('full phone: she is told', await told());
+    await p.x('x.goBack()');
+    await p.settle('MainMenu');
+    ok('full phone: ...and in the menu', await told());
+    await p.evaluate(() => (Storage.prototype.setItem = Storage.prototype.setItem0));
+    await p.x(`x.scene.start('Shop')`);
+    await p.settle('Shop');
+    const kept = await p.evaluate(() => window.__save.get().medals);
+    ok('full phone: saved in the next place', (await p.save()).medals === kept, kept);
+    await p.x('x.goBack()');
+    await p.settle('MainMenu');
+    ok('full phone: ...and no more words', !(await told()));
+    // Djur saves while it opens.
+    await p.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new Error('full');
+      };
+    });
+    await p.x(`x.scene.start('Pets')`);
+    await p.settle('Pets');
+    ok('full phone: told when Djur opens', await told());
+  },
+  // Two fingers on a button: the first to lift presses it, once.
+  twofingers: async (open) => {
+    const p = await open('Home');
+    for (const first of [1, 2]) {
+      const n = await p.x(`let n=0;const b=x.__b=x.children.list.length;
+        const find=(o)=>(o.list||[]).flatMap((c)=>[c,...find(c)]);
+        const c=find(x.children).find((o)=>o.text==='Låda');let q=c;while(q&&!q.input)q=q.parentContainer;
+        const open0=x.openStorage;
+        const P=(id)=>({id,downTime:performance.now()+1e4,wasCanceled:false,event:{}});const a=P(1),z=P(2);
+        const before=q.listenerCount('pointerup');
+        q.emit('pointerdown',a);q.emit('pointerdown',z);
+        const one=${first}===1?a:z, two=${first}===1?z:a;
+        const was=x.children.list.length;q.emit('pointerup',one);const mid=x.children.list.length;
+        q.emit('pointerup',two);return [mid>was,x.children.list.length===mid,before]`);
+      ok(`two fingers: finger ${first} first presses once`, n[0] && n[1], n);
+      await p.x('x.goBack()');
+      await p.waitForTimeout(500);
+    }
+  },
+  // The Christmas pile is gone after the last day: said the days before.
+  lastday: async (open) => {
+    for (const [day, says] of [
+      ['2027-01-02', 'Tryck på paketet!'],
+      ['2027-01-05', 'Öppna senast 6 januari!'],
+    ]) {
+      const p = await open('MainMenu', {}, (s) => (s.gifts = { claimed: day }));
+      await p.clock.setFixedTime(new Date(`${day}T12:00:00`));
+      await p.x(`x.scene.start('Gift')`);
+      await p.settle('Gift');
+      const said = (await p.said()).filter((s) => s.includes('paket') || s.includes('Öppna'));
+      ok(`presents: ${day}`, said.join(' ').includes(says), said);
+    }
+  },
   // Klä om during the party opens the party clothes, and the room opens where the active girl is.
   dressparty: async (open) => {
     const p = await open('Clubhouse', {}, (s) => (s.activeGymnastId = 'g2'));

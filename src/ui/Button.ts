@@ -135,23 +135,25 @@ export function createButton(
     // Include arrows and swatches added by callers after construction.
     Phaser.Actions.IncY(c.list, down ? style.travel : -style.travel, 0, 1);
   }
-  let owner: number | undefined;
-  const reset = () => {
-    owner = undefined;
-    press(false);
+  const fingers = new Set<number>(); // that pressed it: with two, the first to lift counts
+  const letGo = (p: Phaser.Input.Pointer) => {
+    const had = fingers.delete(p.id);
+    if (!fingers.size) press(false);
+    return had;
   };
   c.on('pointerdown', (p: Phaser.Input.Pointer) => {
-    owner = p.id;
+    fingers.add(p.id);
     press(true);
   });
-  c.on('pointerout', reset);
+  c.on('pointerout', letGo);
   c.on('pointermove', (p: Phaser.Input.Pointer) => {
-    if (owner === p.id && !isTap(p)) reset();
+    if (fingers.has(p.id) && !isTap(p)) letGo(p);
   });
   c.on('pointerup', (p: Phaser.Input.Pointer) => {
-    const fire = owner === p.id && isTap(p);
-    reset();
-    if (fire) onClick();
+    if (!letGo(p) || !isTap(p)) return;
+    fingers.clear();
+    press(false);
+    onClick();
   });
   return c;
 }

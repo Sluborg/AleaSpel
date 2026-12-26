@@ -3,13 +3,16 @@ import { DEFAULT_OCCASION, headLook } from '../data/occasions';
 import { drawnLayers, FACE_REGION, HAIR_REGION } from '../data/wardrobe';
 import { ensureArt, headArt, thumbId } from '../services/AssetStream';
 import type { Gymnast } from '../services/SaveService';
-import { layerPlace } from './layerPixels';
+import { layerPlace, layerTop } from './layerPixels';
 import { PICTURE_BG } from './Panel';
 import theme from './theme.json';
 import { paintTinted } from './wornTint';
 
-// The part of her that shows, in master pixels: high buns and a little of her shoulders.
-const HEAD = { x: 367, y: 80, w: 290, h: 290 };
+// The part of her that shows, in master pixels: her head and a little of her shoulders, and from
+// further away when her hair stands high (buns, a ponytail).
+const HEAD = { x: 367, y: 80, w: 290 };
+const HIGH_HEAD = { x: 346, y: 42, w: 332 };
+const HIGH = 100; // the top of high hair lies above this
 const SHARP = 2; // pixels per design unit
 const RIM = 3;
 let made = 0;
@@ -62,8 +65,11 @@ function drawHead(
 ): void {
   const has = (id: string) => scene.textures.exists(id);
   const small = (id: string) => (has(thumbId(id)) ? thumbId(id) : id);
-  const s = size / HEAD.w;
-  for (const d of drawnLayers(headLook(gymnast, occasion), (id) => has(small(id)))) {
+  const layers = drawnLayers(headLook(gymnast, occasion), (id) => has(small(id)));
+  const high = layers.some((d) => d.layer.startsWith('hair') && layerTop(d.key) < HIGH);
+  const head = high ? HIGH_HEAD : HEAD;
+  const s = size / head.w;
+  for (const d of layers) {
     const key = small(d.key);
     const source = scene.textures.get(key).getSourceImage() as HTMLImageElement;
     // A small picture shows her hair or her face, the body is whole.
@@ -76,8 +82,8 @@ function drawHead(
     c.globalAlpha = d.amount ?? 1;
     c.drawImage(
       d.tint === undefined ? source : tinted(source, d.tint),
-      (from.x - HEAD.x) * s,
-      (from.y - HEAD.y) * s,
+      (from.x - head.x) * s,
+      (from.y - head.y) * s,
       from.w * s,
       from.h * s,
     );

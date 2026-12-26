@@ -23,6 +23,11 @@ export function layerFile(id: string): string | undefined {
   return box && `layers/${id}.${box.version}.webp`;
 }
 
+// Where a layer begins on the master, from the top.
+export function layerTop(id: string): number {
+  return boxes[id]?.y ?? Infinity;
+}
+
 // Says of a texture that it is the part at (x, y) of a `w` x `h` picture.
 function placeOn(tex: Phaser.Textures.Texture, w: number, h: number, x: number, y: number): void {
   const frame = tex.get();
