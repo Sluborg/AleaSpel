@@ -1,9 +1,11 @@
-"""Socks that stay inside her shoes, and a calm lining in the ballet flats.
+"""Socks that stay inside her shoes, a calm lining in the ballet flats, whole sandals.
 
 The foot of a sock was two or three pixels wider than the low shoes, so a strip of its colour ran down
 the outside of the shoe. Every row of the foot is squeezed until the narrowest shoe covers it; it never
 gets narrower than her bare foot. The lining of the ballet flats was left in dark blocks where the foot
-was cut out of the source picture: the same place, in one even shade.
+was cut out of the source picture: the same place, in one even shade. The knee sock had a step where its
+leg meets its foot: those rows go evenly from the one to the other. The sandals had a hole in the middle
+of the flower, a thin spot in the strap, and splinters from the gaps between her toes.
 
 python3 scripts/art/socks-in-shoes.py   (reads the first pictures from git, can run again)
 """
@@ -86,8 +88,63 @@ def socks():
                     mix = np.interp(src, at, sock[y, x0:x1, c] * a, 0, 0)
                     out[y, x0:x1, c] = np.where(alpha > 0.5, mix / np.maximum(alpha, 0.5), 0)
                 out[y, x0:x1, 3] = alpha
+            if name == "socks_knee":
+                ankle(out, x0, x1)
         save(out, path)
         print(name, "narrower by at most", round(most, 1), "px a side")
+
+
+def ankle(a, x0, x1, top=1303, low=1324):
+    """The rows between, evenly from the leg to the foot."""
+    ends = []
+    for y in (top, low):
+        lo, hi = edges(a[y, :, 3], x0, x1)
+        at = np.linspace(0, 1, 101)
+        ends.append((lo, hi, np.interp(lo + 1.5 + at * (hi - lo - 3), np.arange(1024) + 0.5, a[y, :, 0])))
+    xs = np.arange(x0, x1)
+    for y in range(top + 1, low):
+        k = (y - top) / (low - top)
+        k = k * k * (3 - 2 * k)
+        lo, hi = (ends[0][i] * (1 - k) + ends[1][i] * k for i in (0, 1))
+        shade = ends[0][2] * (1 - k) + ends[1][2] * k
+        grey = np.interp((xs + 0.5 - lo) / (hi - lo), np.linspace(0, 1, 101), shade)
+        a[y, x0:x1, :3] = grey[:, None]
+        a[y, x0:x1, 3] = 255 * np.clip(np.minimum(xs + 1 - lo, hi - xs), 0, 1)
+
+
+def sandals():
+    path = f"{ART}shoes/shoes_sandals_tint.png"
+    shoe = first(path)
+    alpha = shoe[..., 3]
+    for x0, x1, flower in ((390, 512, 442.5), (512, 650, 582.5)):
+        # The strap round her ankle is whole.
+        strap = shoe[1322:1335, int(flower) - 14 : int(flower) + 20]
+        strap[..., 3] = np.where(strap[..., 3] > 90, 255, strap[..., 3])
+        # The middle of the flower, a shade darker than its petals.
+        for y in range(1366, 1386):
+            for x in range(int(flower) - 9, int(flower) + 11):
+                d = np.hypot(x + 0.5 - flower, (y + 0.5 - 1375.8) * 1.15)
+                if d < 8:
+                    alpha[y, x] = 255  # no gap round it
+                k = np.clip(6.6 - d, 0, 1)
+                if k > 0:
+                    shoe[y, x, :3] = shoe[y, x, :3] * (1 - k) + (206 - 3 * d) * k
+        # The edge of the sole under her toes: a smooth line, nothing standing up from it.
+        cols = np.arange(int(flower) - 34, int(flower) + 36)
+        edge = []
+        for x in cols:
+            y = 1426
+            while alpha[y, x] > 128 and y > 1400:
+                y -= 1
+            edge.append(y + 1)
+        line = np.array([np.percentile(edge[max(0, i - 9) : i + 10], 80) for i in range(len(edge))])
+        line = smooth(line, 5)
+        for x, y1 in zip(cols, line):
+            for y in range(1398, 1426):
+                k = np.clip(y + 1 - y1, 0, 1)
+                if abs(x - flower) < 32:
+                    alpha[y, x] = min(alpha[y, x], 255 * k)
+    save(shoe, path)
 
 
 def lining():
@@ -124,3 +181,4 @@ def lining():
 
 socks()
 lining()
+sandals()

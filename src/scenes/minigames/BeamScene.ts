@@ -180,7 +180,10 @@ export class BeamScene extends PatternGameScene {
       lean: 0,
       duration,
       ease: 'Sine.inOut',
-      onUpdate: () => this.stand(x),
+      onUpdate: () => {
+        this.stand(x);
+        if (this.pads.shown) this.drawGauge(); // she goes on walking: the scale follows her back
+      },
       onComplete: then,
     });
   }
@@ -290,6 +293,7 @@ export class BeamScene extends PatternGameScene {
       Math.min(1, this.walked / WALK_MS),
     );
     Sound.play('almost');
+    this.pads.light(0);
     this.straighten(x, 480, () => (this.walking = true));
   }
 }
