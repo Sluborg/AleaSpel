@@ -648,3 +648,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6400 | Lagrum | Lagets julgran: star, garland and baubles turned green and brown with the tree (round 17) |  | low | Lead | Fixed (T-512): the painted colours |
 | I-6410 | Mitt rum | Röd julstjärna is flat, folds and holes hardly show (round 17) |  | low | Lead | Fixed (T-512) |
 | I-6420 | Hopp | Her somersault for joy after landing reaches past the edge of the screen (round 17) |  | low | Lead | Fixed (T-512): a step in first |
+| I-6430 | Everywhere | When the phone's storage is full nothing is saved and the game does not say so (round 17) |  | medium | Lead | Fixed (T-512): told at once and in the menu, no automatic reload meanwhile |
+| I-6440 | Every button | Two fingers on one button do nothing when the first one lifts first (round 17) |  | low | Lead | Fixed (T-512) |
+| I-6450 | Present | The Christmas pile is gone after 6 January, never said (round 17) |  | low | Lead | Fixed (T-512): "Öppna senast 6 januari!" the last three days |
