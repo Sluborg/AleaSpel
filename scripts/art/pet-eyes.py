@@ -6,6 +6,8 @@ Run once on a freshly split pet (PNG or WebP): python3 scripts/art/pet-eyes.py c
 A second run changes nothing more. A new pet needs its two eyes here (and a glint on the nose, if it has one): points along the middle of the
 lid line, in the 1024 picture. Hair that lies over the eye stays outside.
 
+--shade gives the grey shadows on the body (from SHADE and down) back to the fur layer, so they take
+the fur colour instead of staying grey. Only for pets where they look like a stain.
 --collar also lets the ends of a painted collar sink into the fur, for pets wider than the collar.
 """
 import sys
@@ -43,6 +45,8 @@ EYES = {
         [(498, 310), (500, 288), (506, 268), (518, 252), (534, 246), (550, 252), (562, 268), (567, 286), (564, 302), (552, 315), (532, 323), (508, 319), (499, 315)],
     ],
 }
+
+SHADE = {"cat": 560}
 
 
 def smooth(points, steps=8):
@@ -89,6 +93,15 @@ def eyes(species):
     save(path, np.dstack([rgb, whole * 255]))
 
 
+def shade(species):
+    path = find(f"pet_{species}_face")
+    face = load(path)
+    rgb = face[..., :3]
+    grey = ((45 - (rgb.max(-1) - rgb.min(-1))) / 20).clip(0, 1)
+    face[..., 3] *= 1 - grey * ((np.arange(SIZE)[:, None] - SHADE[species]) / 30).clip(0, 1)
+    save(path, face)
+
+
 def collar(species, soft=52):
     path = find(f"pet_{species}_collar")
     img = load(path)
@@ -103,5 +116,5 @@ def collar(species, soft=52):
 if __name__ == "__main__":
     names = [a for a in sys.argv[1:] if not a.startswith("--")]
     for name in names:
-        (collar if "--collar" in sys.argv else eyes)(name)
+        (collar if "--collar" in sys.argv else shade if "--shade" in sys.argv else eyes)(name)
         print("done", name)

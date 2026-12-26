@@ -368,7 +368,7 @@ export class PetsScene extends BaseScene {
     this.mode = 'brush';
     this.build();
     this.heading.setText('Borsta');
-    this.layer!.add(this.addPill(`Dra fingret över ${pet.name}`, GAME_WIDTH / 2, 215, 560));
+    this.layer!.add(this.addPill(`Dra fingret över ${pet.name}!`, GAME_WIDTH / 2, 215, 560));
     this.layer!.add(createButton(this, GAME_WIDTH / 2, 1090, 'Klar', () => this.backToIdle()));
     // How clean it is, filling up as she brushes.
     this.barY = 960;
@@ -760,7 +760,7 @@ export class PetsScene extends BaseScene {
           if (added) this.voice(added);
         };
         openNameInput(this, petSpecies(species).defaultName, adopt, {
-          title: 'Vad heter djuret?',
+          title: 'Vad ska djuret heta?',
         });
       }),
     );

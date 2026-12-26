@@ -105,7 +105,7 @@ export function resultCard(scene: Phaser.Scene, r: Result): void {
     const at = [MID + i * 150, i === 0 ? 452 : 470] as const;
     const star = on
       ? artImage(scene, ...at, 'icon_star', size * 2.1, size * 2.1)
-      : scene.add.star(...at, 5, size * 0.52, size, paint(theme.line));
+      : artImage(scene, ...at, 'icon_star', size * 1.9, size * 1.9).setTintFill(paint(theme.line));
     star.setAngle(i * 10);
     const full = star.scale;
     panel.add(star);

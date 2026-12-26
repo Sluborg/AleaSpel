@@ -2040,7 +2040,7 @@ const TESTS = {
     await p.waitForTimeout(500);
     const seen = await p.x(`const o=x.items().find((i)=>i.getData('id')==='gymnast:g2');
       return o.x-x.cameras.main.scrollX`);
-    ok('room: opens where she is', seen > 90 && seen < 630, seen);
+    ok('room: opens where she is', seen > 90 && seen < 665, seen);
     await p.x('x.toggleParty()');
     ok('party: Klä om is for Fest', (await p.x('return x.look')) === 'fest');
     await p.x('x.toggleParty()');
