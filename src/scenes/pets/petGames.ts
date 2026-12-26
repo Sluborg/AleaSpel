@@ -78,7 +78,7 @@ const inside = (ctx: GameContext, x: number) => Phaser.Math.Clamp(x, 215, ctx.wi
 
 // Boll: drag the ball and let go, or just tap it, and the pet runs and jumps for it. Three throws.
 const ball: Runner = (ctx) => {
-  ctx.hint('Dra bollen och släpp');
+  ctx.hint('Dra bollen och släpp!');
   const b = toy(ctx.scene, 'icon_pet_ball', 150, ctx.floorY - 20, 90, 90, () =>
     ctx.scene.add.circle(150, ctx.floorY - 20, 36, 0xff4f7b).setStrokeStyle(6, 0xffffff),
   ).setDepth(35);
@@ -249,7 +249,7 @@ const pattern: Runner = (ctx) => {
 
 // Balans: hold the finger on the pet for 2.5 seconds while it balances on a plank.
 const hold: Runner = (ctx) => {
-  ctx.hint(`Håll fingret på ${ctx.name}`);
+  ctx.hint(`Håll fingret på ${ctx.name}!`);
   const plank = toy(ctx.scene, 'toy_plank', ctx.home.x, ctx.floorY - 24, 420, 105, () =>
     ctx.scene.add.rectangle(ctx.home.x, ctx.floorY - 10, 380, 26, 0xb07a4a),
   );
@@ -316,7 +316,7 @@ const hold: Runner = (ctx) => {
 
 // Magkli: draw circles on the pet's belly.
 const rub: Runner = (ctx) => {
-  ctx.hint('Rita cirklar på magen');
+  ctx.hint('Rita cirklar på magen!');
   let dist = 0;
   let total = 0;
   // Where each finger was: a thumb that holds the phone does not disturb the one that rubs.
@@ -467,7 +467,7 @@ const mouse: Runner = (ctx) => {
 // (never across its eyes), and the pet carries it home.
 const frisbee: Runner = (ctx) => {
   const { scene, pet } = ctx;
-  ctx.hint('Tryck för att kasta');
+  ctx.hint('Tryck för att kasta!');
   let throws = 0;
   const counter = count(ctx, '0 / 3');
   ctx.add(counter);
@@ -502,7 +502,7 @@ const frisbee: Runner = (ctx) => {
         way.p = 0;
         if (throws >= 3) return ctx.finish();
         ready = true;
-        ctx.hint('Tryck för att kasta');
+        ctx.hint('Tryck för att kasta!');
       },
     });
   };

@@ -253,7 +253,12 @@ export abstract class RoomScene extends BaseScene {
     // The active girl is in the picture, and as much of the room as there is place for.
     const first = this.opensAt();
     const her = this.items().find((o) => o.getData('id') === first);
-    if (her) this.lookTo(her.x + 100 - GAME_WIDTH / 2);
+    if (her) {
+      const to = her.x + 100 - GAME_WIDTH / 2;
+      // Not a finger's width from the end of the room, with an arrow that leads nowhere.
+      const end = this.maxScroll() + GAME_WIDTH / 2;
+      this.lookTo(to < GAME_WIDTH / 2 + 20 ? 0 : to > end - 20 ? end : to);
+    }
     if (this.furnitureRoom && !SaveService.visiting) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
     const fresh = SaveService.get().furniture.some((f) => f.stored && f.def === data?.show);
@@ -749,6 +754,14 @@ export abstract class RoomScene extends BaseScene {
   // Clears the selection and its buttons (for example before a panel opens).
   protected deselect(): void {
     this.select(undefined);
+  }
+
+  // The phone's back button with a piece of furniture chosen puts its card away first. The arrow is
+  // a place she taps herself, so that one still leaves the room.
+  letGo(): boolean {
+    if (!this.selected || panelCount(this)) return false;
+    this.deselect();
+    return true;
   }
 
   private select(obj: Phaser.GameObjects.Container | undefined): void {

@@ -5,6 +5,7 @@ import type Phaser from 'phaser';
 // history entry is kept, so the browser has something to go back from.
 export interface CanGoBack {
   goBack(): boolean;
+  letGo?(): boolean; // closes something small first, like the card of a piece of furniture
 }
 
 const MARK = 'aleaspel';
@@ -18,6 +19,6 @@ export function listenForBack(game: Phaser.Game): void {
   window.addEventListener('popstate', () => {
     const scene = game.scene.getScenes(true)[0] as (Phaser.Scene & Partial<CanGoBack>) | undefined;
     // On the menu nothing is left to close: the next press leaves the game, as on any phone.
-    if (scene?.goBack?.() || scene?.scene.key !== 'MainMenu') armBack();
+    if (scene?.letGo?.() || scene?.goBack?.() || scene?.scene.key !== 'MainMenu') armBack();
   });
 }
