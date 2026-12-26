@@ -2092,13 +2092,17 @@ const TESTS = {
     await p.press('Läppar', 700);
     const keys = `const r=[];const w=(o)=>{for(const c of o.list||[]){if(c.texture)r.push(c.texture.key);w(c)}};`;
     const seen = await p.x(`${keys}w(x.children);return r`);
-    const shapes = [...new Set(seen.filter((k) => /^thumb.*lips_/.test(k)))];
-    ok('lipshape: gloss and heart to choose', shapes.length === 2, shapes);
+    const shapes = (list) => [...new Set(list.filter((k) => /^thumb.*lips_/.test(k)))];
+    ok('lipshape: no choice that changes nothing', !shapes(seen).length, shapes(seen));
     ok(
       'lipshape: the colour goes round her open mouth',
       seen.some((k) => k.includes('lips_on_open')),
       seen.filter((k) => k.includes('lips')),
     );
+    const closed = await open('Makeup', { gymnastId: 'g1' });
+    await closed.press('Läppar', 700);
+    const two = shapes(await closed.x(`${keys}w(x.children);return r`));
+    ok('lipshape: gloss and heart on a closed mouth', two.length === 2, two);
     const q = await open('Wardrobe', { gymnastId: 'g1' }, dress);
     const her = await q.x(`${keys}w(x.view);return r`);
     const at = (id) => her.findIndex((k) => k.includes(id));

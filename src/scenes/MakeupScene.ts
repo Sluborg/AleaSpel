@@ -268,7 +268,7 @@ export class MakeupScene extends BaseScene {
       const w = z.width * (cheeks ? 0.27 : PAIR_SHARE);
       const h = cheeks ? z.height * 0.52 : z.height - ZONE_ROOM;
       const y = z.top + z.height * (cheeks ? 0.58 : 0.5);
-      const side = z.width * (cheeks ? 0.225 : PAIR_SHARE / 2);
+      const side = z.width * (cheeks ? 0.225 : PAIR_SHARE / 2) + (cheeks ? 0 : ZONE_ROOM / 2);
       for (const x of [z.left + side, z.right - side])
         mark.fillEllipse(x, y, w, h).strokeEllipse(x, y, w, h);
     } else mark.strokeRoundedRect(z.x, z.y, z.width, z.height, 30);
@@ -386,10 +386,12 @@ export class MakeupScene extends BaseScene {
 
   private variants(layer: string): string[] {
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
-    return (manifest?.assets ?? [])
+    const all = (manifest?.assets ?? [])
       .filter((a) => a.category === layer && !isPart(a.id) && this.textures.exists(thumbId(a.id)))
       .map((a) => a.id)
       .slice(0, 5);
+    // Round an open mouth every lip shape looks the same: nothing to choose.
+    return new Set(all.map((id) => this.shown(layer, id))).size > 1 ? all : [];
   }
 
   private setVariant(id: string): void {
@@ -465,11 +467,10 @@ export class MakeupScene extends BaseScene {
   }
 
   // The picture of a layer: lip colour takes the shape of her mouth.
-  private shown(layer: string): string {
-    const worn = outfitFor(this.gymnast, this.occasion);
-    const all = { ...worn, [layer]: this.layers.get(layer)! };
-    const drawn = drawnLayers(all, (id) => this.textures.exists(id));
-    return drawn.find((d) => d.layer === layer)?.key ?? this.layers.get(layer)!.item;
+  private shown(layer: string, item = this.layers.get(layer)!.item): string {
+    const all = { ...outfitFor(this.gymnast, this.occasion), [layer]: { item } };
+    const drawn = drawnLayers(all, (id) => id === item || this.textures.exists(id));
+    return drawn.find((d) => d.layer === layer)?.key ?? item;
   }
 
   private apply(layer: string, value: Layer): void {

@@ -300,7 +300,9 @@ export function applyHue<T extends Phaser.GameObjects.Image>(img: T, hue?: numbe
   else {
     // Everything towards one colour: its light and shade stay, its own colours go (`keep` of them).
     const row = (c: number) => {
-      const own = [0.3, 0.55, 0.15].map((l, i) => l * (1 - hue.keep) + (i === c ? hue.keep : 0));
+      const own = (hue.light ?? [0.3, 0.55, 0.15]).map(
+        (l, i) => l * (1 - hue.keep) + (i === c ? hue.keep : 0),
+      );
       return [...own.map((v) => v * hue.rgb[c]), 0, 0];
     };
     matrix?.set([...row(0), ...row(1), ...row(2), 0, 0, 0, 1, 0]);

@@ -180,7 +180,7 @@ export const FURNITURE: FurnitureDef[] = [
     icon: '🎁',
     reaction: 'heart',
     art: 'furn_julklappar',
-    hue: { rgb: [1.6, 0.95, 1.3], keep: 0.5 },
+    hue: { rgb: [1.4, 0.62, 0.95], keep: 0.15, light: [0.55, 0.2, 0.35] },
   },
   {
     id: 'julstjarna_rosa',
