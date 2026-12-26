@@ -673,5 +673,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6650 | Pricka rätt | The marker starts outside the round end of the bar | | low | Lead | Fixed (T-514) |
 | I-6660 | Molnjacka and Svettband | Only a sliver of the wristband shows under the padded cuff | find-wristband-under-cloud.jpg | low | Lead | Won't fix: a padded cuff covers it |
 | I-6670 | All jackets, arms up or out | The chest gets narrow with square corners | find-jacket-frost-moves.jpg | medium | Motion | Ordered (T-469) |
-| I-6680 | Sminkbordet, Läppar | On an open mouth the heart looks like the ordinary lips | | low | Lead | Open |
-| I-6690 | Sminkbordet, Ögon, first shape at full strength | The inner end runs down as a point beside the nose; the guide ring sits too far out | | low | Astra | Open |
+| I-6680 | Sminkbordet, Läppar | On an open mouth the heart looks like the ordinary lips | | low | Lead | Fixed (T-514): one shape only, so no choice is shown |
+| I-6690 | Sminkbordet, Ögon, first shape at full strength | The inner end runs down as a point beside the nose; the guide ring sits too far out | | low | Lead | Fixed (T-514): the inner end fades out, the ring sits on the lid |
+| I-6700 | Presenter, Huset, Låda | Rosa klappar: the biggest box is red, the others peach and lilac (round 19, play) | find-pink-presents.jpg | low | Lead | Fixed (T-514) |
