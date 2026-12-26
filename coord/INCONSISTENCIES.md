@@ -706,3 +706,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6980 | Menu and every place with two doors | Two thumbs that lift in the same moment open two places at once: the hidden one gets her touches too, and a bed was moved. Old fault, in Ronja as well (round 22, play) | find-twodoors.png | medium | Lead | Live (Saga). Fixed (T-516): a scene leaves for one place only; check `twodoors` |
 | I-6990 | Träning, start card | "Första gången!" every time, practice keeps no record | find-firsttime.png | low | Lead | Live (Saga). Fixed (T-516): not said in Träning |
 | I-7000 | Barr | Stefan: the same circle time after time. Only the time gets shorter with the level (9 to 4.9 s for three laps), five rounds alike | | medium | Lead | Stefan: a track that gets narrower, with the tricks on it. Built (T-517), in review |
+| I-7010 | Barr (T-517, never live) | Review: letting go too early or late, or missing the bar, gets no answer | | medium | Lead | Fixed (T-517): a word and a sound each time, some grace after the flight |
+| I-7020 | Barr (T-517, never live) | Review: circles drawn beside the track from the start get no answer | find-barr-beside.png | medium | Lead | Fixed (T-517) |
+| I-7030 | Barr (T-517, never live) | Review: every game on a level was the same routine | | medium | Lead | Fixed (T-517): drawn anew every game |
+| I-7040 | Barr, dismount | Review: she keeps hold for one more circle after the finger lets go | find-barr-dismount.png | medium | Lead | Fixed (T-517): off where she lets go |
+| I-7050 | Barr | An extra whirl after a lap and in the handstand show move, also in the live game | | low | Lead | Fixed (T-517) |
+| I-7060 | Barr (T-517, never live) | "Håll dig på banan!" with a still finger on the track | | low | Lead | Fixed (T-517) |
+| I-7070 | Barr (T-517, never live) | The star means let go and hold on | | low | Lead | Fixed (T-517): the hand for the handstand |
+| I-7080 | While "Laddar…" shows on a very slow network | Back does nothing until the place is open (round 22, play) | | low | Lead | Won't fix: it opens as soon as it is loaded, and the arrow leaves it |
