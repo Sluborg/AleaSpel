@@ -619,3 +619,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6110 | Mitt rum, the hand in a crowded room | Review of T-509: it lay on the sofa while the bed behind it moved |  | low | Lead | Live (Lova) |
 | I-6120 | Rooms, up-and-down slide on the floor | Review of T-509: it let go of the chosen thing like a tap |  | low | Lead | Live (Lova) |
 | I-6130 | Rooms, one finger on a thing | Review of T-509: while a finger holds a thing the room does not slide with another |  | low | Lead | By design: the thing in her hand goes first |
+| I-6140 | Djur, all six pets | The white of the eyes and the glints take the fur colour (round 15) | find-pet-eyes-fur-colour.jpg | low | Lead | Fixed (T-510) |
+| I-6150 | Djur, Hamster and Marsvin | The collar ends with a hard edge inside the fur (round 15) |  | low | Lead | Fixed (T-510) |
+| I-6160 | Djur, thought bubble | Own white and brown, no shadow, unlike every other pill (round 15) |  | low | Lead | Fixed (T-510) |
+| I-6170 | Bom and Hopp, small phone | The left pad covers the front foot of the beam, the right one touches the landing mat (round 15, see I-4300) | find-pads-on-beam.jpg | low | Lead | Fixed (T-510) |
