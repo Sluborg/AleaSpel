@@ -257,7 +257,7 @@ export abstract class RoomScene extends BaseScene {
       const to = her.x + 100 - GAME_WIDTH / 2;
       // Not a finger's width from the end of the room, with an arrow that leads nowhere.
       const end = this.maxScroll() + GAME_WIDTH / 2;
-      this.lookTo(to < GAME_WIDTH / 2 + 40 ? 0 : to > end - 40 ? end : to);
+      this.lookTo(to < GAME_WIDTH / 2 + 20 ? 0 : to > end - 20 ? end : to);
     }
     if (this.furnitureRoom && !SaveService.visiting) this.addStoreButton();
     // Just bought: it lies in the box, so the box opens with it first.
