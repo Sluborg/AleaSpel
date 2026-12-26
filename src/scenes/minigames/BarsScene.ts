@@ -179,7 +179,7 @@ export class BarsScene extends PatternGameScene {
   // The path around the bar with arrows on it, a dot for each lap, and the time as a bar.
   private drawGuide(laps: number): void {
     const g = this.guide.clear();
-    g.lineStyle(16, 0xffffff, 1).strokeCircle(BAR_X, BAR_Y, RING);
+    g.lineStyle(16, 0xf1e6ff, 1).strokeCircle(BAR_X, BAR_Y, RING);
     g.lineStyle(14, paint(theme.berry), 1);
     for (const at of [0, 120, 240]) {
       const a = Phaser.Math.DegToRad(at + 30 + ((this.limit - this.left) / 14) * this.side * 0.4);

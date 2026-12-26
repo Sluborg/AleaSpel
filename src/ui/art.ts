@@ -368,7 +368,7 @@ export function artCropped(
 }
 
 // A piece of clothing as a picture (shop tile, gift, Garderob), from its small picture. An open shoe
-// is shown with her foot in it and the sun hat with its inside, or they look like bags and rings.
+// is shown with her foot in it, or it looks like a bag.
 export function clothesPicture(
   scene: Phaser.Scene,
   id: string,
@@ -395,13 +395,10 @@ export function clothesPicture(
   if (colour !== undefined) wornTint(img, colour);
   const box = (PICTURE_BOXES as Record<string, number[]>)[id];
   const body = [BASE_BODY_ID, BALD_BASE_ID].find((k) => scene.textures.exists(k));
-  const hat = id.startsWith('hat_');
-  if (!box || !body || (hat && scene.game.renderer.type !== Phaser.WEBGL)) return img;
+  if (!box || !body) return img;
   const [bx, by, bw, bh] = box;
   const s = shown / bw;
   const inside = scene.add.image(0, 0, body).setScale(s).setCrop(bx, by, bw, bh);
   inside.setPosition((inside.width / 2 - bx - bw / 2) * s, (inside.height / 2 - by - bh / 2) * s);
-  if (hat)
-    inside.setTintFill(Phaser.Display.Color.ValueToColor(colour ?? 0xffffff).darken(35).color);
   return scene.add.container(x, y, [inside, img.setPosition(0, 0)]);
 }

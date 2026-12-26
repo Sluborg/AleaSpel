@@ -20,8 +20,9 @@ export function equipment(
   const b = visibleBox(scene, key);
   const wide = (b.right - b.left) * image.displayWidth;
   const foot = image.getTopCenter().y! + b.bottom * image.displayHeight;
-  const shadow = groundShadow(scene, x, 0, wide * 1.1).setY(foot - 30);
-  shadow.setDisplaySize(wide * 1.1, Math.min(120, wide * 0.3));
+  const high = Math.min(120, wide * 0.3);
+  const shadow = groundShadow(scene, x, 0, wide * 1.1).setY(foot + 26 - high * 0.47);
+  shadow.setDisplaySize(wide * 1.1, high);
   scene.children.moveBelow(shadow, image);
   return applyHue(image, hue);
 }
