@@ -2097,6 +2097,23 @@ const TESTS = {
       said.join() === 'Tryck när hon landar!,Lite för tidigt!,Tryck när hon landar!',
       said,
     );
+    // Slow taps, on her way up: too late, never too early, and the next landing is still there to take.
+    const r = await open('Trampoline', { gymnastId: 'g1', practice: true });
+    await r.begin();
+    await r.x(`window.__said=[];const say=x.say.bind(x);x.say=(m)=>{window.__said.push(m);say(m)}`);
+    await r.tapWhen(
+      `x.was=x.late?x.was||x.clock:0;const c=x.was&&x.clock-x.was>90;if(c)x.was=0;return c&&[360,700]`,
+    );
+    await r
+      .waitForFunction(() => window.__said.includes('Lite för sent!'), null, { timeout: 30000 })
+      .catch(() => {});
+    await r.waitForTimeout(2500);
+    const slow = await r.evaluate(() => window.__said);
+    ok(
+      'tooearly: a slow tap is too late, not too early',
+      slow.includes('Lite för sent!') && !slow.includes('Lite för tidigt!'),
+      slow,
+    );
     const q = await open('Vault', { gymnastId: 'g1', practice: true });
     await q.begin();
     await q.waitForFunction(() => window.__game.scene.getScene('Vault').mode === 'run', null, {
@@ -2148,6 +2165,11 @@ const TESTS = {
     };
     ok('sideways: a sign, and the game waits', (await now(915, 412)) === 'true,flex');
     ok('sideways: goes on when it stands again', (await now(412, 915)) === 'false,none');
+    // Upright, but the page is low (a keyboard, half the screen): no sign.
+    await page.evaluate(() =>
+      Object.defineProperty(screen.orientation, 'type', { get: () => 'portrait-primary' }),
+    );
+    ok('sideways: not for a low page on an upright phone', (await now(412, 400)) === 'false,none');
     await context.close();
   },
   // Lip colour takes the shape of an open mouth by itself; those shapes are nothing to choose. And

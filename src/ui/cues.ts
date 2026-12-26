@@ -70,6 +70,7 @@ export class SidePads {
   private readonly held = new Map<number, Side>();
 
   private pulse?: Phaser.Tweens.Tween;
+  private calling: -1 | 0 | 1 = 0; // the side that pulses
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -124,6 +125,8 @@ export class SidePads {
 
   // Lights up the side to press now (0 none). `call`: it pulses until the next change.
   light(side: -1 | 0 | 1, call = false): void {
+    if (call && this.pulse && side === this.calling) return; // it goes on
+    this.calling = side;
     this.pulse?.remove();
     this.pulse = undefined;
     this.pads.forEach((p, i) => {

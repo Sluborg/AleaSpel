@@ -157,13 +157,28 @@ if (new URLSearchParams(location.search).has('debug')) {
   });
 }
 
-// On its side the phone shows a sign instead of the game (index.html, #turn), and the game waits.
-const onItsSide = matchMedia(
-  '(orientation: landscape) and (max-height: 480px) and (pointer: coarse)',
-);
-const waitForTurn = () => (onItsSide.matches ? game.pause() : game.resume());
-onItsSide.addEventListener('change', waitForTurn);
-game.events.once(Phaser.Core.Events.READY, () => onItsSide.matches && game.pause());
+// On its side the phone shows a sign instead of the game (index.html, #turn), and the game waits. Not when
+// only the page is low: a keyboard for her name, or half the screen.
+const low = matchMedia('(orientation: landscape) and (max-height: 480px) and (pointer: coarse)');
+let lying = false;
+const waitForTurn = () => {
+  const now =
+    low.matches &&
+    !(document.activeElement instanceof HTMLInputElement) &&
+    (screen.orientation?.type ?? 'landscape').startsWith('landscape');
+  if (now === lying) return;
+  lying = now;
+  document.getElementById('turn')?.classList.toggle('on', now);
+  if (!game.isBooted) return;
+  if (now) game.pause();
+  else game.resume();
+};
+low.addEventListener('change', waitForTurn);
+screen.orientation?.addEventListener?.('change', waitForTurn);
+document.addEventListener('focusin', waitForTurn);
+document.addEventListener('focusout', () => setTimeout(waitForTurn)); // the focus has moved then
+waitForTurn();
+game.events.once(Phaser.Core.Events.READY, () => lying && game.pause());
 
 // Follow the screen: rotation, a split screen or the browser bar changing the height.
 let resizeTimer: number | undefined;
