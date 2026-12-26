@@ -2082,12 +2082,23 @@ const TESTS = {
     await p.x('x.goBack()');
     await p.settle('MainMenu');
     ok('full phone: ...and in the menu', await told());
-    await p.evaluate(() => {
-      Storage.prototype.setItem = Storage.prototype.setItem0;
-      window.__save.update((d) => (d.medals += 1));
-    });
+    await p.evaluate(() => (Storage.prototype.setItem = Storage.prototype.setItem0));
+    await p.x(`x.scene.start('Shop')`);
+    await p.settle('Shop');
     const kept = await p.evaluate(() => window.__save.get().medals);
-    ok('full phone: all of it is saved later', (await p.save()).medals === kept, kept);
+    ok('full phone: saved in the next place', (await p.save()).medals === kept, kept);
+    await p.x('x.goBack()');
+    await p.settle('MainMenu');
+    ok('full phone: ...and no more words', !(await told()));
+    // Djur saves while it opens.
+    await p.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new Error('full');
+      };
+    });
+    await p.x(`x.scene.start('Pets')`);
+    await p.settle('Pets');
+    ok('full phone: told when Djur opens', await told());
   },
   // Two fingers on a button: the first to lift presses it, once.
   twofingers: async (open) => {

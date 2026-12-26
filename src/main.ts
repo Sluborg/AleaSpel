@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { registerSW } from 'virtual:pwa-register';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, measureBleed, view } from './config';
-import { BaseScene } from './scenes/BaseScene';
 import { AvatarEditorScene } from './scenes/AvatarEditorScene';
 import { BootScene } from './scenes/BootScene';
 import { ClubhouseScene } from './scenes/ClubhouseScene';
@@ -144,10 +143,8 @@ document.addEventListener('visibilitychange', catchUp);
 window.addEventListener('focus', catchUp);
 window.addEventListener('pointerdown', catchUp, true);
 
-SaveService.onFull = () => {
-  const scene = game.scene.getScenes(true)[0];
-  if (scene instanceof BaseScene) scene.notSaved();
-};
+// She has made room on the phone and is back.
+document.addEventListener('visibilitychange', () => !document.hidden && SaveService.retry());
 
 // Test hook: with ?debug in the URL the game object is reachable from the browser console and
 // from the headless test runner. Never used by game code.

@@ -402,6 +402,12 @@ class SaveServiceImpl {
     if (key === STORAGE_KEY && json && json !== JSON.stringify(this.data)) this.behind = true;
   }
 
+  // Whether the phone takes the save again.
+  retry(): boolean {
+    if (this.full) this.persist();
+    return !this.full;
+  }
+
   private persist(): void {
     this.refused = this.behind;
     if (this.behind) return;
