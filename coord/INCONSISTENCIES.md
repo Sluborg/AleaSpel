@@ -714,3 +714,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7060 | Barr (T-517, never live) | "Håll dig på banan!" with a still finger on the track | | low | Lead | Fixed (T-517) |
 | I-7070 | Barr (T-517, never live) | The star means let go and hold on | | low | Lead | Fixed (T-517): the hand for the handstand |
 | I-7080 | While "Laddar…" shows on a very slow network | Back does nothing until the place is open (round 22, play) | | low | Lead | Won't fix: it opens as soon as it is loaded, and the arrow leaves it |
+| I-7090 | Barr, tall phone (T-517, never live) | Review 2: a still finger on the track is told "Håll dig på banan!" | | medium | Lead | Fixed (T-517): the finger's place from its last event |
+| I-7100 | Barr (T-517, never live) | Review 2: wrong word at two misses, an arrow behind the hand, nothing after the first of two laps, level 5 no narrower after round 2 | | low | Lead | Fixed (T-517) |
+| I-7110 | Barr (T-517, never live) | Review 3: a still finger at the top after a catch, she goes the wrong way round and is told so | | low | Lead | Fixed (T-517) |
