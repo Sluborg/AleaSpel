@@ -678,3 +678,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6700 | Presenter, Huset, Låda | Rosa klappar: the biggest box is red, the others peach and lilac (round 19, play) | find-pink-presents.jpg | low | Lead | Live (Quinny) |
 | I-6710 | Barr | The guide ring is still pale where it runs along a white post | | low | Lead | Live (Quinny) |
 | I-6720 | Huset, Rosa klappar | The middle bow and the top box are a dull plum | | low | Lead | Live (Quinny) |
+| I-6730 | Bom | The beam's shadow is one oval in the middle of the mat, where nothing stands (round 20; I-6600 half fixed) | find-beam-shadow.jpg | medium | Lead | Fixed (T-515): a shadow under each foot |
+| I-6740 | Solhatt, arms up | The sleeves cut through the brim | find-hat-arms.jpg | low | Lead | Fixed (T-515): the brim goes in front of lifted arms |
+| I-6750 | Solhatt with hair up | The hair at the temples ends square under the brim | | low | Lead | Won't fix: the brim covers the head there |
+| I-6760 | Lagrum, third pet | Its first spot is on girl 2's feet | find-pet-on-feet.jpg | low | Lead | Fixed (T-515) |
+| I-6770 | Djur, all six | Light parts of the fur are flat patches without hairs, clearest on Hamster and Marsvin | find-flat-fur.jpg | low | Lead | Fixed (T-515): the hairs come back from the source pictures |
+| I-6780 | Presents, Köpt!, results | The berry button is on the right in presents, on the left elsewhere | | low | Lead | Won't fix: "Gå dit" and "Ta på" are always on the left |
+| I-6790 | Smink, Fräknar | The hint says one cheek, the ring lies on both | | low | Lead | Fixed (T-515) |
+| I-6800 | Presents | A star before some things, without a reason she can see | | low | Lead | Fixed (T-515): no star |
