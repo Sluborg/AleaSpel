@@ -47,10 +47,16 @@ function daysSince(day: string, now: Date): number {
 // The save knows the last day whose presents are all opened (`claimed`). What she has opened after
 // that day is counted beside the save (GiftCount).
 function daily(now: Date): { first: string; opened: number; waiting: number } {
-  const { claimed } = SaveService.get().gifts;
+  let { claimed } = SaveService.get().gifts;
   const today = HOURS.filter((h) => now.getHours() >= h).length;
-  // A new player always finds one, also before the first hour of the day.
-  if (!claimed) return { first: '', opened: 0, waiting: Math.max(1, today) };
+  if (!claimed) {
+    // A new player always finds one, also before the first hour of the day.
+    if (!today || SaveService.visiting)
+      return { first: '', opened: 0, waiting: Math.max(1, today) };
+    // Hers count from today: what she does not open waits, as for everyone.
+    claimed = addDays(localDate(now), -1);
+    SaveService.update((d) => (d.gifts.claimed = claimed));
+  }
   const days = daysSince(claimed, now);
   const come = days ? (days - 1) * HOURS.length + today : 0;
   // Too many: the oldest days are gone.
@@ -70,6 +76,10 @@ function pile(now: Date): { id: string; opened: number; waiting: number } | unde
 // When the next one comes, in her words.
 export function nextGiftAt(now = new Date()): string {
   const h = HOURS.find((x) => x > now.getHours());
+  // The clock has gone back (a trip, or the phone was wrong): the next day with presents is further off.
+  const next = parseDay(addDays(SaveService.get().gifts.claimed || localDate(now), 1));
+  if (localDate(next) > addDays(localDate(now), 1))
+    return `den ${next.toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' })}`;
   // The save says when: a day whose presents are already opened gives no more.
   const today = daysSince(SaveService.get().gifts.claimed || localDate(now), now) > 0;
   return h && today ? `klockan ${h}` : `i morgon klockan ${HOURS[0]}`;

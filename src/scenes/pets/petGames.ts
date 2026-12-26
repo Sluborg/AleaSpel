@@ -5,6 +5,7 @@ import { artImage, hasArt } from '../../ui/art';
 import { tileShape } from '../../ui/Panel';
 import type { Spark } from '../../ui/effects';
 import { iconText } from '../../ui/IconText';
+import { isTap, onTap } from '../../ui/tap';
 
 // Toy art from the manifest (Visuals), or the placeholder shape when the id is missing.
 function toy(
@@ -158,8 +159,8 @@ const tapfast: Runner = (ctx) => {
     squash?.remove();
     ctx.pet.scaleY = tall;
   };
-  const onTap = () => {
-    if (done) return;
+  const patted = (p: Phaser.Input.Pointer) => {
+    if (done || !isTap(p)) return; // the second of two quick taps on Hopplek is no pat
     timer ??= ctx.scene.time.delayedCall(4000, end);
     taps++;
     counter.setText(`${taps} / 6`);
@@ -179,9 +180,9 @@ const tapfast: Runner = (ctx) => {
     rise();
     spin(ctx, ctx.finish);
   };
-  ctx.pet.on('pointerdown', onTap);
+  ctx.pet.on('pointerdown', patted);
   return () => {
-    ctx.pet.off('pointerdown', onTap);
+    ctx.pet.off('pointerdown', patted);
     timer?.remove();
     counter.destroy();
   };
@@ -219,8 +220,8 @@ const pattern: Runner = (ctx) => {
       artImage(ctx.scene, 0, 0, 'icon_back', 90, 90).setAngle(way.angle),
     ]);
     a.setSize(150, 150).setInteractive({ useHandCursor: true });
-    a.on('pointerdown', () => {
-      if (i !== step) return;
+    a.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (i !== step || !isTap(p)) return;
       a.add(artImage(ctx.scene, 48, -48, 'icon_check', 54, 54));
       step++;
       next();
@@ -364,7 +365,7 @@ const hide: Runner = (ctx) => {
       ctx.scene.add.rectangle(x, ctx.floorY - 80, 160, 150, 0xc9955e).setStrokeStyle(6, 0x8a5a36),
     ).setDepth(20);
     box.setInteractive({ useHandCursor: true });
-    box.on('pointerup', () => {
+    onTap(box, () => {
       if (found) return;
       if (i === right) {
         found = true;
@@ -506,8 +507,8 @@ const frisbee: Runner = (ctx) => {
     });
   };
   let ready = true;
-  zone.on('pointerdown', () => {
-    if (!ready) return;
+  zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+    if (!ready || !isTap(p)) return;
     ready = false;
     flying = true;
     ctx.hint('');

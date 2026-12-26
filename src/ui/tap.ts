@@ -5,7 +5,7 @@ import type Phaser from 'phaser';
 // lets go. ScrollList and RoomScene call `cancelTap`; buttons and `onTap` ask `isTap`.
 const cancelled = new WeakMap<Phaser.Input.Pointer, number>();
 
-// A pop-up or a place has just opened: a press in the next moment was meant for what was there
+// A pop-up or a place has just opened or closed: a press in the next moment was meant for what was there
 // before (a quick double tap), not for what is there now.
 const SETTLE_MS = 350;
 let settled = 0;
