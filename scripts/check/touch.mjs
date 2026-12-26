@@ -1763,6 +1763,7 @@ const TESTS = {
       await q.begin();
       await q.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, slow);
       await q.x(`
+        x.tasks=['lap','lap','lap'];x.begin();
         const thumb={x:30,worldY:1200}, finger={isDown:true};
         const at=(i)=>{finger.x=360+250*Math.sin(-i/30*6.28);finger.worldY=655+250*Math.cos(-i/30*6.28)};
         const lay=()=>{thumb.isDown=true;x.input.emit('pointerdown',thumb)};
@@ -2175,6 +2176,58 @@ const TESTS = {
         at.y >= 300 && at.left >= 6 && at.right <= 714 && (at.y > 440 || at.x <= 425),
         at,
       );
+    }
+  },
+  // Barr: each trick on the track can be done with a finger, and beside the track nothing counts.
+  barr: async (open) => {
+    for (const level of [1, 5]) {
+      const p = await open('Bars', { gymnastId: 'g1' }, (s) => {
+        for (const g of s.gymnasts) g.levels = { ...g.levels, bars: level };
+      });
+      await p.begin();
+      await p.mouse.move(...p.at(360, 895));
+      await p.mouse.down();
+      await p.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, {
+        timeout: 20000,
+      });
+      // A finger that lies still on the track since before the round is on the track.
+      await p.waitForTimeout(1200);
+      const lies = await p.x('return [x.off, [...x.hands.values()].map((f) => f.angle)]');
+      ok(`barr: a still finger is on the track, level ${level}`, !lies[0] && lies[1][0] > 60, lies);
+      await p.mouse.up();
+      // From the bottom the top is as far both ways: she goes the way of the arrows.
+      const ways = await p.x(`return (async()=>{const out=[];x.limit=x.left=1e6;
+        for(const side of [1,-1]){x.tasks=['lap','lap','hold'];x.did=1;x.turned=x.wanted=x.from=0;x.side=side;x.begin();
+          const f={id:9,isDown:true,x:360,worldY:415};x.input.emit('pointerdown',f);
+          await new Promise((r)=>x.time.delayedCall(1200,r));out.push(x.turned*side>0);x.input.emit('pointerup',f);x.did=0}
+        return out})()`);
+      ok(
+        `barr: up to a finger at the top the way of the arrows, level ${level}`,
+        ways.every(Boolean),
+      );
+      const did = await p.x(`return (async()=>{
+        x.limit=x.left=1e6;const f={id:1};
+        const put=(type,r=240)=>{f.x=360+Math.cos(a)*r;f.worldY=655+Math.sin(a)*r;x.input.emit(type,f)};
+        const up=()=>{f.isDown=false;x.input.emit('pointerup',f)};
+        const tick=(run)=>new Promise((done)=>{const u=(t,ms)=>{if(run(Math.min(50,ms))){x.events.off('update',u);done()}};x.events.on('update',u)});
+        let a=Math.PI/2,ms=0;f.isDown=true;put('pointerdown');
+        await tick((d)=>{ms+=d;a+=x.side*0.005*d;put('pointermove',240-x.half-40);return ms>2500});
+        const out=[['beside',Math.round(x.gone)]];up();
+        for(const task of ['lap','turn','two','hold','catch','off']){
+          x.tasks=[task,task,task];x.did=0;x.from=x.turned=x.wanted=0;x.begin();
+          a=Math.PI/2;f.isDown=true;put('pointerdown');ms=0;
+          await tick((d)=>{ms+=d;if(x.did||ms>15000)return true;
+            if(x.flying){if(!f.isDown&&x.view.y<0){f.isDown=true;put('pointerdown')}return}
+            if(!f.isDown)return;
+            const at=((x.gone%360)+360)%360;
+            if(task==='hold'&&Math.abs(at-180)<10)return;
+            if((task==='catch'||task==='off')&&x.green&&at>110){up();return}
+            a+=x.side*0.005*d;put('pointermove')});
+          out.push([task,x.did]);up()}
+        return out})()`);
+      ok(`barr: beside the track nothing counts, level ${level}`, did[0][1] < 90, did[0][1]);
+      for (const [task, n] of did.slice(1))
+        ok(`barr: ${task} can be done, level ${level}`, n === 1);
     }
   },
   // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
