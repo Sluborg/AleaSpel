@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { GameKind } from '../../data/petActivities';
+import { Sound } from '../../services/Sound';
 import type { PetView } from '../../ui/PetView';
 import { artImage, hasArt } from '../../ui/art';
 import { tileShape } from '../../ui/Panel';
@@ -203,7 +204,12 @@ const pattern: Runner = (ctx) => {
   const next = () => {
     pulse?.remove();
     pulse = undefined;
-    arrows.forEach((a, i) => a.setScale(1).setAlpha(i <= step ? 1 : 0.55));
+    arrows.forEach((a, i) => {
+      ctx.scene.tweens.killTweensOf(a);
+      a.setScale(1)
+        .setAngle(0)
+        .setAlpha(i <= step ? 1 : 0.55);
+    });
     if (arrows[step])
       pulse = ctx.scene.tweens.add({
         targets: arrows[step],
@@ -221,7 +227,15 @@ const pattern: Runner = (ctx) => {
     ]);
     a.setSize(150, 150).setInteractive({ useHandCursor: true });
     a.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (i !== step || !isTap(p)) return;
+      if (i < step || !isTap(p)) return;
+      if (i > step) {
+        // Not its turn: it shakes its head, and the right one goes on calling.
+        Sound.play('almost');
+        ctx.scene.tweens.killTweensOf(a);
+        a.setAngle(0);
+        ctx.scene.tweens.add({ targets: a, angle: 6, duration: 60, yoyo: true, repeat: 2 });
+        return;
+      }
       a.add(artImage(ctx.scene, 48, -48, 'icon_check', 54, 54));
       step++;
       next();
@@ -270,7 +284,8 @@ const hold: Runner = (ctx) => {
     repeat: -1,
     ease: 'Sine.inOut',
   });
-  let held = 0;
+  let held = 0; // ms
+  let last = ctx.scene.time.now;
   const fingers = new Set<Phaser.Input.Pointer>(); // those that hold the pet
   let finished = false;
   const down = (p: Phaser.Input.Pointer) => fingers.add(p);
@@ -283,7 +298,10 @@ const hold: Runner = (ctx) => {
     callback: () => {
       if (finished) return;
       const holding = [...fingers].some((p) => p.isDown);
-      held = holding ? held + 50 : Math.max(0, held - 25);
+      // By the clock, not by the picture: a slow phone draws fewer of them.
+      const ms = Math.min(250, ctx.scene.time.now - last);
+      last = ctx.scene.time.now;
+      held = holding ? held + ms : Math.max(0, held - ms / 2);
       ring.clear().lineStyle(26, 0xffffff, 0.7).strokeCircle(ctx.pet.x, ctx.pet.y, 228);
       if (held)
         ring

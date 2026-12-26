@@ -79,7 +79,7 @@ export class PetsScene extends BaseScene {
     super('Pets');
   }
 
-  create(data: { petId?: string } = {}): void {
+  create(data: { petId?: string; adopt?: boolean } = {}): void {
     this.cameras.main.setBackgroundColor(COLORS.wall);
     backdrop(this, PET_ROOM);
     this.mode = 'idle';
@@ -98,6 +98,7 @@ export class PetsScene extends BaseScene {
       this.meal?.();
     });
     this.build();
+    if (data.adopt && !pets.length) this.openAdopt();
   }
 
   // Brushing and games are steps inside the pet room: back goes to the pet first.
@@ -760,7 +761,9 @@ export class PetsScene extends BaseScene {
           const added = this.current();
           if (added) this.voice(added);
         };
-        openNameInput(this, petSpecies(species).defaultName, adopt, {
+        const { names } = petSpecies(species);
+        const taken = new Set(this.pets().map((p) => p.name));
+        openNameInput(this, names.find((n) => !taken.has(n)) ?? names[0], adopt, {
           title: 'Vad ska djuret heta?',
         });
       }),

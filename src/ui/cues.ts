@@ -119,6 +119,10 @@ export class SidePads {
     return [...this.held.values()].pop() ?? 0;
   }
 
+  get shown(): boolean {
+    return this.pads[0].visible;
+  }
+
   show(on: boolean): void {
     this.pads.forEach((p) => p.setVisible(on));
   }

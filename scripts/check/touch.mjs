@@ -1374,10 +1374,10 @@ const TESTS = {
       !!w.tops && w.tops.tint === undefined,
       JSON.stringify(w.tops),
     );
-    ok(
-      'ward: drawn on her',
-      await p.x(`return x.view.layers.some(l=>l.layer==='tops'&&l.tint!==0xffffff)`),
-    );
+    // Her new clothes are fetched first: on the live site that takes a moment.
+    const drawn = () => p.x(`return x.view.layers.some(l=>l.layer==='tops'&&l.tint!==0xffffff)`);
+    for (let k = 0; k < 40 && !(await drawn()); k++) await p.waitForTimeout(200);
+    ok('ward: drawn on her', await drawn());
     await p.tap(631, 637);
     ok('ward: Färg', await p.x('return x.palette'));
     await p.tap(...(await cell(0)), 900);
@@ -1796,7 +1796,10 @@ const TESTS = {
       return q;
     };
     const won = async (q) => {
-      for (let k = 0; k < 60 && (await fun(q)) === q.before; k++) await q.waitForTimeout(200);
+      // 12 seconds of the game's own clock, which is slower than ours on a busy machine.
+      const until = (await q.x('return x.time.now')) + 12000;
+      while ((await fun(q)) === q.before && (await q.x('return x.time.now')) < until)
+        await q.waitForTimeout(200);
       const yes = (await fun(q)) !== q.before;
       await q.evaluate(() => window.__game.loop.stop()); // it does not take the next one's time
       return yes;
@@ -2125,6 +2128,34 @@ const TESTS = {
     await q.tap(180, 1175, 200);
     ok('tooearly: until she takes the wrong one', await calls());
   },
+  // Many pets: no two on the same spot, each with a name of its own, and the first one a tap away.
+  manypets: async (open) => {
+    const p = await open('Clubhouse', undefined, (s) => {
+      const b = s.pets[0];
+      s.pets = Array.from({ length: 16 }, (_, i) => ({ ...b, id: `p${i}`, name: `Djur ${i}` }));
+      s.clubhouse.pets = {};
+    });
+    const at = await p.x(
+      `return x.placeables().filter((o)=>o.id.startsWith('pet:')).map((o)=>[o.x,o.y])`,
+    );
+    const gaps = at.flatMap((a, i) =>
+      at.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])),
+    );
+    ok('manypets: none on top of another', Math.min(...gaps) > 90, Math.round(Math.min(...gaps)));
+    const q = await open('Clubhouse', undefined, (s) => {
+      s.pets = [];
+    });
+    await q.press('Hämta ett djur', 2500);
+    ok('manypets: the first one is one tap away', (await q.said()).includes('Välj ett djur'));
+    const r = await open('Wardrobe', { gymnastId: 'g1' });
+    await r.x('x.palette=true;x.renderPanel()');
+    await r.x('x.goBack()');
+    await r.waitForTimeout(500);
+    ok(
+      'manypets: back closes the colours, not the wardrobe',
+      (await r.scene()) === 'Wardrobe' && !(await r.x('return x.palette')),
+    );
+  },
   // She keeps clear of the signs at the top of the menu, and her name stays on the screen.
   menuwalk: async (open) => {
     const p = await open('MainMenu');
@@ -2145,6 +2176,55 @@ const TESTS = {
         at,
       );
     }
+  },
+  // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
+  twodoors: async () => {
+    const context = await browser.newContext({
+      viewport: { width: 412, height: 915 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await context.addInitScript((v) => {
+      localStorage['aleaspel.save'] ??= v;
+    }, JSON.stringify(oldSave()));
+    const page = await context.newPage();
+    await page.goto(`${url}?debug`);
+    await ready(page, 'MainMenu');
+    await page.waitForTimeout(800);
+    const fingers = await context.newCDPSession(page);
+    const send = (type, spots) =>
+      fingers.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: spots.map(([x, y], id) => ({ x: x * SCALE, y: y * SCALE, id })),
+      });
+    const places = () =>
+      page.evaluate(() => window.__game.scene.getScenes(true).map((s) => s.scene.key));
+    const both = async (rule, ...words) => {
+      // Where the words are, or the back arrow, on the screen in design units.
+      const spots = await inScene(
+        page,
+        `const cam=x.cameras.main;return ${JSON.stringify(words)}.map((w)=>{let r=[75,75];
+        const walk=(o)=>{for(const c of o.list||[]){if(c.text===w){const m=c.getWorldTransformMatrix();r=[m.tx,m.ty]}walk(c)}};
+        walk(x.children);return[r[0],r[1]-cam.scrollY]})`,
+      );
+      for (const together of [true, false]) {
+        const from = (await places())[0];
+        await send('touchStart', spots);
+        await page.waitForTimeout(120);
+        if (!together) await send('touchEnd', [spots[0]]);
+        await send('touchEnd', []);
+        await page.waitForTimeout(2500);
+        const at = await places();
+        ok(`twodoors: ${rule}`, at.length === 1 && at[0] !== from, at.join());
+        await toScene(page, from);
+        await page.waitForTimeout(900);
+      }
+    };
+    await both('two places in the menu', 'Gym', 'Hus');
+    await toScene(page, 'Home');
+    await page.waitForTimeout(900);
+    await both('back and the room next door', '', 'Lagrum');
+    await context.close();
   },
   // A phone on its side in the browser: a sign, and the game waits.
   sideways: async () => {
