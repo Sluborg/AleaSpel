@@ -138,7 +138,7 @@ function timingChallenge(ctx: ChallengeCtx): void {
   const zone = ZONE[i] * barW;
   const target = barX + barW * (0.2 + Math.random() * 0.6);
   const g = scene.add.graphics();
-  g.fillStyle(0xffffff, 0.9).fillRoundedRect(barX - 10, barY - 50, barW + 20, 100, 30);
+  g.fillStyle(0xffffff, 0.9).fillRoundedRect(barX - 24, barY - 50, barW + 48, 100, 30);
   g.fillStyle(0xbfe8b0, 1).fillRect(target - zone, barY - 40, zone * 2, 80);
   g.fillStyle(0x5fbf5a, 1).fillRect(target - zone / 3, barY - 40, (zone * 2) / 3, 80);
   g.fillStyle(0x2f6b2c, 1).fillRect(target - 3, barY - 55, 6, 110);
