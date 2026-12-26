@@ -367,6 +367,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     // Hair and what sits on top of it (hats, glasses) lie over the shoulders and clothes.
     let overHair = false;
     const jacket = !!outfit.outerwear && has(outfit.outerwear.item);
+    let bodyDrawn = false;
     for (const d of drawnLayers(outfit, has)) {
       const { layer, tint } = d;
       const key =
@@ -385,7 +386,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
       this.spinner.add(img);
       overHair ||= layer === HAIR_LAYER;
       const front = overHair && HEAD_LAYERS.has(layer);
-      this.layers.push({ key, layer, tint, alpha, front });
+      const back = layer !== 'body' && !bodyDrawn;
+      bodyDrawn ||= layer === 'body';
+      this.layers.push({ key, layer, tint, alpha, front, back });
     }
   }
 }

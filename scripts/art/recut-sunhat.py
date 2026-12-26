@@ -76,8 +76,22 @@ def spread(shade: np.ndarray, known: np.ndarray, steps: int) -> np.ndarray:
 
 
 shade = spread(shade, known, 140)
-# Where her head is: closed with a line under her chin that nobody sees.
-hidden = inside([(412, 190), (440, 172), (520, 172), (612, 200), (622, 240), (600, 326), (424, 306), (414, 250)])
+# Seen only on a tile: the brim goes on where her head was, evenly from edge to edge, round the
+# opening up into the crown, which is darker.
+hidden = inside([(405, 172), (440, 168), (520, 170), (612, 190), (632, 240), (624, 322), (600, 327), (560, 328), (515, 324), (470, 316), (414, 303), (396, 262), (400, 230)])
+inner = (hidden > 0) & ~known
+sides = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+cloth = inner | (known & ~spot)
+count = sum(np.roll(cloth, at, (0, 1)).astype(float) for at in sides).clip(1)
+for _ in range(4000):
+    near = sum(np.roll(shade * cloth, at, (0, 1)) for at in sides) / count
+    shade = np.where(inner, near, shade)
+ys, xs = np.mgrid[0:h, 0:w]
+lean = np.radians(9)
+u = (xs + BOX[0] - 516) * np.cos(lean) + (ys + BOX[1] - 204) * np.sin(lean)
+v = (ys + BOX[1] - 204) * np.cos(lean) - (xs + BOX[0] - 516) * np.sin(lean)
+opening = smooth((u / 92) ** 2 + (v / 27) ** 2 < 1, 1.5) * (hidden > 0)
+shade = shade * (1 - opening * (0.3 - 0.12 * (v / 27).clip(-1, 1)))
 soft_hat = smooth(hat, 0.7) * not_green
 back = np.maximum(soft_hat, hidden * not_green).clip(0, 1)
 front = soft_hat * inside([(300, 68), *EDGE, (732, 270), (732, 68)])

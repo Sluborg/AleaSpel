@@ -666,6 +666,8 @@ export interface RigLayer {
   alpha?: number;
   // Turns with the head but lies over the body and clothes (long hair over the shoulders).
   front?: boolean;
+  // Goes behind her, hair and all (the brim of a sun hat).
+  back?: boolean;
 }
 
 // The built rig: a container in master pixels with one container per part at its joint.
@@ -1053,7 +1055,12 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
             tail.add(copy);
           }
         }
-      (l.layer === 'hair_back' ? headBack : front ? headFront : c).add(img);
+      (l.layer === 'hair_back' || (l.back && p.id === 'head')
+        ? headBack
+        : front
+          ? headFront
+          : c
+      ).add(img);
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
         const frame = scene.textures.get(piece.key).get();
         const cropH = Math.max(

@@ -102,7 +102,7 @@ export const HAIR_REGION = wardrobe.hairRegion;
 //   excludes layers taken off when this item is worn (a dress replaces tops);
 //            wearing something in an excluded layer takes this item off again.
 //   front    manifest id of the part of the item that lies in front of the hair; the item itself is
-//            then drawn behind the hair (the brim of a sun hat goes behind her head)
+//            then drawn at `order` (the brim of a sun hat goes behind her head)
 export interface ItemRule {
   match: RegExp;
   order?: number;
@@ -158,7 +158,8 @@ export const ITEM_RULES: ItemRule[] = [
       as: `lips_on_${m}`,
     })),
   },
-  { match: /^hat_sun$/, order: 88.5, front: 'hat_sun_front' },
+  // Its brim goes round behind her head, behind the hair too.
+  { match: /^hat_sun$/, order: 5, front: 'hat_sun_front' },
 ];
 
 export function itemRule(itemId: string): ItemRule | undefined {
@@ -180,6 +181,8 @@ export function layerOrder(layer: string): number {
 
 // Pictures an item turns into, never worn by themselves.
 const PARTS = ['skirt_tutu_low', 'wristbands_wide', ...OPEN_MOUTHS.map((m) => `lips_on_${m}`)];
+
+export const isPart = (id: string): boolean => PARTS.includes(id);
 
 export function wardrobeItems(manifest: AssetManifest | undefined): AssetEntry[] {
   const parts = new Set(ITEM_RULES.map((r) => r.front).concat(PARTS));
