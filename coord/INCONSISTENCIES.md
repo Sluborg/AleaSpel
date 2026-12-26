@@ -717,4 +717,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7090 | Barr, tall phone (T-517, never live) | Review 2: a still finger on the track is told "Håll dig på banan!" | | medium | Lead | Live (Tindra). Fixed (T-517): the finger's place from its last event |
 | I-7100 | Barr (T-517, never live) | Review 2: wrong word at two misses, an arrow behind the hand, nothing after the first of two laps, level 5 no narrower after round 2 | | low | Lead | Live (Tindra). Fixed (T-517) |
 | I-7110 | Barr (T-517, never live) | Review 3: a still finger at the top after a catch, she goes the wrong way round and is told so | | low | Lead | Live (Tindra). Fixed (T-517) |
-| I-7120 | Barr | The moving arrows pass under the star in the green | releases/tindra.jpg | low | Lead | Open: no arrow near the star |
+| I-7120 | Barr | The moving arrows pass under the star in the green | releases/tindra.jpg | low | Lead | Fixed (T-518): the arrows fade by the star |
