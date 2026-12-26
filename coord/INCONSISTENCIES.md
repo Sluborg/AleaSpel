@@ -694,3 +694,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6860 | Djur, Balans | The ring fills by pictures drawn, not by time: 13 s instead of 2.5 on a very slow machine (found by the live check) | | low | Lead | Fixed (T-516): counts by the clock |
 | I-6870 | Garderob, Ballerinaskor | The lining beside the ankle is dark, jagged blocks; clear in light colours when zoomed (round 21, look) | find-shoes-socks.jpg | low | Lead | Fixed (T-516): one even shade, no new art |
 | I-6880 | Garderob, socks with low shoes | A strip of the sock's colour runs down the outside of the shoe | find-shoes-socks.jpg | low | Lead | Fixed (T-516): the sock's foot is at most 4 px narrower a side |
+| I-6890 | Lagrum, 12 pets or more | Later pets stand on the same spot by the right wall (round 21, play) | find-13pets.jpg | low | Lead | Fixed (T-516): spread over the whole floor |
+| I-6900 | Djur, + Nytt | The suggested name is one she already has | | low | Lead | Fixed (T-516): six names a species |
+| I-6910 | Garderob, Färg | Back leaves the whole Garderob while the colours are open | | low | Lead | Fixed (T-516) |
+| I-6920 | Djur, Trick | An arrow that is not lit gives no answer | | low | Lead | Fixed (T-516): it shakes |
+| I-6930 | Bom, level 1 | Doing nothing gives 0 to 5 stars of 15 | | low | Lead | Won't fix: 0.7 of 15 on average over 4000 simulated games, the same at 60 and 7 pictures a second; none from level 5. Less would change difficulty |
+| I-6940 | Lagrum without pets | "Hämta ett djur" must be pressed twice | | low | Lead | Fixed (T-516): opens "Välj ett djur" at once |
