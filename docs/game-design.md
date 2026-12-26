@@ -144,13 +144,13 @@ is always the one that counts, and nothing goes to the cloud before she presses 
 gets strange when they change"). No round turns into another game. Drawing patterns, which Alea
 likes, is a game of its own: Fristående.
 
-| Game       | What she does                                                                                                   |
-| ---------- | --------------------------------------------------------------------------------------------------------------- |
-| Fristående | Draw the pattern on the card, in one line or several; 13 moves, each with its own pattern, a new one each round |
-| Studsmatta | Tap when she lands, three times: higher every time, then her move                                               |
-| Bom        | She walks and leans: hold the arrow on the other side to keep her straight                                      |
-| Barr       | Circle the bar with a finger, either way: she swings along, three laps before time is up                        |
-| Hopp       | Left, right, left, right to run, then tap when the rings meet on the board                                      |
+| Game       | What she does                                                                                                                                                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fristående | Draw the pattern on the card, in one line or several; 13 moves, each with its own pattern, a new one each round                                                                                                                                           |
+| Studsmatta | Tap when she lands, three times: higher every time, then her move                                                                                                                                                                                         |
+| Bom        | She walks and leans: hold the arrow on the other side to keep her straight                                                                                                                                                                                |
+| Barr       | Keep the finger on a track around the bar: she swings along. Three things a round, a star each: a lap, change way, handstand, let go and catch, let go in the green (dismount). The track gets narrower by round and level, higher levels mix more tricks |
+| Hopp       | Left, right, left, right to run, then tap when the rings meet on the board                                                                                                                                                                                |
 
 The same sign means the same thing in all of them (`src/ui/cues.ts`): a ring closing in on another =
 tap when they meet, two big arrows = left and right.

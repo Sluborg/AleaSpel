@@ -2177,6 +2177,41 @@ const TESTS = {
       );
     }
   },
+  // Barr: each trick on the track can be done with a finger, and beside the track nothing counts.
+  barr: async (open) => {
+    for (const level of [1, 5]) {
+      const p = await open('Bars', { gymnastId: 'g1' }, (s) => {
+        for (const g of s.gymnasts) g.levels = { ...g.levels, bars: level };
+      });
+      await p.begin();
+      await p.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, {
+        timeout: 20000,
+      });
+      const did = await p.x(`return (async()=>{
+        x.limit=x.left=1e6;const f={id:1};
+        const put=(type,r=240)=>{f.x=360+Math.cos(a)*r;f.worldY=655+Math.sin(a)*r;x.input.emit(type,f)};
+        const up=()=>{f.isDown=false;x.input.emit('pointerup',f)};
+        const tick=(run)=>new Promise((done)=>{const u=(t,ms)=>{if(run(Math.min(50,ms))){x.events.off('update',u);done()}};x.events.on('update',u)});
+        let a=Math.PI/2,ms=0;f.isDown=true;put('pointerdown');
+        await tick((d)=>{ms+=d;a+=x.side*0.005*d;put('pointermove',240-x.half-40);return ms>2500});
+        const out=[['beside',Math.round(x.gone)]];up();
+        for(const task of ['lap','turn','hold','catch','off']){
+          x.tasks=[task,task,task];x.did=0;x.from=x.turned=x.wanted=0;x.begin();
+          a=Math.PI/2;f.isDown=true;put('pointerdown');ms=0;
+          await tick((d)=>{ms+=d;if(x.did||ms>15000)return true;
+            if(x.flying){if(!f.isDown&&x.view.y<0){f.isDown=true;put('pointerdown')}return}
+            if(!f.isDown)return;
+            const at=((x.gone%360)+360)%360;
+            if(task==='hold'&&Math.abs(at-180)<10)return;
+            if((task==='catch'||task==='off')&&x.green&&at>110){up();return}
+            a+=x.side*0.005*d;put('pointermove')});
+          out.push([task,x.did]);up()}
+        return out})()`);
+      ok(`barr: beside the track nothing counts, level ${level}`, did[0][1] < 90, did[0][1]);
+      for (const [task, n] of did.slice(1))
+        ok(`barr: ${task} can be done, level ${level}`, n === 1);
+    }
+  },
   // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
   twodoors: async () => {
     const context = await browser.newContext({
