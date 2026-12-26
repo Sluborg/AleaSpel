@@ -487,13 +487,17 @@ export class BarsScene extends PatternGameScene {
       this.star.setAlpha(open ? 1 : 0.4);
     }
     this.star.setVisible(shown);
-    const s = this.signs.clear().lineStyle(14, paint(theme.berry), 1);
+    const s = this.signs.clear();
     for (const spot of [0, 120, 240]) {
       const turn = ((this.limit - this.left) / 14) * this.side * 0.4;
       const a = Phaser.Math.DegToRad(spot + 30 + turn);
-      // None behind the hand in the handstand: there she stays.
-      const top = Phaser.Math.Angle.WrapDegrees(Phaser.Math.RadToDeg(a) + 90);
-      if (this.task === 'hold' && Math.abs(top) < GREEN_HALF[this.level - 1] + 8) continue;
+      // They fade by the star, and in the whole green in the handstand: there she stays.
+      const mid = 90 + this.from + this.greenAt * this.side;
+      const away = Math.abs(Phaser.Math.Angle.WrapDegrees(Phaser.Math.RadToDeg(a) - mid));
+      const near = this.task === 'hold' ? GREEN_HALF[this.level - 1] + 4 : 16;
+      const seen = shown ? Phaser.Math.Clamp((away - near) / 8, 0, 1) : 1;
+      if (!seen) continue;
+      s.lineStyle(14, paint(theme.berry), seen);
       const [x, y] = [BAR_X + Math.cos(a) * RING, BAR_Y + Math.sin(a) * RING];
       const [tx, ty] = [-Math.sin(a) * this.side, Math.cos(a) * this.side];
       // 60 from its point to its ends.
