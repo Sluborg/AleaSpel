@@ -653,3 +653,14 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6450 | Present | The Christmas pile is gone after 6 January, never said (round 17) |  | low | Lead | Live (Oda): "Öppna senast 6 januari!" the last three days |
 | I-6460 | Result cards | With a full phone, "Det går inte att spara just nu" lies over "Nytt rekord!" for 5 seconds (review of T-512) |  | low | Lead | Won't fix: rare, and it goes away by itself. Lower down it covered words on more screens |
 | I-6470 | Present | Opened while the phone is full and saved later: the present is there again after a reload, and she keeps the thing (review of T-512) |  | low | Lead | Won't fix: rare, only a gain |
+| I-6480 | Garderob, Hattar | Hårrosett is half a bow: one loop, one tail (round 18) | img/find/find-bow-half.jpg | medium | Astra | Ordered (T-474): the raw picture hides the other half behind her ear |
+| I-6490 | Garderob, Byxor | Tyllkjol is torn at both sides: loose scraps, holes, a see-through square in the hem (round 18) | img/find/find-tutu-torn.jpg | medium | Lead | Fixed on lead/T-513-round18: cut out again from its source |
+| I-6500 | Butik, Rosklänning | A hole in the belt (round 18) | img/find/find-rose-belt.jpg | low | Lead | Fixed on lead/T-513-round18 |
+| I-6510 | Garderob | Medalj and Hjärthalsband lie on top of hoods and high collars, with cut ends. The heart's string has gaps (round 18) | img/find/find-medal-collar.jpg | low | Astra | Ordered (T-474) |
+| I-6520 | Butik, Finskor | Loose scraps by the ankles, skin shines through the buckle (round 18) | img/find/find-finskor-scraps.jpg | low | Lead | Fixed on lead/T-513-round18 |
+| I-6530 | Garderob, knitted and buttoned clothes | What is under shines through small holes: Sjömanströja, both knitted hats, scarf, mittens, bow top, strap of the small bag (round 18, and a scan of all clothes) | img/find/find-sailor-shine.jpg | low | Lead | Fixed on lead/T-513-round18 |
+| I-6540 | Present | Halsvärmare as a present is an open bib (round 18, as I-4840) | img/find/find-halsvarmare-open.jpg | low | Astra | Ordered (T-474) |
+| I-6550 | Garderob | White is light grey on T-shirt, simple dress and Träningsjacka (round 18) |  | low | Lead | Won't fix: all clothes have the same middle shade, so a top and trousers in one colour match |
+| I-6560 | Djur | The chosen fur colour leaves patches of the old one on dog, guinea pig, hamster and pony (round 18) |  | low | Lead | Won't fix: looks like natural markings (belly, chin, inner legs, mane), not like a fault |
+| I-6570 | Djur, Om mig | "Gillar inte" has no picture, "Älskar" and "Gillar" have (round 18) |  | low | Lead | Fixed on lead/T-513-round18: an unlit heart |
+| I-6580 | Gymmet, bought apparatus | The pop-up says Mintbom, the game's card Bom (round 18) |  | low | Lead | Won't fix: the card names the event, and level and record belong to the event |
