@@ -7,12 +7,30 @@ import { BASE_BODY_ID } from '../data/wardrobe';
 import type { Tone } from '../data/gymEquipment';
 import { thumbId } from '../services/AssetStream';
 import { drawLayer } from './layerPixels';
+import theme from './theme.json';
 import { wornTint } from './wornTint';
 
 // Helpers for delivered art (manifest ids). Every caller falls back to its placeholder when the
 // texture is missing, so the game never depends on a specific delivery.
 export function hasArt(scene: Phaser.Scene, key: string): boolean {
   return scene.textures.exists(key);
+}
+
+// A picture as a flat shape in the colour of the lines: a star not won, a heart not given. (A tint
+// fill leaves a white rim.)
+export function unlitArt(scene: Phaser.Scene, key: string): string {
+  const flat = `__unlit_${key}`;
+  if (scene.textures.exists(flat)) return flat;
+  const { width, height } = scene.textures.get(key).getSourceImage();
+  const texture = scene.textures.createCanvas(flat, width, height);
+  if (!texture) return key;
+  const { context } = texture;
+  context.drawImage(scene.textures.get(key).getSourceImage() as HTMLImageElement, 0, 0);
+  context.globalCompositeOperation = 'source-in';
+  context.fillStyle = theme.line;
+  context.fillRect(0, 0, width, height);
+  texture.refresh();
+  return flat;
 }
 
 // Display height of `key` when scaled to `width`, keeping its aspect ratio.

@@ -2038,6 +2038,47 @@ const TESTS = {
     await p.waitForTimeout(1500);
     ok('back: ...and then she leaves', (await p.scene()) === 'MainMenu', await p.scene());
   },
+  // The style she taps is the pet's at once: closing the card in any way keeps it.
+  petstyle: async (open) => {
+    const p = await open('Pets', {}, (s) => {
+      delete s.pets[0].pattern;
+      delete s.pets[0].accessory;
+    });
+    const look = async () => {
+      const { pattern, accessory } = (await p.save()).pets[0];
+      return [pattern, accessory];
+    };
+    await p.press('Stil', 1500);
+    await p.press('Mönster', 600);
+    await p.tap(284, 882, 500);
+    const [pattern] = await look();
+    ok('petstyle: a pattern is on at once', !!pattern, pattern);
+    await p.goBack().catch(() => {});
+    await p.waitForTimeout(700);
+    const seen = await p.x(
+      `const r=[];const w=(o)=>{for(const c of o.list||[]){if(c.texture)r.push(c.texture.key);w(c)}};
+       w(x.pet);return r`,
+    );
+    ok(
+      'petstyle: kept after the back button, and seen',
+      (await look())[0] === pattern && seen.some((key) => key.includes(pattern)),
+      seen,
+    );
+    await p.press('Stil', 1200);
+    await p.press('Pynt', 600);
+    await p.tap(284, 882, 500);
+    await p.tap(630, 222, 700); // ✕
+    ok(
+      'petstyle: kept after ✕',
+      !!(await look())[1] && (await look())[0] === pattern,
+      await look(),
+    );
+    await p.press('Stil', 1200);
+    await p.press('Mönster', 600);
+    await p.tap(132, 882, 500);
+    await p.press('Klar', 700);
+    ok('petstyle: plain again with Klar', !(await look())[0], await look());
+  },
   // Djur opens with the pet she looked at last, also after a visit from a room.
   samepet: async (open) => {
     const p = await open('Pets', {}, (s) => {

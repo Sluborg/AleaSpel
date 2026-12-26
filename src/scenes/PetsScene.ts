@@ -572,7 +572,7 @@ export class PetsScene extends BaseScene {
     const groups = [
       { label: '❤ Älskar', value: 1 },
       { label: '⭐ Gillar', value: 0 },
-      { label: 'Gillar inte', value: -1 },
+      { label: '🤍 Gillar inte', value: -1 },
     ].map((g) => {
       const items = known.filter((a) => (pet.traits[a.id] ?? 0) === g.value);
       return { ...g, items, h: Math.max(1, Math.ceil(items.length / perRow)) * cell + 24 };
@@ -647,10 +647,10 @@ export class PetsScene extends BaseScene {
     });
   }
 
-  // Colour, pattern and accessory on one card, for a new pet and for one she has. Nothing is changed
-  // until Klar.
+  // Colour, pattern and accessory on one card, for a new pet and for one she has. The pet she has wears
+  // what she taps at once, as in Garderob and Smink: closing the card any way she likes keeps it.
   private editLook(species: string, pet?: Pet): void {
-    const modal = openPanel(this, 'Välj stil');
+    const modal = openPanel(this, 'Välj stil', { onClose: () => pet && this.build() });
     // All her patterns and accessories at once, so a tab shows them without waiting.
     const looks = [...PET_PATTERNS, ...PET_ACCESSORIES].map(({ id }) => `pet_${species}_${id}`);
     letGoOfPetLooks(this, species);
@@ -669,6 +669,15 @@ export class PetsScene extends BaseScene {
     if (pet?.pattern) draft.pattern = pet.pattern;
     if (pet?.accessory) draft.accessory = pet.accessory;
     let tab: 'color' | 'pattern' | 'accessory' = 'color';
+    const wear = () => {
+      if (pet)
+        SaveService.update(() => {
+          delete pet.pattern;
+          delete pet.accessory;
+          Object.assign(pet, { color }, draft);
+        });
+      draw();
+    };
     const choices = this.add.container(0, 0);
     modal.add(glow, shadow, choices);
     const draw = () => {
@@ -702,7 +711,7 @@ export class PetsScene extends BaseScene {
           const y = 820 + Math.floor(i / 4) * 124;
           tile(x, y, 112, c === color, () => {
             color = c;
-            draw();
+            wear();
           });
           choices.add(this.add.circle(x, y, 40, c).setStrokeStyle(3, paint(theme.line)));
         });
@@ -715,7 +724,7 @@ export class PetsScene extends BaseScene {
           tile(x, 882, 236, draft[key] === id, () => {
             if (id) draft[key] = id;
             else delete draft[key];
-            draw();
+            wear();
           });
           choices.add([
             new PetView(this, x, 850, 142, species, color, { ...draft, [key]: id }),
@@ -727,16 +736,7 @@ export class PetsScene extends BaseScene {
     draw();
     modal.add(
       createButton(this, GAME_WIDTH / 2, 1112, 'Klar', () => {
-        if (pet) {
-          modal.close();
-          this.save(() => {
-            pet.color = color;
-            delete pet.pattern;
-            delete pet.accessory;
-            Object.assign(pet, draft);
-          }, true);
-          return;
-        }
+        if (pet) return modal.dismiss();
         // The card stays under the name pop-up: closing that one brings her back to the look.
         const adopt = (name: string) => {
           modal.close();
