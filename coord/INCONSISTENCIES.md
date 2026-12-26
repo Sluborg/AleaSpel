@@ -665,3 +665,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6570 | Djur, Om mig | "Gillar inte" has no picture, "Älskar" and "Gillar" have (round 18) |  | low | Lead | Live (Pippi): an unlit heart |
 | I-6580 | Gymmet, bought apparatus | The pop-up says Mintbom, the game's card Bom (round 18) |  | low | Lead | Won't fix: the card names the event, and level and record belong to the event |
 | I-6590 | Djur, Stil | A chosen style is thrown away without a word unless she taps Klar (round 18, play) |  | low | Lead | Live (Pippi): on at once, any way of closing keeps it |
+| I-6600 | Studsmatta, Fristående, Hopp, Bom, Barr | The apparatus and mats have no shadow on the floor and seem to float | find-apparatus-no-shadow.jpg | medium | Lead | Fixed (T-514) |
+| I-6610 | The five apparatus games | The painted ceiling lamp sticks out under the star pill | find-lamp-behind-stars.jpg | low | Lead | Open |
+| I-6620 | Djur, Bubblor | Bubbles float over the counter | find-bubble-over-counter.jpg | low | Lead | Fixed (T-514) |
+| I-6630 | Tävlingsdag, result | Two teams with the same stars get different places | | low | Lead | Fixed (T-514): they share the place |
+| I-6640 | Barr | Thin seams in the white guide ring, only at 3x | | low | Lead | Open |
+| I-6650 | Pricka rätt | The marker starts outside the round end of the bar | | low | Lead | Open |
+| I-6660 | Molnjacka and Svettband | Only a sliver of the wristband shows under the padded cuff | find-wristband-under-cloud.jpg | low | Lead | Won't fix: a padded cuff covers it |
+| I-6670 | All jackets, arms up or out | The chest gets narrow with square corners | find-jacket-frost-moves.jpg | medium | Motion | Ordered (T-469) |
