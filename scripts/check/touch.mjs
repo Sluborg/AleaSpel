@@ -2124,7 +2124,7 @@ const TESTS = {
         const b=n.getBounds();return{y:v.y,x:v.x,left:b.left,right:b.right}`);
       ok(
         `menuwalk: ${x},${y}`,
-        at.y >= 300 && at.left >= 6 && at.right <= 714 && (at.y > 400 || at.x <= 545),
+        at.y >= 300 && at.left >= 6 && at.right <= 714 && (at.y > 440 || at.x <= 425),
         at,
       );
     }

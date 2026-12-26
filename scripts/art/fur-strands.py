@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIRST = "cfec847"
 PETS = ["cat", "dog", "rabbit", "guinea", "hamster", "pony"]
 KNEE = 196  # darker fur than this stays as it was
-TOP = 257
+BRIGHT, TOP = 230, 248  # only what is brighter than BRIGHT comes down, to TOP at most
 CLEARER = 1.6
 
 
@@ -83,8 +83,8 @@ for pet in sys.argv[1:] or PETS:
     soft = blur(want * inside, 9) / np.maximum(blur(inside, 9), 1e-3)
     strands = (want - soft) * CLEARER
     top = np.percentile(want[solid], 99.5)
-    k = np.clip((soft - KNEE) / (top - KNEE), 0, 1)
-    calm = np.where(soft > KNEE, KNEE + (TOP - 12 - KNEE) * k**0.7, soft)
+    room = TOP - BRIGHT
+    calm = np.where(soft > BRIGHT, BRIGHT + room * (1 - np.exp(-(soft - BRIGHT) / room)), soft)
     new = np.clip(calm + strands, 0, 255)
     share = np.clip((old - KNEE) / 30, 0, 1) * np.clip((blur(inside, 3) - 0.6) / 0.35, 0, 1)
     out = old * (1 - share) + new * share

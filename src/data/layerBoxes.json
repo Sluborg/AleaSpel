@@ -893,7 +893,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "617583",
+    "version": "9d1c9e",
     "of": [1024, 1024]
   },
   "pet_cat_face": {
@@ -909,7 +909,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "1e343a",
+    "version": "18eaec",
     "of": [1024, 1024]
   },
   "pet_dog_face": {
@@ -925,7 +925,7 @@
     "y": 0,
     "w": 512,
     "h": 1024,
-    "version": "939ff6",
+    "version": "b067b7",
     "of": [1024, 1024]
   },
   "pet_rabbit_face": {
@@ -941,7 +941,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "41d196",
+    "version": "677cf0",
     "of": [1024, 1024]
   },
   "pet_guinea_face": {
@@ -957,7 +957,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "7152d1",
+    "version": "0c4ae6",
     "of": [1024, 1024]
   },
   "pet_hamster_face": {
@@ -973,7 +973,7 @@
     "y": 0,
     "w": 1024,
     "h": 1024,
-    "version": "510f18",
+    "version": "d4cf41",
     "of": [1024, 1024]
   },
   "pet_pony_face": {
