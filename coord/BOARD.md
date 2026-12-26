@@ -70,7 +70,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-509 | Lead   | Finding round 14 on Kiki, fixes and release                        | Done (Lova)  | T-507        | `lead/T-509-round14`         |
 | T-510 | Lead   | Finding round 15 on Lova, fixes and release                        | Done (Mimmi) | T-507        | `lead/T-510-round15`         |
 | T-511 | Lead   | Finding round 16 on Mimmi, fixes and release                       | Done (Nova)   | T-510        | `lead/T-511-round16`         |
-| T-512 | Lead   | Finding round 17 on Nova, fixes and release                       | Active       | T-511        | `lead/T-512-round17`         |
+| T-512 | Lead   | Finding round 17 on Nova, fixes and release                       | Done (Oda)   | T-511        | `lead/T-512-round17`         |
+| T-513 | Lead   | Finding round 18 on Oda, fixes and release                       | Active       | T-512        | `lead/T-513-round18`         |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | Repaint Solhatt (`hat_sun`, `hat_sun_front`, same place on the master): whole crown, clean brim, real inside. Fault: `coord/img/solhatt-torn.png`. And the top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |

@@ -3,6 +3,16 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Oda, 26 december
+
+- **Full telefon:** spelet säger till när det inte går att spara, och sparar själv när det finns plats igen.
+- **Ögonbryn:** röda streck vid tinningarna är borta.
+- **Lag:** höga knutar och hästsvans syns hela i de runda bilderna.
+- **Lagets julgran** har guldstjärna och röda kulor igen. **Röd julstjärna** har fått tillbaka sina veck.
+- **Hopp:** glädjevolten efter landningen håller sig inom skärmen.
+- **Knappar:** fungerar även med två fingrar på samma knapp.
+- **Julklappar:** de sista tre dagarna står det "Öppna senast 6 januari!"
+
 ## Nova, 26 december
 
 - **Katten:** svansen och magen har pälsens färg. Förut fanns grå fläckar där.
