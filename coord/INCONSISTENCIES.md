@@ -623,3 +623,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6150 | Djur, Hamster and Marsvin | The collar ends with a hard edge inside the fur (round 15) |  | low | Lead | Fixed (T-510) |
 | I-6160 | Djur, thought bubble | Own white and brown, no shadow, unlike every other pill (round 15) |  | low | Lead | Fixed (T-510) |
 | I-6170 | Bom and Hopp, small phone | The left pad covers the front foot of the beam, the right one touches the landing mat (round 15, see I-4300) | find-pads-on-beam.jpg | low | Lead | Fixed (T-510) |
+| I-6180 | Every pop-up | A quick double tap that closes it also presses what lies behind: the party starts, another pet, another thing in Butiken, a box in Kurragömma (round 15) | find-double-tap-closes.jpg | medium | Lead | Fixed (T-510) |
+| I-6190 | Djur, after "Lek med X" in Lagrum | Always opens with that pet until a reload (round 15) |  | low | Lead | Fixed (T-510) |
+| I-6200 | Butik, "Vinn medaljer" and back | The list is at the top again (round 15) |  | low | Lead | Fixed (T-510) |
+| I-6210 | Present, new player | Unopened ones are gone at midnight (round 15) |  | low | Lead | Fixed (T-510) |
+| I-6220 | Present, clock set back | Promises one tomorrow, and nothing comes (round 15) |  | low | Lead | Fixed (T-510): says which day |
