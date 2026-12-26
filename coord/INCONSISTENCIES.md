@@ -724,3 +724,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7160 | Garderob, trip to Butik or Smink | Round 23: a colour she gave a thing she has taken off is forgotten |  | low | Lead | Fixed (T-518) |
 | I-7170 | Butik, Garderob | Round 23: when the window gets lower the end of the lists lies outside it | img/find/find-shrunk-list.jpg | low | Lead | Fixed (T-518) |
 | I-7180 | Smink, Ögon, second shape | Round 23: the outer end is cut off straight, and a strip of skin shows above some eyes | img/find/find-wing-shadow.jpg | low | Astra | Ordered (T-474, 15) |
+| I-7190 | Lagrummet | Round 23: put close beside a friend who was never moved, and the friend stands somewhere else next time | img/find/find-cleo-moves.jpg | medium | Lead | Fixed (T-518): when one is moved, the others' places are saved too |
+| I-7200 | Djuren, Tävlingsdag, Bom, Hopp | Round 23: when the window gets lower the lowest buttons are cut |  | low | Lead | Fixed (T-518) |
+| I-7210 | Hopp, level 1 | Round 23: the same jump three or four times in a row |  | low | Lead | Fixed (T-518): never the same twice in a row, in all apparatus |
