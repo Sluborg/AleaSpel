@@ -3,6 +3,16 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Nova, 26 december
+
+- **Katten:** svansen och magen har pälsens färg. Förut fanns grå fläckar där.
+- **Present:** strålarna runt silver- och guldpaket tonar ut mjukt.
+- **Resultat:** en släckt stjärna har samma runda form som de som lyser.
+- **Mitt rum och Lagrum:** ingen pil som inte leder någonstans.
+- **Telefonens bakåtknapp** stänger först rutan för en möbel, sedan lämnar man rummet.
+- **Djur:** alla lekar säger vad man ska göra på samma sätt, och texten försvinner när man går ur leken.
+- **Nytt djur:** "Vad ska djuret heta?"
+
 ## Mimmi, 26 december
 
 - **Djuren har fått riktiga ögon:** vitt och glans i ögonen är vitt. Förut tog de pälsens färg.
