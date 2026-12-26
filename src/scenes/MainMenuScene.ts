@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 import theme from '../ui/theme.json';
 import { FONT, GAME_WIDTH } from '../config';
 import { MEADOW_PLACES, MENU_ROW, ROW_STEP, type MenuPlace } from '../data/menu';
@@ -133,7 +133,7 @@ export class MainMenuScene extends BaseScene {
       maxWidth: 220,
     });
     // Her whole name stays on the screen, also when she walks to its edge.
-    const half = name.getBounds().width / 2 + 12;
+    const half = name.getBounds().width / 2 + 40;
     const sign = () =>
       name.setPosition(
         Math.max(half, Math.min(GAME_WIDTH - half, hero.x)),
@@ -197,9 +197,11 @@ export class MainMenuScene extends BaseScene {
       .zone(360, 685, 720, 800)
       .setDepth(-1)
       .setInteractive()
-      .on('pointerup', (p: Phaser.Input.Pointer) =>
-        move(Math.max(60, Math.min(GAME_WIDTH - 60, p.x)), Math.min(heroAt.y, p.worldY - 60)),
-      );
+      .on('pointerup', (p: Phaser.Input.Pointer) => {
+        // Clear of her medals at the top and the sound button below them, and not on the roof of the gym.
+        const y = Phaser.Math.Clamp(p.worldY - 60, 310, heroAt.y);
+        move(Phaser.Math.Clamp(p.x, 60, y < 440 ? 410 - (y - 310) * 1.3 : GAME_WIDTH - 60), y);
+      });
     pill(360, 1164, 580, 175);
     for (const { scene, label: name, art: id, x, y, width } of MENU_ROW) {
       const picture = art(x, y - 76, id, width, 106);

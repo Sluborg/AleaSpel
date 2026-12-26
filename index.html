@@ -51,6 +51,43 @@
           sans-serif;
         pointer-events: none;
       }
+      /* A phone on its side, in the browser (the installed app stays upright): the game waits (main.ts). */
+      #turn {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        align-items: center;
+        justify-content: center;
+        gap: 14vh;
+        background: #ece4f9;
+        color: #473261;
+        font:
+          bold 9vh system-ui,
+          sans-serif;
+      }
+      #turn.on {
+        display: flex;
+      }
+      #turn i {
+        width: 22vh;
+        height: 40vh;
+        box-sizing: border-box;
+        border: 2.6vh solid #473261;
+        border-radius: 5vh;
+        background: #ff8fc4;
+        animation: turn 2.4s ease-in-out infinite;
+      }
+      @keyframes turn {
+        0%,
+        20% {
+          transform: rotate(-90deg);
+        }
+        60%,
+        100% {
+          transform: rotate(0);
+        }
+      }
       /* A canvas that fills the screen: no dark hairline from rounding (main.ts, fillScreen). */
       #game.fills canvas {
         width: 100% !important;
@@ -62,6 +99,7 @@
   <body>
     <div id="game"></div>
     <div id="hello">Laddar…</div>
+    <div id="turn"><i></i>Vänd på telefonen!</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -61,6 +61,10 @@ export class BeamScene extends PatternGameScene {
       BEAM_Y + 60,
       664,
       this.apparatus?.hue,
+      [
+        [0.16, 0.95, 230],
+        [0.89, 0.7, 210],
+      ],
     );
     if (this.painted) return;
     // Mat.

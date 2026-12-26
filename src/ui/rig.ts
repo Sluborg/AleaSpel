@@ -1027,6 +1027,19 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         img.setCrop(0, top, img.width, img.height - top);
       }
       const front = l.front || rigLayerRule(l.layer, l.key).onHead;
+      const behind = l.back && p.id === 'head';
+      if (behind)
+        // The brim of a sun hat: behind her head, in front of an arm that is lifted beside it.
+        for (const { side, c: tail } of tails) {
+          const half = Phaser.Math.Clamp((512 - piece.x) * res, 0, img.width);
+          const copy = scene.add
+            .image(img.x, img.y, piece.key)
+            .setOrigin(0)
+            .setScale(1 / res)
+            .setCrop(side < 0 ? 0 : half, 0, side < 0 ? half : img.width - half, img.height);
+          if (l.tint !== undefined) wornTint(copy, l.tint);
+          tail.add(copy);
+        }
       if (l.layer === 'hair_back')
         for (const { side, c: tail } of tails) {
           // Above her shoulders all of it: her head and neck are drawn over it.
@@ -1055,12 +1068,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
             tail.add(copy);
           }
         }
-      (l.layer === 'hair_back' || (l.back && p.id === 'head')
-        ? headBack
-        : front
-          ? headFront
-          : c
-      ).add(img);
+      (l.layer === 'hair_back' || behind ? headBack : front ? headFront : c).add(img);
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
         const frame = scene.textures.get(piece.key).get();
         const cropH = Math.max(

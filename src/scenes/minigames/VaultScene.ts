@@ -107,7 +107,8 @@ export class VaultScene extends PatternGameScene {
 
   private press(side: Side): void {
     if (this.mode === 'board') return this.jump();
-    if (this.mode !== 'run' || side !== this.next) return;
+    if (this.mode !== 'run') return;
+    if (side !== this.next) return this.pads.light(this.next, true); // the other foot calls
     if (!this.steps) this.ran = playTime(this);
     this.steps++;
     this.next = side === 1 ? -1 : 1;

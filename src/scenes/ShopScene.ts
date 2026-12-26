@@ -141,12 +141,18 @@ export class ShopScene extends BaseScene {
       return;
     }
     this.list = new ScrollList(this, listTop, GAME_HEIGHT + view.bleed);
+    // Nothing left to buy here: something to be proud of.
+    const top = items.every((i) => this.owned(i)) ? 110 : 20;
+    if (top > 20)
+      this.list.content.add(
+        iconText(this, GAME_WIDTH / 2, 62, 'Du har allt här! 🎉', { size: 38, pill: true }),
+      );
     items.forEach((item, i) => {
       const x = GAME_WIDTH / 2 + ((i % COLS) - (COLS - 1) / 2) * (TILE_W + TILE_GAP);
-      const y = 20 + Math.floor(i / COLS) * (TILE_H + TILE_GAP) + TILE_H / 2;
+      const y = top + Math.floor(i / COLS) * (TILE_H + TILE_GAP) + TILE_H / 2;
       this.list!.content.add(this.tile(x, y, item, save.medals));
     });
-    this.list.setContentHeight(20 + Math.ceil(items.length / COLS) * (TILE_H + TILE_GAP) + 20);
+    this.list.setContentHeight(top + Math.ceil(items.length / COLS) * (TILE_H + TILE_GAP) + 20);
     this.list.offset = keep;
   }
 
