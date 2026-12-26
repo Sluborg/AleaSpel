@@ -2005,6 +2005,39 @@ const TESTS = {
     const said = await p.said();
     ok('hoptwice: no pat yet', said.includes('0 / 6'), said);
   },
+  // Out of Frisbee while the disc is on its way home: its words do not stay with the pet.
+  frisbeeleft: async (open) => {
+    const p = await open('Pets');
+    await p.press('Leka', 900);
+    await p.press('Frisbee', 1200);
+    await p.x(`window.__left=0;let away=false;x.events.on('update',()=>{
+      if(Math.abs(x.pet.x-360)>2)away=true;
+      if(away&&!window.__left&&Math.abs(x.pet.x-360)<1)
+        window.__left=setTimeout(()=>x.goBack(),60)})`);
+    await p.tap(500, 500, 100);
+    await p.waitForFunction(() => window.__left, null, { timeout: 30000 });
+    await p.waitForTimeout(1500);
+    const said = await p.said();
+    ok(
+      'pets: the words of a game go with it',
+      !said.some((t) => t.startsWith('Tryck för att')),
+      said,
+    );
+  },
+  // The phone's back button puts away the card of a piece of furniture before it leaves the room.
+  backcard: async (open) => {
+    const p = await open('Home');
+    await p.x("x.select(x.items().find((o)=>o.getData('id')))");
+    await p.goBack().catch(() => {});
+    await p.waitForTimeout(900);
+    ok(
+      'back: the card goes first',
+      (await p.scene()) === 'Home' && !(await p.x('return x.selected')),
+    );
+    await p.goBack().catch(() => {});
+    await p.waitForTimeout(1500);
+    ok('back: ...and then she leaves', (await p.scene()) === 'MainMenu', await p.scene());
+  },
   // Djur opens with the pet she looked at last, also after a visit from a room.
   samepet: async (open) => {
     const p = await open('Pets', {}, (s) => {

@@ -756,6 +756,14 @@ export abstract class RoomScene extends BaseScene {
     this.select(undefined);
   }
 
+  // The phone's back button with a piece of furniture chosen puts its card away first. The arrow is
+  // a place she taps herself, so that one still leaves the room.
+  letGo(): boolean {
+    if (!this.selected || panelCount(this)) return false;
+    this.deselect();
+    return true;
+  }
+
   private select(obj: Phaser.GameObjects.Container | undefined): void {
     this.selected = obj;
     this.bar?.destroy();

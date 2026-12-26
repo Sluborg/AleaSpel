@@ -438,13 +438,14 @@ export class PetsScene extends BaseScene {
     this.mode = 'game';
     this.build();
     this.heading.setText(game.name);
+    const { layer } = this;
     let hint: Phaser.GameObjects.Container | undefined;
     const showHint = (t: string) => {
+      if (this.layer !== layer) return; // she has left the game
       hint?.destroy();
       hint = t ? this.addPill(t, GAME_WIDTH / 2, 215, 640) : undefined;
       if (hint) this.layer?.add(hint);
     };
-    const { layer } = this;
     const player = this.pet!;
     let ended = false;
     const finish = () => {
