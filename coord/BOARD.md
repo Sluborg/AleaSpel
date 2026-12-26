@@ -73,7 +73,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-512 | Lead   | Finding round 17 on Nova, fixes and release                       | Done (Oda)   | T-511        | `lead/T-512-round17`         |
 | T-513 | Lead   | Finding round 18 on Oda, fixes and release                       | Done (Pippi) | T-512        | `lead/T-513-round18`         |
 | T-514 | Lead   | Finding round 19 on Pippi, fixes and release                     | Done (Quinny) | T-513        | `lead/T-514-round19`         |
-| T-515 | Lead   | Finding round 20 on Quinny, fixes and release                    | Active       | T-514        | `lead/T-515-round20`         |
+| T-515 | Lead   | Finding round 20 on Quinny, fixes and release                    | Done (Ronja) | T-514        | `lead/T-515-round20`         |
+| T-516 | Lead   | Finding round 21 on Ronja, fixes and release                     | Active       | T-515        | `lead/T-516-round21`         |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | (Solhatt: withdrawn, solved in Quinny.) The top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |

@@ -3,6 +3,18 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Ronja, 26 december
+
+- **Djurens päls** har alla hårstrån igen, i alla färger. Förut var ljusa djur släta i ansiktet. Vita djur är fortfarande vita.
+- **Solhatten** ligger framför armarna när hon lyfter dem.
+- **Bom:** en skugga under varje fot i stället för en stor oval.
+- **Studsmatta:** säger "Lite för tidigt!" eller "Lite för sent!" när hon missar. Ett sent tryck förstör inte nästa studs.
+- **Hopp:** trycker hon på fel fot blinkar den rätta.
+- **Meny:** gymnasten ställer sig på gräset, inte framför medaljerna, och namnet syns helt.
+- **Butik:** "Du har allt här!" när allt på en flik är köpt.
+- **Webbläsaren:** ligger telefonen ner står det "Vänd på telefonen!" och spelet väntar.
+- **Lagrum:** djur nummer tre och sex står bättre. **Smink:** rätt text för fräknar.
+
 ## Quinny, 26 december
 
 - **Solhatten** är en hel hatt med kulle och brätte, och håret och ansiktet syns som de ska.
