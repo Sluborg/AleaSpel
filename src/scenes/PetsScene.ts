@@ -90,6 +90,7 @@ export class PetsScene extends BaseScene {
     SaveService.update(() => pets.forEach((p) => applyDecay(p)));
     const wanted = pets.findIndex((p) => p.id === data.petId);
     if (wanted >= 0) this.index = wanted;
+    this.sys.settings.data = {}; // Phaser would give her that one the next time too
     this.index = Math.min(this.index, Math.max(0, pets.length - 1));
     this.meal = undefined;
     this.events.once('shutdown', () => {

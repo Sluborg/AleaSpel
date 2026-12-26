@@ -5,6 +5,7 @@ import { artImage, hasArt } from '../../ui/art';
 import { tileShape } from '../../ui/Panel';
 import type { Spark } from '../../ui/effects';
 import { iconText } from '../../ui/IconText';
+import { onTap } from '../../ui/tap';
 
 // Toy art from the manifest (Visuals), or the placeholder shape when the id is missing.
 function toy(
@@ -158,7 +159,7 @@ const tapfast: Runner = (ctx) => {
     squash?.remove();
     ctx.pet.scaleY = tall;
   };
-  const onTap = () => {
+  const patted = () => {
     if (done) return;
     timer ??= ctx.scene.time.delayedCall(4000, end);
     taps++;
@@ -179,9 +180,9 @@ const tapfast: Runner = (ctx) => {
     rise();
     spin(ctx, ctx.finish);
   };
-  ctx.pet.on('pointerdown', onTap);
+  ctx.pet.on('pointerdown', patted);
   return () => {
-    ctx.pet.off('pointerdown', onTap);
+    ctx.pet.off('pointerdown', patted);
     timer?.remove();
     counter.destroy();
   };
@@ -364,7 +365,7 @@ const hide: Runner = (ctx) => {
       ctx.scene.add.rectangle(x, ctx.floorY - 80, 160, 150, 0xc9955e).setStrokeStyle(6, 0x8a5a36),
     ).setDepth(20);
     box.setInteractive({ useHandCursor: true });
-    box.on('pointerup', () => {
+    onTap(box, () => {
       if (found) return;
       if (i === right) {
         found = true;

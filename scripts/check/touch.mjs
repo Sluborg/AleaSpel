@@ -1972,6 +1972,52 @@ const TESTS = {
     await p.tap(75, 75, 1500);
     ok('list: the arrow works while it rolls', (await p.scene()) === 'MainMenu', await p.scene());
   },
+  // A quick second tap where a pop-up just closed is not for what lies behind it.
+  closetwice: async (open) => {
+    const p = await open('Clubhouse');
+    await p.waitForTimeout(500);
+    await p.press('Låda', 900);
+    await p.x(`let at;const walk=(o)=>{for(const c of o.list||[]){if(c.name==='close'){
+        const m=c.getWorldTransformMatrix();at=[m.tx,m.ty]}walk(c)}};walk(x.children);
+      const c=x.game.canvas,q=c.getBoundingClientRect(),m=x.cameras.main;
+      const send=(type,buttons)=>c.dispatchEvent(new MouseEvent(type,{bubbles:true,button:0,buttons,
+        clientX:q.left+at[0]*q.width/m.width,clientY:q.top+(at[1]-m.scrollY)*q.height/m.height}));
+      send('mousemove',0);
+      ['mousedown','mouseup','mousedown','mouseup'].forEach((e,i)=>
+        setTimeout(()=>send(e,1-(i%2)),i*70))`);
+    await p.waitForTimeout(1200);
+    ok('closetwice: the pop-up is closed', !(await p.panels()));
+    ok('closetwice: the party did not start', !(await p.x('return x.party')), await p.said());
+  },
+  // Djur opens with the pet she looked at last, also after a visit from a room.
+  samepet: async (open) => {
+    const p = await open('Pets', {}, (s) => {
+      s.pets = ['cat', 'dog', 'rabbit'].map((species, i) => ({
+        ...s.pets[0],
+        id: 'q' + i,
+        species,
+      }));
+    });
+    await p.go('Pets', { petId: 'q1' });
+    ok('pets: opens with the one from the room', (await p.x('return x.index')) === 1);
+    await p.x('x.index = 2');
+    await p.go('MainMenu');
+    await p.x("x.scene.start('Pets')");
+    await p.settle('Pets');
+    ok('pets: ...and then with the one she left', (await p.x('return x.index')) === 2);
+  },
+  // Off to win medals for something far down in Butiken, and back to the same place.
+  shopplace: async (open) => {
+    const p = await open('Shop', {}, (s) => (s.medals = 0));
+    await p.waitForTimeout(400);
+    await p.x('x.list.offset = 700');
+    await p.tap(180, 800, 900);
+    await p.press('Vinn medaljer', 200);
+    await p.settle('Gym');
+    await p.x('x.goBack()');
+    await p.settle('Shop');
+    ok('shop: back at the same place', (await p.x('return x.list.offset')) === 700);
+  },
   // Klä om during the party opens the party clothes, and the room opens where the active girl is.
   dressparty: async (open) => {
     const p = await open('Clubhouse', {}, (s) => (s.activeGymnastId = 'g2'));

@@ -61,9 +61,12 @@ export function openPanel(scene: Phaser.Scene, title: string, options: PanelOpti
       objs.forEach((o) => pin(o));
     },
     onDestroy: (fn) => void root.once('destroy', fn),
-    close: () => root.destroy(),
-    dismiss: () => {
+    close: () => {
+      if (shade) settleTaps(); // a quick second tap is not for what lay behind it
       root.destroy();
+    },
+    dismiss: () => {
+      panel.close();
       options.onClose?.();
     },
   };

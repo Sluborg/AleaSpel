@@ -61,6 +61,7 @@ export class ShopScene extends BaseScene {
   private list?: ScrollList;
   private medalText?: Phaser.GameObjects.Container;
   private trip?: ShopTrip;
+  private place = 0; // how far down the list she was when she left to win medals
   private first: string[] = []; // the kind of clothes she came for lies first
 
   constructor() {
@@ -72,6 +73,7 @@ export class ShopScene extends BaseScene {
     const trip = this.origin === 'Wardrobe' && data.closet ? (data as ShopTrip) : undefined;
     if (trip && trip !== this.trip) {
       this.tab = 'clothes';
+      this.place = 0;
       this.first = trip.categories;
       this.group = CLOTHES_GROUPS.findIndex((g) =>
         g.categories?.some((c) => trip.categories.includes(c)),
@@ -81,7 +83,8 @@ export class ShopScene extends BaseScene {
     if (!backdrop(this, 'bg_shop')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Butik', 330, 340);
     this.addBackButton(undefined, trip?.closet);
-    this.build();
+    this.build(this.place);
+    this.place = 0;
   }
 
   // `keep`: stay at the same place in the list (after buying something).
@@ -276,7 +279,10 @@ export class ShopScene extends BaseScene {
       button(item.kind === 'clothes' ? 'Ta på' : 'Gå dit', () => this.goTo(item));
     } else if (missing > 0) {
       line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);
-      button('Vinn medaljer', () => this.visit('Gym'));
+      button('Vinn medaljer', () => {
+        this.place = this.list?.offset ?? 0;
+        this.visit('Gym');
+      });
     } else {
       line(where.later);
       button(`Köp för ${item.price} ${item.price === 1 ? 'medalj' : 'medaljer'}`, () => {
