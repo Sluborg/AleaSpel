@@ -300,7 +300,9 @@ export function applyHue<T extends Phaser.GameObjects.Image>(img: T, hue?: numbe
   else {
     // Everything towards one colour: its light and shade stay, its own colours go (`keep` of them).
     const row = (c: number) => {
-      const own = [0.3, 0.55, 0.15].map((l, i) => l * (1 - hue.keep) + (i === c ? hue.keep : 0));
+      const own = (hue.light ?? [0.3, 0.55, 0.15]).map(
+        (l, i) => l * (1 - hue.keep) + (i === c ? hue.keep : 0),
+      );
       return [...own.map((v) => v * hue.rgb[c]), 0, 0];
     };
     matrix?.set([...row(0), ...row(1), ...row(2), 0, 0, 0, 1, 0]);
@@ -368,7 +370,7 @@ export function artCropped(
 }
 
 // A piece of clothing as a picture (shop tile, gift, Garderob), from its small picture. An open shoe
-// is shown with her foot in it and the sun hat with its inside, or they look like bags and rings.
+// is shown with her foot in it, or it looks like a bag.
 export function clothesPicture(
   scene: Phaser.Scene,
   id: string,
@@ -395,13 +397,10 @@ export function clothesPicture(
   if (colour !== undefined) wornTint(img, colour);
   const box = (PICTURE_BOXES as Record<string, number[]>)[id];
   const body = [BASE_BODY_ID, BALD_BASE_ID].find((k) => scene.textures.exists(k));
-  const hat = id.startsWith('hat_');
-  if (!box || !body || (hat && scene.game.renderer.type !== Phaser.WEBGL)) return img;
+  if (!box || !body) return img;
   const [bx, by, bw, bh] = box;
   const s = shown / bw;
   const inside = scene.add.image(0, 0, body).setScale(s).setCrop(bx, by, bw, bh);
   inside.setPosition((inside.width / 2 - bx - bw / 2) * s, (inside.height / 2 - by - bh / 2) * s);
-  if (hat)
-    inside.setTintFill(Phaser.Display.Color.ValueToColor(colour ?? 0xffffff).darken(35).color);
   return scene.add.container(x, y, [inside, img.setPosition(0, 0)]);
 }

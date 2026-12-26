@@ -2079,6 +2079,35 @@ const TESTS = {
     await p.press('Klar', 700);
     ok('petstyle: plain again with Klar', !(await look())[0], await look());
   },
+  // Lip colour takes the shape of an open mouth by itself; those shapes are nothing to choose. And
+  // the brim of the sun hat is drawn behind her, never over her face.
+  lipshape: async (open) => {
+    const dress = (s) => {
+      s.gymnasts[0].outfit.mouth = { item: 'mouth_open' };
+      const look = ((s.gymnasts[0].looks ??= {}).vardag ??= {});
+      look.acc_head = { item: 'hat_sun', tint: 0xffd84d };
+      look.lips = { item: 'lips_gloss', tint: 0xc02060 };
+    };
+    const p = await open('Makeup', { gymnastId: 'g1' }, dress);
+    await p.press('Läppar', 700);
+    const keys = `const r=[];const w=(o)=>{for(const c of o.list||[]){if(c.texture)r.push(c.texture.key);w(c)}};`;
+    const seen = await p.x(`${keys}w(x.children);return r`);
+    const shapes = (list) => [...new Set(list.filter((k) => /^thumb.*lips_/.test(k)))];
+    ok('lipshape: no choice that changes nothing', !shapes(seen).length, shapes(seen));
+    ok(
+      'lipshape: the colour goes round her open mouth',
+      seen.some((k) => k.includes('lips_on_open')),
+      seen.filter((k) => k.includes('lips')),
+    );
+    const closed = await open('Makeup', { gymnastId: 'g1' });
+    await closed.press('Läppar', 700);
+    const two = shapes(await closed.x(`${keys}w(x.children);return r`));
+    ok('lipshape: gloss and heart on a closed mouth', two.length === 2, two);
+    const q = await open('Wardrobe', { gymnastId: 'g1' }, dress);
+    const her = await q.x(`${keys}w(x.view);return r`);
+    const at = (id) => her.findIndex((k) => k.includes(id));
+    ok('lipshape: the sun hat behind her', at('hat_sun') === 0 && at('hat_sun_front') > 1, her);
+  },
   // Djur opens with the pet she looked at last, also after a visit from a room.
   samepet: async (open) => {
     const p = await open('Pets', {}, (s) => {

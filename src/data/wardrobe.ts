@@ -102,17 +102,19 @@ export const HAIR_REGION = wardrobe.hairRegion;
 //   excludes layers taken off when this item is worn (a dress replaces tops);
 //            wearing something in an excluded layer takes this item off again.
 //   front    manifest id of the part of the item that lies in front of the hair; the item itself is
-//            then drawn behind the hair (the brim of a sun hat goes behind her head)
+//            then drawn at `order` (the brim of a sun hat goes behind her head)
 export interface ItemRule {
   match: RegExp;
   order?: number;
   excludes?: string[];
   excludesItem?: RegExp;
   front?: string;
-  // Worn together with an item that covers it: drawn at this order, or as this other item.
-  under?: { with: RegExp; order?: number; as?: string };
+  // Worn together with an item that covers it: drawn at this order, or as this other item. The
+  // first that fits counts.
+  under?: { with: RegExp; order?: number; as?: string }[];
   overLeotard?: number; // draw order with a leotard on: trousers go over it, but under a dress
 }
+const OPEN_MOUTHS = ['open', 'o', 'tongue', 'grin'];
 export const ITEM_RULES: ItemRule[] = [
   // A tutu draws above a leotard and would cut across the dress. Keep only this
   // skirt conflict, leaving shorts and leggings underneath the dress.
@@ -121,7 +123,7 @@ export const ITEM_RULES: ItemRule[] = [
   {
     match: /^skirt_tutu/,
     order: 55,
-    under: { with: /^(jacket_|top_(jul|sailor|sport)|tshirt_)/, as: 'skirt_tutu_low' },
+    under: [{ with: /^(jacket_|top_(jul|sailor|sport)|tshirt_)/, as: 'skirt_tutu_low' }],
   },
   { match: /^(pants|shorts)_/, overLeotard: 52 },
   // A dress to the floor covers the shoes, and long trousers the top of the knee socks.
@@ -130,17 +132,34 @@ export const ITEM_RULES: ItemRule[] = [
     match: /^shoes_boots$/,
     order: 15,
     front: 'shoes_boots_front',
-    under: { with: /^dress_lucia/, order: 48 },
+    under: [{ with: /^dress_lucia/, order: 48 }],
   },
   {
     match: /^shoes_snow$/,
     order: 15,
     front: 'shoes_snow_front',
-    under: { with: /^dress_lucia/, order: 48 },
+    under: [{ with: /^dress_lucia/, order: 48 }],
   },
-  { match: /^(shoes|skates)_/, under: { with: /^dress_lucia/, order: 48 } },
-  { match: /^socks_knee/, under: { with: /^(leggings|pants)_/, as: 'socks_ankle' } },
-  { match: /^hat_sun$/, order: 88.5, front: 'hat_sun_front' },
+  { match: /^(shoes|skates)_/, under: [{ with: /^dress_lucia/, order: 48 }] },
+  { match: /^socks_knee/, under: [{ with: /^(leggings|pants)_/, as: 'socks_ankle' }] },
+  // Round the sleeve of a jacket, and up under a padded one.
+  {
+    match: /^wristbands$/,
+    under: [
+      { with: /^jacket_cloud/, order: 69 },
+      { with: /^jacket_(track|varsity)/, as: 'wristbands_wide' },
+    ],
+  },
+  // Lip colour goes round an open mouth, not over teeth and tongue.
+  {
+    match: /^lips_/,
+    under: OPEN_MOUTHS.map((m) => ({
+      with: new RegExp(`^mouth_${m}$`),
+      as: `lips_on_${m}`,
+    })),
+  },
+  // Its brim goes round behind her head, behind the hair too.
+  { match: /^hat_sun$/, order: 5, front: 'hat_sun_front' },
 ];
 
 export function itemRule(itemId: string): ItemRule | undefined {
@@ -160,8 +179,13 @@ export function layerOrder(layer: string): number {
   return LAYERS.find((l) => l.id === layer)?.order ?? 0;
 }
 
+// Pictures an item turns into, never worn by themselves.
+const PARTS = ['skirt_tutu_low', 'wristbands_wide', ...OPEN_MOUTHS.map((m) => `lips_on_${m}`)];
+
+export const isPart = (id: string): boolean => PARTS.includes(id);
+
 export function wardrobeItems(manifest: AssetManifest | undefined): AssetEntry[] {
-  const parts = new Set([...ITEM_RULES.map((r) => r.front), 'skirt_tutu_low']);
+  const parts = new Set(ITEM_RULES.map((r) => r.front).concat(PARTS));
   return (manifest?.assets ?? []).filter(
     (a) =>
       a.category !== 'base' &&
@@ -175,7 +199,8 @@ export function wardrobeItems(manifest: AssetManifest | undefined): AssetEntry[]
 // part, the bald base and the style it turns into under a hat.
 export function itemArt(id: string): string[] {
   const { front, under } = itemRule(id) ?? {};
-  if (!id.startsWith('hair_')) return [id, front, under?.as].filter((i) => i !== undefined);
+  if (!id.startsWith('hair_'))
+    return [id, front, ...(under ?? []).map((u) => u.as)].filter((i) => i !== undefined);
   const styles = UNDER_HAT[id] ? [id, UNDER_HAT[id]] : [id];
   return [BALD_BASE_ID, ...styles.flatMap((s) => [s, hairBackId(s)])];
 }
@@ -216,16 +241,16 @@ export function drawnLayers(
   for (const [layer, w] of Object.entries(outfit)) {
     if (layer === HAIR_LAYER || layer === 'hair_back' || !has(w.item)) continue;
     const { amount } = w;
-    const rule = itemRule(w.item)?.under;
-    const covered =
-      rule && Object.values(outfit).some((o) => rule.with.test(o.item) && has(o.item));
-    const key = covered && rule.as && has(rule.as) ? rule.as : w.item;
+    const covered = itemRule(w.item)?.under?.find((u) =>
+      Object.values(outfit).some((o) => u.with.test(o.item) && has(o.item)),
+    );
+    const key = covered?.as && has(covered.as) ? covered.as : w.item;
     const tint = colourOf(w.item, w.tint);
     const over = outfit.onepiece?.item.startsWith('leotard_') && itemRule(key)?.overLeotard;
     out.push({
       key,
       layer,
-      order: (covered && rule.order) || over || drawOrder(layer, key),
+      order: covered?.order || over || drawOrder(layer, key),
       tint,
       amount,
     });
@@ -234,7 +259,7 @@ export function drawnLayers(
       out.push({
         key: front,
         layer,
-        order: (covered && rule.order) || layerOrder(layer),
+        order: covered?.order || layerOrder(layer),
         tint,
         amount,
       });
