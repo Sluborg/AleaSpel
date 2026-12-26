@@ -703,3 +703,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-6950 | Bom, tips over | The dot stays in the red while she straightens up, then jumps to the middle (round 22, look) | find-beamscale.png | low | Lead | Fixed (T-516): it follows her |
 | I-6960 | Sandaler with coloured socks | A hole in the middle of the flower, splinters under the toes | find-sandals.png | low | Lead | Fixed (T-516) from the picture we had |
 | I-6970 | Knästrumpor | A small step at the ankle | | low | Lead | Fixed (T-516) |
+| I-6980 | Menu and every place with two doors | Two thumbs that lift in the same moment open two places at once: the hidden one gets her touches too, and a bed was moved. Old fault, in Ronja as well (round 22, play) | find-twodoors.png | medium | Lead | Fixed (T-516): a scene leaves for one place only; check `twodoors` |
+| I-6990 | Träning, start card | "Första gången!" every time, practice keeps no record | find-firsttime.png | low | Lead | Fixed (T-516): not said in Träning |
