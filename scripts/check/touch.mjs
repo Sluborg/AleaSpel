@@ -2185,9 +2185,16 @@ const TESTS = {
         for (const g of s.gymnasts) g.levels = { ...g.levels, bars: level };
       });
       await p.begin();
+      await p.mouse.move(...p.at(360, 895));
+      await p.mouse.down();
       await p.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, {
         timeout: 20000,
       });
+      // A finger that lies still on the track since before the round is on the track.
+      await p.waitForTimeout(1200);
+      const lies = await p.x('return [x.off, [...x.hands.values()].map((f) => f.angle)]');
+      ok(`barr: a still finger is on the track, level ${level}`, !lies[0] && lies[1][0] > 60, lies);
+      await p.mouse.up();
       const did = await p.x(`return (async()=>{
         x.limit=x.left=1e6;const f={id:1};
         const put=(type,r=240)=>{f.x=360+Math.cos(a)*r;f.worldY=655+Math.sin(a)*r;x.input.emit(type,f)};
