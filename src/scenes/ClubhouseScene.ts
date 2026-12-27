@@ -237,13 +237,25 @@ export class ClubhouseScene extends RoomScene {
     const [first, ...others] = team;
     const step = 190 * this.lens.scale;
     const room = this.maxScroll() + GAME_WIDTH;
-    // One on each side, or both on the same when she stands by the wall. Whoever is most to the left
-    // goes to the left.
-    const side = first.x < 2 * step ? [1, 2] : first.x > room - 2 * step ? [-2, -1] : [-1, 1];
-    others.sort((a, b) => a.x - b.x);
     // Beside her, on the floor: she may be up on a shelf.
     const under = this.carrier(first);
     const foot = Math.max(this.footOf(first), under ? this.footOf(under) : 0, this.floorRow + 40);
+    // One on each side, or both on the same when she stands by the wall, a step further away from
+    // something tall that would hide them. Whoever is most to the left goes to the left.
+    const x = (n: number) => first.x + n * step;
+    const sides = [
+      [-1, 1],
+      [1, 2],
+      [-2, -1],
+      [-1, 2],
+      [-2, 1],
+      [2, 3],
+      [-3, -2],
+      [1, 3],
+      [-3, -1],
+    ];
+    const inRoom = sides.filter((s) => s.every((n) => x(n) > step / 2 && x(n) < room - step / 2));
+    const side = inRoom.find((s) => s.every((n) => !this.hides(x(n), foot))) ?? inRoom[0];
     others.forEach((o, i) => {
       const back = { x: o.x, y: o.y };
       const y = o.y + (foot - this.footOf(o)) * this.lens.scale;
@@ -251,6 +263,16 @@ export class ClubhouseScene extends RoomScene {
       o.setData({ back, moved: false }); // her place in the save stays
     });
     return middle([first.x, ...others.map((_, i) => first.x + side[i] * step)]);
+  }
+
+  // Would more than the feet of a girl who stands there be behind a piece of furniture?
+  private hides(x: number, foot: number): boolean {
+    return this.items().some((o) => {
+      if (!/^furn:/.test(String(o.getData('id'))) || this.footOf(o) <= foot) return false;
+      const r = this.drawnRect(o);
+      const shin = this.drawnY(foot - GYMNAST_H * 0.15);
+      return x > r.left - 20 && x < r.right + 20 && r.top < shin;
+    });
   }
 
   // Back where they stood, but not one she has moved meanwhile (letDown).
@@ -319,8 +341,9 @@ export class ClubhouseScene extends RoomScene {
     return SaveService.get().furniture.some((f) => {
       const def = FURNITURE.find((d) => d.id === f.def);
       if (!def || def.room !== 'clubhouse' || f.stored || def.flat) return false;
-      const half = def.width / 2;
-      return Math.abs(f.x - s.x) < half + 45 && Math.abs(f.y - s.y) < half + GYMNAST_H * 0.4;
+      const side = def.width / 2 + 45;
+      const deep = def.height / 2 + GYMNAST_H * 0.4;
+      return Math.abs(f.x - s.x) < side && Math.abs(f.y - s.y) < deep;
     });
   }
 

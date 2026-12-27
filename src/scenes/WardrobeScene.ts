@@ -16,6 +16,7 @@ import {
   HEAD_CENTRE_Y,
   itemArt,
   FEET,
+  hiddenUnder,
   paletteFor,
   layerOfCategory,
   wardrobeItems,
@@ -36,6 +37,7 @@ import { SaveService, type Gymnast } from '../services/SaveService';
 
 import { putOn, tryOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
+import { toast } from '../ui/toast';
 import { backdrop, clothesPicture, groundShadow, iconOrEmoji } from '../ui/art';
 import type { IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
@@ -68,6 +70,7 @@ const SIDE_W = 164;
 const SIDE_TOP = 142;
 const LIST_TOP = 706;
 const FIGURE_X = 402;
+const LEGS_Y = 560; // a word between the buttons
 // The buttons to the right of her, all as wide.
 const RIGHT_X = 631;
 const RIGHT_W = 150;
@@ -793,6 +796,8 @@ export class WardrobeScene extends BaseScene {
       }
       putOn(target, item, this.chosen.get(item.id));
     });
+    const under = item && hiddenUnder(this.look(), item.id);
+    if (under) toast(this, `${under}!`, LEGS_Y);
   }
 
   private setTint(layer: string, color: number): void {

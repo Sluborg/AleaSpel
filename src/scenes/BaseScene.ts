@@ -9,7 +9,7 @@ import { createButton } from '../ui/Button';
 import { dusk } from '../ui/dusk';
 import { fitCamera } from '../ui/fit';
 import { iconText, type IconText } from '../ui/IconText';
-import { dismissTopPanel } from '../ui/Panel';
+import { dismissTopPanel, panelCount } from '../ui/Panel';
 import { soundToggle } from '../ui/soundToggle';
 import { isTap, settleTaps } from '../ui/tap';
 import { toast } from '../ui/toast';
@@ -53,6 +53,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
         // Set by Preload when a picture did not come.
         if (this.registry.get(OFFLINE)) this.offline();
         this.registry.remove(OFFLINE);
+        this.whenOnline();
       });
       return;
     }
@@ -67,7 +68,8 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   }
 
   preload(): void {
-    if (this.scene.key === 'MainMenu') return;
+    // Preload just tried to fetch what the menu needs.
+    if (this.scene.key === 'MainMenu' && this.registry.get(OFFLINE)) return;
     const missing = missingAssets(this);
     if (!missing.length) return;
     const label = this.add
@@ -103,6 +105,18 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     };
     this.scene.start = (key, data) => (first() ? start.call(this.scene, key, data) : this.scene);
     this.scene.restart = (data) => (first() ? restart.call(this.scene, data) : this.scene);
+  }
+
+  // The menu opened without some of its pictures: they come when there is internet again.
+  private whenOnline(): void {
+    if (!missingAssets(this).length) return;
+    const again = () => {
+      if (!panelCount(this)) this.scene.restart();
+    };
+    window.addEventListener('online', again);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      window.removeEventListener('online', again),
+    );
   }
 
   private offline(): void {

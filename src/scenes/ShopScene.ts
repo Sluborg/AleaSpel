@@ -62,7 +62,7 @@ export class ShopScene extends BaseScene {
   private list?: ScrollList;
   private medalText?: Phaser.GameObjects.Container;
   private trip?: ShopTrip;
-  private place = 0; // how far down the list she was when she left to win medals
+  private place = 0; // how far down the list she was when she left
   private first: string[] = []; // the kind of clothes she came for lies first
 
   constructor() {
@@ -288,7 +288,7 @@ export class ShopScene extends BaseScene {
     } else if (missing > 0) {
       line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);
       button('Vinn medaljer', () => {
-        this.place = this.list?.offset ?? 0;
+        this.stay();
         this.visit('Gym');
       });
     } else {
@@ -300,8 +300,14 @@ export class ShopScene extends BaseScene {
     }
   }
 
+  // When she comes back the list is where she left it.
+  private stay(): void {
+    this.place = this.list?.offset ?? 0;
+  }
+
   // On a trip from Garderob the clothes come on there, on the same girl in the same look.
   private goTo(item: ShopItem): void {
+    this.stay();
     if (this.trip && item.kind === 'clothes')
       this.scene.start('Wardrobe', { ...this.trip.closet, wear: item.id });
     else this.visitThing(item);

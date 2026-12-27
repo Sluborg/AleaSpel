@@ -2230,6 +2230,46 @@ const TESTS = {
         ok(`barr: ${task} can be done, level ${level}`, n === 1);
     }
   },
+  // In Garderob a top goes under the jacket, and she is told.
+  under: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, (s) => {
+      s.gymnasts.find((g) => g.id === 'g1').looks.vardag = {
+        outerwear: { item: 'jacket_track' },
+      };
+    });
+    await p.press('Tröjor');
+    await p.x(`x.wear(x.items.find((i)=>i.id==='tshirt_basic'))`);
+    await p.waitForTimeout(400);
+    ok(
+      'under: told that it is under the jacket',
+      (await p.said()).join().includes('Under jackan!'),
+    );
+    const { tops, outerwear } = (await p.save()).gymnasts.find((g) => g.id === 'g1').looks.vardag;
+    ok('under: both are on', !!tops && !!outerwear);
+    await p.screenshot({ path: OUT + 'under-1.png' });
+  },
+  // Fest: a tall piece beside the active one. Nobody dances behind it.
+  behind: async (open) => {
+    const p = await open('Clubhouse', 0, (s) => {
+      s.furniture = [{ uid: 'b', def: 'club_trophies', x: 420, y: 960 }];
+      s.clubhouse.pets = {
+        g3: { x: 1700, y: 860 },
+        g2: { x: 1500, y: 860 },
+        g1: { x: 270, y: 860 },
+      };
+      s.team.trophies = s.team.trophies.length ? s.team.trophies : [{ place: 1 }];
+    });
+    await p.press('Fest', 2500);
+    const [board, ...girls] =
+      await p.x(`const r=(id)=>x.items().filter((o)=>o.getData('id').startsWith(id));
+      const b=x.drawnRect(r('furn:')[0]);return [[b.left,b.right],...r('gymnast:').map((o)=>[Math.round(o.x),Math.round(x.footOf(o))])]`);
+    ok(
+      'behind: nobody dances behind the cup shelf',
+      girls.length === 3 && girls.every(([x]) => x < board[0] || x > board[1]),
+      [board, girls],
+    );
+    await p.screenshot({ path: OUT + 'behind-1.png' });
+  },
   // What she just got shows on her, colours survive the way to Butiken, and in Pynt she picks what
   // the colours are for.
   newshows: async (open) => {
@@ -2531,6 +2571,13 @@ const TESTS = {
     await p.x('x.goBack()');
     await p.settle('Shop');
     ok('shop: back at the same place', (await p.x('return x.list.offset')) === 700);
+    // The same after a trip to where a thing she has is.
+    await p.go('Shop');
+    await p.x(`x.list.offset=400;x.goTo({id:'plant',kind:'furniture'})`);
+    await p.waitForTimeout(1500);
+    await p.x('x.goBack()');
+    await p.settle('Shop');
+    ok('shop: the same after Gå dit', (await p.x('return x.list.offset')) === 400);
   },
   // The phone refuses to save: she is told at once and in the menu, and it is saved when it can be.
   fullphone: async (open) => {
