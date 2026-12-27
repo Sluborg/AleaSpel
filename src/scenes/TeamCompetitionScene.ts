@@ -90,9 +90,10 @@ export class TeamCompetitionScene extends BaseScene {
         });
     });
 
-    // One long name makes them all a little smaller: one size in one list.
-    const size = Math.min(...names.map((n) => n.shrunk));
-    names.forEach((n) => n.setScale(size / n.shrunk));
+    // One long name makes them all a little smaller: one size in one list. A very long one is
+    // smaller than the others, which can still be read.
+    const size = Math.max(0.75, Math.min(...names.map((n) => n.shrunk)));
+    names.forEach((n) => n.setScale(Math.min(1, size / n.shrunk)));
 
     const end = this.rivals(ROW_Y + lineup.length * ROW_H + 30);
     const low = Math.min(view.bleed, 90);

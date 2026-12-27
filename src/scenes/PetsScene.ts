@@ -294,6 +294,9 @@ export class PetsScene extends BaseScene {
     if (!pet) return;
     if (this.busy) return this.say(`${pet.name} äter redan!`);
     this.busy = true;
+    // Its wish is heard, and its ears come up there when it hops for the food.
+    this.bubble?.destroy();
+    this.bubble = undefined;
     // The bowl belongs to this picture of this pet: it goes when she looks at another or brushes.
     const { layer, pet: eater } = this;
     const bowl = this.add

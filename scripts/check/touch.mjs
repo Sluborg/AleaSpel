@@ -766,6 +766,8 @@ const TESTS = {
     for (const px of [204, 360]) await p.tap(px, 920);
     ok('trick: two arrows, two ticks', (await hops()) === 2, await hops());
     await p.tap(516, 920);
+    await p.waitForTimeout(700);
+    ok('trick: no hint over its last jump', !(await p.said()).includes('Tryck på pilarna!'));
     await back();
     ok('trick: the third ends it', (await p.x('return x.mode')) === 'idle');
     await p.x(`x.startGame({id:'ball',kind:'ball',name:'Boll'})`);
@@ -799,6 +801,16 @@ const TESTS = {
         const lives = (await p.x(frames)) > n && (await p.x('return x.mode')) === 'idle';
         ok(`${kind}: back ${wait} ms after a throw, the game goes on`, lives);
       }
+    await p.x(`x.startGame({id:'hide',kind:'hide',name:'Kurragömma'})`);
+    await p.waitForTimeout(400);
+    for (const px of [160, 360, 560])
+      if (!(await p.x('return x.pet.visible'))) await p.tap(px, 670);
+    const seen = await p.x('return x.pet.visible');
+    ok(
+      'kurragömma: no hint when it is found',
+      seen && !(await p.said()).join().includes('gömmer sig'),
+    );
+    await back();
     await p.x(`x.startGame({id:'jump',kind:'tapfast',name:'Hopplek'})`);
     await p.waitForTimeout(5500);
     ok('hopplek: waits for her', (await p.x('return x.mode')) === 'game');
@@ -2257,6 +2269,108 @@ const TESTS = {
     await p.waitForTimeout(400);
     ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under'));
   },
+  // The window gets lower (split screen, a browser bar): the card and what stands far down come along.
+  lowroom: async (open) => {
+    const p = await open('Home', 0, (s) => {
+      s.gymnasts[1].name = 'Stjärn🦄🦄🦄';
+    });
+    const lower = (height) =>
+      p.setViewportSize({ width: 412, height }).then(() => p.waitForTimeout(1200));
+    const edge = () => p.x('return x.cameras.main.scrollY+x.cameras.main.height');
+    await lower(915);
+    await p.settle('Home');
+    // Her card lies under the title when she stands far down, a piece higher up has it at the bottom.
+    const pick = (far) =>
+      p.x(`const o=x.items().find((i)=>i.getData('id')===x.opensAt());
+      if(${far}){x.clampInto(o,x.unitX(o.x),9999);x.letDown([o])}
+      x.select(${far}?o:x.items().filter((i)=>/^furn/.test(i.getData('id'))).sort((a,b)=>a.y-b.y)[0])`);
+    const card = () => p.x('return x.bar.getBounds().bottom');
+    await pick(false);
+    ok('lowroom: the card is on the screen', (await card()) <= (await edge()));
+    await lower(720);
+    const low = [await card(), await edge()];
+    ok('lowroom: also when the window gets lower', low[0] <= low[1], low.map(Math.round));
+    await p.screenshot({ path: OUT + 'lowroom-0.png' });
+    await lower(915);
+    await pick(true);
+    await lower(720);
+    const foot = await p.x('return x.drawnRect(x.selected).bottom');
+    ok('lowroom: and so does she', foot <= (await edge()), [foot, await edge()].map(Math.round));
+    await p.screenshot({ path: OUT + 'lowroom-1.png' });
+    await p.go('AvatarEditor');
+    const names = await p.said();
+    ok(
+      'lowroom: no name is cut inside an emoji',
+      names.every((n) => n.isWellFormed()),
+      names,
+    );
+    // At Fest and tall again: she still sits on the sofa, and nothing is saved in another place.
+    const q = await open('Clubhouse', 0, (s) => {
+      s.furniture = [
+        { uid: 'sofa', def: 'club_sofa', x: 700, y: 1480 },
+        { uid: 'plant', def: 'club_table', x: 1300, y: 1000 },
+      ];
+      s.clubhouse.pets = {
+        g1: { x: 300, y: 1000 },
+        g2: { x: 700, y: 1380 },
+        g3: { x: 1500, y: 1450 },
+      };
+      s.team.trophies = [{ place: 1 }];
+    });
+    const size = async (height) => {
+      await q.setViewportSize({ width: 412, height });
+      await q.waitForTimeout(1200);
+      await q.settle('Clubhouse');
+    };
+    const kept = async () => {
+      const s = await q.save();
+      return JSON.stringify([s.clubhouse.pets.g2, s.clubhouse.pets.g3, s.furniture[0]]);
+    };
+    const sits = () =>
+      q.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
+        return x.carrier(o('gymnast:g2'))===o('furn:sofa')&&x.drawnRect(o('gymnast:g3')).bottom<=x.cameras.main.scrollY+x.cameras.main.height`);
+    await size(915);
+    const first = await kept();
+    ok('lowroom: she sits on the sofa', await sits());
+    await q.press('Fest', 1200);
+    await size(720);
+    await q.press('Stoppa', 1500);
+    ok('lowroom: also after Fest in a lower window', await sits());
+    await size(915);
+    await q.x(`const o=x.items().find((i)=>i.getData('id')==='furn:plant');o.x+=40;x.letDown([o])`);
+    ok('lowroom: nothing else is saved anew', first === (await kept()), [first, await kept()]);
+    // The quick games: she stands on the floor there is, also when the window gets lower.
+    for (const scene of ['OrderGame', 'TimingGame', 'ColorMemory']) {
+      await lower(915);
+      await p.go(scene, { gymnastId: 'g1' });
+      const stands = () =>
+        p.x(`const m=x.view.feet.getWorldTransformMatrix();
+        return [m.ty,x.cameras.main.scrollY+x.cameras.main.height]`);
+      await lower(720);
+      const at = await stands();
+      ok(`lowroom: also with the start card in ${scene}`, at[0] < at[1], at.map(Math.round));
+      await lower(915);
+      await p.settle(scene);
+      await p.begin();
+      await lower(720);
+      const feet = await stands();
+      ok(`lowroom: her feet are seen in ${scene}`, feet[0] < feet[1], feet.map(Math.round));
+      await p.screenshot({ path: OUT + `lowroom-${scene}.png` });
+    }
+    // The number of cups is above what she put on the shelf.
+    const r = await open('Home', 0, (s) => {
+      s.furniture = [{ uid: 'cups', def: 'trophy_shelf', x: 450, y: 700 }];
+      s.team.trophies = [{ place: 1 }];
+    });
+    await r.tap(600, 1100); // the finger that shows how lets go of the shelf
+    const clear = await r.x(`const [cups]=x.items().filter((i)=>i.getByName('sign'));
+      const [bear]=x.items().filter((i)=>/^gymnast/.test(i.getData('id')));
+      bear.setPosition(cups.x,cups.y-90);x.letDown([bear]);
+      return [x.carrier(bear)===cups,cups.getByName('sign').getBounds().bottom,x.drawnRect(bear).top]`);
+    ok('lowroom: the number of cups is seen', clear[0] && clear[1] <= clear[2] + 2, clear);
+    await r.screenshot({ path: OUT + 'lowroom-cups.png' });
+  },
+
   // Fest: a tall piece beside the active one. Nobody dances behind it.
   behind: async (open) => {
     const p = await open('Clubhouse', 0, (s) => {
