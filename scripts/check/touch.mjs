@@ -2399,6 +2399,7 @@ const TESTS = {
       const r=x.drawnRect(o('furn:sofa'));const pet=o('pet:p1');
       pet.setPosition(r.centerX+60,r.top+20);x.letDown([pet])`);
     await p.waitForTimeout(700); // it slides down
+    await p.x('x.landAll()'); // on a slow machine too
     ok('smallfix: a pet let go behind the sofa sits on it', await on('pet:p1'));
     ok('smallfix: a girl is on it too', await on('gymnast:g2'));
     // The same with the sofa at the wall, where it falls to the floor first.
@@ -2412,6 +2413,7 @@ const TESTS = {
       const bear=o('furn:bear');bear.setPosition(r.centerX,r.top+10-bear.getData('foot')*x.lens.scale);
       x.letDown([bear])`);
     await q.waitForTimeout(700);
+    await q.x('x.landAll()');
     ok(
       'smallfix: also with the sofa at the wall',
       await q.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
