@@ -183,7 +183,8 @@ export class WardrobeScene extends BaseScene {
     this.snapBefore();
     this.renderPanel();
     // New things show: a jacket over a new top comes off, and Ångra brings it back.
-    if (bought)
+    if (bought) {
+      News.seen(bought.id);
       this.save((g) => {
         const layer = layerOfCategory(bought.category);
         if (!layer) return;
@@ -192,6 +193,7 @@ export class WardrobeScene extends BaseScene {
         const worn = target[layer]?.item === bought.id ? target[layer].tint : undefined;
         tryOn(target, bought, worn ?? this.chosen.get(bought.id));
       });
+    }
     // Whose look this is, in one pill: a second one would lie over her head.
     const look = OCCASIONS.find((o) => o.id === this.occasion)?.name ?? '';
     const about = this.mode === 'face' ? 'Ansikte' : look;
