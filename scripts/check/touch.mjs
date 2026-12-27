@@ -2398,6 +2398,7 @@ const TESTS = {
     await p.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
       const r=x.drawnRect(o('furn:sofa'));const pet=o('pet:p1');
       pet.setPosition(r.centerX+60,r.top+20);x.letDown([pet])`);
+    await p.waitForTimeout(700); // it slides down
     ok('smallfix: a pet let go behind the sofa sits on it', await on('pet:p1'));
     ok('smallfix: a girl is on it too', await on('gymnast:g2'));
     await p.x('x.lookTo(0)');
