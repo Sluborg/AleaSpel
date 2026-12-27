@@ -68,9 +68,9 @@ export class SkyScene extends BaseScene {
         });
       }
       ring.setStrokeStyle(10, hit ? 0x32d4a3 : 0xff899f);
-      // Below the ring she is on her way up to it, or already past it on the way down.
-      const below = hands() > ring.y;
-      const miss = !below ? 'Nästan!' : falling ? 'För sent!' : 'För tidigt!';
+      // Is she on her way to the ring, or already past it? Low stars she passes up and down.
+      const early = hands() > ring.y !== falling;
+      const miss = early ? 'För tidigt!' : 'För sent!';
       feedback.setText(hit ? 'Snyggt!' : miss).setY(ring.y);
     });
     const finish = () => {
