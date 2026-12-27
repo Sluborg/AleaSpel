@@ -758,3 +758,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7500 | Sifferhopp, Pricka rätt, Färgminne | The window gets lower during the game: the gymnast is cut at the legs for the rest of it | `img/r25/ql.jpg` | low | Lead | Fixing (T-520) |
 | I-7510 | Djur, Trick | The hint stays up in the last spin, the ears go behind it | `img/r25/z7.jpg` | low | Lead | Fixing (T-520) |
 | I-7520 | Djur, Kurragömma | The hint stays up when the pet is found, the ears go behind it in the jump | `img/r25/z9.jpg` | low | Lead | Fixing (T-520) |
+| I-7530 | T-520, never live | Review: when the window gets lower at Fest or gets tall again, places of girls and furniture could be saved wrong; a girl fell off a sofa; the demo hand stayed behind; a flag in a name was cut in half | `img/r25/26-a6_sofan.jpg`, `26-s_b1.jpg` | medium | Lead | Fixing (T-520) |
+| I-7540 | Mitt rum, Pokalhylla | A thing on the shelf hides the number of cups, an empty white sign sticks out behind it | `img/r25/26-pill_small.jpg` | low | Lead | Fixing (T-520) |
+| I-7550 | Rooms | "Den står redan längst fram" about a thing that hangs | `img/r25/26-s_one.jpg` | low | Lead | Fixing (T-520) |
