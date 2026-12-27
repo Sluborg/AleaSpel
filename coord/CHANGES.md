@@ -3,6 +3,18 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Zelda, 27 december
+
+- **Barr:** "Åt andra hållet!" kommer bara när hon verkligen vänder fel. Ett varv räknas bara om fingret själv gjort en del av det, och det första av två varv försvinner inte.
+- **Garderob:** spelet påstår inte längre att internet är borta när hon byter kläder eller trycker Ångra snabbt.
+- **Festen i Lagrummet:** ingenting blir mörkt längre, inte heller Discokulan och Djurkorgen.
+- **Djuren:** mönster syns på brun och mörk päls, och glittret sitter vid örat.
+- **Ritspelen:** linjen hon ritar har inga hack.
+- **Hopp:** missar hon hoppbrädan börjar nästa hopp med "Tryck när ringarna möts!".
+- **Tävlingsdag:** laget som kommer sist får "Bra kämpat!".
+- **Julklapparna:** de sista dagarna står det hur många som måste öppnas.
+- **Resultatrutan** säger inte "Nytt rekord!" och "Snart går det!" samtidigt.
+
 ## Ylva, 27 december
 
 - **Kläder:** med t-shirt eller jacka syns inte gymdräkten som en rosa trekant över leggingsen längre.

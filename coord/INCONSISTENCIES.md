@@ -147,7 +147,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1390 | Same games, record | Top score depends on how many extra tasks come |  | low | Stefan | Open (a rule, not changed without his yes) |
 | I-1400 | Bom | Avhopp can come before the last move |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1410 | Djur, Pynt | 'Täcke' is a cape |  | low | Lead | Live (Wilma). Fixed (T-475) |
-| I-1420 | Djur, Mönster | Hardly shows on brown fur, nor on dark (round 29: medium) | find-pet-pattern-brown.png | medium | Lead | Fixing (T-523): the same painted pattern, tinted light on brown and dark fur |
+| I-1420 | Djur, Mönster | Hardly shows on brown fur, nor on dark (round 29: medium) | find-pet-pattern-brown.png | medium | Lead | Live (Zelda, run 216): the same painted pattern, tinted light on brown and dark fur |
 | I-1430 | Djur, Hopplek | The counter covers the pony's ears |  | low | Lead | Live (Hilma) |
 | I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Live (Xena, run 214) |
 | I-1450 | Garderob, Hjärtväska on Molnjacka | The strap starts with a cut end on the hood |  | low | Astra | Ordered (T-474, bag strap) |
@@ -798,17 +798,17 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7900 | Stjärnhopp, low stars | Round 28: past the ring on the way up it said only Nästan! (left over from I-7840) | | low | Lead | Live (Ylva, run 215) |
 | I-7910 | Para ihop, 7 or 8 pairs | Round 28: the result word lies a little over the white edge of two cards | | low | Lead | Accepted: no picture is covered |
 | I-7920 | Ansikte, Hår, Färg | Round 29: cream, white and light yellow come out darker than their dot (the hair is painted with dark shadows, the tint can only darken) | find-hair-pale.png | low | Astra | Open: lighter painted hair, or a dot that shows the hair's real colour. Changing the tint would change hair the children already chose |
-| I-7930 | Barr | Round 29: after Stanna högst upp! it says Åt andra hållet! though she goes the way of the arrows | find-barr-wrong-way.png | medium | Lead | Fixing (T-523) |
-| I-7940 | Fristående and the other drawing games | Round 29: small nicks along her line | find-line-nicks.png | low | Lead | Fixing (T-523) |
-| I-7950 | Djur | Round 29: the yellow dashes hang in the air beside pony and rabbit | find-pet-marks.png | low | Lead | Fixing (T-523): by the ear of each kind |
-| I-7960 | Barr | Round 30: Snurra och släpp, Släpp vid stjärnan: she turns the wrong way and nobody says so; the word when she lets go is wrong | find-barr-catch-back.png | medium | Lead | Fixing (T-523): one rule for all tricks, how far she has turned back |
-| I-7970 | Barr, Två varv! | Round 30: the second lap the wrong way: told late, and then nearly two more laps are needed | find-barr-two-back.png | medium | Lead | Fixing (T-523): the first lap stays done |
-| I-7980 | Barr | Round 30: the finger slides off the track as it lifts, and För tidigt! is never seen | | low | Lead | Fixing (T-523) |
+| I-7930 | Barr | Round 29: after Stanna högst upp! it says Åt andra hållet! though she goes the way of the arrows | find-barr-wrong-way.png | medium | Lead | Live (Zelda, run 216) |
+| I-7940 | Fristående and the other drawing games | Round 29: small nicks along her line | find-line-nicks.png | low | Lead | Live (Zelda, run 216) |
+| I-7950 | Djur | Round 29: the yellow dashes hang in the air beside pony and rabbit | find-pet-marks.png | low | Lead | Live (Zelda, run 216): by the ear of each kind |
+| I-7960 | Barr | Round 30: Snurra och släpp, Släpp vid stjärnan: she turns the wrong way and nobody says so; the word when she lets go is wrong | find-barr-catch-back.png | medium | Lead | Live (Zelda, run 216): one rule for all tricks, how far she has turned back |
+| I-7970 | Barr, Två varv! | Round 30: the second lap the wrong way: told late, and then nearly two more laps are needed | find-barr-two-back.png | medium | Lead | Live (Zelda, run 216): the first lap stays done |
+| I-7980 | Barr | Round 30: the finger slides off the track as it lifts, and För tidigt! is never seen | | low | Lead | Live (Zelda, run 216) |
 | I-7990 | Bom | Round 30: a thumb resting on the left half counts as the left button | | low | Lead | Accepted: the whole half is the button, so a child hits it without looking |
-| I-8000 | Lagrum, Fest | Round 30: a sofa put behind the pet basket lies in the dusk, and the girl on it | find-fest-dark-sofa.png | medium | Lead | Fixing (T-523): the dusk lies under everything in the room, also Discokula and Djurkorg (round 31) |
+| I-8000 | Lagrum, Fest | Round 30: a sofa put behind the pet basket lies in the dusk, and the girl on it | find-fest-dark-sofa.png | medium | Lead | Live (Zelda, run 216): the dusk lies under everything in the room, also Discokula and Djurkorg (round 31) |
 | I-8010 | Present, Stjärnspänne | Round 30: tiny picture shown very big: blurry, points cut flat | find-star-clip.png | low | Astra | Open (T-474, like Pärlarmband I-6000) |
-| I-8020 | Garderob, Ångra pressed fast | Round 31: Inget internet just nu. though the net is there (it waited for a look she had already left) | find-garderob-offline.png | medium | Lead | Fixing (T-523) |
-| I-8030 | Julklappar, the last days | Round 31: 30 julklappar väntar! Öppna senast 6 januari!, but only the pile of 10 goes away | find-gift-last-days.png | low | Lead | Fixing (T-523): Öppna 10 senast 6 januari! |
-| I-8040 | Hopp | Round 31: nothing says why a jump without a tap at the board gets few stars | | low | Lead | Fixing (T-523): the next jump begins with Tryck när ringarna möts! |
-| I-8050 | Tävlingsdag, last place | Round 31: no kind word | | low | Lead | Fixing (T-523): Bra kämpat! |
-| I-8060 | Result card | Round 31: Nytt rekord! and Snart går det! on the same card | find-record-no-medal.png | low | Lead | Fixing (T-523): no record before the first medal |
+| I-8020 | Garderob, Ångra pressed fast | Round 31: Inget internet just nu. though the net is there (it waited for a look she had already left) | find-garderob-offline.png | medium | Lead | Live (Zelda, run 216) |
+| I-8030 | Julklappar, the last days | Round 31: 30 julklappar väntar! Öppna senast 6 januari!, but only the pile of 10 goes away | find-gift-last-days.png | low | Lead | Live (Zelda, run 216): Öppna 10 senast 6 januari! |
+| I-8040 | Hopp | Round 31: nothing says why a jump without a tap at the board gets few stars | | low | Lead | Live (Zelda, run 216): the next jump begins with Tryck när ringarna möts! |
+| I-8050 | Tävlingsdag, last place | Round 31: no kind word | | low | Lead | Live (Zelda, run 216): Bra kämpat! |
+| I-8060 | Result card | Round 31: Nytt rekord! and Snart går det! on the same card | find-record-no-medal.png | low | Lead | Live (Zelda, run 216): no record before the first medal |
