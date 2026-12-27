@@ -113,6 +113,7 @@ export interface ItemRule {
   // first that fits counts.
   under?: { with: RegExp; order?: number; as?: string }[];
   overLeotard?: number; // draw order with a leotard on: trousers go over it, but under a dress
+  overLeotardWith?: RegExp; // ... only together with one of these
 }
 const OPEN_MOUTHS = ['open', 'o', 'tongue', 'grin'];
 export const ITEM_RULES: ItemRule[] = [
@@ -126,6 +127,9 @@ export const ITEM_RULES: ItemRule[] = [
     under: [{ with: /^(jacket_|top_(jul|sailor|sport)|tshirt_)/, as: 'skirt_tutu_low' }],
   },
   { match: /^(pants|shorts)_/, overLeotard: 52 },
+  // Leggings go under a leotard, but with a top or a jacket over it only its lowest corner would show,
+  // and that looks like underpants.
+  { match: /^leggings_/, overLeotard: 52, overLeotardWith: /^(tshirt|top|jacket)_/ },
   // A dress to the floor covers the shoes, and long trousers the top of the knee socks.
   // The back of a wide shaft goes behind her leg, or it cuts a piece off it.
   {
@@ -298,9 +302,14 @@ export function drawnLayers(
     const key = covered?.as && has(covered.as) ? covered.as : w.item;
     const tint = colourOf(w.item, w.tint);
     const leotard = outfit.onepiece?.item.startsWith('leotard_');
-    const over = leotard && itemRule(key)?.overLeotard;
+    const overLeotard = (id: string) => {
+      const rule = leotard ? itemRule(id) : undefined;
+      const only = rule?.overLeotardWith;
+      return !only || wornWith({ with: only }) ? rule?.overLeotard : undefined;
+    };
+    const over = overLeotard(key);
     // What goes round trousers that are over the leotard goes there too.
-    const lifted = leotard && covered?.order === 41 && itemRule(wornWith(covered)!)?.overLeotard;
+    const lifted = covered?.order === 41 && overLeotard(wornWith(covered)!);
     const order = lifted ? lifted + 1 : covered?.order;
     out.push({
       key,

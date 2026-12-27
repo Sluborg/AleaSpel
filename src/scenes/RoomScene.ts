@@ -870,7 +870,7 @@ export abstract class RoomScene extends BaseScene {
     const done = { label: 'Klar', w: 128, tone: 'main' as const, run: () => this.deselect() };
     const rows = furniture
       ? [
-          ...(action ? [[{ ...action, w: 688, tone: 'main' as const }]] : []),
+          ...(action ? [[{ ...action, w: 688, tone: light }]] : []),
           [
             { label: 'Framför', w: 164, tone: light, run: () => this.layer(obj, 1) },
             { label: 'Bakom', w: 150, tone: light, run: () => this.layer(obj, -1) },

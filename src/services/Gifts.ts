@@ -144,13 +144,20 @@ function pick(manifest: AssetManifest | undefined, now: Date, eventFirst: boolea
   // `not`: already in this present.
   const things = eventFirst ? eventThings(manifest, now) : [];
   if (things.length) return any(things);
+  // Two things that look the same (Julgran and Lagets julgran) never come together.
+  const look = (id: string) => {
+    const f = FURNITURE.find((x) => x.id === id);
+    return f?.art ? JSON.stringify([f.art, f.hue]) : id;
+  };
+  const isNew = (id: string) => !not.some((n) => look(n) === look(id));
   const choices = shopItems(manifest, day).filter(
-    (i) => !not.includes(i.id) && (i.kind === 'furniture' || !save.owned.includes(i.id)),
+    (i) => isNew(i.id) && (i.kind === 'furniture' || !save.owned.includes(i.id)),
   );
   // Gift-only surprises the team does not have yet come first, half of the time.
   const surprises: ShopItem[] = FURNITURE.filter(
     (f) =>
       f.giftOnly &&
+      isNew(f.id) &&
       !isClosed(f) &&
       isReleased(f.release, day) &&
       isInSeason(f.id, day) &&
