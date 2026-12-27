@@ -257,7 +257,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2490 | Long and loose hair, arms lifted | Review: small steps in the hair edge on the shoulder, a few dots by the neck when the head tilts |  | low | Lead | Accepted 27 December: only seen enlarged. Small dots by the neck, white tick at elbow |
 | I-2500 | Head tilted, arms lifted | A narrow slit in the neck; the hood of Pufferjacka cut flat (before too) |  | low | Motion | Open |
 | I-2510 | Collegejacka, arms lifted | A small tooth under the sleeve and tiny spikes by the collar (before too) |  | low | Lead | Accepted 27 December: only seen enlarged. Small spikes under the sleeve |
-| I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Fixing (T-522): the word goes over the top line |
+| I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Live (Ylva, run 215): the word goes over the top line |
 | I-2530 | Studsmatta, last level, one good tap | The arms snap down on landing |  | low | Lead | Accepted 27 December: only seen enlarged. Star pose goes to rest in one frame, at landing |
 | I-2540 | Vinterjacka, arms out or up | Proof 2: the sleeves leave from the collar, empty shoulders below them (T-474 orders new shoulders) | proof2-round3.jpg | high | Lead | Live (Quinny): cut out again, no notch and no grey; what is left, the narrow chest in every jacket, is I-6670 (Motion) |
 | I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Live (Ylva) |
@@ -273,7 +273,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2650 | Bare legs, legs apart | Review T-484: a small grey flap at the inner thigh, was a jagged notch |  | low | Lead | Accepted 27 December: only seen enlarged. Small grey flap at the inner thigh |
 | I-2660 | Leggings and shorts, legs a little apart | Review T-484: a faint dotted line at the side of the hip, seen only zoomed in |  | low | Lead | Accepted 27 December: only seen enlarged. Faint line at the hip, only enlarged |
 | I-2670 | Volangshorts, knees up | Review T-484: the ruffle stops halfway, the hip is covered with plain cloth |  | low | Lead | Accepted 27 December: only seen enlarged. Ruffle stops halfway, plain cloth at the hip |
-| I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Fixing (T-522) |
+| I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Live (Ylva, run 215) |
 | I-2690 | Dresses with knees to one side | Review T-484: a pale strip of leg outside the skirt, a small corner at the waist |  | low | Lead | Accepted 27 December: only seen enlarged. Pale strip of leg, small corner at waist |
 | I-2700 | Hopp | A double tap on the last step counted as a perfect jump (two stars) |  | low | Lead | Live (Ylva) |
 | I-2710 | Fräknar, Hjärtan (ansiktsmålning) in moves | Proof 2, round 4: the paint disappears as soon as she moves |  | medium | Lead | Live (Zelda) |
@@ -562,7 +562,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5540 | Lag | Round 12: the look she chose (Fest) went back to Vardag for the next girl, so she could dress the wrong look | r13a/w1.png | medium | Lead (Astra's file) | Live (Juni) |
 | I-5550 | Garderob, Före/Nu | Round 12: the button Nu covered the ears of Kanindiadem | r13a/z.png | medium | Lead (Astra's file) | Live (Juni) |
 | I-5560 | Ansikte, Smink | Round 12: the ears of Kanindiadem lay behind the title and the hint | r13a/v1.png | low | Lead (Astra's file) | Live (Juni): nothing on her head there |
-| I-5570 | Träning, leggings and a short jacket | Round 12: a triangle of the leotard shows below the jacket | r13a/c_Träning.a.png | medium | Lead | Opened again in round 27, also with a plain T-shirt (find-leggings-v.png): Fixing (T-522) |
+| I-5570 | Träning, leggings and a short jacket | Round 12: a triangle of the leotard shows below the jacket | r13a/c_Träning.a.png | medium | Lead | Opened again in round 27, also with a plain T-shirt (find-leggings-v.png): Live (Ylva, run 215) |
 | I-5580 | Medalj on a yellow leotard | Round 12: the same yellow, almost invisible | r13a/c_Träning.a.png | low | Astra | Open |
 | I-5590 | Julklappar, Stickade vantar | Round 12: the picture shows one mitten | r13a/j2.png | low | Astra | Open |
 | I-5600 | Butik, Redan köpt! | Round 12: the second line nearly touched the button | r13a/t1.png | low | Lead | Live (Juni) |
@@ -773,27 +773,27 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7650 | T-521, never live | Touch check: a toy with a layer she chose got a slightly wrong layer when it slid to the seat | | low | Lead | Live (Xena, run 214) |
 | I-7660 | Mitt rum | Review: a thing she put Bakom keeps that when she moves it, and can be nearly hidden behind the next low piece (computed, 142 of 36,000 drops; before too) | | low | Lead | Accepted: she chose it herself, Framför brings it back |
 | I-7670 | Garderob, short sleeves | A T-shirt or sleeveless leotard shows grey long sleeves: the top is painted on the figure herself (always so) | find-grey-arms.png | medium | Stefan | Waits for Stefan: bare arms need a new picture of the figure (master), which is locked |
-| I-7680 | Molnjacka with braids or a low ponytail | Proof 2, round 27: the edge of the hood cuts a thin spike across the hair, standing too | find-hood-braids.png | low | Lead | Fixing (T-522) |
-| I-7690 | Träningsjacka over Luciaklänning | Proof 2, round 27: white frill tips beside the collar (and the red bow of I-2680) | find-lucia-jacket.png | low | Lead | Fixing (T-522) |
+| I-7680 | Molnjacka with braids or a low ponytail | Proof 2, round 27: the edge of the hood cuts a thin spike across the hair, standing too | find-hood-braids.png | low | Lead | Live (Ylva, run 215) |
+| I-7690 | Träningsjacka over Luciaklänning | Proof 2, round 27: white frill tips beside the collar (and the red bow of I-2680) | find-lucia-jacket.png | low | Lead | Live (Ylva, run 215) |
 | I-7700 | Mitt rum, Ljusstake | Proof 1, round 27: big beside her, about 40 % of her height |  | low | Lead | Accepted: smaller it could not be picked up with a finger |
 | I-7710 | Mitt rum, mint bed, pink presents | Proof 1, round 27: nearly one tone, so pillow and bows melt in |  | low | Lead | Accepted: her own choice of colour, the plain ones have contrast |
 | I-7720 | Luciaklänning, arms up | Proof 2, round 27: a thin pale line across the ribbon |  | low | Motion | Ordered (T-469) |
-| I-7730 | Julklappar | Round 27: Julgran and Lagets julgran in the same present, two pictures alike |  | low | Lead | Fixing (T-522) |
-| I-7740 | Rooms, card on a thing | Round 27: Visa pokaler is berry, Klä om and Lek med light |  | low | Lead | Fixing (T-522) |
+| I-7730 | Julklappar | Round 27: Julgran and Lagets julgran in the same present, two pictures alike |  | low | Lead | Live (Ylva, run 215) |
+| I-7740 | Rooms, card on a thing | Round 27: Visa pokaler is berry, Klä om and Lek med light |  | low | Lead | Live (Ylva, run 215) |
 | I-7750 | Lagrum, Fest | Round 27: in a very full room (placed by a script) a big tree hides a dancer |  | low | Lead | Accepted: no free floor is left there; I-7370 holds in rooms with space |
 | I-7760 | Lagrum, 360x640 | Round 27: the card Klä om Alma lies over the pets until Klar |  | low | Lead | Accepted: any tap beside it closes it |
 | I-7770 | Mitt lag | Round 27: long names are cut (Hanna-Lo…) |  | low | Lead | Accepted: her face is beside it |
 | I-7780 | Menu | Round 27: high on the grass her name sign lies over both roofs |  | low | Lead | Accepted: she put her there, the doors still work |
 | I-7790 | Ansikte | Round 27: the tab pictures of Ögon and Bryn look alike |  | low | Astra | Ordered (T-474) |
 | I-7800 | Julklappar, 360x640 | Round 27: the cord of the star runs in front of the green lamp |  | low | Lead | Accepted: the star hangs nearer |
-| I-7810 | T-522, never live | Review: the first fix against twins in a present did nothing (Julgran has no `art` in the data) | | medium | Lead | Fixing (T-522): compared by the drawn picture, 0 twins in 38,000 simulated presents |
+| I-7810 | T-522, never live | Review: the first fix against twins in a present did nothing (Julgran has no `art` in the data) | | medium | Lead | Live (Ylva, run 215): compared by the drawn picture, 0 twins in 38,000 simulated presents |
 | I-7820 | Leotard under a jacket without trousers | Review T-522: the pink corner still shows on the grey legs of the figure | | low | Stefan | Waits for Stefan, together with I-7670 (the grey suit painted on her) |
 | I-7830 | Träningsjacka over Luciaklänning | Review T-522: 1 to 3 dark red pixels left, and a 4 px gap in straddle | | low | Lead | Accepted: only seen enlarged |
-| I-7840 | Stjärnhopp | Round 27: a tap too early costs the star, and only Nästan! is said |  | low | Lead | Fixing (T-522): För tidigt! or För sent! |
-| I-7850 | Färgminne, start card | Round 27: Tryck samma färger (should be Tryck på) |  | low | Lead | Fixing (T-522) |
-| I-7860 | Sifferhopp, start card | Round 27: siffrorna, but a round can start at 20 (talen) |  | low | Lead | Fixing (T-522) |
+| I-7840 | Stjärnhopp | Round 27: a tap too early costs the star, and only Nästan! is said |  | low | Lead | Live (Ylva, run 215): För tidigt! or För sent! |
+| I-7850 | Färgminne, start card | Round 27: Tryck samma färger (should be Tryck på) |  | low | Lead | Live (Ylva, run 215) |
+| I-7860 | Sifferhopp, start card | Round 27: siffrorna, but a round can start at 20 (talen) |  | low | Lead | Live (Ylva, run 215) |
 | I-7870 | Hopp | Round 27: over the table her shadow stays down on the board |  | low | Lead | Accepted: the shadow would jump up and down again within half a second |
-| I-7880 | Lagrum, Mitt rum | Round 28: a gymnast let go over Låda lands behind the arrow button (before too) | find-behind-arrow.png | low | Lead | Fixing (T-522): lands beside the arrow |
+| I-7880 | Lagrum, Mitt rum | Round 28: a gymnast let go over Låda lands behind the arrow button (before too) | find-behind-arrow.png | low | Lead | Live (Ylva, run 215): lands beside the arrow |
 | I-7890 | Mitt rum | Round 28: "Den är redan längst fram" lies over the plant's pot for a moment | | low | Lead | Accepted: it goes by itself and with a touch |
-| I-7900 | Stjärnhopp, low stars | Round 28: past the ring on the way up it said only Nästan! (left over from I-7840) | | low | Lead | Fixing (T-522) |
+| I-7900 | Stjärnhopp, low stars | Round 28: past the ring on the way up it said only Nästan! (left over from I-7840) | | low | Lead | Live (Ylva, run 215) |
 | I-7910 | Para ihop, 7 or 8 pairs | Round 28: the result word lies a little over the white edge of two cards | | low | Lead | Accepted: no picture is covered |

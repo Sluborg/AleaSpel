@@ -3,6 +3,16 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Ylva, 27 december
+
+- **Kläder:** med t-shirt eller jacka syns inte gymdräkten som en rosa trekant över leggingsen längre.
+- **Dunjackan:** huvan skär inte igenom flätor och hästsvans. Luciaklänningens rosett sticker inte ut bredvid jackan.
+- **Paket:** två saker som ser likadana ut kommer aldrig i samma paket.
+- **Stjärnhopp** säger "För tidigt!" eller "För sent!" när hon missar.
+- **Para ihop:** det sista paret syns när rundan är klar.
+- **Rummen:** en gymnast som släpps på Lådan ställer sig bredvid pilen, inte bakom den.
+- **Texter:** bättre svenska i Färgminne och Sifferhopp.
+
 ## Xena, 27 december
 
 - **Rummen:** nallar och djur som släpps bakom soffan hamnar i den, i stället för att gömmas. Den som satt i en soffa sitter där igen efter festen, även om soffan flyttats.
