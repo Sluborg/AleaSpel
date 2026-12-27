@@ -770,4 +770,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7620 | Mitt rum, Lagrum | Review: a toy or pet let go high on a sofa that stands at the wall falls behind it, only the ears show (before too) | | low | Lead | Fixing (T-521), reviewed OK |
 | I-7630 | Garderob, joggers and jeans | Review: ankle and knee socks stand out like small horns at joggers, the frill sticks out beside the cuff | | low | Lead | Fixing (T-521), reviewed OK |
 | I-7640 | Mitt rum, Lagrum | Review: with the sofa pushed all the way to the wall, a toy let go on its back falls to the floor in front of it, not to the seat (before too) | | low | Lead | Accepted: it is fully seen, and a little lower down it goes to the seat |
-| I-7650 | T-521, never live | Touch check: a toy with a layer she chose got a slightly wrong layer when it slid to the seat | | low | Lead | Fixing (T-521) |
+| I-7650 | T-521, never live | Touch check: a toy with a layer she chose got a slightly wrong layer when it slid to the seat | | low | Lead | Fixing (T-521), reviewed OK |
+| I-7660 | Mitt rum | Review: a thing she put Bakom keeps that when she moves it, and can be nearly hidden behind the next low piece (computed, 142 of 36,000 drops; before too) | | low | Lead | Accepted: she chose it herself, Framför brings it back |
