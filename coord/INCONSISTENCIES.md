@@ -730,3 +730,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7220 | Butik (T-518, never live) | Review: the height changes while a pop-up is open, then the list no longer scrolls | | high | Lead | Fixed (T-518): the rebuild waits until the pop-up is gone |
 | I-7230 | Butik, Volangstrumpor | Review: hidden under closed shoes when tried on and put on | | medium | Lead | Fixed (T-518): the shoes come off, Ångra brings them back |
 | I-7240 | Garderob, Pynt | Review: no Färg for the bracelet when Julhalsduk is put on after it | | low | Lead | Fixed (T-518) |
+| I-7250 | Lagrummet, big team (T-518, never live) | Review 2: a newcomer gets the saved place of a girl who is away, later both stand there | | medium | Lead | Fixed (T-518): places of those who are away are left free, more places |
+| I-7260 | Barr | Review 2: a round can begin with the trick the last one ended on | | low | Lead | Fixed (T-518) |
+| I-7270 | Butik (T-518, never live) | Review 2: long dresses come off for socks and shoes they do not hide | | low | Lead | Fixed (T-518) |
+| I-7280 | Djuren (T-518, never live) | Review 2: a height change stops the meal | | low | Lead | Fixed (T-518): it waits until the pet has eaten |
