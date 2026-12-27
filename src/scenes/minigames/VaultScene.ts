@@ -37,6 +37,7 @@ export class VaultScene extends PatternGameScene {
   private ran = () => 0; // how long she has run, in ms
   private mode: 'wait' | 'run' | 'board' = 'wait';
   private ready = false; // the rings are close enough
+  private missed = false; // no tap at the board
   private boardIn = 0; // ms until she is on the board
 
   constructor() {
@@ -81,7 +82,7 @@ export class VaultScene extends PatternGameScene {
 
   create(data: { gymnastId?: string }): void {
     super.create(data);
-    this.slow = false;
+    this.slow = this.missed = false;
     this.mode = 'wait';
     this.pads = new SidePads(this, 'feet');
     this.pads.onPress = (side) => this.press(side);
@@ -100,7 +101,9 @@ export class VaultScene extends PatternGameScene {
     this.steps = 0;
     this.next = -1;
     this.mode = 'run';
-    this.say(this.slow ? 'Spring ännu fortare!' : 'Spring fort: vänster, höger!');
+    // What to do better than the last time.
+    const tip = this.missed ? 'Tryck när ringarna möts!' : 'Spring fort: vänster, höger!';
+    this.say(this.slow ? 'Spring ännu fortare!' : tip);
     this.pads.show(true);
     this.pads.light(this.next, true);
   }
@@ -130,6 +133,7 @@ export class VaultScene extends PatternGameScene {
     if (!this.slow) this.gotStars = 1;
     this.say('Vänta på ringarna …');
     this.ready = false;
+    this.missed = true;
     this.boardIn = LAST_MS; // not the 0 of the round before: a double tap on the last step is too early
     this.pads.show(false);
     this.mode = 'board';
@@ -170,6 +174,7 @@ export class VaultScene extends PatternGameScene {
   // Tapped at the board. Too early does not count: her thumbs may still be running.
   private jump(): void {
     if (this.boardIn > EARLY_MS) return;
+    this.missed = false;
     this.mode = 'wait';
     this.cue.clear();
     this.say();

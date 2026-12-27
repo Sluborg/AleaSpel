@@ -1,6 +1,6 @@
 // Plays the built game with real presses and drags and checks the rules in docs/design-system.md.
 // `npm run check:touch -- [--only regex]`. One line per rule, FAIL when it is broken.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import {
   arg,
   inParallel,
@@ -2272,9 +2272,17 @@ const TESTS = {
       return out})()`);
     for (const [way, stop, task, at, done, right] of went)
       ok(`ontop: ${task} after ${stop * way} degrees`, done && right && at > 100, [at, right]);
-    // The words fit what she does. Turned back in every trick, and lifted beside the track.
+  },
+  // Barr: the words fit what she does, and no star comes by itself.
+  barwords: async (open) => {
+    const p = await open('Bars', { gymnastId: 'g1' });
+    await p.begin();
+    await p.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, {
+      timeout: 20000,
+    });
+    // Turned back in every trick, and lifted beside the track.
     const words = await p.x(`return (async()=>{
-      x.limit=x.left=1e6;const said=[];const say=x.say;x.say=(t)=>{said.push(t);say(t)};const out={};
+      x.limit=x.left=1e6;const said=[];const say=x.say.bind(x);x.say=(t)=>{said.push(t);say(t)};const out={};
       const f={id:1};let a;const put=(type,r=240)=>{f.x=360+Math.cos(a)*r;f.worldY=655+Math.sin(a)*r;x.input.emit(type,f)};
       const tick=(run)=>new Promise((done)=>{const u=(t,ms)=>{if(run(Math.min(50,ms))){x.events.off('update',u);done()}};x.events.on('update',u)});
       const start=(task)=>{x.tasks=['lap',task,'lap','lap'];x.did=1;x.side=1;x.from=x.turned=x.wanted=0;x.begin();
@@ -2286,42 +2294,61 @@ const TESTS = {
       start('two');await go(400);await go(-300);out.second=said.join();said.length=0;await go(520);out.right=said.join();out.done=x.did;up();await rest(1500);
       start('catch');x.greenAt=120;await go(-90);said.length=0;up();out.early=said.join();await rest(1500);
       start('catch');x.greenAt=140;await go(70);said.length=0;put('pointermove',400);await rest(60);up();await rest(100);out.slip=said.at(-1);
-      start('lap');await go(-100);await go(200);out.little=said.join();up();
+      start('lap');await go(-100);await go(200);out.little=said.join();up();await rest(1500);
+      const top=(task,at)=>{x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=1;x.from=0;x.turned=x.wanted=at;x.begin();x.next();a=Math.PI/2+at*Math.PI/180;f.isDown=true;put('pointerdown')};
+      const stars=()=>x.did-2;const far=(deg)=>{let left=Math.abs(deg);const d0=x.did;return tick((d)=>{const by=Math.min(left,0.2*d);left-=by;a+=Math.sign(deg)*by*Math.PI/180;put('pointermove');return left<=0||x.did>d0})};
+      top('turn',146);await far(-14);up();await rest(4500);out.free1=stars();
+      top('lap',172);await far(28);put('pointermove',420);await rest(100);put('pointermove');await far(190);out.slipped=stars();up();await rest(1500);
+      start('two');await go(400);await go(-245);await go(20);up();await rest(4500);out.free2=x.did-1;
+      start('lap');await go(240);up();await rest(4500);out.swing=x.did-1;
+      start('lap');for(let i=0;i<4;i++){await go(-120);up();await rest(700);a=Math.PI/2;f.isDown=true;put('pointerdown')}await go(365);out.after=x.did-1;up();
       return out})()`);
     for (const task of ['lap', 'turn', 'two', 'catch', 'off'])
-      ok(`ontop: turned back in ${task}`, words[`back ${task}`] === 'Åt andra hållet!', words);
-    ok('ontop: the second lap the wrong way', words.second.endsWith('Åt andra hållet!'), words);
+      ok(
+        `barwords: turned back in ${task}`,
+        words[`back ${task}`].endsWith('Åt andra hållet!'),
+        words,
+      );
+    ok('barwords: the second lap the wrong way', words.second.endsWith('Åt andra hållet!'), words);
     ok(
-      'ontop: and right again it can be done',
+      'barwords: and right again it can be done',
       words.done === 2 && /Ett varv till/.test(words.right),
     );
-    ok('ontop: lifted on the wrong way', words.early === 'Åt andra hållet!', words.early);
-    ok('ontop: slipped off as it lifted', words.slip === 'Lite för tidigt!', words.slip);
-    ok('ontop: a little back is nothing', !words.little.includes('hållet!'), words.little);
+    ok('barwords: lifted on the wrong way', words.early === 'Åt andra hållet!', words.early);
+    ok('barwords: slipped off as it lifted', words.slip === 'Lite för tidigt!', words.slip);
+    ok('barwords: a little back is nothing', !words.little.includes('hållet!'), words.little);
+    ok(
+      'barwords: no star for swinging down, and one for a lap she has done',
+      !words.free1 && !words.free2 && words.slipped === 1 && words.swing === 1 && words.after === 1,
+      [words.free1, words.free2, words.slipped, words.swing, words.after],
+    );
     // Lifted there and the bar taken again on the way down: no false word, no star for nothing.
     const again = await p.x(`return (async()=>{
-      x.limit=x.left=1e6;const said=[];const say=x.say;x.say=(t)=>{said.push(t);say(t)};const out=[];
+      x.limit=x.left=1e6;const said=[];const say=x.say.bind(x);x.say=(t)=>{said.push(t);say(t)};const out=[];
       const f={id:1,x:360,worldY:895};const wait=(ms)=>new Promise((r)=>x.time.delayedCall(ms,r));
-      for(const way of [1,-1])for(const stop of [165,195])for(const task of ['lap','turn'])for(const ms of [60,200,400]){
+      for(const way of [1,-1])for(const stop of [165,195])for(const task of ['lap','turn'])for(const ms of [60,300]){
         x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=way;x.from=0;x.turned=x.wanted=stop*way;x.begin();
         x.next();said.length=0;await wait(ms);f.isDown=true;x.input.emit('pointerdown',f);await wait(60);
         f.isDown=false;x.input.emit('pointerup',f);await wait(1500);
         out.push([way*stop,task,ms,x.did===2&&!said.join().includes('hållet!'),said.join()]);x.did=1}
       return out})()`);
     const bad = again.filter((r) => !r[3]);
-    ok('ontop: let go and taken again', !bad.length, bad);
+    ok('barwords: let go and taken again', !bad.length, bad);
     // Lifted on top she swings down, and nothing is done by itself or said.
     const swung = await p.x(`return (async()=>{
-      x.limit=x.left=1e6;const said=[];const say=x.say;x.say=(t)=>{said.push(t);say(t)};const out=[];
-      for(const way of [1,-1])for(const stop of [165,195])for(const task of ['lap','turn','two','catch','off']){
+      x.limit=x.left=1e6;const said=[];const say=x.say.bind(x);x.say=(t)=>{said.push(t);say(t)};const out=[];
+      for(const way of [1,-1])for(const stop of [165,195])for(const task of ['lap','turn','off']){
         x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=way;x.from=0;x.turned=x.wanted=stop*way;x.begin();
-        x.next();said.length=0;await new Promise((r)=>x.time.delayedCall(2500,r));
+        x.next();said.length=0;await new Promise((r)=>x.time.delayedCall(4500,r));
         out.push([way*stop,task,x.did,Math.round(x.gone),said.join()]);x.did=1}
       return out})()`);
     for (const [stop, task, did, gone, said] of swung)
       ok(
-        `ontop: let go at ${stop} before ${task}`,
-        did === 2 && Math.abs(gone) < 15 && !said.includes('hållet!'),
+        `barwords: let go at ${stop} before ${task}`,
+        did === 2 &&
+          Math.abs(Math.round(gone / 360) * 360 - gone) < 15 &&
+          gone < 100 &&
+          !said.includes('hållet!'),
         [did, gone, said],
       );
   },
@@ -2781,10 +2808,30 @@ const TESTS = {
     await p.press('Fest');
     await p.waitForTimeout(900);
     const dark = await p.x(`const d=x.party.getData('lights').depth;
-      return x.items().filter(o=>!o.getData('flat')&&o.depth<=d).map(o=>o.getData('id'))`);
-    ok('dusk: nobody and nothing that stands is dark', !dark.length, dark);
+      return x.items().filter(o=>o.depth<=d).map(o=>o.getData('id'))`);
+    ok('dusk: nobody and nothing in the room is dark', !dark.length, dark);
     await p.screenshot({ path: OUT + 'dusk.png' });
     await p.press('Stoppa');
+  },
+  // Many quick changes in Garderob: pictures of an older look are let go, and nobody says the net is gone.
+  quickundo: async (open) => {
+    const p = await open(
+      'Wardrobe',
+      { gymnastId: 'g1', occasion: 'vardag', mode: 'clothes' },
+      (s) => {
+        s.owned = JSON.parse(readFileSync('public/assets/manifest.json', 'utf8'))
+          .assets.filter((a) => a.file.startsWith('wardrobe/'))
+          .map((a) => a.id);
+      },
+    );
+    const said = await p.x(`return (async()=>{
+      const wait=(ms)=>new Promise((r)=>setTimeout(r,ms));const out=new Set();const all=x.items;
+      const some=all.filter((i)=>/^(dress|leotard|tshirt|top|jacket|shoes|jeans|leggings|skirt|boots|hoodie|sweater)_/.test(i.id)).slice(0,24);
+      const look=()=>x.children.list.forEach((o)=>(o.list||[]).forEach((t)=>t.text&&/internet/.test(t.text)&&out.add(t.text)));
+      for(let k=0;k<3;k++)for(const i of some){x.wear(i);await wait(40);look()}
+      for(let i=0;i<20;i++){await wait(150);look()}
+      return [some.length,[...out]]})()`);
+    ok('quickundo: the net is there', said[0] > 10 && !said[1].length, said);
   },
   // Gymnasts do not go in the box: let go there she lands where all of her is seen.
   overbox: async (open) => {

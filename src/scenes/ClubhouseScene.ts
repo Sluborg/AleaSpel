@@ -232,13 +232,11 @@ export class ClubhouseScene extends RoomScene {
     }
   }
 
-  // The dusk lies on the floor and the rugs, under everything that stands: also under a sofa she has put
-  // behind a rug.
+  // The dusk lies on the wall and the floor, under everything in the room: nothing of hers goes dark.
   protected override sortByDepth(): void {
     super.sortByDepth();
     const lights = this.party?.getData('lights') as Phaser.GameObjects.Container | undefined;
-    const standing = this.items().filter((o) => !o.getData('flat'));
-    lights?.setDepth(Math.min(9999, ...standing.map((o) => o.depth - 0.1)));
+    lights?.setDepth(Math.min(9999, ...this.items().map((o) => o.depth - 0.1)));
   }
 
   // The team dances together: who stands far away comes to the active one, and goes back afterwards.

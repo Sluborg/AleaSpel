@@ -649,6 +649,7 @@ export class WardrobeScene extends BaseScene {
   }
   private waiting?: Phaser.Time.TimerEvent;
   private waitSign?: Phaser.GameObjects.Container;
+  private changes = 0;
   private changed() {
     this.comparing = false;
     this.remember();
@@ -656,9 +657,11 @@ export class WardrobeScene extends BaseScene {
     this.renderPanel();
     // The small heads down the side show what she wears now, as soon as it is here.
     const now = gymnastArt(this.gymnast, this.occasion);
+    const change = ++this.changes;
     if (now.some((id) => !this.textures.exists(id))) {
       this.wait(true);
       ensureArt(this, now, () => {
+        if (change !== this.changes) return; // she wears something else by now
         this.wait(false);
         this.renderPanel();
         if (now.some((id) => !this.textures.exists(id)))

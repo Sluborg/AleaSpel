@@ -208,7 +208,7 @@ export class TeamCompetitionScene extends BaseScene {
       this,
       GAME_WIDTH / 2,
       860,
-      `+${reward} 🏅 ${place < 3 ? 'och en ny pokal!' : 'till laget'}\nNi har ${SaveService.get().medals} 🏅`,
+      `${place < 3 ? '' : 'Bra kämpat!\n'}+${reward} 🏅 ${place < 3 ? 'och en ny pokal!' : 'till laget'}\nNi har ${SaveService.get().medals} 🏅`,
       { size: 32, pill: true, maxWidth: GAME_WIDTH - 60 },
     );
 

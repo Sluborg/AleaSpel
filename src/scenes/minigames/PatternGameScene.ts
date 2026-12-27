@@ -505,7 +505,8 @@ export abstract class PatternGameScene extends BaseScene {
     this.done = true;
     const earned = this.practice || this.team ? 0 : medalsFor(this.def, this.total, this.level);
     const prev = this.gymnast.bests[this.def.id] ?? 0;
-    const record = !this.practice && this.total > prev;
+    // A first few stars without a medal are no record yet.
+    const record = !this.practice && (this.team || earned > 0) && this.total > prev;
     let level = levelNews(this.level, this.level);
     if (!this.practice) {
       SaveService.update((d) => {
