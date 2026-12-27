@@ -752,3 +752,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7440 | Tävlingsdag, prize | 4th place says how many medals the team has, 1st to 3rd do not | r24/t_small_3_midgoodbad_prize1.jpg | low | Lead | Live (Vilda) |
 | I-7450 | T-519, never live | Review: no word for a leotard under a jacket or a long top, but one for dresses whose skirt shows; the list in Butiken opens far down on a later visit from the menu; the girls walk through each other at Fest | | low | Lead | Live (Vilda): the word follows how much of each pair shows |
 | I-7460 | Djur, Hopplek and Bubblor | Review: the hint stays up in the last spin and the tip of an ear goes behind it for a moment | | low | Lead | Fixing (T-520) |
+| I-7470 | Lag, the heads to the left | A long name with emoji is cut in the middle of one and shows a black box | `img/r25/find-emoji-name.jpg` | low | Lead (Astra's scene) | Fixing (T-520) |
+| I-7480 | Mitt rum, Lagrum | The window gets lower with a piece chosen: its card stays where it was, cut or outside | `img/r25/find-room-card-cut.jpg` | low | Lead | Fixing (T-520) |
+| I-7490 | Mitt rum, Lagrum | The window gets lower: what stands far down is cut until she comes back to the room | `img/r25/v05_bottomlow.jpg` | low | Lead | Fixing (T-520) |
