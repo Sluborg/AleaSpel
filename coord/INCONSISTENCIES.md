@@ -786,3 +786,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7780 | Menu | Round 27: high on the grass her name sign lies over both roofs |  | low | Lead | Accepted: she put her there, the doors still work |
 | I-7790 | Ansikte | Round 27: the tab pictures of Ögon and Bryn look alike |  | low | Astra | Ordered (T-474) |
 | I-7800 | Julklappar, 360x640 | Round 27: the cord of the star runs in front of the green lamp |  | low | Lead | Accepted: the star hangs nearer |
+| I-7810 | T-522, never live | Review: the first fix against twins in a present did nothing (Julgran has no `art` in the data) | | medium | Lead | Fixing (T-522): compared by the drawn picture, 0 twins in 38,000 simulated presents |
+| I-7820 | Leotard under a jacket without trousers | Review T-522: the pink corner still shows on the grey legs of the figure | | low | Stefan | Waits for Stefan, together with I-7670 (the grey suit painted on her) |
+| I-7830 | Träningsjacka over Luciaklänning | Review T-522: 1 to 3 dark red pixels left, and a 4 px gap in straddle | | low | Lead | Accepted: only seen enlarged |
