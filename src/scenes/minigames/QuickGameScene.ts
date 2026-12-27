@@ -72,7 +72,7 @@ export abstract class QuickGameScene extends BaseScene {
     const stand = () =>
       this.view.setScale((226 + more()) / height).setY(feet() - (226 + more()) * FEET);
     stand();
-    onResize(this, stand);
+    onResize(this, stand, undefined, true);
     // In front of the round's card, so a jump for joy is seen whole.
     this.view.setDepth(20);
     followShadow(this, this.view, height * FEET, 100, feet);

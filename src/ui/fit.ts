@@ -18,10 +18,16 @@ export function fitCamera(scene: Phaser.Scene): void {
 // Runs `place` again when the screen changes its height, for what stands lower on a tall phone.
 // Behind a pop-up it waits until that is gone: a list made meanwhile would belong to the pop-up.
 // It waits while `busy` too.
-export function onResize(scene: Phaser.Scene, place: () => void, busy = () => false): void {
+// Nothing to wait for (`behind`) when it only moves what is seen behind the pop-up.
+export function onResize(
+  scene: Phaser.Scene,
+  place: () => void,
+  busy = () => false,
+  behind = false,
+): void {
   const run = () => {
     scene.events.off('update', run);
-    if (panelCount(scene) || busy()) scene.events.on('update', run);
+    if ((panelCount(scene) && !behind) || busy()) scene.events.on('update', run);
     else place();
   };
   scene.scale.on('resize', run);

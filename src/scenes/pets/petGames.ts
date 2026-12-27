@@ -243,6 +243,7 @@ const pattern: Runner = (ctx) => {
         return;
       }
       a.add(artImage(ctx.scene, 48, -48, 'icon_check', 54, 54));
+      ctx.hint(''); // she knows how now, and it jumps up there
       step++;
       next();
       ctx.scene.tweens.killTweensOf(ctx.pet);

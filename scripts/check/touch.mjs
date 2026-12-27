@@ -2343,10 +2343,17 @@ const TESTS = {
     for (const scene of ['OrderGame', 'TimingGame', 'ColorMemory']) {
       await lower(915);
       await p.go(scene, { gymnastId: 'g1' });
+      const stands = () =>
+        p.x(`const m=x.view.feet.getWorldTransformMatrix();
+        return [m.ty,x.cameras.main.scrollY+x.cameras.main.height]`);
+      await lower(720);
+      const at = await stands();
+      ok(`lowroom: also with the start card in ${scene}`, at[0] < at[1], at.map(Math.round));
+      await lower(915);
+      await p.settle(scene);
       await p.begin();
       await lower(720);
-      const feet = await p.x(`const m=x.view.feet.getWorldTransformMatrix();
-        return [m.ty,x.cameras.main.scrollY+x.cameras.main.height]`);
+      const feet = await stands();
       ok(`lowroom: her feet are seen in ${scene}`, feet[0] < feet[1], feet.map(Math.round));
       await p.screenshot({ path: OUT + `lowroom-${scene}.png` });
     }
