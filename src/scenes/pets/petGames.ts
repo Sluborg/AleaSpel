@@ -176,6 +176,7 @@ const tapfast: Runner = (ctx) => {
   const end = () => {
     if (done) return;
     done = true;
+    ctx.hint(''); // her ears would go behind it in the jump
     counter.setText('Hopp!');
     rise();
     spin(ctx, ctx.finish);
@@ -621,6 +622,7 @@ const bubbles: Runner = (ctx) => {
       counter.setText(`${popped} / ${goal}`);
       if (popped >= goal) {
         done = true;
+        ctx.hint('');
         // The others go too: nothing happens when she taps them now.
         for (const other of live)
           ctx.scene.tweens.add({ targets: other, alpha: 0, scale: 1.3, duration: 250 });
