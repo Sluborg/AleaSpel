@@ -562,7 +562,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5540 | Lag | Round 12: the look she chose (Fest) went back to Vardag for the next girl, so she could dress the wrong look | r13a/w1.png | medium | Lead (Astra's file) | Live (Juni) |
 | I-5550 | Garderob, Före/Nu | Round 12: the button Nu covered the ears of Kanindiadem | r13a/z.png | medium | Lead (Astra's file) | Live (Juni) |
 | I-5560 | Ansikte, Smink | Round 12: the ears of Kanindiadem lay behind the title and the hint | r13a/v1.png | low | Lead (Astra's file) | Live (Juni): nothing on her head there |
-| I-5570 | Träning, leggings and a short jacket | Round 12: a triangle of the leotard shows below the jacket | r13a/c_Träning.a.png | low | Lead | Closed: that is how a leotard over leggings looks |
+| I-5570 | Träning, leggings and a short jacket | Round 12: a triangle of the leotard shows below the jacket | r13a/c_Träning.a.png | medium | Lead | Opened again in round 27, also with a plain T-shirt (find-leggings-v.png): Fixing (T-522) |
 | I-5580 | Medalj on a yellow leotard | Round 12: the same yellow, almost invisible | r13a/c_Träning.a.png | low | Astra | Open |
 | I-5590 | Julklappar, Stickade vantar | Round 12: the picture shows one mitten | r13a/j2.png | low | Astra | Open |
 | I-5600 | Butik, Redan köpt! | Round 12: the second line nearly touched the button | r13a/t1.png | low | Lead | Live (Juni) |
@@ -778,3 +778,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7700 | Mitt rum, Ljusstake | Proof 1, round 27: big beside her, about 40 % of her height |  | low | Lead | Accepted: smaller it could not be picked up with a finger |
 | I-7710 | Mitt rum, mint bed, pink presents | Proof 1, round 27: nearly one tone, so pillow and bows melt in |  | low | Lead | Accepted: her own choice of colour, the plain ones have contrast |
 | I-7720 | Luciaklänning, arms up | Proof 2, round 27: a thin pale line across the ribbon |  | low | Motion | Ordered (T-469) |
+| I-7730 | Julklappar | Round 27: Julgran and Lagets julgran in the same present, two pictures alike |  | low | Lead | Fixing (T-522) |
+| I-7740 | Rooms, card on a thing | Round 27: Visa pokaler is berry, Klä om and Lek med light |  | low | Lead | Fixing (T-522) |
+| I-7750 | Lagrum, Fest | Round 27: in a very full room (placed by a script) a big tree hides a dancer |  | low | Lead | Accepted: no free floor is left there; I-7370 holds in rooms with space |
+| I-7760 | Lagrum, 360x640 | Round 27: the card Klä om Alma lies over the pets until Klar |  | low | Lead | Accepted: any tap beside it closes it |
+| I-7770 | Mitt lag | Round 27: long names are cut (Hanna-Lo…) |  | low | Lead | Accepted: her face is beside it |
+| I-7780 | Menu | Round 27: high on the grass her name sign lies over both roofs |  | low | Lead | Accepted: she put her there, the doors still work |
+| I-7790 | Ansikte | Round 27: the tab pictures of Ögon and Bryn look alike |  | low | Astra | Ordered (T-474) |
+| I-7800 | Julklappar, 360x640 | Round 27: the cord of the star runs in front of the green lamp |  | low | Lead | Accepted: the star hangs nearer |
