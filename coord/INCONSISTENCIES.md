@@ -750,3 +750,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7420 | Djur, Boll, low screen | The counter lies over the bow and ear when the pet hops to the left | r24/pet_guinea_small_ball2_f1.jpg | low | Lead | Fixing (T-519) |
 | I-7430 | Djur, Bubblor | Bubbles left over float over the face after the end, and do nothing | r24/pet_guinea_small_bubbles_f2.jpg | low | Lead | Fixing (T-519) |
 | I-7440 | Tävlingsdag, prize | 4th place says how many medals the team has, 1st to 3rd do not | r24/t_small_3_midgoodbad_prize1.jpg | low | Lead | Fixing (T-519) |
+| I-7450 | T-519, never live | Review: no word for a leotard under a jacket or a long top, but one for dresses whose skirt shows; the list in Butiken opens far down on a later visit from the menu; the girls walk through each other at Fest | | low | Lead | Fixed (T-519): the word follows how much of each pair shows |
