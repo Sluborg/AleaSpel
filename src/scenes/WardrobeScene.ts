@@ -803,10 +803,10 @@ export class WardrobeScene extends BaseScene {
       putOn(target, item, this.chosen.get(item.id));
     });
     const under = item && hiddenUnder(this.look(), item.id);
-    if (under) toast(this, `${under}!`, LEGS_Y);
     // A top or a tutu does not go with a dress.
-    else if (dress && !dressed() && item && item.category !== 'onepiece')
-      toast(this, 'Klänningen åkte av!', LEGS_Y);
+    const off = dress && !dressed() && item && item.category !== 'onepiece';
+    const words = [off && 'Klänningen åkte av!', under && `${under}!`].filter((s) => !!s);
+    if (words.length) toast(this, words.join('\n'), LEGS_Y);
   }
 
   private setTint(layer: string, color: number): void {

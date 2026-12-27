@@ -48,7 +48,7 @@ export class GymScene extends RoomScene {
   // Not past the last apparatus, where there is nothing. With one in her hand all the way.
   protected maxScroll(): number {
     const all = super.maxScroll();
-    if (this.busy()) return all;
+    if (this.carrying()) return all;
     const last = Math.max(...this.items().map((o) => this.drawnRect(o).right));
     const end = Math.max(last + 24 - GAME_WIDTH, this.cameras.main.scrollX, 0);
     return Math.min(all, end);

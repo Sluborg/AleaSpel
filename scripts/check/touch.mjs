@@ -2401,6 +2401,22 @@ const TESTS = {
     await p.waitForTimeout(700); // it slides down
     ok('smallfix: a pet let go behind the sofa sits on it', await on('pet:p1'));
     ok('smallfix: a girl is on it too', await on('gymnast:g2'));
+    // The same with the sofa at the wall, where it falls to the floor first.
+    const q = await open('Home', 0, (s) => {
+      s.furniture = [
+        { uid: 'sofa', def: 'sofa', x: 400, y: 870 },
+        { uid: 'bear', def: 'plush_teddy', x: 250, y: 1350 },
+      ];
+    });
+    await q.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);const r=x.drawnRect(o('furn:sofa'));
+      const bear=o('furn:bear');bear.setPosition(r.centerX,r.top+10-bear.getData('foot')*x.lens.scale);
+      x.letDown([bear])`);
+    await q.waitForTimeout(700);
+    ok(
+      'smallfix: also with the sofa at the wall',
+      await q.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
+        return x.carrier(o('furn:bear'))===o('furn:sofa')`),
+    );
     await p.x('x.lookTo(0)');
     await p.tap(360, 1240);
     await p.press('Fest', 1500);
@@ -2432,6 +2448,14 @@ const TESTS = {
     await h.x(`x.say('Hej!')`);
     await h.press('Stil');
     ok('smallfix: no word over the pop-up', !(await h.said()).includes('Hej!'));
+    // But the warning that the phone is full does.
+    await h.press('Klar');
+    await h.x('x.notSaved()');
+    await h.press('Stil');
+    ok(
+      'smallfix: a warning stays over it',
+      (await h.said()).some((s) => s.startsWith('Det går inte att spara')),
+    );
   },
   // Fest: a tall piece beside the active one. Nobody dances behind it.
   behind: async (open) => {

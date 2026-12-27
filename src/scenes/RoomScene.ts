@@ -653,6 +653,11 @@ export abstract class RoomScene extends BaseScene {
     return !!this.dragging;
   }
 
+  // She has a thing in her hand and it moves (a finger on it is not enough).
+  protected carrying(): boolean {
+    return !!this.dragging && !!this.grip?.moving;
+  }
+
   private settle(all: Phaser.GameObjects.Container[]): void {
     const settle = (obj: Phaser.GameObjects.Container) => {
       if (this.carrier(obj)) return;
@@ -1060,11 +1065,13 @@ export abstract class RoomScene extends BaseScene {
 
   // Let go against the back of a sofa it would stand behind it, nearly out of sight: it slides down on
   // the seat instead. Who is seen over the back may stand there. How far down, as it is drawn.
-  private toSeat(obj: Phaser.GameObjects.Container): number {
+  // `by`: when it has fallen that far.
+  private toSeat(obj: Phaser.GameObjects.Container, by: number): number {
     if (obj.getData('flat') || obj.getData('hangs') || obj.getData('stands')) return 0;
     const own = this.drawnRect(obj);
-    const y = this.drawnY(this.footOf(obj));
-    const row = this.footOf(this.carrier(obj) ?? obj); // on the bed behind the sofa: hidden with it
+    own.y += by;
+    const y = this.drawnY(this.footOf(obj)) + by;
+    const row = this.footOf(this.carrier(obj) ?? obj) + by / this.lens.scale; // on the bed behind the sofa: hidden with it
     for (const o of this.items()) {
       if (o === obj || o.getData('stands') !== 'under' || this.footOf(o) <= row) continue;
       const r = this.drawnRect(o);
@@ -1083,8 +1090,12 @@ export abstract class RoomScene extends BaseScene {
       const on = this.carrier(o);
       return !on || !things.includes(on);
     });
+    const down = (o: Phaser.GameObjects.Container) => {
+      const by = this.fall(o);
+      return by + this.toSeat(o, by);
+    };
     const falls = loose.map((o) => ({
-      by: this.fall(o) || this.toSeat(o),
+      by: down(o),
       all: [o, ...things.filter((p) => this.isOn(p, o))],
     }));
     for (const { by, all } of falls) for (const o of all) o.y += by;

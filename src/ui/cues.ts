@@ -103,11 +103,28 @@ export class SidePads {
       } else sign.fillTriangle(-26 * side, -38, -26 * side, 38, 34 * side, 0);
       sign.y = -theme.buttons.depth / 2;
       pad.add(sign);
-      // A pale pad is paler, not a window: what lies on the floor does not show through it.
+      // A pale pad is paler, not a window: paper behind it, so the floor does not show through. It has
+      // the pad's shape, also when that is pressed (its sign goes down with its face).
+      const paper = scene.add.graphics().setDepth(149);
       const { width: w, height: h } = pad;
-      const paper = scene.add.graphics().fillStyle(paint(theme.paper));
-      paper.fillRoundedRect(1 - w / 2, 1 - h / 2, w - 2, h - 2, theme.buttons.radius);
-      pad.addAt(paper, 0);
+      const rest = sign.y;
+      let drawn = -1;
+      const follow = () => {
+        const down = sign.y - rest;
+        paper.setPosition(pad.x, pad.y).setScale(pad.scale).setVisible(pad.visible);
+        if (down === drawn) return;
+        drawn = down;
+        paper.clear().fillStyle(paint(theme.paper));
+        paper.fillRoundedRect(
+          1 - w / 2,
+          1 - h / 2 + down,
+          w - 2,
+          h - 2 - down,
+          theme.buttons.radius,
+        );
+      };
+      scene.events.on('postupdate', follow);
+      pad.once('destroy', () => scene.events.off('postupdate', follow));
       return pad.on('pointerdown', down).setDepth(150).setVisible(false);
     });
     onResize(scene, () => this.pads.forEach((p) => p.setY(this.low())));
@@ -145,7 +162,7 @@ export class SidePads {
     this.pads.forEach((p, i) => {
       const on = side === (i ? 1 : -1);
       const alpha = on || !side ? 1 : 0.55;
-      p.list.slice(1).forEach((o) => (o as Phaser.GameObjects.Graphics).setAlpha(alpha));
+      p.list.forEach((o) => (o as Phaser.GameObjects.Graphics).setAlpha(alpha));
       p.setScale(on ? 1.05 : 1);
       if (on && call)
         this.pulse = this.scene.tweens.add({

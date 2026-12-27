@@ -78,7 +78,9 @@ export function openPanel(scene: Phaser.Scene, title: string, options: PanelOpti
   }
   if (shade) {
     settleTaps();
-    scene.children.getByName(TOAST)?.destroy(); // it would shine over the veil
+    // It would shine over the veil. A warning stays: it may have come with the same tap.
+    const word = scene.children.getByName(TOAST);
+    if (!word?.getData('warning')) word?.destroy();
     const dim = scene.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.55)
       .setOrigin(0)

@@ -24,6 +24,7 @@ export function toast(scene: Phaser.Scene, message: string, y = 1010, hold = 0):
   });
   pin(c)
     .setName(TOAST)
+    .setData('warning', hold >= 5000)
     .setDepth(PANEL_DEPTH + 10)
     .setAlpha(0);
   scene.tweens.chain({
