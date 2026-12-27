@@ -2318,9 +2318,17 @@ const TESTS = {
     ok('newshows: the shirt gets a colour', tint !== undefined, tint);
     await p.press('Butik', 2000);
     await p.press('Jultröja', 1500);
-    const tried =
-      await p.x(`let l;const w=(o)=>{for(const c of o.list||[]){if(c.layers)l=c;else w(c)}};
-      w(x.children);return l.layers.map((i)=>i.key).filter((k)=>/^(jacket|top)_/.test(k))`);
+    const worn = () =>
+      p.x(`let l;const w=(o)=>{for(const c of o.list||[]){if(c.layers)l=c;else w(c)}};
+      w(x.children);return (l?.layers??[]).map((i)=>i.key).filter((k)=>/^(jacket|top)_/.test(k))`);
+    // On a slow machine her clothes come a moment later.
+    let tried = [];
+    const since = Date.now();
+    while (!tried.length && Date.now() - since < 20000) {
+      await p.waitForTimeout(200);
+      tried = await worn();
+    }
+    console.log(`     newshows: her clothes came after ${Date.now() - since} ms`);
     ok('newshows: tried on without the jacket over it', tried.join() === 'top_jul', tried);
     await p.press('Köp för 6 medaljer', 1500);
     await p.press('Ta på', 2500);
