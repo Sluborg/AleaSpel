@@ -2247,6 +2247,15 @@ const TESTS = {
     const { tops, outerwear } = (await p.save()).gymnasts.find((g) => g.id === 'g1').looks.vardag;
     ok('under: both are on', !!tops && !!outerwear);
     await p.screenshot({ path: OUT + 'under-1.png' });
+    await p.waitForTimeout(2600);
+    await p.press('Dräkter');
+    await p.x(`x.wear(x.items.find((i)=>i.id==='leotard_sleeveless'))`);
+    await p.waitForTimeout(400);
+    ok('under: a leotard too', (await p.said()).join().includes('Under jackan!'));
+    await p.waitForTimeout(2600);
+    await p.x(`x.wear(x.items.find((i)=>i.id==='dress_basic'))`);
+    await p.waitForTimeout(400);
+    ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under'));
   },
   // Fest: a tall piece beside the active one. Nobody dances behind it.
   behind: async (open) => {
@@ -2269,6 +2278,18 @@ const TESTS = {
       [board, girls],
     );
     await p.screenshot({ path: OUT + 'behind-1.png' });
+    // She who stands to the left comes to the left: they do not walk through each other.
+    const q = await open('Clubhouse', 0, (s) => {
+      s.furniture = [];
+      s.clubhouse.pets = { g3: { x: 95, y: 860 }, g2: { x: 1150, y: 860 }, g1: { x: 600, y: 860 } };
+      s.team.trophies = s.team.trophies.length ? s.team.trophies : [{ place: 1 }];
+    });
+    const order = () =>
+      q.x(`return x.items().filter((o)=>/^gymnast/.test(o.getData('id'))).sort((a,b)=>a.x-b.x)
+        .map((o)=>o.getData('id')).join()`);
+    const before = await order();
+    await q.press('Fest', 2500);
+    ok('behind: the same order at Fest', before === (await order()), [before, await order()]);
   },
   // What she just got shows on her, colours survive the way to Butiken, and in Pynt she picks what
   // the colours are for.
@@ -2578,6 +2599,11 @@ const TESTS = {
     await p.x('x.goBack()');
     await p.settle('Shop');
     ok('shop: the same after Gå dit', (await p.x('return x.list.offset')) === 400);
+    await p.x(`x.list.offset=400;x.goTo({id:'plant',kind:'furniture'})`);
+    await p.waitForTimeout(1500);
+    await p.go('MainMenu');
+    await p.go('Shop');
+    ok('shop: from the menu it starts at the top', (await p.x('return x.list.offset')) === 0);
   },
   // The phone refuses to save: she is told at once and in the menu, and it is saved when it can be.
   fullphone: async (open) => {

@@ -255,6 +255,7 @@ export class ClubhouseScene extends RoomScene {
       [-3, -1],
     ];
     const inRoom = sides.filter((s) => s.every((n) => x(n) > step / 2 && x(n) < room - step / 2));
+    others.sort((a, b) => a.x - b.x);
     const side = inRoom.find((s) => s.every((n) => !this.hides(x(n), foot))) ?? inRoom[0];
     others.forEach((o, i) => {
       const back = { x: o.x, y: o.y };

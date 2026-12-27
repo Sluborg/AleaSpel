@@ -19,6 +19,7 @@ const cameFrom = (key: string) => `from.${key}`;
 export const OFFLINE = 'offline';
 // The look she works on (Vardag, Träning, Fest), until she is back in the menu.
 export const LOOK = 'look';
+export const SHOP_PLACE = 'shopPlace'; // how far down the list in Butiken she was when she left it
 export const VISITED = 'visited'; // the pet she went to from Lagrummet, on the same walk
 let told = false; // that the phone does not take her save
 const GUEST_ROOMS = new Set(['Home', 'Clubhouse']);
@@ -46,7 +47,7 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     };
     if (this.scene.key === 'MainMenu') {
       for (const key of Object.keys(this.registry.getAll()))
-        if ([LOOK, VISITED].includes(key) || key.startsWith(cameFrom('')))
+        if ([LOOK, VISITED, SHOP_PLACE].includes(key) || key.startsWith(cameFrom('')))
           this.registry.remove(key);
       this.events.once(Phaser.Scenes.Events.CREATE, () => {
         soundToggle(this, 654, 186);

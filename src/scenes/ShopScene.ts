@@ -28,7 +28,7 @@ import { openPanel, PANEL_DEPTH, panelText, PICTURE_BG, tileShape } from '../ui/
 import { onTap } from '../ui/tap';
 import theme from '../ui/theme.json';
 import { ScrollList } from '../ui/ScrollList';
-import { BaseScene } from './BaseScene';
+import { BaseScene, SHOP_PLACE } from './BaseScene';
 import type { WardrobeData } from './WardrobeScene';
 import { Sound } from '../services/Sound';
 
@@ -62,7 +62,6 @@ export class ShopScene extends BaseScene {
   private list?: ScrollList;
   private medalText?: Phaser.GameObjects.Container;
   private trip?: ShopTrip;
-  private place = 0; // how far down the list she was when she left
   private first: string[] = []; // the kind of clothes she came for lies first
 
   constructor() {
@@ -74,7 +73,7 @@ export class ShopScene extends BaseScene {
     const trip = this.origin === 'Wardrobe' && data.closet ? (data as ShopTrip) : undefined;
     if (trip && trip !== this.trip) {
       this.tab = 'clothes';
-      this.place = 0;
+      this.registry.remove(SHOP_PLACE);
       this.first = trip.categories;
       this.group = CLOTHES_GROUPS.findIndex((g) =>
         g.categories?.some((c) => trip.categories.includes(c)),
@@ -84,8 +83,8 @@ export class ShopScene extends BaseScene {
     if (!backdrop(this, 'bg_shop')) this.cameras.main.setBackgroundColor(COLORS.wall);
     this.addTitle('Butik', 330, 340);
     this.addBackButton(undefined, trip?.closet);
-    this.build(this.place);
-    this.place = 0;
+    this.build(this.registry.get(SHOP_PLACE) as number | undefined);
+    this.registry.remove(SHOP_PLACE);
     onResize(this, () => this.build(this.list?.offset));
   }
 
@@ -302,7 +301,7 @@ export class ShopScene extends BaseScene {
 
   // When she comes back the list is where she left it.
   private stay(): void {
-    this.place = this.list?.offset ?? 0;
+    this.registry.set(SHOP_PLACE, this.list?.offset ?? 0);
   }
 
   // On a trip from Garderob the clothes come on there, on the same girl in the same look.
