@@ -73,6 +73,12 @@ const spin = (ctx: GameContext, onDone?: () => void) =>
     },
   });
 
+// The last jump of a game: the hint goes first, else her ears would go behind it.
+const won = (ctx: GameContext) => {
+  ctx.hint('');
+  return ctx.finish;
+};
+
 // How far aside the pet may run: all of it stays in the picture.
 const inside = (ctx: GameContext, x: number) => Phaser.Math.Clamp(x, 215, ctx.width - 215);
 
@@ -92,6 +98,7 @@ const ball: Runner = (ctx) => {
   b.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => b.setPosition(x, y));
   b.on('dragend', () => {
     ctx.scene.input.setDraggable(b, false); // until the pet is back
+    ctx.hint(''); // she knows how now, and the pet jumps up there
     // Let go near the pet: the ball rolls on to that side, so there is always a chase.
     let tx = Phaser.Math.Clamp(b.x, 120, ctx.width - 120);
     if (Math.abs(tx - ctx.pet.x) < 180) tx = b.x >= ctx.pet.x ? ctx.width - 140 : 140;
@@ -176,10 +183,9 @@ const tapfast: Runner = (ctx) => {
   const end = () => {
     if (done) return;
     done = true;
-    ctx.hint(''); // her ears would go behind it in the jump
     counter.setText('Hopp!');
     rise();
-    spin(ctx, ctx.finish);
+    spin(ctx, won(ctx));
   };
   ctx.pet.on('pointerdown', patted);
   return () => {
@@ -248,7 +254,7 @@ const pattern: Runner = (ctx) => {
         duration: 200,
         yoyo: true,
         ease: 'Quad.out',
-        onComplete: () => step === seq.length && i === seq.length - 1 && spin(ctx, ctx.finish),
+        onComplete: () => step === seq.length && i === seq.length - 1 && spin(ctx, won(ctx)),
       });
     });
     ctx.add(a);
@@ -319,7 +325,7 @@ const hold: Runner = (ctx) => {
         finished = true;
         wobble.stop();
         ctx.pet.setAngle(0);
-        hop(ctx, 80, ctx.finish);
+        hop(ctx, 80, won(ctx));
       }
     },
   });
@@ -363,7 +369,7 @@ const rub: Runner = (ctx) => {
     }
     if (total > 1000) {
       total = -1e9;
-      hop(ctx, 50, ctx.finish);
+      hop(ctx, 50, won(ctx));
     }
   };
   ctx.scene.input.on('pointermove', move);
@@ -387,6 +393,7 @@ const hide: Runner = (ctx) => {
       if (found) return;
       if (i === right) {
         found = true;
+        ctx.hint('');
         empty?.destroy();
         ctx.pet.setPosition(x, ctx.home.y).setVisible(true);
         ctx.scene.tweens.add({ targets: box, y: box.y + 200, alpha: 0, duration: 400 });
@@ -466,6 +473,7 @@ const mouse: Runner = (ctx) => {
     if (!running?.isPlaying()) return; // caught already
     running.stop();
     caught++;
+    ctx.hint('');
     counter.setText(`${caught} / 4`);
     ctx.sparkle(m.x, m.y - 40, 'star', 2);
     ctx.scene.tweens.add({ targets: ctx.pet, x: inside(ctx, m.x), duration: 250, yoyo: true });
@@ -622,13 +630,12 @@ const bubbles: Runner = (ctx) => {
       counter.setText(`${popped} / ${goal}`);
       if (popped >= goal) {
         done = true;
-        ctx.hint('');
         // The others go too: nothing happens when she taps them now.
         for (const other of live)
           ctx.scene.tweens.add({ targets: other, alpha: 0, scale: 1.3, duration: 250 });
         ctx.scene.tweens.killTweensOf(ctx.pet);
         ctx.pet.setPosition(ctx.home.x, ctx.home.y);
-        spin(ctx, ctx.finish);
+        spin(ctx, won(ctx));
       } else {
         // A hop that starts mid-air would yoyo back to mid-air, so wait for the last one.
         if (!ctx.scene.tweens.isTweening(ctx.pet)) hop(ctx, 50);

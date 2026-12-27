@@ -9,6 +9,7 @@ import { iconText, type IconText } from '../../ui/IconText';
 import { introCard, PRACTISED, recordText, resultCard, wonText } from '../../ui/gameCards';
 import { cardShape } from '../../ui/Panel';
 import { GymnastView } from '../../ui/GymnastView';
+import { onResize } from '../../ui/fit';
 import { adjustLevel, levelNews, levelOf } from '../../services/Difficulty';
 import { BaseScene } from '../BaseScene';
 import { Sound } from '../../services/Sound';
@@ -63,14 +64,18 @@ export abstract class QuickGameScene extends BaseScene {
     this.addBackButton(this.returnTo);
     this.progress = iconText(this, GAME_WIDTH - 30, 178, '', { size: 32, pill: true, originX: 1 });
     this.score = iconText(this, 30, 178, '', { size: 32, pill: true, originX: 0 });
-    // Taller and further down where the phone has room for it.
-    const more = Math.min(view.bleed, 90);
-    const height = 226 + more;
-    const feet = GAME_HEIGHT - 24 + more;
-    this.view = new GymnastView(this, 110, feet - height * FEET, height, this.gymnast, 'traning');
+    // Taller and further down where the phone has room for it, also when that changes.
+    const more = () => Math.min(view.bleed, 90);
+    const height = 226 + more();
+    const feet = () => GAME_HEIGHT - 24 + more();
+    this.view = new GymnastView(this, 110, 0, height, this.gymnast, 'traning');
+    const stand = () =>
+      this.view.setScale((226 + more()) / height).setY(feet() - (226 + more()) * FEET);
+    stand();
+    onResize(this, stand);
     // In front of the round's card, so a jump for joy is seen whole.
     this.view.setDepth(20);
-    followShadow(this, this.view, height * FEET, 100);
+    followShadow(this, this.view, height * FEET, 100, feet);
     void this.view.prepareRig();
     void this.view.play('idle');
     this.layer = this.add.container(0, 0);

@@ -766,6 +766,8 @@ const TESTS = {
     for (const px of [204, 360]) await p.tap(px, 920);
     ok('trick: two arrows, two ticks', (await hops()) === 2, await hops());
     await p.tap(516, 920);
+    await p.waitForTimeout(700);
+    ok('trick: no hint over its last jump', !(await p.said()).includes('Tryck på pilarna!'));
     await back();
     ok('trick: the third ends it', (await p.x('return x.mode')) === 'idle');
     await p.x(`x.startGame({id:'ball',kind:'ball',name:'Boll'})`);
@@ -799,6 +801,16 @@ const TESTS = {
         const lives = (await p.x(frames)) > n && (await p.x('return x.mode')) === 'idle';
         ok(`${kind}: back ${wait} ms after a throw, the game goes on`, lives);
       }
+    await p.x(`x.startGame({id:'hide',kind:'hide',name:'Kurragömma'})`);
+    await p.waitForTimeout(400);
+    for (const px of [160, 360, 560])
+      if (!(await p.x('return x.pet.visible'))) await p.tap(px, 670);
+    const seen = await p.x('return x.pet.visible');
+    ok(
+      'kurragömma: no hint when it is found',
+      seen && !(await p.said()).join().includes('gömmer sig'),
+    );
+    await back();
     await p.x(`x.startGame({id:'jump',kind:'tapfast',name:'Hopplek'})`);
     await p.waitForTimeout(5500);
     ok('hopplek: waits for her', (await p.x('return x.mode')) === 'game');
@@ -2292,6 +2304,17 @@ const TESTS = {
       names.every((n) => n.isWellFormed()),
       names,
     );
+    // The quick games: she stands on the floor there is, also when the window gets lower.
+    for (const scene of ['OrderGame', 'TimingGame', 'ColorMemory']) {
+      await lower(915);
+      await p.go(scene, { gymnastId: 'g1' });
+      await p.begin();
+      await lower(720);
+      const feet = await p.x(`const m=x.view.feet.getWorldTransformMatrix();
+        return [m.ty,x.cameras.main.scrollY+x.cameras.main.height]`);
+      ok(`lowroom: her feet are seen in ${scene}`, feet[0] < feet[1], feet.map(Math.round));
+      await p.screenshot({ path: OUT + `lowroom-${scene}.png` });
+    }
   },
 
   // Fest: a tall piece beside the active one. Nobody dances behind it.
