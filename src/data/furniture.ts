@@ -822,7 +822,7 @@ FURNITURE.push(
   giftVariant('bunny_lamp', 'bunny_lamp_lilac', 'Lila kaninlampa', 300),
   giftVariant('plant', 'plant_lilac', 'Lila växt', 200),
   giftVariant('garden_tree', 'garden_tree_pink', 'Rosa träd', 200),
-  giftVariant('club_sofa', 'club_sofa_mint', 'Mintsoffa', 150),
+  giftVariant('club_sofa', 'club_sofa_mint', 'Mintsoffa', { rgb: [0.86, 1.2, 1.09], keep: 0.3 }),
 );
 
 // Free from the start (no price and not a gift).

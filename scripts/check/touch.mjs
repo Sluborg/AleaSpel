@@ -2273,6 +2273,38 @@ const TESTS = {
     for (const [way, stop, task, at, done, right] of went)
       ok(`ontop: ${task} after ${stop * way} degrees`, done && right && at > 100, [at, right]);
   },
+  // Let go in the door of Djurhus a pet stands in front of it, not hidden behind it.
+  indoor: async (open) => {
+    for (const [where, y] of [
+      ['in the middle', 900],
+      ['at the bottom', 5000],
+    ]) {
+      const p = await open('Clubhouse', undefined, (s) => {
+        s.furniture = s.furniture.filter((f) => !f.def.startsWith('club_'));
+        s.furniture.push({ uid: 'dh', def: 'club_pethouse', x: 300, y });
+        s.clubhouse.pets = {};
+      });
+      const at = await p.x(`x.landAll();const h=x.items().find((o)=>o.getData('id')==='furn:dh');
+        const b=x.items().find((o)=>o.getData('id').startsWith('pet:'));
+        x.clampInto(b,x.unitX(h.x)-14,x.unitY(h.y)+30);x.sortByDepth();
+        const from=[b.x-x.cameras.main.scrollX,b.y];const id=b.getData('id');b.setPosition(b.x,b.y-160);x.sortByDepth();
+        return {id,from:[from[0],from[1]-160],to:from}`);
+      await p.drag(...at.from, ...at.to);
+      await p.waitForTimeout(700);
+      const got = await p.x(`x.landAll();const h=x.items().find((o)=>o.getData('id')==='furn:dh');
+        const b=x.items().find((o)=>o.getData('id')===${JSON.stringify(at.id)});
+        return {front:b.depth>h.depth,hidden:x.hidden(x.drawnRect(b),h),x:b.x,y:b.y}`);
+      ok(`indoor: ${where} she is seen`, got.front || got.hidden < 0.2, got);
+      await p.screenshot({ path: OUT + `indoor-${y}.png` });
+      // The same after a while away.
+      await p.x(`x.scene.restart()`);
+      await p.settle('Clubhouse');
+      const later = await p.x(`const h=x.items().find((o)=>o.getData('id')==='furn:dh');
+        const b=x.items().find((o)=>o.getData('id')===${JSON.stringify(at.id)});
+        return {front:b.depth>h.depth,hidden:x.hidden(x.drawnRect(b),h),x:b.x,y:b.y}`);
+      ok(`indoor: ${where} also later`, later.front || later.hidden < 0.2, later);
+    }
+  },
   // Barr: the words fit what she does, and no star comes by itself.
   barwords: async (open) => {
     const p = await open('Bars', { gymnastId: 'g1' });

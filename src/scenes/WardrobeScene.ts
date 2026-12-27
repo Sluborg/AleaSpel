@@ -808,7 +808,9 @@ export class WardrobeScene extends BaseScene {
     const under = item && hiddenUnder(this.look(), item.id);
     // A top or a tutu does not go with a dress.
     const off = dress && !dressed() && item && item.category !== 'onepiece';
-    const words = [off && 'Klänningen åkte av!', under && `${under}!`].filter((s) => !!s);
+    // Under the jacket is the new one, not the dress.
+    const where = under && (off ? `Den nya är ${under.toLowerCase()}!` : `${under}!`);
+    const words = [off && 'Klänningen åkte av!', where].filter((s) => !!s);
     if (words.length) toast(this, words.join('\n'), LEGS_Y);
   }
 
