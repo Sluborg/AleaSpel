@@ -324,6 +324,7 @@ export abstract class PatternGameScene extends BaseScene {
     if (this.round < this.def.rounds) pool = pool.filter((m) => m.id !== 'dismount');
     if (!pool.length) pool = all;
     // A new one each round, as long as there are any.
+    if (pool.every((m) => this.seen.includes(m.id))) this.seen = this.seen.slice(-1);
     const fresh = pool.filter((m) => !this.seen.includes(m.id));
     const move = Phaser.Utils.Array.GetRandom(fresh.length ? fresh : pool);
     this.seen.push(move.id);

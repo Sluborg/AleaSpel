@@ -2230,6 +2230,175 @@ const TESTS = {
         ok(`barr: ${task} can be done, level ${level}`, n === 1);
     }
   },
+  // What she just got shows on her, colours survive the way to Butiken, and in Pynt she picks what
+  // the colours are for.
+  newshows: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, (s) => {
+      s.medals = 60;
+      s.owned = [
+        ...s.owned.filter((i) => i !== 'top_jul'),
+        'necklace_heart',
+        'bracelet_beads',
+        'socks_frill',
+      ];
+      s.gymnasts.find((g) => g.id === 'g1').looks.vardag = {
+        outerwear: { item: 'jacket_track' },
+        tops: { item: 'tshirt_basic' },
+        acc_neck: { item: 'necklace_heart' },
+        acc_wrist: { item: 'bracelet_beads' },
+      };
+    });
+    const look = async () => (await p.save()).gymnasts.find((g) => g.id === 'g1').looks.vardag;
+    await p.press('Tröjor');
+    await p.press('Färg');
+    await p.tap(290, 775);
+    await p.press('Klar');
+    const { tint } = (await look()).tops;
+    ok('newshows: the shirt gets a colour', tint !== undefined, tint);
+    await p.press('Butik', 2000);
+    await p.press('Jultröja', 1500);
+    const tried =
+      await p.x(`let l;const w=(o)=>{for(const c of o.list||[]){if(c.layers)l=c;else w(c)}};
+      w(x.children);return l.layers.map((i)=>i.key).filter((k)=>/^(jacket|top)_/.test(k))`);
+    ok('newshows: tried on without the jacket over it', tried.join() === 'top_jul', tried);
+    await p.press('Köp för 6 medaljer', 1500);
+    await p.press('Ta på', 2500);
+    const on = await look();
+    ok('newshows: Ta på, no jacket over it', on.tops.item === 'top_jul' && !on.outerwear, on);
+    await p.tap(631, 405);
+    const back = await look();
+    ok('newshows: Ångra brings the jacket back', !!back.outerwear && back.tops.tint === tint, back);
+    await p.press('Pynt');
+    await p.press('Färg');
+    await p.tap(357, 790);
+    await p.tap(290, 960);
+    const pynt = await look();
+    ok(
+      'newshows: the colour is for the thing she picked',
+      pynt.acc_wrist.tint !== undefined && pynt.acc_neck.tint === undefined,
+      pynt,
+    );
+    // A scarf without colours is on too: Färg is about the bracelet. New socks show without the boots.
+    await p.x(`const o=x.gymnast.looks.vardag;o.acc_neck={item:'scarf_jul'};
+      o.shoes={item:'shoes_boots'};x.focusLayer='acc_neck';x.palette=false;x.renderPanel()`);
+    ok('newshows: Färg with a scarf on', (await p.said()).includes('Färg'));
+    await p.go('Wardrobe', { gymnastId: 'g1', occasion: 'vardag', wear: 'socks_frill' });
+    const feet = await look();
+    ok('newshows: new socks without the boots', feet.socks && !feet.shoes, feet);
+  },
+  // Two friends side by side stay so, also the one who was never moved; the same trick never comes
+  // twice in a row; and what stands low follows the height of the screen.
+  sidebyside: async (open) => {
+    const p = await open('Clubhouse', 0, (s) => (s.clubhouse.pets = {}));
+    const girls = () =>
+      p.x(`return Object.fromEntries(x.items().filter(o=>/^gymnast/.test(o.getData('id')))
+        .map(o=>[o.getData('id').split(':')[1],[Math.round(o.x),Math.round(o.y)]]))`);
+    const { g3 } = await girls();
+    await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g2');x.lookTo(${g3[0]})`);
+    await p.waitForTimeout(700);
+    const [x, y, to] = await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g2');
+      return[o.x-x.cameras.main.scrollX,o.y,${g3[0]}-x.cameras.main.scrollX]`);
+    await p.drag(x, y, to - 45, g3[1]);
+    const put = await girls();
+    ok('sidebyside: put close beside her', Math.abs(put.g2[0] - put.g3[0]) < 110, put);
+    await p.go('Home');
+    await p.go('Clubhouse');
+    const again = await girls();
+    ok('sidebyside: both stand there next time', String(put.g3) === String(again.g3), again);
+    // A big team: nobody gets the place of one who is away.
+    const big = await open('Clubhouse', 0, (s) => {
+      s.clubhouse.pets = {};
+      for (let i = s.gymnasts.length; i < 8; i++)
+        s.gymnasts.push({ ...structuredClone(s.gymnasts[0]), id: `t${i}`, name: `T${i}` });
+    });
+    const turn = async (id) => {
+      await big.x(`const o=x.items().find(o=>/^gymnast/.test(o.getData('id'))&&!o.getData('id').endsWith('${id}'));
+        x.savePosition(o.getData('id'),{x:o.x/x.lens.scale-40,y:900})`);
+      await big.go('AvatarEditor');
+      await big.evaluate((id) => {
+        const s = JSON.parse(localStorage['aleaspel.save']);
+        s.activeGymnastId = id;
+        localStorage['aleaspel.save'] = JSON.stringify(s);
+      }, id);
+      await big.reload();
+      await big.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
+        timeout: 60000,
+      });
+      await big.go('Clubhouse');
+      return big.x(`const o=x.items().filter(o=>/^gymnast/.test(o.getData('id')));
+        return Math.min(...o.flatMap((a,i)=>o.slice(i+1).map(b=>Math.hypot(a.x-b.x,a.y-b.y))))`);
+    };
+    const near = [];
+    for (const id of ['t5', 'g3', 't6', 'g1', 't7', 'g2', 't4', 'g3']) near.push(await turn(id));
+    ok(
+      'sidebyside: a big team, nobody on top of another',
+      Math.min(...near) > 40,
+      near.map(Math.round),
+    );
+    // Put on the empty floor where one stood who was away: both are seen when she is back.
+    const full = await open('Clubhouse', 0, (s) => {
+      const at = { x: 1170, y: 850 };
+      s.clubhouse.pets = { g2: { x: 790, y: 900 }, g3: at, g1: at };
+      s.gymnasts.push({ ...structuredClone(s.gymnasts[0]), id: 't4', name: 'T4' });
+    });
+    const seen = () =>
+      full.x(`const o=x.items().filter(o=>/^gymnast/.test(o.getData('id')));
+        const near=Math.min(...o.flatMap((a,i)=>o.slice(i+1).map(b=>Math.hypot(a.x-b.x,a.y-b.y))));
+        return Math.round(near)`);
+    const apart = await seen();
+    ok('sidebyside: the one who comes back is seen', apart > 60, apart);
+    // The one who gave way stays there when the other is moved.
+    const spots = () =>
+      full.x(`return Object.fromEntries(x.items().filter(o=>/^gymnast/.test(o.getData('id')))
+        .map(o=>[o.getData('id').split(':')[1],[Math.round(o.x),Math.round(o.y)].join()]))`);
+    const gave = (await spots()).g3;
+    await full.x(`x.savePosition('gymnast:g1',{x:500,y:900})`);
+    await full.go('Home');
+    await full.go('Clubhouse');
+    const kept = (await spots()).g3;
+    ok('sidebyside: the one who gave way stays there', gave === kept, [gave, kept]);
+    await full.screenshot({ path: OUT + 'sidebyside-1.png' });
+    await p.go('Vault', { gymnastId: 'g1' });
+    const twice =
+      await p.x(`x.level=1;x.seen=[];const m=[];for(let i=0;i<40;i++)m.push(x.pickMove().id);
+      return m.filter((id,i)=>id===m[i-1]).length`);
+    ok('sidebyside: never the same jump twice in a row', twice === 0, twice);
+    await p.setViewportSize({ width: 412, height: 732 });
+    await p.waitForTimeout(900);
+    for (const [scene, low] of [
+      ['Vault', 'x.pads.pads[0].getBounds().bottom'],
+      ['Beam', 'x.pads.pads[0].getBounds().bottom'],
+      ['Pets', 'Math.max(...x.layer.list.filter(o=>o.input).map(o=>o.getBounds().bottom))'],
+      [
+        'TeamCompetition',
+        'Math.max(...x.children.list.filter(o=>o.input).map(o=>o.getBounds().bottom))',
+      ],
+    ]) {
+      await p.setViewportSize({ width: 412, height: 915 });
+      await p.waitForTimeout(700);
+      await p.go(scene, { gymnastId: 'g1' });
+      await p.setViewportSize({ width: 412, height: 732 });
+      await p.waitForTimeout(1200);
+      await p.settle(scene);
+      if (['Vault', 'Beam'].includes(scene)) await p.begin(); // behind the start card they wait
+      await p.waitForTimeout(700);
+      const at = await p.x(`return [${low}, x.cameras.main.scrollY+x.cameras.main.height]`);
+      ok(`sidebyside: ${scene} follows a lower screen`, at[0] <= at[1], at.map(Math.round));
+    }
+    // Lower while a pop-up is open: the list behind it can still be scrolled afterwards.
+    await p.setViewportSize({ width: 412, height: 915 });
+    await p.waitForTimeout(700);
+    await p.go('Shop');
+    await p.press('Kläder', 900);
+    await p.press('Jultröja', 1000);
+    await p.setViewportSize({ width: 412, height: 700 });
+    await p.waitForTimeout(700);
+    await p.x('x.goBack()');
+    await p.waitForTimeout(700);
+    await p.drag(360, 1000, 360, 600);
+    const far = await p.x('return x.list.offset');
+    ok('sidebyside: the list in Butiken scrolls after that', far > 200, far);
+  },
   // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
   twodoors: async () => {
     const context = await browser.newContext({
