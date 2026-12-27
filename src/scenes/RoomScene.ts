@@ -1072,8 +1072,10 @@ export abstract class RoomScene extends BaseScene {
     own.y += by;
     const y = this.drawnY(this.footOf(obj)) + by;
     const row = this.footOf(this.carrier(obj) ?? obj) + by / this.lens.scale; // on the bed behind the sofa: hidden with it
+    const z = obj.getData('z') as number | undefined;
     for (const o of this.items()) {
       if (o === obj || o.getData('stands') !== 'under' || this.footOf(o) <= row) continue;
+      if (z !== undefined && z + by / this.lens.scale > this.depthOf(o)) continue; // she put it in front
       const r = this.drawnRect(o);
       const seat = r.y + r.height * (o.getData('seat') as number);
       const hidden = r.contains(obj.x, y) && r.y - own.y < own.height / 2;
@@ -1098,7 +1100,10 @@ export abstract class RoomScene extends BaseScene {
       by: down(o),
       all: [o, ...things.filter((p) => this.isOn(p, o))],
     }));
-    for (const { by, all } of falls) for (const o of all) o.y += by;
+    for (const { by, all } of falls) {
+      for (const o of all) o.y += by;
+      this.shiftLayer(all, by);
+    }
     // Saved where they land at once: she may leave the room while they fall.
     this.keep(...things);
     for (const { by, all } of falls)
