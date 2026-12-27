@@ -18,12 +18,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const dir = mkdtempSync(join(tmpdir(), 'alea-app-'));
 cpSync(arg('dist', 'dist'), dir, { recursive: true });
 // Like GitHub Pages, but the browser forgets after 3 seconds instead of 10 minutes.
-const server = createServer((req, res) => {
+let slow = false; // half a second for each picture
+const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   const file = join(dir, path.endsWith('/') ? path + 'index.html' : path);
   if (!existsSync(file)) return res.writeHead(404).end();
   const type = TYPES[extname(file)];
-  res.writeHead(200, { 'Cache-Control': 'max-age=3', ...(type && { 'Content-Type': type }) });
+  if (slow && /webp|png/.test(file)) await new Promise((go) => setTimeout(go, 500));
+  res.writeHead(200, {
+    'Cache-Control': `max-age=${slow ? 30 : 3}`,
+    ...(type && { 'Content-Type': type }),
+  });
   createReadStream(file).pipe(res);
 });
 await new Promise((go) => server.listen(0, go));
@@ -57,6 +62,70 @@ const kept = (page) =>
 const { assets } = JSON.parse(readFileSync('public/assets/manifest.json', 'utf-8'));
 // Every row, and the small picture of every garment.
 const all = assets.length + assets.filter((a) => a.file.startsWith('wardrobe/')).length;
+
+const menuGaps = (page) =>
+  inScene(
+    page,
+    `let n = 0; const walk = (o) => { if (o.texture?.key === '__MISSING') n++; o.list?.forEach(walk); };
+    walk(x.children); return n + (x.textures.exists('menu_meadow') ? 0 : 100);`,
+  );
+// A first visit where the menu's pictures did not come: they come when there is internet again.
+{
+  const poor = await browser.newContext({
+    viewport: { width: 412, height: 915 },
+    serviceWorkers: 'block',
+  });
+  await poor.addInitScript((save) => {
+    localStorage['aleaspel.save'] ??= save;
+  }, JSON.stringify(oldSave()));
+  let cut = true;
+  await poor.route(/\.(webp|png)/, (r) => (cut ? r.abort() : r.continue()));
+  for (const how of ['by itself', 'after a visit to Hus']) {
+    cut = true;
+    const page = await poor.newPage();
+    await page.goto(url + '?debug');
+    await page.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'));
+    await page.waitForTimeout(1000);
+    const before = await menuGaps(page);
+    cut = false;
+    if (how === 'by itself') await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    else {
+      await toScene(page, 'Home');
+      await toScene(page, 'MainMenu');
+    }
+    await page.waitForTimeout(4000);
+    const after = await menuGaps(page);
+    ok(`the menu gets its pictures back ${how}`, before > 0 && after === 0, [before, after]);
+    await page.close();
+  }
+  await poor.close();
+}
+// Offline soon after the first visit on a slow net: at least the menu is there next time.
+{
+  slow = true;
+  const far = await browser.newContext({ viewport: { width: 412, height: 915 } });
+  await far.addInitScript((save) => {
+    localStorage['aleaspel.save'] ??= save;
+  }, JSON.stringify(oldSave()));
+  const page = await far.newPage();
+  await page.goto(url + '?debug');
+  await page.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
+    timeout: 60000,
+  });
+  await page.waitForTimeout(12000);
+  await far.setOffline(true);
+  // The browser itself remembers for a while: not the pictures from this visit any more.
+  await page.waitForTimeout(32000);
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
+    timeout: 60000,
+  });
+  await page.waitForTimeout(1000);
+  const gaps = await menuGaps(page);
+  ok('offline soon after a slow first visit: the menu has its pictures', gaps === 0, gaps);
+  await far.close();
+  slow = false;
+}
 
 let page = await open();
 let n = {};

@@ -141,6 +141,8 @@ export const ITEM_RULES: ItemRule[] = [
     under: [{ with: /^dress_lucia/, order: 48 }],
   },
   { match: /^(shoes|skates)_/, under: [{ with: /^dress_lucia/, order: 48 }] },
+  // The frill goes round the end of the leggings, not behind them.
+  { match: /^socks_frill/, under: [{ with: /^leggings_/, order: 41 }] },
   { match: /^socks_knee/, under: [{ with: /^(leggings|pants)_/, as: 'socks_ankle' }] },
   // Round the sleeve of a jacket, and up under a padded one.
   {
@@ -163,17 +165,39 @@ export const ITEM_RULES: ItemRule[] = [
 ];
 
 // What hides a thing. It comes off when she tries the thing on in Butiken or gets it as a present, so
-// what is new always shows. In Garderob she chooses herself what goes over what.
-const COVERS: { match: RegExp; by: RegExp }[] = [
-  { match: /^(top|tshirt|dress)_/, by: /^jacket_/ },
+// what is new always shows. In Garderob she chooses herself what goes over what, and is told where
+// the thing went (UNDER, by the layer of what hides it).
+// `partly`: a good part still shows, so in Garderob there is nothing to tell.
+const COVERS: { match: RegExp; by: RegExp; partly?: true }[] = [
+  { match: /^(top|tshirt|leotard)_/, by: /^jacket_/ },
+  { match: /^dress_/, by: /^jacket_/, partly: true },
+  { match: /^leotard_/, by: /^top_jul/ },
+  { match: /^leotard_(basic|sleeveless)/, by: /^(tshirt_|top_(sailor|sport|bow))/ },
+  { match: /^shorts_gym/, by: /^top_(sailor|sport)/ },
+  { match: /^wristbands/, by: /^jacket_cloud/ },
   { match: /^(shorts|skirt)_/, by: /^dress_/ },
-  { match: /^(leggings|pants)_|^socks_knee/, by: /^dress_(lucia|rose)/ },
+  { match: /^(leggings|pants)_/, by: /^dress_(lucia|rose)/ },
+  { match: /^socks_knee/, by: /^dress_lucia/ },
+  { match: /^socks_knee/, by: /^dress_rose/, partly: true },
   { match: /^socks_(ankle|frill)/, by: /^(shoes_(boots|snow|high|sneakers)|skates_)/ },
   { match: /^socks_knee/, by: /^(leggings|pants)_/ },
 ];
 
-export function covers(over: string, itemId: string): boolean {
-  return COVERS.some((c) => c.match.test(itemId) && c.by.test(over));
+const UNDER: Record<string, string> = {
+  outerwear: 'Under jackan',
+  tops: 'Under tröjan',
+  onepiece: 'Under klänningen',
+  bottoms: 'Under byxorna',
+  shoes: 'I skorna',
+};
+
+export function hiddenUnder(look: Record<string, { item: string }>, itemId: string) {
+  const over = Object.entries(look).find(([, w]) => covers(w.item, itemId, true));
+  return over && UNDER[over[0]];
+}
+
+export function covers(over: string, itemId: string, wholly = false): boolean {
+  return COVERS.some((c) => c.match.test(itemId) && c.by.test(over) && !(wholly && c.partly));
 }
 
 export function itemRule(itemId: string): ItemRule | undefined {

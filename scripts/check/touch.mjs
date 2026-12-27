@@ -2230,6 +2230,67 @@ const TESTS = {
         ok(`barr: ${task} can be done, level ${level}`, n === 1);
     }
   },
+  // In Garderob a top goes under the jacket, and she is told.
+  under: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, (s) => {
+      s.gymnasts.find((g) => g.id === 'g1').looks.vardag = {
+        outerwear: { item: 'jacket_track' },
+      };
+    });
+    await p.press('Tröjor');
+    await p.x(`x.wear(x.items.find((i)=>i.id==='tshirt_basic'))`);
+    await p.waitForTimeout(400);
+    ok(
+      'under: told that it is under the jacket',
+      (await p.said()).join().includes('Under jackan!'),
+    );
+    const { tops, outerwear } = (await p.save()).gymnasts.find((g) => g.id === 'g1').looks.vardag;
+    ok('under: both are on', !!tops && !!outerwear);
+    await p.screenshot({ path: OUT + 'under-1.png' });
+    await p.waitForTimeout(2600);
+    await p.press('Dräkter');
+    await p.x(`x.wear(x.items.find((i)=>i.id==='leotard_sleeveless'))`);
+    await p.waitForTimeout(400);
+    ok('under: a leotard too', (await p.said()).join().includes('Under jackan!'));
+    await p.waitForTimeout(2600);
+    await p.x(`x.wear(x.items.find((i)=>i.id==='dress_basic'))`);
+    await p.waitForTimeout(400);
+    ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under'));
+  },
+  // Fest: a tall piece beside the active one. Nobody dances behind it.
+  behind: async (open) => {
+    const p = await open('Clubhouse', 0, (s) => {
+      s.furniture = [{ uid: 'b', def: 'club_trophies', x: 420, y: 960 }];
+      s.clubhouse.pets = {
+        g3: { x: 1700, y: 860 },
+        g2: { x: 1500, y: 860 },
+        g1: { x: 270, y: 860 },
+      };
+      s.team.trophies = s.team.trophies.length ? s.team.trophies : [{ place: 1 }];
+    });
+    await p.press('Fest', 2500);
+    const [board, ...girls] =
+      await p.x(`const r=(id)=>x.items().filter((o)=>o.getData('id').startsWith(id));
+      const b=x.drawnRect(r('furn:')[0]);return [[b.left,b.right],...r('gymnast:').map((o)=>[Math.round(o.x),Math.round(x.footOf(o))])]`);
+    ok(
+      'behind: nobody dances behind the cup shelf',
+      girls.length === 3 && girls.every(([x]) => x < board[0] || x > board[1]),
+      [board, girls],
+    );
+    await p.screenshot({ path: OUT + 'behind-1.png' });
+    // She who stands to the left comes to the left: they do not walk through each other.
+    const q = await open('Clubhouse', 0, (s) => {
+      s.furniture = [];
+      s.clubhouse.pets = { g3: { x: 95, y: 860 }, g2: { x: 1150, y: 860 }, g1: { x: 600, y: 860 } };
+      s.team.trophies = s.team.trophies.length ? s.team.trophies : [{ place: 1 }];
+    });
+    const order = () =>
+      q.x(`return x.items().filter((o)=>/^gymnast/.test(o.getData('id'))).sort((a,b)=>a.x-b.x)
+        .map((o)=>o.getData('id')).join()`);
+    const before = await order();
+    await q.press('Fest', 2500);
+    ok('behind: the same order at Fest', before === (await order()), [before, await order()]);
+  },
   // What she just got shows on her, colours survive the way to Butiken, and in Pynt she picks what
   // the colours are for.
   newshows: async (open) => {
@@ -2257,9 +2318,17 @@ const TESTS = {
     ok('newshows: the shirt gets a colour', tint !== undefined, tint);
     await p.press('Butik', 2000);
     await p.press('Jultröja', 1500);
-    const tried =
-      await p.x(`let l;const w=(o)=>{for(const c of o.list||[]){if(c.layers)l=c;else w(c)}};
-      w(x.children);return l.layers.map((i)=>i.key).filter((k)=>/^(jacket|top)_/.test(k))`);
+    const worn = () =>
+      p.x(`let l;const w=(o)=>{for(const c of o.list||[]){if(c.layers)l=c;else w(c)}};
+      w(x.children);return (l?.layers??[]).map((i)=>i.key).filter((k)=>/^(jacket|top)_/.test(k))`);
+    // On a slow machine her clothes come a moment later.
+    let tried = [];
+    const since = Date.now();
+    while (!tried.length && Date.now() - since < 20000) {
+      await p.waitForTimeout(200);
+      tried = await worn();
+    }
+    console.log(`     newshows: her clothes came after ${Date.now() - since} ms`);
     ok('newshows: tried on without the jacket over it', tried.join() === 'top_jul', tried);
     await p.press('Köp för 6 medaljer', 1500);
     await p.press('Ta på', 2500);
@@ -2531,6 +2600,18 @@ const TESTS = {
     await p.x('x.goBack()');
     await p.settle('Shop');
     ok('shop: back at the same place', (await p.x('return x.list.offset')) === 700);
+    // The same after a trip to where a thing she has is.
+    await p.go('Shop');
+    await p.x(`x.list.offset=400;x.goTo({id:'plant',kind:'furniture'})`);
+    await p.waitForTimeout(1500);
+    await p.x('x.goBack()');
+    await p.settle('Shop');
+    ok('shop: the same after Gå dit', (await p.x('return x.list.offset')) === 400);
+    await p.x(`x.list.offset=400;x.goTo({id:'plant',kind:'furniture'})`);
+    await p.waitForTimeout(1500);
+    await p.go('MainMenu');
+    await p.go('Shop');
+    ok('shop: from the menu it starts at the top', (await p.x('return x.list.offset')) === 0);
   },
   // The phone refuses to save: she is told at once and in the menu, and it is saved when it can be.
   fullphone: async (open) => {

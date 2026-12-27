@@ -355,8 +355,15 @@ export function ensureArt(scene: Phaser.Scene, wanted: Iterable<string>, done: (
 async function keepArt(all: AssetEntry[]): Promise<void> {
   if (!('serviceWorker' in navigator) || !('caches' in window)) return;
   try {
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) return;
+    const { serviceWorker } = navigator;
+    await serviceWorker.ready;
+    // On the first visit it takes over the page a moment later.
+    if (!serviceWorker.controller)
+      await new Promise((go) => {
+        serviceWorker.addEventListener('controllerchange', go, { once: true });
+        setTimeout(go, 10000);
+      });
+    if (!serviceWorker.controller) return;
     const kept = await (await caches.open('alea-art-v2')).keys();
     const has = new Set(kept.map((r) => r.url));
     for (const a of all) {
@@ -398,6 +405,8 @@ export function startPrefetch(scene: Phaser.Scene): void {
   const queue = manifestOf(scene)
     .filter((a) => !textures.exists(a.id))
     .sort((a, b) => rank(a) - rank(b));
+  // What the menu shows is kept first: without it the next start without network is black.
+  void keepArt(manifestOf(scene).filter((a) => textures.exists(a.id)));
   let running = 0;
   const busy = () => [...loaders].some((l) => l.isLoading());
   const pump = (): void => {
