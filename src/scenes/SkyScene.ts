@@ -45,7 +45,8 @@ export class SkyScene extends BaseScene {
     const feedback = text(570, 430);
     let score = 0,
       round = 0,
-      open = false;
+      open = false,
+      falling = false;
     const tap = this.add.zone(360, 640, 720, 1280 + 2 * BLEED).setInteractive();
     tap.on('pointerdown', () => {
       if (!open) return;
@@ -67,7 +68,10 @@ export class SkyScene extends BaseScene {
         });
       }
       ring.setStrokeStyle(10, hit ? 0x32d4a3 : 0xff899f);
-      feedback.setText(hit ? 'Snyggt!' : 'Nästan!').setY(ring.y);
+      // Below the ring she is on her way up to it, or already past it on the way down.
+      const below = hands() > ring.y;
+      const miss = !below ? 'Nästan!' : falling ? 'För sent!' : 'För tidigt!';
+      feedback.setText(hit ? 'Snyggt!' : miss).setY(ring.y);
     });
     const finish = () => {
       tap.destroy();
@@ -103,12 +107,14 @@ export class SkyScene extends BaseScene {
 
       this.time.delayedCall(500, () => {
         open = true;
+        falling = false;
         Sound.play('boing');
         // Arms straight up all the way, so the ring can ask where her hands really are.
         void hero.setGripMode(true, false);
         this.tweens.add({
           targets: hero,
           onUpdate: syncRing,
+          onYoyo: () => (falling = true),
           y: TOP,
           duration: 1040,
           yoyo: true,

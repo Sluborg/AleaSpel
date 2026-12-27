@@ -15,7 +15,7 @@ export class TimingGameScene extends QuickGameScene {
       step: roundNo,
       top: PLAY_TOP,
       bottom: PLAY_BOTTOM,
-      done: (stars) => this.roundDone(stars),
+      done: (stars, popY) => this.roundDone(stars, popY),
     });
   }
 }

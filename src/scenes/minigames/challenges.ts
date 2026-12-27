@@ -20,7 +20,7 @@ export interface ChallengeCtx {
   step: number; // 1-based round within the game
   top: number; // play area
   bottom: number;
-  done: (stars: number) => void;
+  done: (stars: number, popY?: number) => void; // popY: where the word goes when the card is full
 }
 
 export function runChallenge(kind: ChallengeKind, ctx: ChallengeCtx, colorRow?: number[]): void {
@@ -334,7 +334,11 @@ function pairsChallenge(ctx: ChallengeCtx): void {
         if (found === pairs) {
           busy = true;
           const stars = wrong <= pairs / 2 ? 3 : wrong <= pairs ? 2 : 1;
-          scene.time.delayedCall(500, () => ctx.done(stars));
+          // Over the line on top, so the last pair is seen too.
+          scene.time.delayedCall(500, () => {
+            info.setText('');
+            ctx.done(stars, ctx.top + 40);
+          });
         }
       } else {
         wrong++;

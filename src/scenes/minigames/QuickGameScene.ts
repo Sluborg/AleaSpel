@@ -115,12 +115,12 @@ export abstract class QuickGameScene extends BaseScene {
   }
 
   // Called by the subclass once per round.
-  protected roundDone(stars: number): void {
+  protected roundDone(stars: number, popY = POP_Y): void {
     const got = Phaser.Math.Clamp(Math.round(stars), 0, 3);
     this.total += got;
     this.score.setText(`⭐ ${this.total}`);
     Sound.play((['almost', 'star1', 'star2', 'star3'] as const)[got]);
-    scorePop(this, `${'⭐'.repeat(got)} ${STAR_TEXT[got]}`.trim(), POP_Y);
+    scorePop(this, `${'⭐'.repeat(got)} ${STAR_TEXT[got]}`.trim(), popY);
     // The gymnast reacts with a whole-body move (bigger for more stars), then breathes again.
     void this.view.play(REACTION[got]).then(() => {
       if (!this.finished) void this.view.play('idle');
