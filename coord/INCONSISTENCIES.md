@@ -761,7 +761,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7530 | T-520, never live | Review: when the window gets lower at Fest or gets tall again, places of girls and furniture could be saved wrong; a girl fell off a sofa; the demo hand stayed behind; a flag in a name was cut in half | `img/r25/26-a6_sofan.jpg`, `26-s_b1.jpg` | medium | Lead | Fixing (T-520), reviewed OK |
 | I-7540 | Mitt rum, Pokalhylla | A thing on the shelf hides the number of cups, an empty white sign sticks out behind it | `img/r25/26-pill_small.jpg` | low | Lead | Fixing (T-520), reviewed OK |
 | I-7550 | Rooms | "Den står redan längst fram" about a thing that hangs | `img/r25/26-s_one.jpg` | low | Lead | Fixing (T-520), reviewed OK |
-| I-7560 | Quick games, start card | The window gets lower with the card up: she is cut at the shins until Kör! | `img/r25/26-new-numbers-introlow.jpg` | low | Lead | Fixing (T-520) |
-| I-7570 | Djur, Trick | The pony's ears go behind the hint in the jump up | `img/r25/26-apex-big-pony-trick.jpg` | low | Lead | Fixing (T-520) |
-| I-7580 | Djur, Mata | "Jag är hungrig!" covers an ear when the pet hops for food | `img/r25/26-t-small-cat-3.jpg` | low | Lead | Fixing (T-520) |
-| I-7590 | Tävlingsdag, line-up | One very wide name makes every row tiny | `img/r25/26-big3-00list.jpg` | low | Lead | Fixing (T-520) |
+| I-7560 | Quick games, start card | The window gets lower with the card up: she is cut at the shins until Kör! | `img/r25/26-new-numbers-introlow.jpg` | low | Lead | Fixing (T-520), reviewed OK |
+| I-7570 | Djur, Trick | The pony's ears go behind the hint in the jump up | `img/r25/26-apex-big-pony-trick.jpg` | low | Lead | Fixing (T-520), reviewed OK |
+| I-7580 | Djur, Mata | "Jag är hungrig!" covers an ear when the pet hops for food | `img/r25/26-t-small-cat-3.jpg` | low | Lead | Fixing (T-520), reviewed OK |
+| I-7590 | Tävlingsdag, line-up | One very wide name makes every row tiny | `img/r25/26-big3-00list.jpg` | low | Lead | Fixing (T-520), reviewed OK |
+| I-7600 | Djur | Patting a pet that wants something, or feeding it again while it eats: the bubble covers the tips of its ears in the hop | | low | Lead | Open, next round |
