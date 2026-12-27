@@ -99,11 +99,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-910 | Wristband over a wide jacket sleeve | Narrower than the cuff, looks pasted on |  | medium | Lead | Live (Quinny): the band lies round the sleeve; under a padded cuff a sliver shows |
 | I-920 | Tutu under a jacket in tuck | The front almost disappears |  | medium | Lead | Live (Tindra) |
 | I-930 | Ponytail and pigtails with arms out | Hair tips stick out as loose scraps below the arm; braids cut flat where the sleeve crosses |  | medium | Lead | Live (Xena) |
-| I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | low (seen at 500 % only) | Lead | Open |
-| I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | low (seen at 500 % only) | Lead | Open |
-| I-960 | Puffer jacket armpit; team jacket elbow in tuck | Hard right-angle cut; dark step at the elbow |  | low (seen at 500 % only) | Lead | Open |
+| I-940 | Puffer jacket hood and low ponytail | The hood cuts a spike across the hair |  | low (seen at 500 % only) | Lead | Accepted 27 December: only seen enlarged. Hood spike of about 4 px at the ponytail |
+| I-950 | Ruffle shorts, one leg out | A square flap of ruffle on the inner thigh |  | low (seen at 500 % only) | Lead | Accepted 27 December: only seen enlarged. Ruffle ragged at the inner thigh |
+| I-960 | Puffer jacket armpit; team jacket elbow in tuck | Hard right-angle cut; dark step at the elbow |  | low (seen at 500 % only) | Lead | Accepted 27 December: only seen enlarged. Pale specks at elbow in tuck |
 | I-970 | Small bag over a jacket | Rear strap end is a loose spike; hole in the strap |  | medium | Lead | Live (Quinny): whole strap, no loose end |
-| I-980 | Dress in bar tuck | The hem ends in a sharp corner behind her |  | low | Lead | Open |
+| I-980 | Dress in bar tuck | The hem ends in a sharp corner behind her |  | low | Lead | Ordered (T-469) |
 | I-990 | Extra uppgift | 'Bra!' covers half the heading |  | medium | Lead | Live (Tindra) |
 | I-1000 | Frisbee | The throw flies over the text |  | medium | Lead | Live (Tindra) |
 | I-1010 | Garderob, name pill | The look's name disappears for ordinary names |  | medium | Lead | Live (Tindra) |
@@ -111,15 +111,15 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1030 | Hopp | At the top her hands never touch the table |  | medium | Motion | Ready to order (T-469) |
 | I-1040 | Studsmatta, Bom, Barr, Stjärnhopp | No shadow under her, while Hopp and Uppvärmning have one |  | low | Lead | Fixed |
 | I-1050 | Her raised arms, everywhere (Stefan) | They go behind her head; they belong beside it |  | high | Lead | Live (Tindra) |
-| I-1060 | Tutu in bar tuck | Lies like a plate and does not cover the lap |  | low (a tutu is stiff; the lap is covered by the leotard) | Lead | Open |
+| I-1060 | Tutu in bar tuck | Lies like a plate and does not cover the lap |  | low (a tutu is stiff; the lap is covered by the leotard) | Lead | Accepted 27 December: not a fault. Tutu is stiff; the lap is covered by the leotard |
 | I-1070 | Bracelet, arms up | Floats beside the wrist (caused by a repair the same evening) |  | high | Lead | Live (Tindra) |
 | I-1080 | Winter jacket, arms up or out | Round shoulders now, but the wide sleeve starts at the collar, a notch between body and sleeve. Four tries in code; the jacket's shoulders are painted wider than hers | review-frost-shoulders.jpg | high | Lead | Live (Quinny): cut out again, no notch and no grey; what is left, the narrow chest in every jacket, is I-6670 (Motion) |
 | I-1090 | Arms up, sleeveless clothes and Julströja | Small spike at the outer shoulder |  | medium | Lead | Live (Xena) |
 | I-1100 | Winter jacket, hands low | Light slits between sleeve and body |  | medium | Lead | Live (Quinny): cut out again, no slits; the narrow chest in moves is I-6670 |
-| I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | low (whole in every other move; two tries were worse, taken back) | Lead | Open |
-| I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | low (seen at 500 % only) | Lead | Open |
-| I-1130 | Simple dress and puffer jacket, hands low | Square step at the elbow, forearms look laid on |  | low (seen at 500 % only) | Lead | Open |
-| I-1140 | Legs spread | Small loose hooks at the crotch, frayed inner edge of shorts |  | low | Lead | Open |
+| I-1110 | Knee socks in tuck and side | The bow is torn or half of it sticks out beside a dress |  | low (whole in every other move; two tries were worse, taken back) | Lead | Accepted 27 December: only seen enlarged. Knee sock bow ragged, about 10 px, only in tuck |
+| I-1120 | Rose dress, star | Hard step across the hips where the pleats stop |  | low (seen at 500 % only) | Lead | Accepted 27 December: only seen enlarged. Small outline step at the hips in star |
+| I-1130 | Simple dress and puffer jacket, hands low | Square step at the elbow, forearms look laid on |  | low (seen at 500 % only) | Lead | Accepted 27 December: only seen enlarged. Boxy elbow, crouch lasts about 0.2 s |
+| I-1140 | Legs spread | Small loose hooks at the crotch, frayed inner edge of shorts |  | low | Lead | Accepted 27 December: only seen enlarged. Hooks of about 3 px at the crotch in straddle |
 | I-1150 | Present | Error if the screen closes while a pose is made ready |  | medium | Lead | Live (Tindra) |
 | I-1160 | Fest in Klubbstugan, going out in the middle | The whole game froze (came in with Tindra; found by the screen check hanging) |  | high | Lead | Live (hotfix #123) |
 | I-1170 | Lagrummet, new player | The notice board stands in front of the cup cabinet |  | medium | Lead | Live (Wilma). Fixed (in T-464) |
@@ -128,9 +128,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1200 | Lagrummet, Discokula | Could be dragged down to the floor |  | low | Lead | Live (Wilma). Fixed (in T-464) |
 | I-1210 | Fest: back arrow dark; locked text does not say where |  |  | low | Lead | Live (Wilma). Fixed (in T-464) |
 | I-1220 | Träna and Tävla | The start card is the same |  | low | Lead | Live (Wilma). Fixed (in T-464) |
-| I-1230 | Soffa, Minitramp, Pepparkakshus | Sizes a little off beside her |  | low | Lead | Open |
+| I-1230 | Soffa, Minitramp, Pepparkakshus | Sizes a little off beside her |  | low | Lead | Gone, checked 27 December. Things on a common scale beside the girl |
 | I-1240 | Guldbock, Mintbom, Rosa matta | The colour shift gives odd colours (Guldbock is not gold) |  | low | Astra | Live (Bella), Rosa matta as before |
-| I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Open |
+| I-1250 | Bom and Barr in the gym | Front feet outside the shadow |  | low | Lead | Accepted 27 December: only seen enlarged. Front feet just reach outside the shadow |
 | I-1260 | Mitt rum, small things | Nalle can be left high on the wall with a floor shadow |  | low | Lead | Live (Hilma) |
 | I-1270 | Ansikte, Garderob | Many changes in a hurry on a slow network: the game stops for good |  | high | Lead | Live (Vilda) |
 | I-1280 | Name pop-up | The suggested name is not marked, so typing gives 'Gymnast 2Alma' |  | medium | Lead | Live (Wilma). Fixed (T-475) |
@@ -141,7 +141,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1330 | Lucia dress with skates | Skates lie on top of the hem (I-850 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1340 | Djur, Frisbee | The caught frisbee covers nose and mouth (I-560 again) |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1350 | Extra task, all apparatus | Her old shadow stays on the mat; the small one has none |  | low | Lead | Live (Wilma). Old shadow fixed (T-475); small one open |
-| I-1360 | Extra task, card | Top edge touches the back button |  | low | Lead | Open |
+| I-1360 | Extra task, card | Top edge touches the back button |  | low | Lead | Gone, checked 27 December. Extra task no longer exists; Fristående's card clears back button |
 | I-1370 | Studsmatta, Bom, Barr, Hopp | The drawn line stays across her during the move |  | low | Lead | Closed: the line fades as soon as it is judged; the other games no longer draw |
 | I-1380 | Same games | 'Nästan! 0%' |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1390 | Same games, record | Top score depends on how many extra tasks come |  | low | Stefan | Open (a rule, not changed without his yes) |
@@ -149,27 +149,27 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1410 | Djur, Pynt | 'Täcke' is a cape |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1420 | Djur, Mönster | Hardly shows on brown fur |  | low | Astra | Open |
 | I-1430 | Djur, Hopplek | The counter covers the pony's ears |  | low | Lead | Live (Hilma) |
-| I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Open |
+| I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Fixing (T-521) |
 | I-1450 | Garderob, Hjärtväska on Molnjacka | The strap starts with a cut end on the hood |  | low | Astra | Ordered (T-474, bag strap) |
-| I-1460 | Garderob, Skridskor | Blades vanish against the white floor |  | low | Lead | Open |
-| I-1470 | Garderob, ankle socks | Nothing shows under boots |  | low | Lead | Open |
-| I-1480 | Garderob, Tutu and Shorts under long tops | Tutu sticks out like wings, shorts hidden |  | low | Lead | Open |
-| I-1490 | Garderob, Hattar | The category picture is a hair bow |  | low | Lead | Open |
+| I-1460 | Garderob, Skridskor | Blades vanish against the white floor |  | low | Lead | Gone, checked 27 December. Wood floor now, blades visible |
+| I-1470 | Garderob, ankle socks | Nothing shows under boots |  | low | Lead | Gone, checked 27 December. "I skorna!" is shown |
+| I-1480 | Garderob, Tutu and Shorts under long tops | Tutu sticks out like wings, shorts hidden |  | low | Lead | Gone, checked 27 December. Tutu lies right under long tops, shorts show |
+| I-1490 | Garderob, Hattar | The category picture is a hair bow |  | low | Lead | Fixing (T-521) |
 | I-1500 | Smink, wording | A tool called 'Ansikte'; undo is a word here, an arrow elsewhere |  | low | Astra | Open |
 | I-1510 | Smink, Zooma | Thin green edge around ears and hair |  | low | Astra | Open |
 | I-1520 | Färgminne | Icon colours are not the pads' colours |  | low | Astra | Open |
-| I-1530 | Stjärnhopp, tall phone | Mirrored band in the grass; no shadow under the trampoline |  | low | Lead | Open |
+| I-1530 | Stjärnhopp, tall phone | Mirrored band in the grass; no shadow under the trampoline |  | low | Lead | Accepted 27 December: only seen enlarged. Trampoline has its shadow; grass band only faint now |
 | I-1540 | Bom, Knäböj, levels 1 to 3 | Review: feet sank through the beam on the way up |  | medium | Lead | Live (Wilma). Fixed (T-478) |
 | I-1550 | Barr, after an extra task | Review: she took the bar, let go, snapped back |  | medium | Lead | Live (Wilma). Fixed (T-478) |
 | I-1560 | Djur, Frisbee | Review: wrong place on pony and dog, crossed the eyes |  | low | Lead | Live (Wilma). Fixed (T-478) |
 | I-1570 | Name pop-up, touch | Review: one tap in the field did not place the cursor |  | low | Lead | Live (Wilma). Fixed (T-478) |
 | I-1580 | Extra task while she still cheers | Review: measured in the middle of a somersault, too small, feet cut off |  | low | Lead | Live (Wilma). Fixed (T-478) |
 | I-1590 | Cheers, all apparatus | Review: the shadow stayed full size when she jumped |  | low | Lead | Live (Wilma). Fixed (T-478) |
-| I-1600 | Bom | Shadow about 14 units below her soles; jumps to the mat at the dismount's take-off |  | low | Lead | Open |
-| I-1610 | Barr | The swing starts with a jump from 0 to -35 degrees |  | low | Lead | Open |
+| I-1600 | Bom | Shadow about 14 units below her soles; jumps to the mat at the dismount's take-off |  | low | Lead | Accepted 27 December: only seen enlarged. Shadow at soles standing; at take-off a tiny dot on mat |
+| I-1610 | Barr | The swing starts with a jump from 0 to -35 degrees |  | low | Lead | Gone, checked 27 December. Hangs still at 0 degrees from the first frame |
 | I-1620 | Sleeveless leotard, dress_party, dress_pleated | Grey sliver with a slit at the armpit in moves |  | low | Lead | Live (Xena) |
-| I-1630 | Molnjacka, tuck on the bar | Paler patches with a step at the hips |  | low | Lead | Open |
-| I-1640 | Lucia dress with leggings or knee socks, legs apart | Bits of them show beside the hem |  | low | Lead | Open |
+| I-1630 | Molnjacka, tuck on the bar | Paler patches with a step at the hips |  | low | Lead | Accepted 27 December: only seen enlarged. Grey step at the hip in bar tuck |
+| I-1640 | Lucia dress with leggings or knee socks, legs apart | Bits of them show beside the hem |  | low | Lead | Accepted 27 December: only seen enlarged. Sliver of about 2 px beside the Lucia hem |
 | I-1650 | All apparatus games | Stefan: many rounds were patterns, often the same u, and games changed in the middle |  | high | Lead | Live (Wilma). Fixed (T-480) |
 | I-1660 | All apparatus games, extra task | Stefan: she goes down to the corner and gets small |  | medium | Lead | Live (Wilma). Fixed (T-480) |
 | I-1670 | Mitt rum, bed | Stefan: things on the bed must lie on top of it |  | medium | Lead | Live (Wilma). Fixed (T-480) |
@@ -179,8 +179,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1710 | Garderob, new player | Stefan: too few ordinary clothes from the start |  | medium | Lead | Live (Wilma). Part fixed (T-480: gympaskor, sneakers, träningsbyxor free); rest ordered from Astra (T-481) |
 | I-1720 | Djur, Frisbee | Review: leaving in the third throw throws her out of the next thing and still gives points |  | medium | Lead | Live (Wilma). Fixed (T-480) |
 | I-1730 | Bom, Arabesk and Benlyft | Review: legs shorten, she floats above the beam |  | medium | Lead | Live (Wilma). Fixed (T-480); a real pose is in T-469 for Motion |
-| I-1740 | Djur, Frisbee, thrown near | Review: the disc crosses the left eye for 0.1 s |  | low | Lead | Open |
-| I-1750 | Uppvärmning, Hitta paren, 7 pairs | Review: the rows of cards touch |  | low | Lead | Open |
+| I-1740 | Djur, Frisbee, thrown near | Review: the disc crosses the left eye for 0.1 s |  | low | Lead | Accepted 27 December: only seen enlarged. Nearest throw, slowed: disc only grazes eye corner, one frame |
+| I-1750 | Uppvärmning, Hitta paren, 7 pairs | Review: the rows of cards touch |  | low | Lead | Gone, checked 27 December. A clear gap between all rows, both phone sizes |
 | I-1760 | Garderob, Hattar tab | Review: shows a bow when she owns a hat but not the beanie |  | low | Astra | Open |
 | I-1770 | Bom (new game) | Review: standing still gave 5 to 11 stars, following the arrow no more |  | high | Lead | Live (Wilma). Fixed (T-480: 0 of 15 idle, 15 of 15 played) |
 | I-1780 | Hopp (new game) | Review: a steady left-right rhythm lost the jump's stars every round |  | high | Lead | Live (Wilma). Fixed (T-480: 11 of 15 in a steady rhythm on a slow machine) |
@@ -190,14 +190,14 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1820 | Ansikte, Bryn picture | Review: mostly forehead |  | low | Lead | Live (Wilma). Fixed (T-480) |
 | I-1830 | Rooms, the finger demo | Review: pulled the bed away from under its things |  | low | Lead | Live (Wilma). Fixed (T-480) |
 | I-1840 | Fristående, M and Sicksack | Review: look almost the same |  | low | Lead | Live (Wilma). Fixed (T-480) |
-| I-1850 | Hopp | Review: she slides more than she runs |  | low | Lead | Open: a run is in T-469 for Motion |
+| I-1850 | Hopp | Review: she slides more than she runs |  | low | Lead | Ordered (T-469) |
 | I-1860 | Lagrummet, first view | Review: she stands on the back of the sofa |  | medium | Lead | Live (Wilma). Fixed (T-464) |
 | I-1870 | Rooms, Framåt and Bakåt | Review: nothing happens on a bed or sofa with things on it |  | medium | Lead | Live (Wilma). Fixed (T-464) |
 | I-1880 | Mitt rum after the update | Review: a toy on a shelf that hung on the wall is left in the air |  | medium | Lead | Live (Wilma). Fixed (T-464) |
 | I-1890 | Gymmet after Gå dit from Butiken | Review: always opens at the bought apparatus until restart |  | medium | Lead | Live (Wilma). Fixed (T-464) |
 | I-1900 | Gymmet and Lagrummet, bottom edge | Review: name signs are cut off |  | low | Lead | Live (Wilma). Fixed (T-464) |
 | I-1910 | Lagrummet, Anslagstavla | Review: the right arrow covers it |  | low | Lead | Live (Wilma). Fixed (T-464) |
-| I-1920 | Lagrummet without pets | Review: Hämta ett djur covers the painted bunting |  | low | Lead | Open |
+| I-1920 | Lagrummet without pets | Review: Hämta ett djur covers the painted bunting |  | low | Lead | Fixing (T-521) |
 | I-1930 | Rooms, bed into Lådan | Review: its toys stay in the air on top of everything |  | low | Lead | Live (Wilma). Fixed (T-464) |
 | I-1940 | Gymmet, bought apparatus | Review: the sign says Minitramp, the pop-up Studsmatta |  | low | Lead | Live (Wilma). Fixed (T-464) |
 | I-1950 | check:rooms | Review: a tap on the mats starts a game, so Gymmet was never checked to the end |  | low | Lead | Live (Wilma). Fixed (T-464) |
@@ -206,7 +206,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1980 | Mitt rum, a bed at the wall | Review: what stood in the toy box stays in the air after Lägg undan |  | medium | Lead | Live (Wilma). Fixed (T-464) |
 | I-1990 | Mitt rum, things on a piece | Random test: they changed order when it was moved far |  | low | Lead | Live (Wilma). Fixed (T-464, check:furnish) |
 | I-2000 | Lagrummet, Fest | Review: a pet on the sofa stays behind when the sofa is moved during Fest, right again after reopening |  | low | Lead | Live (Xena) |
-| I-2010 | Lagrummet and Mitt rum, sofa | Review: toys high on the backrest are almost hidden behind it (before too) |  | low | Lead | Open |
+| I-2010 | Lagrummet and Mitt rum, sofa | Review: toys high on the backrest are almost hidden behind it (before too) |  | low | Lead | Fixing (T-521) |
 | I-2020 | Mitt rum, wall | Review: a small toy dropped on the wall stays there (before too, allowed for the window sill) |  | low | Lead | Live (Hilma) |
 | I-2030 | Barr, in the middle of a move | She lets go of the bar: arms down while she still circles it | r3-bars-lets-go.jpg | high | Lead | Live (Xena) |
 | I-2040 | Tävlingsdag, left halfway | Finished routines are thrown away without a word |  | medium | Lead | Live (Xena) |
@@ -222,14 +222,14 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2140 | Hopp, before round 1 | No shadow under her |  | low | Lead | Live (Xena) |
 | I-2150 | Tävlingsdag, list | The signs are not the real apparatus |  | low | Astra | Open |
 | I-2160 | Every game | Nytt rekord! with confetti for 1 of 15 on a first try |  | low | Stefan | Open (encouragement or not) |
-| I-2170 | Warm-ups, Stjärnhopp, apparatus games | Zero stars is Oj! or Nästan!; counter and record sit in different places |  | low | Lead | Open |
+| I-2170 | Warm-ups, Stjärnhopp, apparatus games | Zero stars is Oj! or Nästan!; counter and record sit in different places |  | low | Lead | Accepted 27 December: not a fault. All say "Nästan!" now; counters differ, apparatus against the rest |
 | I-2180 | Pricka rätt, Färgminne | The score pill covers the bar and the pads |  | low | Lead | Live (Xena) |
 | I-2190 | Färgminne | Jagged white inner line on the pads |  | low | Lead | Live (Xena) |
 | I-2200 | Pricka rätt | It is unclear which line is "strecket" |  | low | Lead | Live (Xena) |
-| I-2210 | Bom | The mat shows through the faded arrow button; she glides |  | low | Lead | Open |
+| I-2210 | Bom | The mat shows through the faded arrow button; she glides |  | low | Lead | Fixing (T-521) |
 | I-2220 | Lagrummet, new player | Sofa hides her feet; her selection frame is much larger than she is |  | low | Lead | Live (Bella) |
-| I-2230 | Rooms | A toast stays bright on top of the veil of a pop-up |  | low | Lead | Open |
-| I-2240 | Lagrummet, Fest | Veil and lights lie over her and the pets; the frame and the bar stay |  | low | Lead | Open |
+| I-2230 | Rooms | A toast stays bright on top of the veil of a pop-up |  | low | Lead | Fixing (T-521) |
+| I-2240 | Lagrummet, Fest | Veil and lights lie over her and the pets; the frame and the bar stay |  | low | Lead | Gone, checked 27 December. Veil and lights lie behind the guests |
 | I-2250 | Rooms, floors | Lone V and mirrored planks; a light cone without a lamp |  | low | Astra | Open |
 | I-2260 | Rooms, scrolled right | Empty |  | low | Lead | Won't fix: room for her own furniture |
 | I-2270 | Present | The box hovers without a shadow |  | low | Lead | Live (Bella) |
@@ -241,7 +241,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2330 | Garderob, Skor and Strumpor zoomed | She stands in the air in front of the wall | r3-feet-on-wall-zoom.jpg | medium | Lead | Live (Xena) |
 | I-2340 | Djuren, + Nytt | The animal changes colour when it is picked |  | medium | Lead | Live (Xena) |
 | I-2350 | Butiken, furniture, Gå dit | The bought thing is not to be seen |  | medium | Lead | Live (Xena): Lådan opens |
-| I-2360 | Garderob, ankle socks and leggings | The sock edge stands up as small horns |  | low | Lead | Open |
+| I-2360 | Garderob, ankle socks and leggings | The sock edge stands up as small horns |  | low | Lead | Fixing (T-521) |
 | I-2370 | Smink, Zooma | The hint lies over her eyebrow; on a small phone over her head |  | low | Astra | Open |
 | I-2380 | Smink | Ångra and Sudda look active with nothing to undo; another mark for the chosen colour than in Garderob |  | low | Astra | Open |
 | I-2390 | Garderob, Färg | The undo arrow also closes the colours |  | low | Astra | Open |
@@ -249,16 +249,16 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2410 | Djuren, Fånga musen | Several taps on one mouse counted as several catches |  | low | Lead | Live (Xena) |
 | I-2420 | Ansikte, open mouth | Faint green spots on the jaw |  | low | Astra | Open |
 | I-2430 | Djuren, Hopplek | Hint and counter overlap a little |  | low | Lead | Live (Hilma) |
-| I-2440 | Djuren, Stil, old save | No colour marked when the old one is not a choice |  | low | Lead | Open |
+| I-2440 | Djuren, Stil, old save | No colour marked when the old one is not a choice |  | low | Lead | Fixing (T-521) |
 | I-2450 | Garderob, long names | The name of the look is dropped |  | low | Astra | Open |
 | I-2460 | Garderob | Opens on Skor without zoom, comes back to it with |  | low | Astra | Open |
 | I-2470 | Garderob, zoomed (never released) | Review: she was blurry after the smoothing of small figures |  | high | Lead | Live (Xena) |
 | I-2480 | Matrosblus, arms lifted | Review: her own sleeve shows as a strip under the blue one |  | medium | Lead | Live (Xena) |
-| I-2490 | Long and loose hair, arms lifted | Review: small steps in the hair edge on the shoulder, a few dots by the neck when the head tilts |  | low | Lead | Open |
+| I-2490 | Long and loose hair, arms lifted | Review: small steps in the hair edge on the shoulder, a few dots by the neck when the head tilts |  | low | Lead | Accepted 27 December: only seen enlarged. Small dots by the neck, white tick at elbow |
 | I-2500 | Head tilted, arms lifted | A narrow slit in the neck; the hood of Pufferjacka cut flat (before too) |  | low | Motion | Open |
-| I-2510 | Collegejacka, arms lifted | A small tooth under the sleeve and tiny spikes by the collar (before too) |  | low | Lead | Open |
-| I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Open |
-| I-2530 | Studsmatta, last level, one good tap | The arms snap down on landing |  | low | Lead | Open |
+| I-2510 | Collegejacka, arms lifted | A small tooth under the sleeve and tiny spikes by the collar (before too) |  | low | Lead | Accepted 27 December: only seen enlarged. Small spikes under the sleeve |
+| I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Accepted 27 December: not a fault. Pill covers last row, but the round is over |
+| I-2530 | Studsmatta, last level, one good tap | The arms snap down on landing |  | low | Lead | Accepted 27 December: only seen enlarged. Star pose goes to rest in one frame, at landing |
 | I-2540 | Vinterjacka, arms out or up | Proof 2: the sleeves leave from the collar, empty shoulders below them (T-474 orders new shoulders) | proof2-round3.jpg | high | Lead | Live (Quinny): cut out again, no notch and no grey; what is left, the narrow chest in every jacket, is I-6670 (Motion) |
 | I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Live (Ylva) |
 | I-2560 | Shorts, knees up | Proof 2: they split into patches with bare tights between | proof2-round3.jpg | medium | Lead | Live (Ylva) |
@@ -266,26 +266,26 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2580 | Träningsjacka over a wide top or dress | Proof 2: strips of what is under it beside the waist, standing too | proof2-round3.jpg | medium | Lead | Live (Ylva), again Live (Bella); a red corner of the Lucia bow is left, low |
 | I-2590 | Armband over a jacket sleeve | Proof 2: a small tube with a dark opening on a wider sleeve, standing too (T-474) |  | medium | Lead | Live (Quinny): the band lies round the sleeve |
 | I-2600 | Collegejacka, knees up | Proof 2: spikes at the shoulders, steps in the sleeve edge |  | medium | Lead | Live (Zelda) |
-| I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Open |
-| I-2620 | Festklänning, Luciaklänning in moves | Proof 2: bow tails and sash cut where the skirt begins |  | low | Lead | Open |
-| I-2630 | Volangshorts under Rosenklänning; high shoes over frill socks | Proof 2: small bits show beside the skirt and at the ankle |  | low | Lead | Open |
-| I-2640 | Luciaklänning in moves | Review T-484: the skirt covers the bottom of the red bow | T-484-left.jpg | low | Lead | Open |
-| I-2650 | Bare legs, legs apart | Review T-484: a small grey flap at the inner thigh, was a jagged notch |  | low | Lead | Open |
-| I-2660 | Leggings and shorts, legs a little apart | Review T-484: a faint dotted line at the side of the hip, seen only zoomed in |  | low | Lead | Open |
-| I-2670 | Volangshorts, knees up | Review T-484: the ruffle stops halfway, the hip is covered with plain cloth |  | low | Lead | Open |
-| I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Open |
-| I-2690 | Dresses with knees to one side | Review T-484: a pale strip of leg outside the skirt, a small corner at the waist |  | low | Lead | Open |
+| I-2610 | Short sleeves, elbows, hips in moves | Proof 2: thin dark or pale slivers |  | low | Lead | Accepted 27 December: only seen enlarged. Thin slivers at sleeve and armpit |
+| I-2620 | Festklänning, Luciaklänning in moves | Proof 2: bow tails and sash cut where the skirt begins |  | low | Lead | Accepted 27 December: only seen enlarged. Party bow whole; Lucia tails have a small step |
+| I-2630 | Volangshorts under Rosenklänning; high shoes over frill socks | Proof 2: small bits show beside the skirt and at the ankle |  | low | Lead | Accepted 27 December: only seen enlarged. Thin blue line of shorts beside Rosklänning in bar pike |
+| I-2640 | Luciaklänning in moves | Review T-484: the skirt covers the bottom of the red bow | T-484-left.jpg | low | Lead | Gone, checked 27 December. Whole red bow over skirt in star, straddle, sit |
+| I-2650 | Bare legs, legs apart | Review T-484: a small grey flap at the inner thigh, was a jagged notch |  | low | Lead | Accepted 27 December: only seen enlarged. Small grey flap at the inner thigh |
+| I-2660 | Leggings and shorts, legs a little apart | Review T-484: a faint dotted line at the side of the hip, seen only zoomed in |  | low | Lead | Accepted 27 December: only seen enlarged. Faint line at the hip, only enlarged |
+| I-2670 | Volangshorts, knees up | Review T-484: the ruffle stops halfway, the hip is covered with plain cloth |  | low | Lead | Accepted 27 December: only seen enlarged. Ruffle stops halfway, plain cloth at the hip |
+| I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Ordered (T-469) |
+| I-2690 | Dresses with knees to one side | Review T-484: a pale strip of leg outside the skirt, a small corner at the waist |  | low | Lead | Accepted 27 December: only seen enlarged. Pale strip of leg, small corner at waist |
 | I-2700 | Hopp | A double tap on the last step counted as a perfect jump (two stars) |  | low | Lead | Live (Ylva) |
 | I-2710 | Fräknar, Hjärtan (ansiktsmålning) in moves | Proof 2, round 4: the paint disappears as soon as she moves |  | medium | Lead | Live (Zelda) |
 | I-2720 | Stickade vantar on the bar | Proof 2, round 4: bare fists drawn on top of the mittens |  | medium | Lead | Live (Zelda) |
 | I-2730 | Kaninväska | Proof 2, round 4: a dot in the bag's colour on her mouth (stray pixels in the picture, 25 px cleared, nothing painted) |  | medium | Lead | Live (Zelda) |
 | I-2740 | Hjärthalsband | Proof 2, round 4: the chain is broken into dashes | T-474-necklace.jpg | medium | Lead | Live (Quinny): the chain is whole, seen again 26 December |
-| I-2750 | Shoulders, arms a little out | Review T-485: a dot of 2x2 px shows what is under, seen only zoomed in |  | low | Lead | Open |
-| I-2760 | Molnjacka with a scarf, tuck | Proof 2, round 4: a slit through the hood |  | low | Lead | Open |
-| I-2770 | Side braid with a scarf | Proof 2, round 4: the braid is cut straight with a white wedge |  | low | Lead | Open |
-| I-2780 | Elbows, arms up | Proof 2, round 4: small notches in the sleeve |  | low | Lead | Open |
-| I-2790 | Socks with leggings | Proof 2, round 4: the sock stands out beside the leg at the ankle |  | low | Lead | Open |
-| I-2800 | Sit and bar pike in dresses and tutu | Proof 2, round 4: a sliver of shorts or tights beside the skirt |  | low | Lead | Open |
+| I-2750 | Shoulders, arms a little out | Review T-485: a dot of 2x2 px shows what is under, seen only zoomed in |  | low | Lead | Accepted 27 December: only seen enlarged. Only seen enlarged |
+| I-2760 | Molnjacka with a scarf, tuck | Proof 2, round 4: a slit through the hood |  | low | Lead | Accepted 27 December: only seen enlarged. Thin dotted pale line through the hood in tuck |
+| I-2770 | Side braid with a scarf | Proof 2, round 4: the braid is cut straight with a white wedge |  | low | Lead | Gone, checked 27 December. Braid whole in seven poses with both scarves |
+| I-2780 | Elbows, arms up | Proof 2, round 4: small notches in the sleeve |  | low | Lead | Accepted 27 December: only seen enlarged. Small notches at the elbow |
+| I-2790 | Socks with leggings | Proof 2, round 4: the sock stands out beside the leg at the ankle |  | low | Lead | Accepted 27 December: only seen enlarged. In moves tiny; the Garderob case is I-2360 |
+| I-2800 | Sit and bar pike in dresses and tutu | Proof 2, round 4: a sliver of shorts or tights beside the skirt |  | low | Lead | Accepted 27 December: only seen enlarged. Dark sliver of shorts by the skirt; tutu clean |
 | I-2810 | Gymmet, bought apparatus | Finding round 4: Guldbock, Mintbom and Rosa matta open the game with the ordinary ones | round4-bought.jpg | medium | Lead | Live (Zelda) |
 | I-2820 | Djuren, Garderob, Ansikte, Smink on a tall phone | Finding round 4: the wall above is a mirrored copy, plants and hangers upside down | round4-mirror.jpg | medium | Lead | Live (Zelda) |
 | I-2830 | Stjärnhopp | Finding round 4: gripping fists instead of hands when she reaches for the star |  | medium | Lead | Live (Zelda) |
@@ -300,7 +300,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2920 | Butiken, Armband | Finding round 4: at tile size it still looks like a roll (see I-260) |  | low | Astra | Ordered (T-474) |
 | I-2930 | Djuren on a tall phone | Review T-485: a thin line where the painting starts, and a plain streaky band above it |  | low | Astra | Open |
 | I-2940 | Gymmet, Stjärnhopp and back | Review T-485: the room opened far to the left |  | low | Lead | Live (Zelda) |
-| I-2950 | Gripping mittens | Review T-485: a 1-2 px thumb tip beside the fist, seen only enlarged |  | low | Lead | Open |
+| I-2950 | Gripping mittens | Review T-485: a 1-2 px thumb tip beside the fist, seen only enlarged |  | low | Lead | Accepted 27 December: only seen enlarged. About 1 px beside the fist |
 | I-2960 | Tävlingsdag | Finding round 5: routines already done are gone when the phone throws the app out or she reloads (rest of I-2040) | round5-teamday.jpg | high | Lead | Live (Astrid) |
 | I-2970 | Smink, Rouge | Finding round 5: "Gnid på kinderna!", but a long rub gives one step only, she has to lift her finger |  | medium | Lead | Live (Astrid) |
 | I-2980 | First start, slow network | Finding round 5: an empty dark screen for about 8 s before "Laddar" | round5-start.jpg | medium | Lead | Live (Astrid) |
@@ -314,20 +314,20 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3060 | Gymmet, Mitt rum, Lagrummet: the finger | Review T-486 (also live in Zelda): a tap on the piece the finger is moving leaves it up to 150 units to the side |  | medium | Lead | Live (Astrid) |
 | I-3070 | Tävlingsdag | Review T-486: reload on the result card, before Klar, and that routine is lost |  | medium | Lead | Live (Astrid) |
 | I-3080 | Lagrummet, new player | Review T-486: the gymnast stands behind the sofa, her feet are hidden |  | low | Lead | Live (Bella) |
-| I-3090 | Lagrummet at 360x640 | Review T-486: a pony on the front row covers part of the pet basket behind it |  | low | Lead | Open |
-| I-3100 | Rooms, the finger | Review T-486: a real drag that starts mid-demo and ends where it began saves the mid-demo spot |  | low | Lead | Open |
+| I-3090 | Lagrummet at 360x640 | Review T-486: a pony on the front row covers part of the pet basket behind it |  | low | Lead | Accepted 27 December: not a fault. Pony in front overlaps the basket corner, natural |
+| I-3100 | Rooms, the finger | Review T-486: a real drag that starts mid-demo and ends where it began saves the mid-demo spot |  | low | Lead | Accepted 27 December: not a fault. Code only: saved where she let it go |
 | I-3110 | Garderob, Färg | Round 6: A new colour in one look also changed another look, saved too |  | high | Lead | Live (Bella) |
 | I-3120 | Smink | Round 6: Lost on a reload before Klar or back |  | medium | Lead | Live (Bella) |
 | I-3130 | Smink | Round 6: Belongs to one look, but nothing said so |  | medium | Lead | Live (Bella) |
 | I-3140 | Menu, double tap | Round 6: The second tap hits what lies under the finger in the next place (present closed again, Garderob) |  | medium | Lead | Live (Bella) |
 | I-3150 | Ansikte, Ögon and Bryn | Round 6: Tiles are tiny whole faces, almost alike |  | medium | Lead, Astra | Live (Bella) |
-| I-3160 | Mitt lag | Round 6: A gymnast can not be removed; at 8, + Ny is gone without a word |  | low | Lead, Stefan | Open; at 8 the button now says that the team is full (T-488), removing needs Stefan's yes |
+| I-3160 | Mitt lag | Round 6: A gymnast can not be removed; at 8, + Ny is gone without a word |  | low | Lead, Stefan | Open, waits for Stefan (needs his yes) |
 | I-3170 | Prisskåpet, more than 16 cups | Round 6: "+ 2 till" can not be opened |  | low | Lead | Live (Cleo) |
 | I-3180 | Smink | Round 6: Pink hearts on pink rouge turn purple |  | low | Astra | Open |
 | I-3190 | Mössa, Frostmössa | Round 6: Specks of hair colour show through the knitting |  | low | Astra | Open |
 | I-3200 | Lagrummet | Round 6: The second pet starts half outside the right edge |  | low | Lead | Live (Bella) |
 | I-3210 | Garderob, very slow network | Round 6: The tile is chosen but nothing shows that it is loading |  | low | Lead | Live (Cleo) |
-| I-3220 | Present | Round 6: A reload right after the third tap: it is hers, but she never sees what it was |  | low | Lead | Open |
+| I-3220 | Present | Round 6: A reload right after the third tap: it is hers, but she never sees what it was |  | low | Lead | Open, waits for Stefan (needs his yes) |
 | I-3230 | Studsmatta, Bom, Fristående | Round 6: The next round starts while she is still in a somersault |  | medium | Lead | Live (Bella) |
 | I-3240 | Fristående | Round 6: Perfekt! for a pattern drawn after the top of the jump, but she does not do the move |  | medium | Lead | Live (Bella) |
 | I-3250 | Tävlingsdag, last gymnast | Round 6: The card says Laget väntar på dig when nobody is left |  | low | Lead | Live (Bella) |
@@ -341,11 +341,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3330 | Smink, Ögon | Round 7: with other eyes than the first ones the eye shadow is hidden by the skin in the eye picture; the wing was cut ragged |  | high | Lead | Live (Cleo) |
 | I-3340 | Smink, Ansikte | Round 7: the rainbow lies over her eye |  | medium | Lead | Live (Cleo) |
 | I-3350 | Garderob, Butiken | Round 7: small pictures of open shoes look like handbags, Solhatt has a hole |  | medium | Lead | Live (Cleo) |
-| I-3360 | Garderob | Round 7: a tutu on a dress takes the dress off without a word (undo brings it back) |  | low | Lead | Open |
+| I-3360 | Garderob | Round 7: a tutu on a dress takes the dress off without a word (undo brings it back) |  | low | Lead | Fixing (T-521) |
 | I-3370 | Ansikte, Bryn | Round 7: glasses stay on and hide the brows; Smink takes them off |  | low | Lead | Live (Juni): hats and glasses are off in Ansikte |
-| I-3380 | Ansikte, Mun | Round 7: the tiles are whole faces with small mouths |  | low | Lead | Open |
+| I-3380 | Ansikte, Mun | Round 7: the tiles are whole faces with small mouths |  | low | Lead | Gone, checked 27 December. Mun tiles are close-ups of the mouth |
 | I-3390 | Loading | Round 7: dark purple at the start and starry night between places in a pastel game |  | low | Astra | Open |
-| I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Open |
+| I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Fixing (T-521) |
 | I-3410 | Present | Round 7: says where the thing is, but has no "Gå dit" as Butiken has |  | low | Lead | Live: one thing has the button Gå dit, several are tapped |
 | I-3420 | Djuren, Fånga musen | Round 7: no counter, no reaction to a miss, hard to hit; the speed is unchanged |  | medium | Lead | Live (Cleo), speed is a question for Stefan |
 | I-3430 | Djuren | Round 7: the bowl stays when she changes pet or brushes |  | medium | Lead | Live (Cleo) |
@@ -356,13 +356,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3480 | Barr, dismount | Round 7: jumps 60 aside and the arms snap down |  | low | Lead, Motion | Jump fixed (T-488), arms open |
 | I-3490 | Gymmet | Round 7: rear leg of a beam on the wall padding |  | low | Lead | Live (Cleo) |
 | I-3500 | Gymmet | Round 7: first place of Guldbock covers Lila matta |  | low | Lead | Live (Cleo) |
-| I-3510 | Gymmet, new player | Round 7: the arrow leads to an empty half |  | low | Lead | Open |
+| I-3510 | Gymmet, new player | Round 7: the arrow leads to an empty half |  | low | Lead | Fixing (T-521) |
 | I-3520 | Tävlingsdag | Round 7: a win pays the same for a team of 1 and 8 |  | low | Stefan | Open |
 | I-3530 | Smink | Review T-488: eye shadow floats above a bare lid with sleepy and winking eyes |  | low | Astra | Open |
 | I-3540 | Smink | Review T-488: the rainbow touches the corner of two open mouths and the lower lid of two eyes by a few pixels |  | low | Astra | Open |
 | I-3550 | Garderob, Butiken | Review T-488: the inside of Solhatt is a flat patch with a straight edge |  | low | Lead | See I-4750 |
-| I-3560 | Garderob, Butiken | Review T-488: a square bit of grey tights at the top of Glitterboots, Snökängor and Finskor |  | low | Lead | Open |
-| I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Open |
+| I-3560 | Garderob, Butiken | Review T-488: a square bit of grey tights at the top of Glitterboots, Snökängor and Finskor |  | low | Lead | Accepted 27 December: only seen enlarged. Grey in boot tops, looks like the lining at normal size |
+| I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Fixing (T-521) |
 | I-3580 | Garderob | Review T-488: console error "Texture key already in use" when leaving in the middle of loading and coming back |  | low | Lead | Live (Hilma) |
 | I-3590 | Presenter, Huset | Review T-488: Röd julstjärna was orange, Isblå julgran dark green, Rosa klappar purple and lime |  | medium | Lead | Live (Cleo) |
 | I-3600 | Djuren | Review T-488: the food did not count if she changed pet, brushed or left while the pet was eating |  | medium | Lead | Live (Cleo) |
@@ -374,8 +374,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3660 | Presenter | Review T-488: Taps while the present turned did nothing |  | medium | Lead | Live (Cleo) |
 | I-3670 | Presenter | Review T-488: On a full phone the present was used up but its things were not saved |  | medium | Lead | Live (Cleo) |
 | I-3680 | Presenter | Review T-488: Thin dark strip at the edge when the camera shakes, gold stars on gold, confetti over the text, the same thing twice in one present, Lådan not named |  | low | Lead | Live (Cleo) |
-| I-3690 | Presenter | Review T-488: Leaving right after the last tap: the things are saved, but she does not see what she got |  | low | Lead | Open |
-| I-3700 | Presenter | Review T-488: Long rows of plain presents (27 in a simulated year): the kinds follow the date and are the same for every player |  | low | Lead | Open |
+| I-3690 | Presenter | Review T-488: Leaving right after the last tap: the things are saved, but she does not see what she got |  | low | Lead | Open, waits for Stefan (needs his yes) |
+| I-3700 | Presenter | Review T-488: Long rows of plain presents (27 in a simulated year): the kinds follow the date and are the same for every player |  | low | Lead | Accepted 27 December: not a fault. Computed, not played: longest plain run is 22 days |
 | I-3710 | Presenter | Navigation review: A present leads nowhere: no way to the thing, no NY! in Garderob or Låda |  | high | Lead | Live (Dixi) |
 | I-3720 | Gym, Hus | Navigation review: Competing is split over three places: Tävla on each apparatus, Tävlingsdag, the cups in Hus. No screen shows her records together |  | high | Stefan | Open, proposal waits for his yes |
 | I-3730 | Meny | Navigation review: Tapping the girl on the meadow does nothing useful; clothes are behind the word Lag |  | high | Lead | Live (Dixi) |
@@ -386,7 +386,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3780 | Butik | Navigation review: Kinds do not match Garderob: Plagg holds what Garderob has in five tabs |  | medium | Stefan | Open, proposal waits for his yes |
 | I-3790 | Butik | Navigation review: Möbler is one long price list |  | low | Stefan | Open, proposal waits for his yes |
 | I-3800 | Ansikte | Navigation review: Hår is fourth, though it has most to choose from |  | low | Stefan | Open, proposal waits for his yes |
-| I-3810 | Lag | Navigation review: Nothing says where Vardag, Träning and Fest are used |  | low | Lead | Open |
+| I-3810 | Lag | Navigation review: Nothing says where Vardag, Träning and Fest are used |  | low | Lead | Accepted 27 December: not a fault. Three plain words, no explanation; it changes the girl shown |
 | I-3820 | Djur | Navigation review: The button Om mig opens a card called Om Morris |  | low | Lead | Closed: button and card are both Om mig now |
 | I-3830 | Presenter | Drumming on a present whose things can be tapped threw her out before she saw them (found in review, never live) |  | high | Lead | Live (Dixi) |
 | I-3840 | Meny | The girl's zone took taps meant for a place (found in review, never live) |  | medium | Lead | Live (Dixi) |
@@ -536,9 +536,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5280 | Lagrummet, Fest | Review T-505: with girls far apart only one was seen dancing; quick presses, a shelf and a tap left them halfway |  | medium | Lead | Live (Hilma) |
 | I-5290 | Lagrummet, team of 4 to 8 | Review T-505: girls who stay change place when another becomes active |  | low | Lead | Live (Hilma) |
 | I-5300 | Fristående | Review T-505: a sloppy V got a star for sicksack |  | low | Lead | Live (Hilma): never came out |
-| I-5310 | Lagrummet, Fest | Review T-505: moving the sofa during Fest, a girl who sat on it goes back to the old place |  | low | Lead | Open |
-| I-5320 | Bom, very slow phone | Review T-505: Saxhopp hangs 0.2 s over the beam at 13 pictures a second |  | low | Lead | Open |
-| I-5330 | Rooms | Review T-505: a pet let go above a sofa lands behind it |  | low | Lead | Open |
+| I-5310 | Lagrummet, Fest | Review T-505: moving the sofa during Fest, a girl who sat on it goes back to the old place |  | low | Lead | Fixing (T-521) |
+| I-5320 | Bom, very slow phone | Review T-505: Saxhopp hangs 0.2 s over the beam at 13 pictures a second |  | low | Lead | Accepted 27 December: only seen enlarged. At 13 fps: no hang; legs close 0.15 s after landing |
+| I-5330 | Rooms | Review T-505: a pet let go above a sofa lands behind it |  | low | Lead | Fixing (T-521) |
 | I-5340 | Lagrummet, Fest | Release Hilma: the pointing hand seemed to go on in the middle of Fest |  | low | Lead | Closed: only in the check, which started Fest without a tap; every real tap stops the hand |
 | I-5350 | Mitt rum, Lagrum: Låda | Round 11: everything taken out of Lådan landed on the same spot, so one tree stood hidden behind the other | r12a/a6s_two.png | medium | Lead | Live (Idun) |
 | I-5360 | Lagrum, Prisskåp | Round 11: the sign with the number of cups was cut off by the board beside it, 14 read as 1 | r12a/b6s_14.png | medium | Lead | Live (Idun) |
@@ -558,7 +558,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5500 | Ansikte, Före | Review of T-506: two small pictures of before on top of each other after Hår | r12d/c_new_small_4compare.png | medium | Lead | Live (Idun): fixed before release |
 | I-5510 | Fristående, Barr | Review of T-506: the first fix let a thumb that slid far, or came early, take the line |  | medium | Lead | Live (Idun): fixed before release |
 | I-5520 | Lagrum, full | Review of T-506: two sofas nearly on top of each other when all of Lådan is taken out | r12d/mf2.png | low | Lead | Live (Idun): fixed before release |
-| I-5530 | Fristående | Review of T-506: a thumb that slid 100 units beats a drawing smaller than that (the guides are about 300) |  | low | Lead | Open |
+| I-5530 | Fristående | Review of T-506: a thumb that slid 100 units beats a drawing smaller than that (the guides are about 300) |  | low | Lead | Accepted 27 December: only seen enlarged. 70-unit drawing loses to 100-unit thumb; 150 and 300 win |
 | I-5540 | Lag | Round 12: the look she chose (Fest) went back to Vardag for the next girl, so she could dress the wrong look | r13a/w1.png | medium | Lead (Astra's file) | Live (Juni) |
 | I-5550 | Garderob, Före/Nu | Round 12: the button Nu covered the ears of Kanindiadem | r13a/z.png | medium | Lead (Astra's file) | Live (Juni) |
 | I-5560 | Ansikte, Smink | Round 12: the ears of Kanindiadem lay behind the title and the hint | r13a/v1.png | low | Lead (Astra's file) | Live (Juni): nothing on her head there |
@@ -765,4 +765,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7570 | Djur, Trick | The pony's ears go behind the hint in the jump up | `img/r25/26-apex-big-pony-trick.jpg` | low | Lead | Fixing (T-520), reviewed OK |
 | I-7580 | Djur, Mata | "Jag är hungrig!" covers an ear when the pet hops for food | `img/r25/26-t-small-cat-3.jpg` | low | Lead | Fixing (T-520), reviewed OK |
 | I-7590 | Tävlingsdag, line-up | One very wide name makes every row tiny | `img/r25/26-big3-00list.jpg` | low | Lead | Fixing (T-520), reviewed OK |
-| I-7600 | Djur | Patting a pet that wants something, or feeding it again while it eats: the bubble covers the tips of its ears in the hop | | low | Lead | Open, next round |
+| I-7600 | Djur | Patting a pet that wants something, or feeding it again while it eats: the bubble covers the tips of its ears in the hop | | low | Lead | Fixing (T-521) |
