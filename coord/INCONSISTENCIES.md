@@ -257,7 +257,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2490 | Long and loose hair, arms lifted | Review: small steps in the hair edge on the shoulder, a few dots by the neck when the head tilts |  | low | Lead | Accepted 27 December: only seen enlarged. Small dots by the neck, white tick at elbow |
 | I-2500 | Head tilted, arms lifted | A narrow slit in the neck; the hood of Pufferjacka cut flat (before too) |  | low | Motion | Open |
 | I-2510 | Collegejacka, arms lifted | A small tooth under the sleeve and tiny spikes by the collar (before too) |  | low | Lead | Accepted 27 December: only seen enlarged. Small spikes under the sleeve |
-| I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Accepted 27 December: not a fault. Pill covers last row, but the round is over |
+| I-2520 | Para ihop, 16 cards | The star pill covers a part of the last row for a second, when the round is over |  | low | Lead | Fixing (T-522): the word goes over the top line |
 | I-2530 | Studsmatta, last level, one good tap | The arms snap down on landing |  | low | Lead | Accepted 27 December: only seen enlarged. Star pose goes to rest in one frame, at landing |
 | I-2540 | Vinterjacka, arms out or up | Proof 2: the sleeves leave from the collar, empty shoulders below them (T-474 orders new shoulders) | proof2-round3.jpg | high | Lead | Live (Quinny): cut out again, no notch and no grey; what is left, the narrow chest in every jacket, is I-6670 (Motion) |
 | I-2550 | Byxor and shorts, legs apart | Proof 2: ragged crotch, loose bits on the inner thighs, a square stub in the middle | proof2-round3.jpg | medium | Lead | Live (Ylva) |
@@ -789,3 +789,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7810 | T-522, never live | Review: the first fix against twins in a present did nothing (Julgran has no `art` in the data) | | medium | Lead | Fixing (T-522): compared by the drawn picture, 0 twins in 38,000 simulated presents |
 | I-7820 | Leotard under a jacket without trousers | Review T-522: the pink corner still shows on the grey legs of the figure | | low | Stefan | Waits for Stefan, together with I-7670 (the grey suit painted on her) |
 | I-7830 | Träningsjacka over Luciaklänning | Review T-522: 1 to 3 dark red pixels left, and a 4 px gap in straddle | | low | Lead | Accepted: only seen enlarged |
+| I-7840 | Stjärnhopp | Round 27: a tap too early costs the star, and only Nästan! is said |  | low | Lead | Fixing (T-522): För tidigt! or För sent! |
+| I-7850 | Färgminne, start card | Round 27: Tryck samma färger (should be Tryck på) |  | low | Lead | Fixing (T-522) |
+| I-7860 | Sifferhopp, start card | Round 27: siffrorna, but a round can start at 20 (talen) |  | low | Lead | Fixing (T-522) |
+| I-7870 | Hopp | Round 27: over the table her shadow stays down on the board |  | low | Lead | Accepted: the shadow would jump up and down again within half a second |
