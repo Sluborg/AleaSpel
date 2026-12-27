@@ -273,7 +273,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2650 | Bare legs, legs apart | Review T-484: a small grey flap at the inner thigh, was a jagged notch |  | low | Lead | Accepted 27 December: only seen enlarged. Small grey flap at the inner thigh |
 | I-2660 | Leggings and shorts, legs a little apart | Review T-484: a faint dotted line at the side of the hip, seen only zoomed in |  | low | Lead | Accepted 27 December: only seen enlarged. Faint line at the hip, only enlarged |
 | I-2670 | Volangshorts, knees up | Review T-484: the ruffle stops halfway, the hip is covered with plain cloth |  | low | Lead | Accepted 27 December: only seen enlarged. Ruffle stops halfway, plain cloth at the hip |
-| I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Ordered (T-469) |
+| I-2680 | Träningsjacka over Luciaklänning or Julströja | Review T-484: a small red triangle at the pocket, a thin red edge above the hem |  | low | Lead | Fixing (T-522) |
 | I-2690 | Dresses with knees to one side | Review T-484: a pale strip of leg outside the skirt, a small corner at the waist |  | low | Lead | Accepted 27 December: only seen enlarged. Pale strip of leg, small corner at waist |
 | I-2700 | Hopp | A double tap on the last step counted as a perfect jump (two stars) |  | low | Lead | Live (Ylva) |
 | I-2710 | Fräknar, Hjärtan (ansiktsmålning) in moves | Proof 2, round 4: the paint disappears as soon as she moves |  | medium | Lead | Live (Zelda) |
@@ -773,3 +773,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7650 | T-521, never live | Touch check: a toy with a layer she chose got a slightly wrong layer when it slid to the seat | | low | Lead | Live (Xena, run 214) |
 | I-7660 | Mitt rum | Review: a thing she put Bakom keeps that when she moves it, and can be nearly hidden behind the next low piece (computed, 142 of 36,000 drops; before too) | | low | Lead | Accepted: she chose it herself, Framför brings it back |
 | I-7670 | Garderob, short sleeves | A T-shirt or sleeveless leotard shows grey long sleeves: the top is painted on the figure herself (always so) | find-grey-arms.png | medium | Stefan | Waits for Stefan: bare arms need a new picture of the figure (master), which is locked |
+| I-7680 | Molnjacka with braids or a low ponytail | Proof 2, round 27: the edge of the hood cuts a thin spike across the hair, standing too | find-hood-braids.png | low | Lead | Fixing (T-522) |
+| I-7690 | Träningsjacka over Luciaklänning | Proof 2, round 27: white frill tips beside the collar (and the red bow of I-2680) | find-lucia-jacket.png | low | Lead | Fixing (T-522) |
+| I-7700 | Mitt rum, Ljusstake | Proof 1, round 27: big beside her, about 40 % of her height |  | low | Lead | Accepted: smaller it could not be picked up with a finger |
+| I-7710 | Mitt rum, mint bed, pink presents | Proof 1, round 27: nearly one tone, so pillow and bows melt in |  | low | Lead | Accepted: her own choice of colour, the plain ones have contrast |
+| I-7720 | Luciaklänning, arms up | Proof 2, round 27: a thin pale line across the ribbon |  | low | Motion | Ordered (T-469) |

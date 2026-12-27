@@ -80,6 +80,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-519 | Lead   | Fixes from finding round 24                                  | Done (Vilda) | T-518        | `lead/T-519-round24` |
 | T-520 | Lead   | Finding rounds 25 and 26, fixes and release | Done (Wilma) | T-519        | `lead/T-520-hint` |
 | T-521 | Lead   | The old low rows: 71 looked at again, what a child would notice is fixed | Done (Xena) | T-520        | `lead/T-521-old-lows` |
+| T-522 | Lead   | Finding round 27 and the proofs by eye on Xena, fixes and release | Active       | T-521        | `lead/T-522-round27` |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | (Solhatt: withdrawn, solved in Quinny.) The top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |
