@@ -2335,6 +2335,19 @@ const TESTS = {
       Math.min(...near) > 40,
       near.map(Math.round),
     );
+    // Put on the empty floor where one stood who was away: both are seen when she is back.
+    const full = await open('Clubhouse', 0, (s) => {
+      const at = { x: 1170, y: 850 };
+      s.clubhouse.pets = { g2: { x: 790, y: 900 }, g3: at, g1: at };
+      s.gymnasts.push({ ...structuredClone(s.gymnasts[0]), id: 't4', name: 'T4' });
+    });
+    const seen = () =>
+      full.x(`const o=x.items().filter(o=>/^gymnast/.test(o.getData('id')));
+        const near=Math.min(...o.flatMap((a,i)=>o.slice(i+1).map(b=>Math.hypot(a.x-b.x,a.y-b.y))));
+        return Math.round(near)`);
+    const apart = await seen();
+    ok('sidebyside: the one who comes back is seen', apart > 60, apart);
+    await full.screenshot({ path: OUT + 'sidebyside-1.png' });
     await p.go('Vault', { gymnastId: 'g1' });
     const twice =
       await p.x(`x.level=1;x.seen=[];const m=[];for(let i=0;i<40;i++)m.push(x.pickMove().id);

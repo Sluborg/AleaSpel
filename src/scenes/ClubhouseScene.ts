@@ -10,6 +10,7 @@ import theme from '../ui/theme.json';
 import { GymnastView } from '../ui/GymnastView';
 import { PetView } from '../ui/PetView';
 import { petSpecies } from '../data/pets';
+import { FURNITURE } from '../data/furniture';
 import { pin } from '../ui/pin';
 import { roomTabs, ROW_2 } from '../ui/roomTabs';
 import { toast } from '../ui/toast';
@@ -61,11 +62,12 @@ const SPOTS: Position[] = [
   { x: 980, y: 850 },
   { x: 1170, y: 850 },
 ];
-// More of them, for a big team.
-const FREE_SPOTS: Position[] = [900, 830].flatMap((y, row) =>
-  Array.from({ length: 11 }, (_, i) => ({ x: 330 + i * 150 + row * 75, y })),
-);
-const NEAR = 110; // closer than this one hides the other
+// More of them for a big team, the closest to the others first. Only where no furniture stands.
+const FREE_SPOTS: Position[] = [860, 900, 960]
+  .flatMap((y) => Array.from({ length: 23 }, (_, i) => ({ x: 380 + i * 75, y })))
+  .sort((a, b) => Math.abs(a.x - SPOTS[1].x) - Math.abs(b.x - SPOTS[1].x));
+const NEAR = 110; // she gives another one she did not choose to stand by this much room
+const HIDDEN = 45; // so close only one of them is seen
 // Before each had a spot of her own there was one, for the active gymnast.
 const OLD_KEY = 'gymnast';
 
@@ -309,6 +311,16 @@ export class ClubhouseScene extends RoomScene {
     }
   }
 
+  // Does a piece of furniture stand where she would?
+  private furnished(s: Position): boolean {
+    return SaveService.get().furniture.some((f) => {
+      const def = FURNITURE.find((d) => d.id === f.def);
+      if (!def || def.room !== 'clubhouse' || f.stored || def.flat) return false;
+      const half = def.width / 2;
+      return Math.abs(f.x - s.x) < half + 45 && Math.abs(f.y - s.y) < half + GYMNAST_H * 0.4;
+    });
+  }
+
   // Each where she was put. The others side by side in the order of the team, so nobody changes place
   // because another one is active now, and never on top of one another.
   private gymnastSpots(): Map<string, Position> {
@@ -317,12 +329,17 @@ export class ClubhouseScene extends RoomScene {
     if (old && !clubhouse.pets[activeGymnastId]) clubhouse.pets[activeGymnastId] = old;
     delete clubhouse.pets[OLD_KEY]; // saved with the next thing that is
     const here = teamInRoom().sort((a, b) => gymnasts.indexOf(a) - gymnasts.indexOf(b));
-    const at = new Map(
-      here.flatMap((g) => (clubhouse.pets[g.id] ? [[g.id, clubhouse.pets[g.id]] as const] : [])),
-    );
+    // Side by side counts more than in front of and behind.
     const clear = (s: Position, of: Position[]) =>
-      of.every((p) => Math.hypot(p.x - s.x, p.y - s.y) > NEAR);
+      of.every((p) => Math.hypot(p.x - s.x, (p.y - s.y) / 3) > NEAR);
+    const at = new Map<string, Position>();
     const free = (s: Position) => clear(s, [...at.values()]);
+    // Someone was put where another one stood who was away: the one moved last keeps the spot.
+    for (const id of Object.keys(clubhouse.pets).reverse()) {
+      const s = clubhouse.pets[id];
+      const alone = [...at.values()].every((p) => Math.hypot(p.x - s.x, p.y - s.y) > HIDDEN);
+      if (alone && here.some((g) => g.id === id)) at.set(id, s);
+    }
     // Where those of the team stood who are not in the room now: they may come back.
     const away = gymnasts.flatMap((g) => (here.includes(g) ? [] : (clubhouse.pets[g.id] ?? [])));
     // Where she stood last time she was here comes first.
@@ -331,11 +348,12 @@ export class ClubhouseScene extends RoomScene {
       const s = stood?.get(g.id);
       if (!at.has(g.id) && s && free(s)) at.set(g.id, s);
     }
+    const floor = FREE_SPOTS.filter((s) => !this.furnished(s));
     for (const g of here) {
-      const own = SPOTS[gymnasts.indexOf(g) % SPOTS.length];
       if (at.has(g.id)) continue;
-      const spots = [own, ...SPOTS, ...FREE_SPOTS];
-      at.set(g.id, spots.find((s) => free(s) && clear(s, away)) ?? spots.find(free) ?? own);
+      const own = SPOTS[gymnasts.indexOf(g) % SPOTS.length];
+      const spots = [own, ...SPOTS, ...floor, ...FREE_SPOTS].filter(free);
+      at.set(g.id, spots.find((s) => clear(s, away)) ?? spots[0] ?? own);
     }
     ClubhouseScene.rooms.set(clubhouse.pets, at);
     return at;
