@@ -33,6 +33,8 @@ export function panelCount(scene: Phaser.Scene): number {
   return open.get(scene)?.length ?? 0;
 }
 
+export const TOAST = 'toast'; // the name of the word on the screen (ui/toast.ts)
+
 // The phone's back button closes the top pop-up first. True when there was one.
 export function dismissTopPanel(scene: Phaser.Scene): boolean {
   const top = open.get(scene)?.at(-1);
@@ -76,6 +78,7 @@ export function openPanel(scene: Phaser.Scene, title: string, options: PanelOpti
   }
   if (shade) {
     settleTaps();
+    scene.children.getByName(TOAST)?.destroy(); // it would shine over the veil
     const dim = scene.add
       .rectangle(0, -BLEED, GAME_WIDTH, GAME_HEIGHT + 2 * BLEED, paint(theme.night), 0.55)
       .setOrigin(0)

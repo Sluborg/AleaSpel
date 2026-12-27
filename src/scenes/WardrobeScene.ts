@@ -515,6 +515,7 @@ export class WardrobeScene extends BaseScene {
   // The kinds of things, down the left side: a picture and its word.
   private renderSide(bottom: number, keep: number) {
     const tabs = this.tabs();
+    const all = wardrobeItems(this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest);
     const room = bottom - SIDE_TOP - 8;
     const row = Phaser.Math.Clamp(room / tabs.length, theme.touch, 124);
     const side = new ScrollList(this, SIDE_TOP, bottom, SIDE_W - 6, 0, SIDE_W);
@@ -524,7 +525,7 @@ export class WardrobeScene extends BaseScene {
       const c = this.add.container(SIDE_W / 2, row * (i + 0.5));
       c.add(tileShape(this, 0, 0, SIDE_W - 16, row - 8, { selected, radius: 24, shadow: true }));
       const first =
-        this.items.find((x) => x.id === t.picture) ??
+        all.find((x) => x.id === t.picture && this.textures.exists(thumbId(x.id))) ??
         this.items.find((x) => t.categories.includes(x.category));
       const size = row - 48;
       const pic = this.add.container(0, -14);
@@ -575,6 +576,7 @@ export class WardrobeScene extends BaseScene {
   }
   private compare(on: boolean) {
     this.comparing = on;
+    this.waitSign?.setVisible(!on); // it would lie over her feet
     this.renderPanel();
   }
   // The old look on again, as a copy: what she changes after that does not reach Före.
@@ -659,6 +661,8 @@ export class WardrobeScene extends BaseScene {
       ensureArt(this, now, () => {
         this.wait(false);
         this.renderPanel();
+        if (now.some((id) => !this.textures.exists(id)))
+          toast(this, 'Inget internet just nu.\nDet syns när nätet är tillbaka.', LEGS_Y);
       });
     } else this.wait(false);
     // Some of what she tried stays in memory for a quick way back, the rest is let go.
@@ -672,7 +676,7 @@ export class WardrobeScene extends BaseScene {
     this.waiting = this.waitSign = undefined;
     if (!on) return;
     this.waiting = this.time.delayedCall(400, () => {
-      this.waitSign = this.addPill('Laddar…', FIGURE_X, 640, 260, 32);
+      this.waitSign = this.addPill('Laddar…', FIGURE_X, 640, 260, 32).setVisible(!this.comparing);
     });
   }
   // A thing as a picture around (0, 0). Parts of the face and hair are drawn on her own head.
@@ -774,6 +778,8 @@ export class WardrobeScene extends BaseScene {
     if (item) News.seen(item.id);
     const layers = tab.categories.map((c) => layerOfCategory(c) ?? c);
     const multi = layers.length > 1;
+    const dressed = () => /^dress_/.test(this.look().onepiece?.item ?? '');
+    const dress = dressed();
     this.save((g) => {
       if (!item) {
         for (const l of layers) delete lookTarget(g, this.occasion, l)[l];
@@ -798,6 +804,9 @@ export class WardrobeScene extends BaseScene {
     });
     const under = item && hiddenUnder(this.look(), item.id);
     if (under) toast(this, `${under}!`, LEGS_Y);
+    // A top or a tutu does not go with a dress.
+    else if (dress && !dressed() && item && item.category !== 'onepiece')
+      toast(this, 'Klänningen åkte av!', LEGS_Y);
   }
 
   private setTint(layer: string, color: number): void {

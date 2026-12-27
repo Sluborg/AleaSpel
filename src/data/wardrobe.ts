@@ -141,9 +141,15 @@ export const ITEM_RULES: ItemRule[] = [
     under: [{ with: /^dress_lucia/, order: 48 }],
   },
   { match: /^(shoes|skates)_/, under: [{ with: /^dress_lucia/, order: 48 }] },
-  // The frill goes round the end of the leggings, not behind them.
-  { match: /^socks_frill/, under: [{ with: /^leggings_/, order: 41 }] },
-  { match: /^socks_knee/, under: [{ with: /^(leggings|pants)_/, as: 'socks_ankle' }] },
+  // Socks go round the end of the leggings: behind them their edge stands out like small horns.
+  { match: /^socks_(frill|ankle)/, under: [{ with: /^leggings_/, order: 41 }] },
+  {
+    match: /^socks_knee/,
+    under: [
+      { with: /^leggings_/, as: 'socks_ankle', order: 41 },
+      { with: /^pants_/, as: 'socks_ankle' },
+    ],
+  },
   // Round the sleeve of a jacket, and up under a padded one.
   {
     match: /^wristbands$/,

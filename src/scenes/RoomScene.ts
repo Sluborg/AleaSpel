@@ -120,6 +120,7 @@ export abstract class RoomScene extends BaseScene {
   private underway = new Map<Phaser.GameObjects.Container, Position>(); // and where each is going
   private dragging?: Phaser.GameObjects.Container;
   private riders: { obj: Phaser.GameObjects.Container; x: number; y: number }[] = []; // on it, moving along
+  private guests: Phaser.GameObjects.Container[] = []; // dance now, sat on it before
   private selected?: Phaser.GameObjects.Container;
   private bar?: Phaser.GameObjects.Container;
   private outline?: Phaser.GameObjects.Graphics;
@@ -227,7 +228,9 @@ export abstract class RoomScene extends BaseScene {
   protected drawnY = (y: number) => this.lens.top + y * this.lens.scale;
   private unitX = (x: number) => x / this.lens.scale;
   private unitY = (y: number) => (y - this.lens.top) / this.lens.scale;
-  protected maxScroll = () => this.drawnX(this.lens.width) - GAME_WIDTH;
+  protected maxScroll(): number {
+    return this.drawnX(this.lens.width) - GAME_WIDTH;
+  }
   // The floor goes on to the very edge of the screen, on tall phones too.
   protected floorEnd(): number {
     return this.unitY(GAME_HEIGHT + view.bleed - 12);
@@ -379,6 +382,16 @@ export abstract class RoomScene extends BaseScene {
         .filter((o) => this.isOn(o, obj) && !o.getData('back')) // not one who only dances there
         .sort((a, b) => a.depth - b.depth)
         .map((o) => ({ obj: o, x: o.x - obj.x, y: o.y - obj.y }));
+      // Those who dance now and go back to it afterwards.
+      this.guests = this.items().filter((o) => {
+        const back = o.getData('back') as Position | undefined;
+        if (!back || o === obj) return false;
+        const { x, y } = o;
+        o.setPosition(back.x, back.y);
+        const on = this.isOn(o, obj);
+        o.setPosition(x, y);
+        return on;
+      });
       obj.setScale(this.lens.scale);
     });
     this.input.on('drag', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) =>
@@ -406,7 +419,9 @@ export abstract class RoomScene extends BaseScene {
         return;
       }
       const riders = this.riders.map((r) => r.obj);
+      const { guests } = this;
       this.riders = [];
+      this.guests = [];
       if (this.overStore(obj, p)) {
         // The bed goes in the box, the bear on it goes back where it was.
         const from = this.dragFrom.get(id)!;
@@ -417,7 +432,9 @@ export abstract class RoomScene extends BaseScene {
       // A layer she chose moves with the piece, so it still sorts naturally where it lands.
       this.snap(obj);
       this.shiftLayer([obj, ...riders], obj.y - this.dragFrom.get(id)!.y);
+      const from = this.dragFrom.get(id)!;
       this.letDown([obj, ...riders]);
+      for (const o of guests) this.bring(o, obj.x - from.x, obj.y - from.y);
       if (this.selected === obj) this.select(obj); // the card may have to move out of the way
     });
   }
@@ -435,6 +452,16 @@ export abstract class RoomScene extends BaseScene {
         this.saveFurniture(id.slice(5), (f) => Object.assign(f, pos, z !== undefined && { z }));
       else this.savePosition(id, pos);
     }
+  }
+
+  // The sofa she sat on was moved while she danced: that is where she goes back.
+  private bring(obj: Phaser.GameObjects.Container, dx: number, dy: number): void {
+    const back = obj.getData('back') as Position | undefined;
+    if (!back) return;
+    const to = { x: back.x + dx, y: back.y + dy };
+    const pos = { x: Math.round(this.unitX(to.x)), y: Math.round(this.unitY(to.y)) };
+    obj.setData({ back: to, spot: { ...pos, z: obj.getData('z') as number | undefined } });
+    this.savePosition(obj.getData('id') as string, pos);
   }
 
   // Layers she chose move along with the piece, `by` in drawn units, so the order on it stays.
@@ -1031,13 +1058,33 @@ export abstract class RoomScene extends BaseScene {
     return ((above ? sills.row : this.floorRow + 30) - foot) * this.lens.scale;
   }
 
+  // Let go against the back of a sofa it would stand behind it, nearly out of sight: it slides down on
+  // the seat instead. Who is seen over the back may stand there. How far down, as it is drawn.
+  private toSeat(obj: Phaser.GameObjects.Container): number {
+    if (obj.getData('flat') || obj.getData('hangs') || obj.getData('stands')) return 0;
+    const own = this.drawnRect(obj);
+    const y = this.drawnY(this.footOf(obj));
+    const row = this.footOf(this.carrier(obj) ?? obj); // on the bed behind the sofa: hidden with it
+    for (const o of this.items()) {
+      if (o === obj || o.getData('stands') !== 'under' || this.footOf(o) <= row) continue;
+      const r = this.drawnRect(o);
+      const seat = r.y + r.height * (o.getData('seat') as number);
+      const hidden = r.contains(obj.x, y) && r.y - own.y < own.height / 2;
+      if (hidden && y < seat && own.width < r.width) return seat - y + 2;
+    }
+    return 0;
+  }
+
   // She let go of these: saved where they are, and what hangs in the air falls first. The same for what lay
   // on the bed when that went into the box.
   protected letDown(things: Phaser.GameObjects.Container[]): void {
     for (const o of things) o.setData('back', undefined); // she stands here now
-    const loose = things.filter((o) => !this.carrier(o));
+    const loose = things.filter((o) => {
+      const on = this.carrier(o);
+      return !on || !things.includes(on);
+    });
     const falls = loose.map((o) => ({
-      by: this.fall(o),
+      by: this.fall(o) || this.toSeat(o),
       all: [o, ...things.filter((p) => this.isOn(p, o))],
     }));
     for (const { by, all } of falls) for (const o of all) o.y += by;
