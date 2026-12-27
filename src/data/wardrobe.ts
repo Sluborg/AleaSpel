@@ -141,9 +141,22 @@ export const ITEM_RULES: ItemRule[] = [
     under: [{ with: /^dress_lucia/, order: 48 }],
   },
   { match: /^(shoes|skates)_/, under: [{ with: /^dress_lucia/, order: 48 }] },
-  // The frill goes round the end of the leggings, not behind them.
-  { match: /^socks_frill/, under: [{ with: /^leggings_/, order: 41 }] },
-  { match: /^socks_knee/, under: [{ with: /^(leggings|pants)_/, as: 'socks_ankle' }] },
+  // Socks go round the end of the leggings: behind them their edge stands out like small horns.
+  // The same with tight joggers. Jeans hide the frill in their cuff.
+  {
+    match: /^socks_(frill|ankle)/,
+    under: [
+      { with: /^(leggings_|pants_jogger)/, order: 41 },
+      { with: /^pants_/, as: 'socks_ankle' },
+    ],
+  },
+  {
+    match: /^socks_knee/,
+    under: [
+      { with: /^(leggings_|pants_jogger)/, as: 'socks_ankle', order: 41 },
+      { with: /^pants_/, as: 'socks_ankle' },
+    ],
+  },
   // Round the sleeve of a jacket, and up under a padded one.
   {
     match: /^wristbands$/,
@@ -279,16 +292,20 @@ export function drawnLayers(
   for (const [layer, w] of Object.entries(outfit)) {
     if (layer === HAIR_LAYER || layer === 'hair_back' || !has(w.item)) continue;
     const { amount } = w;
-    const covered = itemRule(w.item)?.under?.find((u) =>
-      Object.values(outfit).some((o) => u.with.test(o.item) && has(o.item)),
-    );
+    const wornWith = (u: { with: RegExp }) =>
+      Object.values(outfit).find((o) => u.with.test(o.item) && has(o.item))?.item;
+    const covered = itemRule(w.item)?.under?.find(wornWith);
     const key = covered?.as && has(covered.as) ? covered.as : w.item;
     const tint = colourOf(w.item, w.tint);
-    const over = outfit.onepiece?.item.startsWith('leotard_') && itemRule(key)?.overLeotard;
+    const leotard = outfit.onepiece?.item.startsWith('leotard_');
+    const over = leotard && itemRule(key)?.overLeotard;
+    // What goes round trousers that are over the leotard goes there too.
+    const lifted = leotard && covered?.order === 41 && itemRule(wornWith(covered)!)?.overLeotard;
+    const order = lifted ? lifted + 1 : covered?.order;
     out.push({
       key,
       layer,
-      order: covered?.order || over || drawOrder(layer, key),
+      order: order || over || drawOrder(layer, key),
       tint,
       amount,
     });
@@ -297,7 +314,7 @@ export function drawnLayers(
       out.push({
         key: front,
         layer,
-        order: covered?.order || layerOrder(layer),
+        order: order || layerOrder(layer),
         tint,
         amount,
       });

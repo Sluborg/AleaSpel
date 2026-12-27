@@ -396,7 +396,11 @@ const hide: Runner = (ctx) => {
         found = true;
         ctx.hint('');
         empty?.destroy();
-        ctx.pet.setPosition(x, ctx.home.y).setVisible(true);
+        // As small as its box at first: it grows as it jumps out.
+        const { scale } = ctx.pet;
+        ctx.pet.setPosition(x, ctx.home.y).setScale(scale * 0.55);
+        ctx.pet.setVisible(true);
+        ctx.scene.tweens.add({ targets: ctx.pet, scale, duration: 350, ease: 'Sine.in' });
         ctx.scene.tweens.add({ targets: box, y: box.y + 200, alpha: 0, duration: 400 });
         // The empty ones make room, else they stand in front of the pet.
         ctx.scene.tweens.add({ targets: boxes.filter((b) => b !== box), alpha: 0, duration: 300 });

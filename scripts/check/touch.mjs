@@ -57,6 +57,10 @@ async function start(job, scene, data, change) {
   });
   p.at = (x, y) => [x * SCALE, (y + oy) * SCALE];
   p.x = (js) => inScene(p, js);
+  // A game that waits while another is played: all of them share one processor, and with three on at
+  // once the next page may take a minute to load.
+  p.rest = () => p.x('x.game.loop.sleep()');
+  p.wake = () => p.x('x.game.loop.wake()');
   // The place she is in, once it has loaded.
   p.scene = () => p.x(`return x.game.scene.getScenes(true).map((s) => s.scene.key).join()`);
   p.save = () => p.evaluate(() => JSON.parse(localStorage['aleaspel.save']));
@@ -2305,6 +2309,7 @@ const TESTS = {
       names,
     );
     // At Fest and tall again: she still sits on the sofa, and nothing is saved in another place.
+    await p.rest();
     const q = await open('Clubhouse', 0, (s) => {
       s.furniture = [
         { uid: 'sofa', def: 'club_sofa', x: 700, y: 1480 },
@@ -2339,6 +2344,8 @@ const TESTS = {
     await size(915);
     await q.x(`const o=x.items().find((i)=>i.getData('id')==='furn:plant');o.x+=40;x.letDown([o])`);
     ok('lowroom: nothing else is saved anew', first === (await kept()), [first, await kept()]);
+    await q.rest();
+    await p.wake();
     // The quick games: she stands on the floor there is, also when the window gets lower.
     for (const scene of ['OrderGame', 'TimingGame', 'ColorMemory']) {
       await lower(915);
@@ -2358,6 +2365,7 @@ const TESTS = {
       await p.screenshot({ path: OUT + `lowroom-${scene}.png` });
     }
     // The number of cups is above what she put on the shelf.
+    await p.rest();
     const r = await open('Home', 0, (s) => {
       s.furniture = [{ uid: 'cups', def: 'trophy_shelf', x: 450, y: 700 }];
       s.team.trophies = [{ place: 1 }];
@@ -2371,6 +2379,100 @@ const TESTS = {
     await r.screenshot({ path: OUT + 'lowroom-cups.png' });
   },
 
+  // Small things a child would notice: the end of the gym, a pet let go behind a sofa, who sat on a
+  // sofa that was moved at Fest, a word when the dress comes off, a word under a pop-up.
+  smallfix: async (open) => {
+    const g = await open('Gym', 0, (s) => {
+      s.owned = [];
+      s.gym.equipment = {};
+    });
+    ok(
+      'smallfix: no empty gym to look at',
+      !(await g.x('return x.arrows[1].visible')) && (await g.x('return x.maxScroll()')) === 0,
+    );
+    await g.rest();
+    const p = await open('Clubhouse', 0, (s) => {
+      s.furniture = [{ uid: 'sofa', def: 'club_sofa', x: 400, y: 1000 }];
+      s.clubhouse.pets = {
+        g1: { x: 1500, y: 860 },
+        g2: { x: 400, y: 900 },
+        g3: { x: 1300, y: 860 },
+        p1: { x: 1000, y: 1400 },
+      };
+      s.team.trophies = [{ place: 1 }];
+    });
+    await p.tap(360, 1240); // the finger that shows how lets go of the sofa
+    const on = (id) =>
+      p.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
+        return x.carrier(o('${id}'))===o('furn:sofa')`);
+    await p.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
+      const r=x.drawnRect(o('furn:sofa'));const pet=o('pet:p1');
+      pet.setPosition(r.centerX+60,r.top+20);x.letDown([pet])`);
+    await p.waitForTimeout(700); // it slides down
+    await p.x('x.landAll()'); // on a slow machine too
+    ok('smallfix: a pet let go behind the sofa sits on it', await on('pet:p1'));
+    ok('smallfix: a girl is on it too', await on('gymnast:g2'));
+    // The same with the sofa at the wall, where it falls to the floor first.
+    await p.rest();
+    const q = await open('Home', 0, (s) => {
+      s.furniture = [
+        { uid: 'sofa', def: 'sofa', x: 400, y: 870 },
+        { uid: 'bear', def: 'plush_teddy', x: 250, y: 1350 },
+      ];
+    });
+    await q.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);const r=x.drawnRect(o('furn:sofa'));
+      const bear=o('furn:bear');bear.setPosition(r.centerX,r.top+10-bear.getData('foot')*x.lens.scale);
+      x.letDown([bear])`);
+    await q.waitForTimeout(700);
+    await q.x('x.landAll()');
+    ok(
+      'smallfix: also with the sofa at the wall',
+      await q.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
+        return x.carrier(o('furn:bear'))===o('furn:sofa')`),
+    );
+    await q.rest();
+    await p.wake();
+    await p.x('x.lookTo(0)');
+    await p.press('Fest', 1500);
+    await p.x('x.lookTo(0)');
+    const [x, y] = await p.x(`const r=x.drawnRect(x.items().find((i)=>
+      i.getData('id')==='furn:sofa'));return [r.left+25-x.cameras.main.scrollX,r.centerY+20]`);
+    await p.drag(x, y, x + 150, y + 200);
+    const moved = (await p.save()).furniture[0];
+    ok('smallfix: the sofa is moved at Fest', moved.x > 450, moved);
+    await p.press('Stoppa', 1500);
+    ok('smallfix: she goes back to it', await on('gymnast:g2'));
+    await p.screenshot({ path: OUT + 'smallfix-fest.png' });
+    await p.rest();
+    const w = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, (s) => {
+      s.owned.push('dress_basic', 'skirt_tutu');
+      s.gymnasts.find((o) => o.id === 'g1').looks.vardag = { onepiece: { item: 'dress_basic' } };
+    });
+    await w.x(`x.tab='Byxor';x.renderPanel();x.wear(x.items.find((i)=>i.id==='skirt_tutu'))`);
+    await w.waitForTimeout(400);
+    ok(
+      'smallfix: a word when the dress comes off',
+      (await w.said()).includes('Klänningen åkte av!'),
+    );
+    await w.rest();
+    // A word that is still on the screen does not shine over a pop-up.
+    const h = await open('Pets', 0, (s) => s.pets.forEach((q) => (q.needs.food = 5)));
+    await h.tap(360, 560, 100);
+    ok('smallfix: no bubble in its ears', !(await h.x('return x.bubble?.visible')));
+    await h.waitForTimeout(2500);
+    ok('smallfix: it still wants something', await h.x('return x.bubble?.visible'));
+    await h.x(`x.say('Hej!')`);
+    await h.press('Stil');
+    ok('smallfix: no word over the pop-up', !(await h.said()).includes('Hej!'));
+    // But the warning that the phone is full does.
+    await h.press('Klar');
+    await h.x('x.notSaved()');
+    await h.press('Stil');
+    ok(
+      'smallfix: a warning stays over it',
+      (await h.said()).some((s) => s.startsWith('Det går inte att spara')),
+    );
+  },
   // Fest: a tall piece beside the active one. Nobody dances behind it.
   behind: async (open) => {
     const p = await open('Clubhouse', 0, (s) => {
@@ -2489,6 +2591,7 @@ const TESTS = {
     const again = await girls();
     ok('sidebyside: both stand there next time', String(put.g3) === String(again.g3), again);
     // A big team: nobody gets the place of one who is away.
+    await p.rest();
     const big = await open('Clubhouse', 0, (s) => {
       s.clubhouse.pets = {};
       for (let i = s.gymnasts.length; i < 8; i++)
@@ -2519,6 +2622,7 @@ const TESTS = {
       near.map(Math.round),
     );
     // Put on the empty floor where one stood who was away: both are seen when she is back.
+    await big.rest();
     const full = await open('Clubhouse', 0, (s) => {
       const at = { x: 1170, y: 850 };
       s.clubhouse.pets = { g2: { x: 790, y: 900 }, g3: at, g1: at };
@@ -2541,6 +2645,8 @@ const TESTS = {
     const kept = (await spots()).g3;
     ok('sidebyside: the one who gave way stays there', gave === kept, [gave, kept]);
     await full.screenshot({ path: OUT + 'sidebyside-1.png' });
+    await full.rest();
+    await p.wake();
     await p.go('Vault', { gymnastId: 'g1' });
     const twice =
       await p.x(`x.level=1;x.seen=[];const m=[];for(let i=0;i<40;i++)m.push(x.pickMove().id);
