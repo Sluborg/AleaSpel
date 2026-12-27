@@ -2235,7 +2235,12 @@ const TESTS = {
   newshows: async (open) => {
     const p = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, (s) => {
       s.medals = 60;
-      s.owned = [...s.owned.filter((i) => i !== 'top_jul'), 'necklace_heart', 'bracelet_beads'];
+      s.owned = [
+        ...s.owned.filter((i) => i !== 'top_jul'),
+        'necklace_heart',
+        'bracelet_beads',
+        'socks_frill',
+      ];
       s.gymnasts.find((g) => g.id === 'g1').looks.vardag = {
         outerwear: { item: 'jacket_track' },
         tops: { item: 'tshirt_basic' },
@@ -2273,6 +2278,13 @@ const TESTS = {
       pynt.acc_wrist.tint !== undefined && pynt.acc_neck.tint === undefined,
       pynt,
     );
+    // A scarf without colours is on too: Färg is about the bracelet. New socks show without the boots.
+    await p.x(`const o=x.gymnast.looks.vardag;o.acc_neck={item:'scarf_jul'};
+      o.shoes={item:'shoes_boots'};x.focusLayer='acc_neck';x.palette=false;x.renderPanel()`);
+    ok('newshows: Färg with a scarf on', (await p.said()).includes('Färg'));
+    await p.go('Wardrobe', { gymnastId: 'g1', occasion: 'vardag', wear: 'socks_frill' });
+    const feet = await look();
+    ok('newshows: new socks without the boots', feet.socks && !feet.shoes, feet);
   },
   // Two friends side by side stay so, also the one who was never moved; the same trick never comes
   // twice in a row; and what stands low follows the height of the screen.
@@ -2286,7 +2298,7 @@ const TESTS = {
     await p.waitForTimeout(700);
     const [x, y, to] = await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g2');
       return[o.x-x.cameras.main.scrollX,o.y,${g3[0]}-x.cameras.main.scrollX]`);
-    await p.drag(x, y, to - 65, g3[1]);
+    await p.drag(x, y, to - 45, g3[1]);
     const put = await girls();
     ok('sidebyside: put close beside her', Math.abs(put.g2[0] - put.g3[0]) < 110, put);
     await p.go('Home');
@@ -2314,9 +2326,24 @@ const TESTS = {
       await p.go(scene, { gymnastId: 'g1' });
       await p.setViewportSize({ width: 412, height: 732 });
       await p.waitForTimeout(1200);
+      if (['Vault', 'Beam'].includes(scene)) await p.begin(); // behind the start card they wait
+      await p.waitForTimeout(700);
       const at = await p.x(`return [${low}, x.cameras.main.scrollY+x.cameras.main.height]`);
       ok(`sidebyside: ${scene} follows a lower screen`, at[0] <= at[1], at.map(Math.round));
     }
+    // Lower while a pop-up is open: the list behind it can still be scrolled afterwards.
+    await p.setViewportSize({ width: 412, height: 915 });
+    await p.waitForTimeout(700);
+    await p.go('Shop');
+    await p.press('Kläder', 900);
+    await p.press('Jultröja', 1000);
+    await p.setViewportSize({ width: 412, height: 700 });
+    await p.waitForTimeout(700);
+    await p.x('x.goBack()');
+    await p.waitForTimeout(700);
+    await p.drag(360, 1000, 360, 600);
+    const far = await p.x('return x.list.offset');
+    ok('sidebyside: the list in Butiken scrolls after that', far > 200, far);
   },
   // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
   twodoors: async () => {

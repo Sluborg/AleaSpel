@@ -167,7 +167,9 @@ export const ITEM_RULES: ItemRule[] = [
 const COVERS: { match: RegExp; by: RegExp }[] = [
   { match: /^(top|tshirt|dress)_/, by: /^jacket_/ },
   { match: /^(shorts|skirt)_/, by: /^dress_/ },
-  { match: /^(leggings|pants|socks|shoes|skates)_/, by: /^dress_lucia/ },
+  { match: /^(leggings|pants|socks)_/, by: /^dress_(lucia|rose)/ },
+  { match: /^(shoes|skates)_/, by: /^dress_lucia/ },
+  { match: /^socks_(ankle|frill)/, by: /^(shoes_(boots|snow|high|sneakers)|skates_)/ },
   { match: /^socks_knee/, by: /^(leggings|pants)_/ },
 ];
 

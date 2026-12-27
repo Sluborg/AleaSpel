@@ -333,8 +333,12 @@ export class WardrobeScene extends BaseScene {
       this.focusLayer = layerOfCategory(cat) ?? cat;
     // In a tab with several layers the colours are for the one she wears.
     const layers = (tab?.categories ?? []).map((c) => layerOfCategory(c) ?? c);
-    if (!this.look()[this.focusLayer])
-      this.focusLayer = layers.find((l) => this.look()[l]) ?? this.focusLayer;
+    const dyed = (l: string) => this.items.find((i) => i.id === this.look()[l]?.item)?.tintable;
+    if (!dyed(this.focusLayer))
+      this.focusLayer =
+        layers.find(dyed) ??
+        [this.focusLayer, ...layers].find((l) => this.look()[l]) ??
+        this.focusLayer;
     const hair = this.focusLayer === HAIR_LAYER;
     // A gymnast who never chose a hairstyle has the one painted on the master.
     const worn = this.look()[this.focusLayer] ?? (hair ? { item: HAIR_DEFAULT } : undefined);

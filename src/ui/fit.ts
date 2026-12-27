@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { GAME_HEIGHT, view } from '../config';
+import { panelCount } from './Panel';
 
 // Centres the 720x1280 design area on a taller canvas (see BLEED in config.ts). Called when a
 // scene starts and after every resize. Only the vertical scroll and bounds change; rooms keep
@@ -15,7 +16,16 @@ export function fitCamera(scene: Phaser.Scene): void {
 }
 
 // Runs `place` again when the screen changes its height, for what stands lower on a tall phone.
+// Behind a pop-up it waits until that is gone: a list made meanwhile would belong to the pop-up.
 export function onResize(scene: Phaser.Scene, place: () => void): void {
-  scene.scale.on('resize', place);
-  scene.events.once('shutdown', () => scene.scale.off('resize', place));
+  const run = () => {
+    scene.events.off('update', run);
+    if (panelCount(scene)) scene.events.on('update', run);
+    else place();
+  };
+  scene.scale.on('resize', run);
+  scene.events.once('shutdown', () => {
+    scene.scale.off('resize', run);
+    scene.events.off('update', run);
+  });
 }
