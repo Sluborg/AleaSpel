@@ -766,3 +766,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7580 | Djur, Mata | "Jag är hungrig!" covers an ear when the pet hops for food | `img/r25/26-t-small-cat-3.jpg` | low | Lead | Live (Wilma, run 213) |
 | I-7590 | Tävlingsdag, line-up | One very wide name makes every row tiny | `img/r25/26-big3-00list.jpg` | low | Lead | Live (Wilma, run 213) |
 | I-7600 | Djur | Patting a pet that wants something, or feeding it again while it eats: the bubble covers the tips of its ears in the hop | | low | Lead | Fixing (T-521) |
+| I-7610 | T-521, never live | Review: a white cap over the round buttons of Bom and Hopp when they are pressed; the warning that the phone is full was lost when she bought something | | medium | Lead | Fixing (T-521) |
+| I-7620 | Mitt rum, Lagrum | Review: a toy or pet let go high on a sofa that stands at the wall falls behind it, only the ears show (before too) | | low | Lead | Fixing (T-521) |
+| I-7630 | Garderob, joggers and jeans | Review: ankle and knee socks stand out like small horns at joggers, the frill sticks out beside the cuff | | low | Lead | Fixing (T-521) |
