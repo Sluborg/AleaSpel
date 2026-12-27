@@ -737,18 +737,18 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7290 | Lagrummet, big team (T-518, never live) | Review 3: the fourth girl's first place is in the sofa, the fifth's in front of the table | | medium | Lead | Live (Ulla): the free floor nearest to the others |
 | I-7300 | Lagrummet, big team | Review 3: put on the empty floor where one stood who is away, one is hidden when she comes back | | medium | Lead | Live (Ulla): the one moved last keeps the spot, the other stands beside |
 | I-7310 | Lagrummet (T-518, never live) | Review 4: the one who gave way jumps back when the other is moved; the first three places are not checked against furniture; two put 35 apart on purpose are parted | | low | Lead | Live (Ulla) |
-| I-7320 | Lagrummet, very full room | Review 5: some new girls stand behind the pet house or on the sofa although the front floor is empty: `furnished()` uses half the width as depth too | | low | Lead | Open, next round |
+| I-7320 | Lagrummet, very full room | Review 5: some new girls stand behind the pet house or on the sofa although the front floor is empty: `furnished()` uses half the width as depth too | | low | Lead | Live (Vilda) |
 | I-7330 | Garderob from a present (T-518, never live) | Found by the touch check: what she just got is put on, but its NY! ribbon stays | | low | Lead | Live (Ulla) |
-| I-7340 | Menu, first start without network | The menu stays black (houses, logo, her clothes) after the network is back, until a reload; the menu's pictures are also the last ones kept for offline | r24/mbb.jpg | medium | Lead | Fixing (T-519) |
-| I-7350 | Garderob, a top under a closed jacket | The ring moves but nothing shows on her, and no word why; in Butiken the jacket comes off | r24/mar.jpg | low | Lead (Astra's scene) | Fixing (T-519) |
-| I-7360 | Butiken, Gå dit or Ta på and back | The list jumps to the top; Vinn medaljer keeps the place | r24/maj.jpg | low | Lead | Fixing (T-519) |
-| I-7370 | Lagrummet, Fest | A girl can dance hidden behind a tall piece that was moved | r24/maw.jpg | low | Lead | Fixing (T-519) |
-| I-7380 | Volangstrumpor with Leggings | The frill sticks out behind the legs only, like torn ears | r24/mv.jpg | low | Lead | Fixing (T-519) |
+| I-7340 | Menu, first start without network | The menu stays black (houses, logo, her clothes) after the network is back, until a reload; the menu's pictures are also the last ones kept for offline | r24/mbb.jpg | medium | Lead | Live (Vilda) |
+| I-7350 | Garderob, a top under a closed jacket | The ring moves but nothing shows on her, and no word why; in Butiken the jacket comes off | r24/mar.jpg | low | Lead (Astra's scene) | Live (Vilda) |
+| I-7360 | Butiken, Gå dit or Ta på and back | The list jumps to the top; Vinn medaljer keeps the place | r24/maj.jpg | low | Lead | Live (Vilda) |
+| I-7370 | Lagrummet, Fest | A girl can dance hidden behind a tall piece that was moved | r24/maw.jpg | low | Lead | Live (Vilda) |
+| I-7380 | Volangstrumpor with Leggings | The frill sticks out behind the legs only, like torn ears | r24/mv.jpg | low | Lead | Live (Vilda) |
 | I-7390 | Finskor (come 4 January) | The ankle strap is a loose square-cut band on a bare foot | r24/mv.jpg | low | Astra | Ordered (T-474, 16) |
-| I-7400 | Djur, Balans | The pale ring looks cut up, fine lines like cogs all round | r24/pet_rabbit_big_hold_start.jpg | low | Lead | Fixing (T-519) |
-| I-7410 | Lagrummet, a very wide pet name | 16 wide letters run off the screen or over the next name | r24/club_pop_small.jpg | low | Lead | Fixing (T-519) |
-| I-7420 | Djur, Boll, low screen | The counter lies over the bow and ear when the pet hops to the left | r24/pet_guinea_small_ball2_f1.jpg | low | Lead | Fixing (T-519) |
-| I-7430 | Djur, Bubblor | Bubbles left over float over the face after the end, and do nothing | r24/pet_guinea_small_bubbles_f2.jpg | low | Lead | Fixing (T-519) |
-| I-7440 | Tävlingsdag, prize | 4th place says how many medals the team has, 1st to 3rd do not | r24/t_small_3_midgoodbad_prize1.jpg | low | Lead | Fixing (T-519) |
-| I-7450 | T-519, never live | Review: no word for a leotard under a jacket or a long top, but one for dresses whose skirt shows; the list in Butiken opens far down on a later visit from the menu; the girls walk through each other at Fest | | low | Lead | Fixed (T-519): the word follows how much of each pair shows |
+| I-7400 | Djur, Balans | The pale ring looks cut up, fine lines like cogs all round | r24/pet_rabbit_big_hold_start.jpg | low | Lead | Live (Vilda) |
+| I-7410 | Lagrummet, a very wide pet name | 16 wide letters run off the screen or over the next name | r24/club_pop_small.jpg | low | Lead | Live (Vilda) |
+| I-7420 | Djur, Boll, low screen | The counter lies over the bow and ear when the pet hops to the left | r24/pet_guinea_small_ball2_f1.jpg | low | Lead | Live (Vilda) |
+| I-7430 | Djur, Bubblor | Bubbles left over float over the face after the end, and do nothing | r24/pet_guinea_small_bubbles_f2.jpg | low | Lead | Live (Vilda) |
+| I-7440 | Tävlingsdag, prize | 4th place says how many medals the team has, 1st to 3rd do not | r24/t_small_3_midgoodbad_prize1.jpg | low | Lead | Live (Vilda) |
+| I-7450 | T-519, never live | Review: no word for a leotard under a jacket or a long top, but one for dresses whose skirt shows; the list in Butiken opens far down on a later visit from the menu; the girls walk through each other at Fest | | low | Lead | Live (Vilda): the word follows how much of each pair shows |
 | I-7460 | Djur, Hopplek and Bubblor | Review: the hint stays up in the last spin and the tip of an ear goes behind it for a moment | | low | Lead | Open, next round |

@@ -3,6 +3,15 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Vilda, 27 december
+
+- **Menyn utan internet:** bilderna kommer tillbaka av sig själva när nätet är tillbaka. Förut var den svart tills spelet startades om.
+- **Garderob** säger "Under jackan!" när hon väljer något som göms av det hon har på sig. Volangen på strumporna syns runt hela benet, även med leggings.
+- **Butik:** listan är kvar där hon var när hon kommer tillbaka från "Gå dit" och "Ta på".
+- **Lagrum:** ingen dansar gömd bakom en möbel på festen. I ett fullt rum ställer sig nya på fritt golv. Långa djurnamn får plats.
+- **Djurspel:** räknaren står uppe vid titeln och ligger aldrig över djuret. Ringen i Balans är hel, och bubblorna försvinner när spelet är klart.
+- **Tävlingsdag:** alla placeringar visar hur många medaljer laget har.
+
 ## Ulla, 27 december
 
 - **Barr:** pilarna tonar bort vid stjärnan, och samma trick kommer inte två gånger i rad.
