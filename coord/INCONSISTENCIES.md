@@ -797,3 +797,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7890 | Mitt rum | Round 28: "Den är redan längst fram" lies over the plant's pot for a moment | | low | Lead | Accepted: it goes by itself and with a touch |
 | I-7900 | Stjärnhopp, low stars | Round 28: past the ring on the way up it said only Nästan! (left over from I-7840) | | low | Lead | Live (Ylva, run 215) |
 | I-7910 | Para ihop, 7 or 8 pairs | Round 28: the result word lies a little over the white edge of two cards | | low | Lead | Accepted: no picture is covered |
+| I-7920 | Ansikte, Hår, Färg | Round 29: cream, white and light yellow come out darker than their dot (the hair is painted with dark shadows, the tint can only darken) | find-hair-pale.png | low | Astra | Open: lighter painted hair, or a dot that shows the hair's real colour. Changing the tint would change hair the children already chose |
