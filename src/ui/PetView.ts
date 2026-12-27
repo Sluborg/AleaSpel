@@ -11,6 +11,7 @@ import {
   petSpecies,
   PET_FITS,
   PET_PATTERNS,
+  LIGHT_PATTERN,
   PET_ACCESSORIES,
   type PetFit,
   type PetLook,
@@ -29,14 +30,14 @@ const SVG_FOOT_Y = 170;
 const HEART_TEX_KEY = '__pet_heart_tex';
 const HEART_TINTS = [0xff5c8a, 0xff85a2, 0xffa6c1];
 
-// Ear-glint anchor positions in local canvas space (top-left/right near each species' ears).
-const EAR_ANCHOR_Y: Record<string, number> = {
-  cat: -350,
-  dog: -340,
-  rabbit: -410,
-  guinea: -310,
-  hamster: -315,
-  pony: -405,
+// The outside of the ears, where the glint sits: in 1024 units from the middle of the art.
+const EARS: Record<string, [y: number, left: number, right: number]> = {
+  cat: [-350, -264, 288],
+  dog: [-340, -262, 332],
+  rabbit: [-410, -218, 217],
+  guinea: [-310, -233, 225],
+  hamster: [-315, -265, 279],
+  pony: [-405, -227, 103],
 };
 
 function ensureHeartTexture(scene: Phaser.Scene): string {
@@ -198,6 +199,7 @@ export class PetView extends Phaser.GameObjects.Container {
   private readonly faceBaseY: number;
   private readonly mouthAt: { x: number; y: number };
   private readonly earGlint: Phaser.GameObjects.Graphics;
+  private readonly earX: [number, number]; // the outside of the ears, left and right
   private readonly fxLayer: Phaser.GameObjects.Container;
   private idleTween?: Phaser.Tweens.Tween;
   private reactionChain?: Phaser.Tweens.TweenChain;
@@ -237,29 +239,21 @@ export class PetView extends Phaser.GameObjects.Container {
 
     // Tiny playful ear-perk glint lines toggled per ear side during ear_twitch (zero per-frame alloc).
     const earScale = this.canvasSize / ART_SIZE;
-    const earY = (EAR_ANCHOR_Y[s] ?? -340) * earScale - this.footY;
-    const earX = 275 * earScale;
+    const [earY, left, right] = EARS[s];
+    this.earX = [left * earScale, right * earScale];
     this.earGlint = scene.add.graphics().setVisible(false);
+    this.earGlint.y = earY * earScale - this.footY;
     this.earGlint.lineStyle(14 * earScale, 0xffe066, 0.95);
-    this.earGlint.lineBetween(
-      earX,
-      earY - 12 * earScale,
-      earX + 42 * earScale,
-      earY - 52 * earScale,
-    );
-    this.earGlint.lineBetween(
-      earX + 20 * earScale,
-      earY + 26 * earScale,
-      earX + 68 * earScale,
-      earY + 12 * earScale,
-    );
+    // Beside the ear, never on it.
+    this.earGlint.lineBetween(20 * earScale, -12 * earScale, 62 * earScale, -52 * earScale);
+    this.earGlint.lineBetween(40 * earScale, 26 * earScale, 88 * earScale, 12 * earScale);
 
     const fit: PetFit = art
       ? PET_FITS[s]
       : { forehead: [128, 56], neck: [128, 161, 49], bow: [85, 65], mouth: [128, 126] };
     const unit = this.canvasSize / 256;
     this.mouthAt = { x: (fit.mouth[0] - 128) * unit, y: dy + (fit.mouth[1] - 128) * unit };
-    const layer = (id?: string) => {
+    const layer = (id?: string, light?: number) => {
       if (!id || !fit) return;
       // The painted one, else the one drawn in code.
       const painted = `pet_${s}_${id}`;
@@ -267,6 +261,7 @@ export class PetView extends Phaser.GameObjects.Container {
         key &&
         img.setTexture(key).setDisplaySize(this.canvasSize, this.canvasSize).setVisible(true);
       const img = scene.add.image(0, this.faceBaseY, '__WHITE').setVisible(false);
+      if (light) img.setTintFill(light).setAlpha(0.82); // a little of the fur shows through
       this.paws.add(img);
       const show = () => {
         if (!img.scene) return;
@@ -277,7 +272,7 @@ export class PetView extends Phaser.GameObjects.Container {
       else show();
     };
     this.paws.add(this.fur);
-    layer(PET_PATTERNS.find((row) => row.id === look.pattern)?.id);
+    layer(PET_PATTERNS.find((row) => row.id === look.pattern)?.id, LIGHT_PATTERN[color]);
     this.paws.add(this.face);
     layer(PET_ACCESSORIES.find((row) => row.id === look.accessory)?.id);
     this.paws.add(this.earGlint);
@@ -335,7 +330,7 @@ export class PetView extends Phaser.GameObjects.Container {
       const tilt = st.earTilt;
       this.earGlint.setVisible(Math.abs(tilt) > 0.35);
       if (this.earGlint.visible) {
-        this.earGlint.setScale(tilt < 0 ? -1 : 1, 1);
+        this.earGlint.setScale(tilt < 0 ? -1 : 1, 1).setX(this.earX[tilt < 0 ? 0 : 1]);
       }
     };
     apply();

@@ -225,8 +225,8 @@ Built:
 
 - **Species** as data rows: katt, hund, kanin, marsvin, hamster, ponny (more later).
 - **Pet editor** ("Välj stil", for new pets and from Stil by the name): species, colour, pattern
-  (fläckar, ränder, tigrerad) and accessory (rosett, halsband, täcke) on one card; Klar keeps the
-  look, ✕ leaves the pet as it was. Later: ears and tail variants.
+  (fläckar, ränder, tigrerad) and accessory (rosett, halsband, täcke) on one card; a pet
+  she has wears what she taps at once, and Klar or ✕ keeps it. Later: ears and tail variants.
 - **Pet furniture**: bed, bowl, toy, cat tree, rabbit hutch, stable. Normal furniture rows with a
   `petSlot` so a pet snaps to them.
 - **Care without guilt**: feed, brush, pet and play give happy reactions and hearts. Needs (Mat,

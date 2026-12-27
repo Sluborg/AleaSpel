@@ -115,7 +115,9 @@ export class GiftScene extends BaseScene {
       return;
     }
     const last = pileUntil(this.now);
-    const how = last ? `Öppna senast ${last}!` : 'Tryck på paketet!';
+    // The presents of the days stay, only the pile goes.
+    const some = last && last.left < waiting ? `${last.left} ` : '';
+    const how = last ? `Öppna ${some}senast ${last.day}!` : 'Tryck på paketet!';
     this.say(waiting > 1 ? `${waiting} ${many} väntar!\n${how}` : how);
   }
 

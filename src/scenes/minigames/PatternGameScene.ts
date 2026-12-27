@@ -425,14 +425,14 @@ export abstract class PatternGameScene extends BaseScene {
   private follow(p: Phaser.Input.Pointer): void {
     this.drawer = p;
     this.stroke = this.fingers.get(p) ?? [];
-    this.trail.clear();
-    for (const line of [...this.lines, this.stroke])
-      line.forEach((to, i) => i && this.ink(line[i - 1], to));
+    this.ink();
   }
 
-  private ink(from: Pt, to: Pt): void {
-    this.trail.lineStyle(14, 0xff4f7b, 0.9);
-    this.trail.beginPath().moveTo(from.x, from.y).lineTo(to.x, to.y).strokePath();
+  // Each line in one go: piece by piece there would be a nick at every joint.
+  private ink(): void {
+    this.trail.clear().lineStyle(14, 0xff4f7b, 1);
+    for (const line of [...this.lines, this.stroke])
+      if (line.length > 1) this.trail.strokePoints(line as Phaser.Math.Vector2[]);
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
@@ -442,7 +442,7 @@ export abstract class PatternGameScene extends BaseScene {
     const to = { x: p.x, y: p.worldY };
     if (Math.hypot(to.x - last.x, to.y - last.y) < 4) return;
     line.push(to);
-    if (p === this.drawer) this.ink(last, to);
+    if (p === this.drawer) this.ink();
     else if (reach(line) > reach(this.stroke)) this.follow(p);
   }
 
@@ -505,7 +505,8 @@ export abstract class PatternGameScene extends BaseScene {
     this.done = true;
     const earned = this.practice || this.team ? 0 : medalsFor(this.def, this.total, this.level);
     const prev = this.gymnast.bests[this.def.id] ?? 0;
-    const record = !this.practice && this.total > prev;
+    // A first few stars without a medal are no record yet.
+    const record = !this.practice && (this.team || earned > 0) && this.total > prev;
     let level = levelNews(this.level, this.level);
     if (!this.practice) {
       SaveService.update((d) => {

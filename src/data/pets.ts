@@ -107,6 +107,9 @@ export function petSpecies(id: string): PetSpecies {
   return PET_SPECIES.find((s) => s.id === id) ?? PET_SPECIES[0];
 }
 
+// The patterns are brown. On fur as dark as they are they show in this light colour instead.
+export const LIGHT_PATTERN: Record<number, number> = { 0xa86b3c: 0xf7dfb8, 0x4a4a55: 0xd8d8e4 };
+
 // An absent choice is the original v15 appearance.
 export const PET_PATTERNS = [
   { id: 'spots', name: 'Fläckar' },

@@ -135,7 +135,8 @@ export abstract class QuickGameScene extends BaseScene {
     const max = this.def.rounds * 3;
     const earned = this.practice ? 0 : medalsFor(this.def, this.total, this.level);
     const prev = this.gymnast.bests[this.def.id] ?? 0;
-    const record = !this.practice && this.total > prev;
+    // A first few stars without a medal are no record yet.
+    const record = earned > 0 && this.total > prev;
     let level = levelNews(this.level, this.level);
     if (!this.practice) {
       SaveService.update((d) => {
