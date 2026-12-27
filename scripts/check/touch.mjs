@@ -1549,6 +1549,7 @@ const TESTS = {
     };
     await p.x(`x.toggleParty()`);
     await p.waitForTimeout(1500);
+    await p.x('x.landAll()'); // on a slow machine they are still on their way
     const party = await all();
     // In a hurry: on, off, on, off.
     for (let i = 0; i < 4; i++) {
