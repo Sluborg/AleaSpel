@@ -795,3 +795,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7870 | Hopp | Round 27: over the table her shadow stays down on the board |  | low | Lead | Accepted: the shadow would jump up and down again within half a second |
 | I-7880 | Lagrum, Mitt rum | Round 28: a gymnast let go over Låda lands behind the arrow button (before too) | find-behind-arrow.png | low | Lead | Fixing (T-522): lands beside the arrow |
 | I-7890 | Mitt rum | Round 28: "Den är redan längst fram" lies over the plant's pot for a moment | | low | Lead | Accepted: it goes by itself and with a touch |
+| I-7900 | Stjärnhopp, low stars | Round 28: past the ring on the way up it said only Nästan! (left over from I-7840) | | low | Lead | Fixing (T-522) |
+| I-7910 | Para ihop, 7 or 8 pairs | Round 28: the result word lies a little over the white edge of two cards | | low | Lead | Accepted: no picture is covered |
