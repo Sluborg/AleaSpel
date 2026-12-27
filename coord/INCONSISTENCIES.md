@@ -147,7 +147,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1390 | Same games, record | Top score depends on how many extra tasks come |  | low | Stefan | Open (a rule, not changed without his yes) |
 | I-1400 | Bom | Avhopp can come before the last move |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1410 | Djur, Pynt | 'Täcke' is a cape |  | low | Lead | Live (Wilma). Fixed (T-475) |
-| I-1420 | Djur, Mönster | Hardly shows on brown fur |  | low | Astra | Open |
+| I-1420 | Djur, Mönster | Hardly shows on brown fur, nor on dark (round 29: medium) | find-pet-pattern-brown.png | medium | Lead | Fixing (T-523): the same painted pattern, tinted light on brown and dark fur |
 | I-1430 | Djur, Hopplek | The counter covers the pony's ears |  | low | Lead | Live (Hilma) |
 | I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Live (Xena, run 214) |
 | I-1450 | Garderob, Hjärtväska on Molnjacka | The strap starts with a cut end on the hood |  | low | Astra | Ordered (T-474, bag strap) |
@@ -798,3 +798,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7900 | Stjärnhopp, low stars | Round 28: past the ring on the way up it said only Nästan! (left over from I-7840) | | low | Lead | Live (Ylva, run 215) |
 | I-7910 | Para ihop, 7 or 8 pairs | Round 28: the result word lies a little over the white edge of two cards | | low | Lead | Accepted: no picture is covered |
 | I-7920 | Ansikte, Hår, Färg | Round 29: cream, white and light yellow come out darker than their dot (the hair is painted with dark shadows, the tint can only darken) | find-hair-pale.png | low | Astra | Open: lighter painted hair, or a dot that shows the hair's real colour. Changing the tint would change hair the children already chose |
+| I-7930 | Barr | Round 29: after Stanna högst upp! it says Åt andra hållet! though she goes the way of the arrows | find-barr-wrong-way.png | medium | Lead | Fixing (T-523) |
+| I-7940 | Fristående and the other drawing games | Round 29: small nicks along her line | find-line-nicks.png | low | Lead | Fixing (T-523) |
+| I-7950 | Djur | Round 29: the yellow dashes hang in the air beside pony and rabbit | find-pet-marks.png | low | Lead | Fixing (T-523): by the ear of each kind |
