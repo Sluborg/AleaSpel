@@ -3,6 +3,15 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Ulla, 27 december
+
+- **Barr:** pilarna tonar bort vid stjärnan, och samma trick kommer inte två gånger i rad.
+- **Prova nytt:** en ny tröja syns direkt. En jacka eller lång klänning som skulle gömma den åker av, och Ångra tar tillbaka den.
+- **Färger** på kläder finns kvar efter ett besök i Butiken. I Pynt väljer hon vilken sak färgen gäller.
+- **Lagrum:** alla står på fritt golv bredvid varandra, även i ett stort lag. Ingen gömmer någon annan, och alla står kvar där hon ställt dem.
+- **När skärmen ändrar höjd** flyttar knappar och listor med, även mitt i ett spel.
+- **Mjukisbyxor** har mjukare knän.
+
 ## Tindra, 26 december
 
 - **Barr är ett nytt spel.** Fingret ska hålla sig på en bana runt stången, och banan smalnar för varje omgång och nivå.

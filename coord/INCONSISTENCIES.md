@@ -717,25 +717,25 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7090 | Barr, tall phone (T-517, never live) | Review 2: a still finger on the track is told "Håll dig på banan!" | | medium | Lead | Live (Tindra). Fixed (T-517): the finger's place from its last event |
 | I-7100 | Barr (T-517, never live) | Review 2: wrong word at two misses, an arrow behind the hand, nothing after the first of two laps, level 5 no narrower after round 2 | | low | Lead | Live (Tindra). Fixed (T-517) |
 | I-7110 | Barr (T-517, never live) | Review 3: a still finger at the top after a catch, she goes the wrong way round and is told so | | low | Lead | Live (Tindra). Fixed (T-517) |
-| I-7120 | Barr | The moving arrows pass under the star in the green | releases/tindra.jpg | low | Lead | Fixed (T-518): the arrows fade by the star |
-| I-7130 | Butik and presents, trying on | Round 23: a new top is hidden under the jacket she wears, shorts under a dress. It looks as if nothing was bought or put on | img/find/find-top-under-jacket.jpg | medium | Lead | Fixed (T-518): what hides the new thing comes off, Ångra brings it back |
-| I-7140 | Garderob, Mjukisbyxor | Round 23: the knee patches look like metal knee pads | img/find/find-jogger-knees.jpg | low | Lead | Fixed (T-518): the shade in them lifted by script, the drawing is the same |
-| I-7150 | Garderob, Pynt | Round 23: with two things on, nothing shows which one Färg is about | img/find/find-pynt-colour.jpg | low | Lead | Fixed (T-518): both are shown over the colours and she picks |
-| I-7160 | Garderob, trip to Butik or Smink | Round 23: a colour she gave a thing she has taken off is forgotten |  | low | Lead | Fixed (T-518) |
-| I-7170 | Butik, Garderob | Round 23: when the window gets lower the end of the lists lies outside it | img/find/find-shrunk-list.jpg | low | Lead | Fixed (T-518) |
+| I-7120 | Barr | The moving arrows pass under the star in the green | releases/tindra.jpg | low | Lead | Live (Ulla): the arrows fade by the star |
+| I-7130 | Butik and presents, trying on | Round 23: a new top is hidden under the jacket she wears, shorts under a dress. It looks as if nothing was bought or put on | img/find/find-top-under-jacket.jpg | medium | Lead | Live (Ulla): what hides the new thing comes off, Ångra brings it back |
+| I-7140 | Garderob, Mjukisbyxor | Round 23: the knee patches look like metal knee pads | img/find/find-jogger-knees.jpg | low | Lead | Live (Ulla): the shade in them lifted by script, the drawing is the same |
+| I-7150 | Garderob, Pynt | Round 23: with two things on, nothing shows which one Färg is about | img/find/find-pynt-colour.jpg | low | Lead | Live (Ulla): both are shown over the colours and she picks |
+| I-7160 | Garderob, trip to Butik or Smink | Round 23: a colour she gave a thing she has taken off is forgotten |  | low | Lead | Live (Ulla) |
+| I-7170 | Butik, Garderob | Round 23: when the window gets lower the end of the lists lies outside it | img/find/find-shrunk-list.jpg | low | Lead | Live (Ulla) |
 | I-7180 | Smink, Ögon, second shape | Round 23: the outer end is cut off straight, and a strip of skin shows above some eyes | img/find/find-wing-shadow.jpg | low | Astra | Ordered (T-474, 15) |
-| I-7190 | Lagrummet | Round 23: put close beside a friend who was never moved, and the friend stands somewhere else next time | img/find/find-cleo-moves.jpg | medium | Lead | Fixed (T-518): when one is moved, the others' places are saved too |
-| I-7200 | Djuren, Tävlingsdag, Bom, Hopp | Round 23: when the window gets lower the lowest buttons are cut |  | low | Lead | Fixed (T-518) |
-| I-7210 | Hopp, level 1 | Round 23: the same jump three or four times in a row |  | low | Lead | Fixed (T-518): never the same twice in a row, in all apparatus |
-| I-7220 | Butik (T-518, never live) | Review: the height changes while a pop-up is open, then the list no longer scrolls | | high | Lead | Fixed (T-518): the rebuild waits until the pop-up is gone |
-| I-7230 | Butik, Volangstrumpor | Review: hidden under closed shoes when tried on and put on | | medium | Lead | Fixed (T-518): the shoes come off, Ångra brings them back |
-| I-7240 | Garderob, Pynt | Review: no Färg for the bracelet when Julhalsduk is put on after it | | low | Lead | Fixed (T-518) |
-| I-7250 | Lagrummet, big team (T-518, never live) | Review 2: a newcomer gets the saved place of a girl who is away, later both stand there | | medium | Lead | Fixed (T-518): places of those who are away are left free, more places |
-| I-7260 | Barr | Review 2: a round can begin with the trick the last one ended on | | low | Lead | Fixed (T-518) |
-| I-7270 | Butik (T-518, never live) | Review 2: long dresses come off for socks and shoes they do not hide | | low | Lead | Fixed (T-518) |
-| I-7280 | Djuren (T-518, never live) | Review 2: a height change stops the meal | | low | Lead | Fixed (T-518): it waits until the pet has eaten |
-| I-7290 | Lagrummet, big team (T-518, never live) | Review 3: the fourth girl's first place is in the sofa, the fifth's in front of the table | | medium | Lead | Fixed (T-518): the free floor nearest to the others |
-| I-7300 | Lagrummet, big team | Review 3: put on the empty floor where one stood who is away, one is hidden when she comes back | | medium | Lead | Fixed (T-518): the one moved last keeps the spot, the other stands beside |
-| I-7310 | Lagrummet (T-518, never live) | Review 4: the one who gave way jumps back when the other is moved; the first three places are not checked against furniture; two put 35 apart on purpose are parted | | low | Lead | Fixed (T-518) |
+| I-7190 | Lagrummet | Round 23: put close beside a friend who was never moved, and the friend stands somewhere else next time | img/find/find-cleo-moves.jpg | medium | Lead | Live (Ulla): when one is moved, the others' places are saved too |
+| I-7200 | Djuren, Tävlingsdag, Bom, Hopp | Round 23: when the window gets lower the lowest buttons are cut |  | low | Lead | Live (Ulla) |
+| I-7210 | Hopp, level 1 | Round 23: the same jump three or four times in a row |  | low | Lead | Live (Ulla): never the same twice in a row, in all apparatus |
+| I-7220 | Butik (T-518, never live) | Review: the height changes while a pop-up is open, then the list no longer scrolls | | high | Lead | Live (Ulla): the rebuild waits until the pop-up is gone |
+| I-7230 | Butik, Volangstrumpor | Review: hidden under closed shoes when tried on and put on | | medium | Lead | Live (Ulla): the shoes come off, Ångra brings them back |
+| I-7240 | Garderob, Pynt | Review: no Färg for the bracelet when Julhalsduk is put on after it | | low | Lead | Live (Ulla) |
+| I-7250 | Lagrummet, big team (T-518, never live) | Review 2: a newcomer gets the saved place of a girl who is away, later both stand there | | medium | Lead | Live (Ulla): places of those who are away are left free, more places |
+| I-7260 | Barr | Review 2: a round can begin with the trick the last one ended on | | low | Lead | Live (Ulla) |
+| I-7270 | Butik (T-518, never live) | Review 2: long dresses come off for socks and shoes they do not hide | | low | Lead | Live (Ulla) |
+| I-7280 | Djuren (T-518, never live) | Review 2: a height change stops the meal | | low | Lead | Live (Ulla): it waits until the pet has eaten |
+| I-7290 | Lagrummet, big team (T-518, never live) | Review 3: the fourth girl's first place is in the sofa, the fifth's in front of the table | | medium | Lead | Live (Ulla): the free floor nearest to the others |
+| I-7300 | Lagrummet, big team | Review 3: put on the empty floor where one stood who is away, one is hidden when she comes back | | medium | Lead | Live (Ulla): the one moved last keeps the spot, the other stands beside |
+| I-7310 | Lagrummet (T-518, never live) | Review 4: the one who gave way jumps back when the other is moved; the first three places are not checked against furniture; two put 35 apart on purpose are parted | | low | Lead | Live (Ulla) |
 | I-7320 | Lagrummet, very full room | Review 5: some new girls stand behind the pet house or on the sofa although the front floor is empty: `furnished()` uses half the width as depth too | | low | Lead | Open, next round |
-| I-7330 | Garderob from a present (T-518, never live) | Found by the touch check: what she just got is put on, but its NY! ribbon stays | | low | Lead | Fixed (T-518) |
+| I-7330 | Garderob from a present (T-518, never live) | Found by the touch check: what she just got is put on, but its NY! ribbon stays | | low | Lead | Live (Ulla) |
