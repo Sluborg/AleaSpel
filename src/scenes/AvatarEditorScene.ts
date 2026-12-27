@@ -185,7 +185,8 @@ export class AvatarEditorScene extends BaseScene {
       const c = this.add.container(x, row * (i + 0.5));
       const name = panelText(this, 0, row / 2 - 24, g.name, 24);
       // A long name a little smaller, and then cut: her whole name stands beside her when chosen.
-      const letters = [...g.name]; // an emoji is one of them
+      // An emoji is one of them, a flag too.
+      const letters = [...new Intl.Segmenter().segment(g.name)].map((s) => s.segment);
       while (name.width * NAME_MIN > NAME_W) {
         letters.pop();
         name.setText(`${letters.join('')}…`);

@@ -60,6 +60,9 @@ export interface Placeable {
   box?: VisibleBox; // visible part (shares of width/height) for taps and the outline; default all
 }
 
+// Where a thing is in the save, in room units, with the layer she chose.
+type Spot = Position & { z?: number };
+
 export interface PlaceAction {
   label: string;
   run: () => void;
@@ -98,6 +101,7 @@ const EDGE_SPEED = 0.42;
 const STANDING = 10000; // depth offset of standing things over flat ones
 // The card with buttons for the piece she picked.
 const CARD_ROW = MIN_TOUCH + 8;
+const SIGN = 'sign'; // how many cups there are
 const CARD_TOP = 146; // under the title, when the piece stands where the card would be
 
 // Base for rooms with drag-and-drop (Mina hus, Mitt gym, Klubbstugan): places items, keeps them
@@ -120,6 +124,7 @@ export abstract class RoomScene extends BaseScene {
   private bar?: Phaser.GameObjects.Container;
   private outline?: Phaser.GameObjects.Graphics;
   private storeButton?: Phaser.GameObjects.Container;
+  private endFinger?: () => void; // while the finger shows how
   private readonly pan = new Sliding();
   private arrows: Phaser.GameObjects.Container[] = [];
   private grip?: {
@@ -152,7 +157,7 @@ export abstract class RoomScene extends BaseScene {
       iconText(this, 0, -def.height / 2 - 26, `🏆 ${count}`, {
         size: 24 / this.lens.scale,
         pill: true,
-      }),
+      }).setName(SIGN),
     ];
   }
   // An extra action shown above the layer buttons when a piece is tapped.
@@ -238,6 +243,7 @@ export abstract class RoomScene extends BaseScene {
     this.underway.clear();
     this.grip = undefined;
     this.dragging = undefined;
+    this.endFinger = undefined;
     this.selected = undefined;
     this.bar = undefined;
     this.pan.letGo();
@@ -273,7 +279,7 @@ export abstract class RoomScene extends BaseScene {
     onResize(
       this,
       () => this.refit(),
-      () => !!this.dragging,
+      () => this.busy(),
     );
     // Phaser keeps it for the next visit, which should open as usual.
     this.sys.settings.data = {};
@@ -424,6 +430,7 @@ export abstract class RoomScene extends BaseScene {
       const id = o.getData('id') as string;
       const z = o.getData('z') as number | undefined;
       const pos = this.snap(o);
+      o.setData('spot', { ...pos, z });
       if (id.startsWith('furn:'))
         this.saveFurniture(id.slice(5), (f) => Object.assign(f, pos, z !== undefined && { z }));
       else this.savePosition(id, pos);
@@ -568,15 +575,18 @@ export abstract class RoomScene extends BaseScene {
       repeat: 1,
       onComplete: () => stop(),
     });
-    const stop = () => {
+    this.endFinger = () => {
       chain.stop();
       if (hand.active) hand.destroy();
       this.input.off('pointerdown', stop);
+      if (target.active) target.setScale(scale);
+      this.endFinger = undefined;
+    };
+    const stop = () => {
+      this.endFinger?.();
       // After this touch's own handlers: a piece she grabbed mid-demo stays in her hand (the drag
       // saves it); anything else goes back where it was saved.
       this.time.delayedCall(0, () => {
-        home.y = target.y; // only sideways: the screen may have got lower meanwhile
-        if (target.active) target.setScale(scale);
         // Held: only a drag moves it, a tap puts it back (dragend).
         if (this.dragging === target) target.setData('home', home);
         else if (target.active) target.setPosition(home.x, home.y);
@@ -590,26 +600,30 @@ export abstract class RoomScene extends BaseScene {
   private placeAll(items: Placeable[]): void {
     const all = items.map((item) => {
       const obj = this.place(item);
+      obj.setData('spot', { x: item.x, y: item.y, z: item.z });
       return obj.setPosition(this.drawnX(item.x), this.drawnY(item.y));
     });
     this.settle(all);
   }
 
-  // The screen got lower or taller: nothing is left under its edge, and the card comes along.
+  // The screen got lower or taller: everything as if she came into the room now, from where it is
+  // saved, so nothing is moved in the save by that. The card comes along.
   private refit(): void {
     this.landAll();
+    this.endFinger?.();
     const all = this.items();
-    this.settle(all);
-    // Where those at the party go afterwards.
     for (const o of all) {
-      const back = o.getData('back') as Position | undefined;
-      if (!back) continue;
-      const { x, y } = o;
-      this.clampInto(o, this.unitX(back.x), this.unitY(back.y));
-      o.setData('back', { x: o.x, y: o.y }).setPosition(x, y);
+      const { x, y, z } = o.getData('spot') as Spot;
+      o.setPosition(this.drawnX(x), this.drawnY(y)).setData({ z, moved: false });
     }
+    this.settle(all);
     this.sortByDepth();
     if (this.selected) this.select(this.selected);
+  }
+
+  // Not now: the screen's new height has to wait.
+  protected busy(): boolean {
+    return !!this.dragging;
   }
 
   private settle(all: Phaser.GameObjects.Container[]): void {
@@ -773,7 +787,23 @@ export abstract class RoomScene extends BaseScene {
   }
 
   protected sortByDepth(): void {
-    for (const obj of this.items()) obj.setDepth(this.depthOf(obj));
+    for (const obj of this.items()) {
+      obj.setDepth(this.depthOf(obj));
+      this.liftSign(obj);
+    }
+  }
+
+  // The number of cups stands above what she put on the shelf.
+  private liftSign(obj: Phaser.GameObjects.Container): void {
+    const sign = obj.getByName(SIGN) as Phaser.GameObjects.Container | null;
+    if (!sign) return;
+    const half = (sign.getBounds().width / 2) * 1.1;
+    const tops = this.items()
+      .filter((o) => this.isOn(o, obj))
+      .map((o) => this.drawnRect(o))
+      .filter((r) => r.right > obj.x - half && r.left < obj.x + half)
+      .map((r) => (r.top - obj.y) / this.lens.scale);
+    sign.setY(Math.min(-obj.height / 2, ...tops) - 26);
   }
 
   // --- selection and layer buttons ------------------------------------------------------
@@ -908,7 +938,7 @@ export abstract class RoomScene extends BaseScene {
       .sort((a, b) => (this.depthOf(a) - this.depthOf(b)) * dir);
     let next = beyond.findIndex((o) => Phaser.Geom.Rectangle.Overlaps(mine, this.drawnRect(o)));
     if (next < 0) {
-      toast(this, dir > 0 ? 'Den står redan längst fram' : 'Den står redan längst bak');
+      toast(this, dir > 0 ? 'Den är redan längst fram' : 'Den är redan längst bak');
       return;
     }
     // Past the whole sofa with everything on it, not in between.
@@ -1172,6 +1202,7 @@ export abstract class RoomScene extends BaseScene {
     });
     this.toFreeSpot(obj, x, y);
     const at = { x: this.unitX(obj.x), y: this.unitY(obj.y) };
+    obj.setData('spot', at);
     this.saveFurniture(uid, (f) => Object.assign(f, { stored: false, ...at, z: undefined }));
     this.sortByDepth();
     obj.setScale(this.lens.scale * 0.3);

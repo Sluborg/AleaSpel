@@ -160,6 +160,11 @@ export class ClubhouseScene extends RoomScene {
     return this.party ? 'fest' : super.look;
   }
 
+  // They go back to their places first.
+  protected busy(): boolean {
+    return !!this.party || super.busy();
+  }
+
   protected dances(obj: Phaser.GameObjects.Container): boolean {
     return !!this.party && /^(gymnast|pet):/.test(String(obj.getData('id')));
   }
