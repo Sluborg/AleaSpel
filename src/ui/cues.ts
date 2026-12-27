@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BLEED, GAME_WIDTH, GAME_HEIGHT, view } from '../config';
 import { createButton, paint } from './Button';
+import { onResize } from './fit';
 import theme from './theme.json';
 
 // What the apparatus games show her to do. The same look means the same thing in every game:
@@ -87,14 +88,11 @@ export class SidePads {
       .setInteractive()
       .on('pointerdown', down);
     this.pads = ([-1, 1] as const).map((side) => {
-      const pad = createButton(
-        scene,
-        GAME_WIDTH / 2 + side * 180,
-        GAME_HEIGHT - 95 + Math.min(view.bleed, 80), // nearer her thumbs on a tall phone
-        '',
-        () => {},
-        { width: 320, size: 'huge', tone: 'light' },
-      );
+      const pad = createButton(scene, GAME_WIDTH / 2 + side * 180, this.low(), '', () => {}, {
+        width: 320,
+        size: 'huge',
+        tone: 'light',
+      });
       const sign = scene.add.graphics().fillStyle(paint(theme.plum), 1);
       if (look === 'feet') {
         // Bare, the big toe on the inside.
@@ -107,12 +105,18 @@ export class SidePads {
       pad.add(sign);
       return pad.on('pointerdown', down).setDepth(150).setVisible(false);
     });
+    onResize(scene, () => this.pads.forEach((p) => p.setY(this.low())));
     // A thumb that slides over to the other side presses there.
     scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (this.held.has(p.id)) this.held.set(p.id, sideOf(p));
     });
     const up = (p: Phaser.Input.Pointer) => this.held.delete(p.id);
     scene.input.on('pointerup', up).on('pointerupoutside', up);
+  }
+
+  // Nearer her thumbs on a tall phone.
+  private low(): number {
+    return GAME_HEIGHT - 95 + Math.min(view.bleed, 80);
   }
 
   get down(): -1 | 0 | 1 {
