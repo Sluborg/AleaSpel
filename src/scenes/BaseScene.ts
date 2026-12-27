@@ -9,7 +9,7 @@ import { createButton } from '../ui/Button';
 import { dusk } from '../ui/dusk';
 import { fitCamera } from '../ui/fit';
 import { iconText, type IconText } from '../ui/IconText';
-import { dismissTopPanel } from '../ui/Panel';
+import { dismissTopPanel, panelCount } from '../ui/Panel';
 import { soundToggle } from '../ui/soundToggle';
 import { isTap, settleTaps } from '../ui/tap';
 import { toast } from '../ui/toast';
@@ -19,6 +19,7 @@ const cameFrom = (key: string) => `from.${key}`;
 export const OFFLINE = 'offline';
 // The look she works on (Vardag, Träning, Fest), until she is back in the menu.
 export const LOOK = 'look';
+export const SHOP_PLACE = 'shopPlace'; // how far down the list in Butiken she was when she left it
 export const VISITED = 'visited'; // the pet she went to from Lagrummet, on the same walk
 let told = false; // that the phone does not take her save
 const GUEST_ROOMS = new Set(['Home', 'Clubhouse']);
@@ -46,13 +47,14 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     };
     if (this.scene.key === 'MainMenu') {
       for (const key of Object.keys(this.registry.getAll()))
-        if ([LOOK, VISITED].includes(key) || key.startsWith(cameFrom('')))
+        if ([LOOK, VISITED, SHOP_PLACE].includes(key) || key.startsWith(cameFrom('')))
           this.registry.remove(key);
       this.events.once(Phaser.Scenes.Events.CREATE, () => {
         soundToggle(this, 654, 186);
         // Set by Preload when a picture did not come.
         if (this.registry.get(OFFLINE)) this.offline();
         this.registry.remove(OFFLINE);
+        this.whenOnline();
       });
       return;
     }
@@ -67,7 +69,8 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
   }
 
   preload(): void {
-    if (this.scene.key === 'MainMenu') return;
+    // Preload just tried to fetch what the menu needs.
+    if (this.scene.key === 'MainMenu' && this.registry.get(OFFLINE)) return;
     const missing = missingAssets(this);
     if (!missing.length) return;
     const label = this.add
@@ -103,6 +106,18 @@ export abstract class BaseScene extends Phaser.Scene implements CanGoBack {
     };
     this.scene.start = (key, data) => (first() ? start.call(this.scene, key, data) : this.scene);
     this.scene.restart = (data) => (first() ? restart.call(this.scene, data) : this.scene);
+  }
+
+  // The menu opened without some of its pictures: they come when there is internet again.
+  private whenOnline(): void {
+    if (!missingAssets(this).length) return;
+    const again = () => {
+      if (!panelCount(this)) this.scene.restart();
+    };
+    window.addEventListener('online', again);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      window.removeEventListener('online', again),
+    );
   }
 
   private offline(): void {

@@ -857,7 +857,7 @@ export abstract class RoomScene extends BaseScene {
   }
 
   // Where the visible part of a piece is drawn.
-  private drawnRect(obj: Phaser.GameObjects.Container): Phaser.Geom.Rectangle {
+  protected drawnRect(obj: Phaser.GameObjects.Container): Phaser.Geom.Rectangle {
     const v = obj.getData('rect') as Phaser.Geom.Rectangle;
     const { scale } = this.lens;
     return new Phaser.Geom.Rectangle(
