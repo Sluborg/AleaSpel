@@ -2688,6 +2688,21 @@ const TESTS = {
     const far = await p.x('return x.list.offset');
     ok('sidebyside: the list in Butiken scrolls after that', far > 200, far);
   },
+  // Gymnasts do not go in the box: let go there she lands where all of her is seen.
+  overbox: async (open) => {
+    const p = await open('Clubhouse', 0, (s) => (s.clubhouse.pets = {}));
+    await p.tap(360, 1240);
+    const [x, y] = await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g1');
+      x.lookTo(o.x);return[o.x-x.cameras.main.scrollX,o.y]`);
+    await p.waitForTimeout(500);
+    await p.drag(x, y, 610, 90);
+    await p.waitForTimeout(700);
+    const [right, arrow] = await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g1');
+      const a=x.arrows.filter(a=>a.visible).map(a=>a.x-55);
+      return[x.drawnRect(o).right-x.cameras.main.scrollX,Math.max(...a)]`);
+    ok('overbox: she lands beside the arrow', right <= arrow, [right, arrow].map(Math.round));
+    await p.screenshot({ path: OUT + 'overbox.png' });
+  },
   // Leggings go under a leotard on its own, and over it when a top or a jacket hides the rest of it.
   leggings: async (open) => {
     const look = (more) => (s) =>

@@ -429,6 +429,11 @@ export abstract class RoomScene extends BaseScene {
         return this.store(obj, riders);
       }
       Sound.play('place');
+      // Gymnasts and pets do not go in the box: they land beside the arrow, not behind it.
+      if (this.atStore(p)) {
+        const { right } = this.drawnRect(obj);
+        obj.x -= Math.max(0, right - (this.cameras.main.scrollX + GAME_WIDTH - 140));
+      }
       // A layer she chose moves with the piece, so it still sorts naturally where it lands.
       this.snap(obj);
       this.shiftLayer([obj, ...riders], obj.y - this.dragFrom.get(id)!.y);
@@ -500,8 +505,11 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private overStore(obj: Phaser.GameObjects.Container, p: Phaser.Input.Pointer): boolean {
-    if (!this.storeButton || !(obj.getData('id') as string).startsWith('furn:')) return false;
-    return p.x > GAME_WIDTH - 200 && p.worldY < 140;
+    return (obj.getData('id') as string).startsWith('furn:') && this.atStore(p);
+  }
+
+  private atStore(p: Phaser.Input.Pointer): boolean {
+    return !!this.storeButton && p.x > GAME_WIDTH - 200 && p.worldY < 140;
   }
 
   // Keeps a piece inside the room. Its visible foot, not the transparent margin under the art, is
