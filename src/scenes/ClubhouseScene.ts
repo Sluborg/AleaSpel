@@ -61,6 +61,10 @@ const SPOTS: Position[] = [
   { x: 980, y: 850 },
   { x: 1170, y: 850 },
 ];
+// More of them, for a big team.
+const FREE_SPOTS: Position[] = [900, 830].flatMap((y, row) =>
+  Array.from({ length: 11 }, (_, i) => ({ x: 330 + i * 150 + row * 75, y })),
+);
 const NEAR = 110; // closer than this one hides the other
 // Before each had a spot of her own there was one, for the active gymnast.
 const OLD_KEY = 'gymnast';
@@ -88,7 +92,8 @@ export class ClubhouseScene extends RoomScene {
       this.plainRoom(FLOOR_Y, 0xe3d3f5, 0xf2bd92);
   }
 
-  private static stood = new Map<string, Position>(); // where each was last time
+  // Where each was last time, in her own room and in a friend's.
+  private static rooms = new WeakMap<object, Map<string, Position>>();
   private gymnasts: (() => GymnastView | undefined)[] = []; // the active one first
   private team: Gymnast[] = []; // who they are
   private party?: Phaser.GameObjects.Container;
@@ -315,18 +320,24 @@ export class ClubhouseScene extends RoomScene {
     const at = new Map(
       here.flatMap((g) => (clubhouse.pets[g.id] ? [[g.id, clubhouse.pets[g.id]] as const] : [])),
     );
-    const free = (s: Position) =>
-      [...at.values()].every((p) => Math.hypot(p.x - s.x, p.y - s.y) > NEAR);
+    const clear = (s: Position, of: Position[]) =>
+      of.every((p) => Math.hypot(p.x - s.x, p.y - s.y) > NEAR);
+    const free = (s: Position) => clear(s, [...at.values()]);
+    // Where those of the team stood who are not in the room now: they may come back.
+    const away = gymnasts.flatMap((g) => (here.includes(g) ? [] : (clubhouse.pets[g.id] ?? [])));
     // Where she stood last time she was here comes first.
+    const stood = ClubhouseScene.rooms.get(clubhouse.pets);
     for (const g of here) {
-      const s = ClubhouseScene.stood.get(g.id);
+      const s = stood?.get(g.id);
       if (!at.has(g.id) && s && free(s)) at.set(g.id, s);
     }
     for (const g of here) {
       const own = SPOTS[gymnasts.indexOf(g) % SPOTS.length];
-      if (!at.has(g.id)) at.set(g.id, [own, ...SPOTS].find(free) ?? own);
+      if (at.has(g.id)) continue;
+      const spots = [own, ...SPOTS, ...FREE_SPOTS];
+      at.set(g.id, spots.find((s) => free(s) && clear(s, away)) ?? spots.find(free) ?? own);
     }
-    ClubhouseScene.stood = at;
+    ClubhouseScene.rooms.set(clubhouse.pets, at);
     return at;
   }
 
@@ -381,9 +392,10 @@ export class ClubhouseScene extends RoomScene {
   // The others stay where they stand too, also close beside the one she moves.
   protected savePosition(id: string, pos: Position): void {
     const { pets } = SaveService.get().clubhouse;
+    const stood = ClubhouseScene.rooms.get(pets);
     const key = id.split(':')[1];
     for (const g of [...this.team].reverse()) {
-      const at = ClubhouseScene.stood.get(g.id);
+      const at = stood?.get(g.id);
       if (id.startsWith('gymnast:') && g.id !== key && at && !pets[g.id]) this.standAt(g.id, at);
     }
     this.standAt(key, pos);

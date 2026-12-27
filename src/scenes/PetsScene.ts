@@ -99,7 +99,9 @@ export class PetsScene extends BaseScene {
       this.meal?.();
     });
     this.build();
-    onResize(this, () => this.mode === 'idle' && this.build());
+    // Not while the pet eats, is brushed or plays.
+    const doing = () => this.busy || this.mode !== 'idle';
+    onResize(this, () => this.build(), doing);
     if (data.adopt && !pets.length) this.openAdopt();
   }
 

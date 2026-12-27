@@ -2305,6 +2305,36 @@ const TESTS = {
     await p.go('Clubhouse');
     const again = await girls();
     ok('sidebyside: both stand there next time', String(put.g3) === String(again.g3), again);
+    // A big team: nobody gets the place of one who is away.
+    const big = await open('Clubhouse', 0, (s) => {
+      s.clubhouse.pets = {};
+      for (let i = s.gymnasts.length; i < 8; i++)
+        s.gymnasts.push({ ...structuredClone(s.gymnasts[0]), id: `t${i}`, name: `T${i}` });
+    });
+    const turn = async (id) => {
+      await big.x(`const o=x.items().find(o=>/^gymnast/.test(o.getData('id'))&&!o.getData('id').endsWith('${id}'));
+        x.savePosition(o.getData('id'),{x:o.x/x.lens.scale-40,y:900})`);
+      await big.go('AvatarEditor');
+      await big.evaluate((id) => {
+        const s = JSON.parse(localStorage['aleaspel.save']);
+        s.activeGymnastId = id;
+        localStorage['aleaspel.save'] = JSON.stringify(s);
+      }, id);
+      await big.reload();
+      await big.waitForFunction(() => window.__game?.scene?.isActive('MainMenu'), null, {
+        timeout: 60000,
+      });
+      await big.go('Clubhouse');
+      return big.x(`const o=x.items().filter(o=>/^gymnast/.test(o.getData('id')));
+        return Math.min(...o.flatMap((a,i)=>o.slice(i+1).map(b=>Math.hypot(a.x-b.x,a.y-b.y))))`);
+    };
+    const near = [];
+    for (const id of ['t5', 'g3', 't6', 'g1', 't7', 'g2', 't4', 'g3']) near.push(await turn(id));
+    ok(
+      'sidebyside: a big team, nobody on top of another',
+      Math.min(...near) > 40,
+      near.map(Math.round),
+    );
     await p.go('Vault', { gymnastId: 'g1' });
     const twice =
       await p.x(`x.level=1;x.seen=[];const m=[];for(let i=0;i<40;i++)m.push(x.pickMove().id);

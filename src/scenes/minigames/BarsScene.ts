@@ -66,6 +66,13 @@ const KNOWN: Task[][] = [
 function routine(level: number): Task[][] {
   const { Shuffle } = Phaser.Utils.Array;
   let bag: Task[] = [];
+  let before: Task = 'lap';
+  // A round never begins with the trick the last one ended on.
+  const order = (tasks: Task[]) => {
+    if (tasks[0] === before && before !== 'lap') tasks.push(...tasks.splice(0, 1));
+    before = tasks[tasks.length - 1];
+    return tasks;
+  };
   return TRICKS[level - 1].map((n, round, all) => {
     const last = round === all.length - 1;
     const picked: Task[] = [];
@@ -75,9 +82,9 @@ function routine(level: number): Task[][] {
       picked.push(...bag.splice(at, 1));
     }
     // The first trick of a game comes after a lap, so she has the feel of it.
-    if (!round && n === 1) return ['lap', ...picked, 'lap'];
+    if (!round && n === 1) return order(['lap', ...picked, 'lap']);
     while (picked.length < (last ? 2 : 3)) picked.push('lap');
-    return last ? [...Shuffle(picked), 'off'] : Shuffle(picked);
+    return last ? [...order(Shuffle(picked)), 'off'] : order(Shuffle(picked));
   });
 }
 
