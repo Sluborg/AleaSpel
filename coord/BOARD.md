@@ -78,6 +78,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-517 | Lead   | Barr: a track that gets narrower, five kinds of tricks (Stefan)  | Done (Tindra)     | T-516        | `lead/T-517-barr`            |
 | T-518 | Lead   | Fixes from finding round 23                                  | Done (Ulla)  | T-517        | `lead/T-518-round23` |
 | T-519 | Lead   | Fixes from finding round 24                                  | Done (Vilda) | T-518        | `lead/T-519-round24` |
+| T-520 | Lead   | Finding round 25 and its fixes (first: hint in Hopplek, Bubblor) | Active       | T-519        | `lead/T-520-hint` |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | (Solhatt: withdrawn, solved in Quinny.) The top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |
