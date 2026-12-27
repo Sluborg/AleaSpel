@@ -353,7 +353,7 @@ export class BarsScene extends PatternGameScene {
       }
     } else if (this.task === 'hold') {
       this.held = this.green && finger ? this.held + ms : Math.max(0, this.held - ms * 2);
-      if (this.held >= HOLD_MS[this.level - 1]) this.next(Math.round(this.turned / 360) * 360);
+      if (this.held >= HOLD_MS[this.level - 1]) this.next();
     }
     if (!this.spinning) return;
     this.drawGuide();
@@ -371,14 +371,19 @@ export class BarsScene extends PatternGameScene {
     } else if (before < 0 && on) this.off = -1;
   }
 
-  // One thing done: a star, and on to the next from where she hangs.
-  private next(from: number): void {
+  // One thing done: a star, and on to the next from where she hangs. On top of the bar it counts from
+  // the bottom behind her, the way the next one goes: she may have stopped on either side of the top.
+  private next(from?: number): void {
     this.did++;
-    this.from = from;
+    if (from !== undefined) this.from = from;
     Sound.play(this.task === 'lap' ? 'whoosh' : 'sparkle');
     burst(this, BAR_X, BAR_Y, 'star', 4);
     if (this.did >= this.tasks.length) this.finishSpin(this.did);
-    else this.begin();
+    else {
+      this.begin();
+      const laps = (this.turned * this.side) / 360;
+      if (from === undefined) this.from = Math.floor(laps) * 360 * this.side;
+    }
   }
 
   // The finger lifts. In the green she flies: up over the bar, and a press takes it again.

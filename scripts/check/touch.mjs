@@ -2246,6 +2246,33 @@ const TESTS = {
         ok(`barr: ${task} can be done, level ${level}`, n === 1);
     }
   },
+  // After the handstand she goes on the way of the arrows, wherever near the top she stopped.
+  ontop: async (open) => {
+    const p = await open('Bars', { gymnastId: 'g1' });
+    await p.begin();
+    await p.waitForFunction(() => window.__game.scene.getScene('Bars').spinning, null, {
+      timeout: 20000,
+    });
+    const went = await p.x(`return (async()=>{
+      x.limit=x.left=1e6;const f={id:1};const said=[];const say=x.say.bind(x);
+      x.say=(t)=>{said.push(t);say(t)};let a;
+      const put=(type)=>{f.x=360+Math.cos(a)*240;f.worldY=655+Math.sin(a)*240;x.input.emit(type,f)};
+      const tick=(run)=>new Promise((done)=>{const u=(t,ms)=>{if(run(Math.min(50,ms))){x.events.off('update',u);done()}};x.events.on('update',u)});
+      const out=[];
+      for(const way of [1,-1])for(const stop of [170,190])for(const task of ['lap','turn','two']){
+        x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=way;x.from=x.turned=x.wanted=0;x.begin();
+        a=Math.PI/2;f.isDown=true;put('pointerdown');let ms=0,at=0;said.length=0;
+        await tick((d)=>{ms+=d;
+          if(x.did===2&&!at)at=x.gone;
+          if(x.did>2||ms>15000)return true;
+          if(x.did===1&&x.turned*way>=stop-2)return;
+          a+=x.side*0.004*d;put('pointermove')});
+        f.isDown=false;x.did=1;x.input.emit('pointerup',f);
+        out.push([way,stop,task,Math.round(at),ms<15000,!said.includes('Åt andra hållet!')])}
+      return out})()`);
+    for (const [way, stop, task, at, done, right] of went)
+      ok(`ontop: ${task} after ${stop * way} degrees`, done && right && at > 100, [at, right]);
+  },
   // In Garderob a top goes under the jacket, and she is told.
   under: async (open) => {
     const p = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, (s) => {
