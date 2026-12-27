@@ -220,7 +220,7 @@ export const MINIGAMES: MinigameDef[] = [
     available: true,
     kind: 'warmup',
     variant: 'numbers',
-    intro: 'Tryck på siffrorna i ordning, 1, 2, 3 …\nSnabbt och utan fel ger flest stjärnor!',
+    intro: 'Tryck på talen i ordning, 1, 2, 3 …\nSnabbt och utan fel ger flest stjärnor!',
   },
   {
     id: 'letters',
@@ -255,7 +255,7 @@ export const MINIGAMES: MinigameDef[] = [
     available: true,
     kind: 'warmup',
     intro:
-      'Titta på färgerna som blinkar.\nTryck samma färger i samma ordning!\nVarje runda kommer en färg till.',
+      'Titta på färgerna som blinkar.\nTryck på samma färger i samma ordning!\nVarje runda kommer en färg till.',
   },
   {
     id: 'pairs',

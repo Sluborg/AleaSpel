@@ -2688,6 +2688,43 @@ const TESTS = {
     const far = await p.x('return x.list.offset');
     ok('sidebyside: the list in Butiken scrolls after that', far > 200, far);
   },
+  // Gymnasts do not go in the box: let go there she lands where all of her is seen.
+  overbox: async (open) => {
+    const p = await open('Clubhouse', 0, (s) => (s.clubhouse.pets = {}));
+    await p.tap(360, 1240);
+    const [x, y] = await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g1');
+      x.lookTo(o.x);return[o.x-x.cameras.main.scrollX,o.y]`);
+    await p.waitForTimeout(500);
+    await p.drag(x, y, 610, 90);
+    await p.waitForTimeout(700);
+    const [right, arrow] = await p.x(`const o=x.items().find(o=>o.getData('id')==='gymnast:g1');
+      const a=x.arrows.filter(a=>a.visible).map(a=>a.x-55);
+      return[x.drawnRect(o).right-x.cameras.main.scrollX,Math.max(...a)]`);
+    ok('overbox: she lands beside the arrow', right <= arrow, [right, arrow].map(Math.round));
+    await p.screenshot({ path: OUT + 'overbox.png' });
+  },
+  // Leggings go under a leotard on its own, and over it when a top or a jacket hides the rest of it.
+  leggings: async (open) => {
+    const look = (more) => (s) =>
+      (s.gymnasts[0].looks = {
+        vardag: {
+          onepiece: { item: 'leotard_basic' },
+          bottoms: { item: 'leggings_basic' },
+          ...more,
+        },
+      });
+    const over = async (more) => {
+      const p = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, look(more));
+      await p.waitForTimeout(1000);
+      const order = await p.x(`const r=[];const w=(o)=>{for(const c of o.list||[]){
+        const k=c.texture?.key;if(k&&c.displayHeight>500)r.push(k.split('@')[0]);w(c)}};w(x.children);return r`);
+      await p.rest();
+      return order.lastIndexOf('leggings_basic') > order.lastIndexOf('leotard_basic');
+    };
+    ok('leggings: under a leotard on its own', !(await over({})));
+    ok('leggings: over it with a T-shirt', await over({ tops: { item: 'tshirt_basic' } }));
+    ok('leggings: over it with a jacket', await over({ outerwear: { item: 'jacket_track' } }));
+  },
   // Two thumbs that lift together on two doors: she goes to one place, not to both at once.
   twodoors: async () => {
     const context = await browser.newContext({

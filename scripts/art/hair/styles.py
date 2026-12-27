@@ -226,7 +226,7 @@ def ponytail_low(h, back, front):
         t.mass([(582, 322), (606, 352), (616, 402), (606, 462), (592, 522), (596, 580)], 4, width=[18, 40, 54, 56, 48, 18],
                tone=0.82, shine=(0.30, 0.66), teeth=0.16, uneven=0.10, light=-0.3)
         cv.put(t.g, t.a)
-    front.cut_above = 350
+    front.cut_above = 336
     h.crown(front.later)
     both(lambda m: strand(front.later, m, [(566, 206), (588, 238), (597, 276), (593, 312), (582, 342)], 10, fade=0.2))
 
@@ -270,7 +270,7 @@ def braids(h, back, front):
             cv.put(t.g, t.a)
 
     both(f)
-    front.cut_above = 350
+    front.cut_above = 336
     h.crown(front.later)
     both(lambda m: strand(front.later, m, [(566, 206), (587, 236), (596, 270), (593, 304), (584, 332)], 9, fade=0.2))
 
@@ -283,7 +283,7 @@ def braid_side(h, back, front):
         t = Canvas(31)
         braid(t, [(584, 322), (602, 360), (608, 410), (598, 470), (584, 530), (576, 580)], [40, 50, 51, 48, 41, 26], 9, tail=42)
         cv.put(t.g, t.a)
-    front.cut_above = 350
+    front.cut_above = 336
     top = front.later
     h.crown(top)
     top.mass([(516, 178), (548, 192), (578, 226), (594, 270), (592, 318), (576, 358)], 3, width=[10, 20, 23, 22, 18, 9],
