@@ -2326,6 +2326,7 @@ const TESTS = {
       await p.go(scene, { gymnastId: 'g1' });
       await p.setViewportSize({ width: 412, height: 732 });
       await p.waitForTimeout(1200);
+      await p.settle(scene);
       if (['Vault', 'Beam'].includes(scene)) await p.begin(); // behind the start card they wait
       await p.waitForTimeout(700);
       const at = await p.x(`return [${low}, x.cameras.main.scrollY+x.cameras.main.height]`);
