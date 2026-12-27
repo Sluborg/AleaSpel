@@ -805,5 +805,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7970 | Barr, Två varv! | Round 30: the second lap the wrong way: told late, and then nearly two more laps are needed | find-barr-two-back.png | medium | Lead | Fixing (T-523): the first lap stays done |
 | I-7980 | Barr | Round 30: the finger slides off the track as it lifts, and För tidigt! is never seen | | low | Lead | Fixing (T-523) |
 | I-7990 | Bom | Round 30: a thumb resting on the left half counts as the left button | | low | Lead | Accepted: the whole half is the button, so a child hits it without looking |
-| I-8000 | Lagrum, Fest | Round 30: a sofa put behind the pet basket lies in the dusk, and the girl on it | find-fest-dark-sofa.png | medium | Lead | Fixing (T-523): the dusk lies under everything that stands |
+| I-8000 | Lagrum, Fest | Round 30: a sofa put behind the pet basket lies in the dusk, and the girl on it | find-fest-dark-sofa.png | medium | Lead | Fixing (T-523): the dusk lies under everything in the room, also Discokula and Djurkorg (round 31) |
 | I-8010 | Present, Stjärnspänne | Round 30: tiny picture shown very big: blurry, points cut flat | find-star-clip.png | low | Astra | Open (T-474, like Pärlarmband I-6000) |
+| I-8020 | Garderob, Ångra pressed fast | Round 31: Inget internet just nu. though the net is there (it waited for a look she had already left) | find-garderob-offline.png | medium | Lead | Fixing (T-523) |
+| I-8030 | Julklappar, the last days | Round 31: 30 julklappar väntar! Öppna senast 6 januari!, but only the pile of 10 goes away | find-gift-last-days.png | low | Lead | Fixing (T-523): Öppna 10 senast 6 januari! |
+| I-8040 | Hopp | Round 31: nothing says why a jump without a tap at the board gets few stars | | low | Lead | Fixing (T-523): the next jump begins with Tryck när ringarna möts! |
+| I-8050 | Tävlingsdag, last place | Round 31: no kind word | | low | Lead | Fixing (T-523): Bra kämpat! |
+| I-8060 | Result card | Round 31: Nytt rekord! and Snart går det! on the same card | find-record-no-medal.png | low | Lead | Fixing (T-523): no record before the first medal |
