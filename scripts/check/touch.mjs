@@ -2272,6 +2272,44 @@ const TESTS = {
       return out})()`);
     for (const [way, stop, task, at, done, right] of went)
       ok(`ontop: ${task} after ${stop * way} degrees`, done && right && at > 100, [at, right]);
+    // The words fit what she does. Turned back in every trick, and lifted beside the track.
+    const words = await p.x(`return (async()=>{
+      x.limit=x.left=1e6;const said=[];const say=x.say;x.say=(t)=>{said.push(t);say(t)};const out={};
+      const f={id:1};let a;const put=(type,r=240)=>{f.x=360+Math.cos(a)*r;f.worldY=655+Math.sin(a)*r;x.input.emit(type,f)};
+      const tick=(run)=>new Promise((done)=>{const u=(t,ms)=>{if(run(Math.min(50,ms))){x.events.off('update',u);done()}};x.events.on('update',u)});
+      const start=(task)=>{x.tasks=['lap',task,'lap','lap'];x.did=1;x.side=1;x.from=x.turned=x.wanted=0;x.begin();
+        said.length=0;a=Math.PI/2;f.isDown=true;put('pointerdown')};
+      const go=(deg)=>{let left=Math.abs(deg);return tick((d)=>{const by=Math.min(left,0.2*d);left-=by;a+=Math.sign(deg)*by*Math.PI/180;put('pointermove');return left<=0||x.did>1})};
+      const up=()=>{f.isDown=false;x.input.emit('pointerup',f)};
+      const rest=(ms)=>new Promise((r)=>x.time.delayedCall(ms,r));
+      for(const task of ['lap','turn','two','catch','off']){start(task);await go(-200*x.side);out['back '+task]=said.join();up();await rest(1500)}
+      start('two');await go(400);await go(-300);out.second=said.join();said.length=0;await go(520);out.right=said.join();out.done=x.did;up();await rest(1500);
+      start('catch');x.greenAt=120;await go(-90);said.length=0;up();out.early=said.join();await rest(1500);
+      start('catch');x.greenAt=140;await go(70);said.length=0;put('pointermove',400);await rest(60);up();await rest(100);out.slip=said.at(-1);
+      start('lap');await go(-100);await go(200);out.little=said.join();up();
+      return out})()`);
+    for (const task of ['lap', 'turn', 'two', 'catch', 'off'])
+      ok(`ontop: turned back in ${task}`, words[`back ${task}`] === 'Åt andra hållet!', words);
+    ok('ontop: the second lap the wrong way', words.second.endsWith('Åt andra hållet!'), words);
+    ok(
+      'ontop: and right again it can be done',
+      words.done === 2 && /Ett varv till/.test(words.right),
+    );
+    ok('ontop: lifted on the wrong way', words.early === 'Åt andra hållet!', words.early);
+    ok('ontop: slipped off as it lifted', words.slip === 'Lite för tidigt!', words.slip);
+    ok('ontop: a little back is nothing', !words.little.includes('hållet!'), words.little);
+    // Lifted there and the bar taken again on the way down: no false word, no star for nothing.
+    const again = await p.x(`return (async()=>{
+      x.limit=x.left=1e6;const said=[];const say=x.say;x.say=(t)=>{said.push(t);say(t)};const out=[];
+      const f={id:1,x:360,worldY:895};const wait=(ms)=>new Promise((r)=>x.time.delayedCall(ms,r));
+      for(const way of [1,-1])for(const stop of [165,195])for(const task of ['lap','turn'])for(const ms of [60,200,400]){
+        x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=way;x.from=0;x.turned=x.wanted=stop*way;x.begin();
+        x.next();said.length=0;await wait(ms);f.isDown=true;x.input.emit('pointerdown',f);await wait(60);
+        f.isDown=false;x.input.emit('pointerup',f);await wait(1500);
+        out.push([way*stop,task,ms,x.did===2&&!said.join().includes('hållet!'),said.join()]);x.did=1}
+      return out})()`);
+    const bad = again.filter((r) => !r[3]);
+    ok('ontop: let go and taken again', !bad.length, bad);
     // Lifted on top she swings down, and nothing is done by itself or said.
     const swung = await p.x(`return (async()=>{
       x.limit=x.left=1e6;const said=[];const say=x.say;x.say=(t)=>{said.push(t);say(t)};const out=[];
@@ -2728,6 +2766,25 @@ const TESTS = {
     await p.drag(360, 1000, 360, 600);
     const far = await p.x('return x.list.offset');
     ok('sidebyside: the list in Butiken scrolls after that', far > 200, far);
+  },
+  // The dusk at Fest is never over anyone, also not on a sofa she has put behind a flat thing.
+  dusk: async (open) => {
+    const p = await open('Clubhouse', 0, (s) => {
+      s.furniture.push({ uid: 'dusk', def: 'club_petbed', x: 300, y: 1010 });
+      s.furniture.push({ uid: 'dusk2', def: 'club_sofa', x: 260, y: 950 });
+    });
+    const n = await p.x(`const sofa=x.items().find(o=>/sofa/.test(o.getData('def')||''));
+      const b=x.items().find(o=>o.getData('id')==='furn:dusk');const g=x.items().find(o=>o.getData('id')==='gymnast:g1');
+      if(!sofa||!b||!g)return 0;b.setPosition(sofa.x+60,sofa.y+50);g.setPosition(sofa.x,sofa.y-sofa.displayHeight*0.4);
+      x.letDown([b]);x.letDown([g]);x.landAll();x.sortByDepth();x.layer(sofa,-1);return sofa.depth<9999?1:2`);
+    ok('dusk: the sofa is behind the basket', n === 1, n);
+    await p.press('Fest');
+    await p.waitForTimeout(900);
+    const dark = await p.x(`const d=x.party.getData('lights').depth;
+      return x.items().filter(o=>!o.getData('flat')&&o.depth<=d).map(o=>o.getData('id'))`);
+    ok('dusk: nobody and nothing that stands is dark', !dark.length, dark);
+    await p.screenshot({ path: OUT + 'dusk.png' });
+    await p.press('Stoppa');
   },
   // Gymnasts do not go in the box: let go there she lands where all of her is seen.
   overbox: async (open) => {

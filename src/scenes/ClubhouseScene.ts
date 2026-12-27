@@ -204,6 +204,7 @@ export class ClubhouseScene extends RoomScene {
     });
     pin(lights);
     party.setData({ confetti, lights });
+    this.sortByDepth();
     pin(party);
     this.petButton?.setVisible(false);
     // Dance: the gymnast cycles happy moves, pets hop to the beat.
@@ -229,6 +230,15 @@ export class ClubhouseScene extends RoomScene {
         ease: 'Sine.out',
       });
     }
+  }
+
+  // The dusk lies on the floor and the rugs, under everything that stands: also under a sofa she has put
+  // behind a rug.
+  protected override sortByDepth(): void {
+    super.sortByDepth();
+    const lights = this.party?.getData('lights') as Phaser.GameObjects.Container | undefined;
+    const standing = this.items().filter((o) => !o.getData('flat'));
+    lights?.setDepth(Math.min(9999, ...standing.map((o) => o.depth - 0.1)));
   }
 
   // The team dances together: who stands far away comes to the active one, and goes back afterwards.
