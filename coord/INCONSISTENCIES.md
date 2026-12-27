@@ -812,3 +812,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8040 | Hopp | Round 31: nothing says why a jump without a tap at the board gets few stars | | low | Lead | Live (Zelda, run 216): the next jump begins with Tryck när ringarna möts! |
 | I-8050 | Tävlingsdag, last place | Round 31: no kind word | | low | Lead | Live (Zelda, run 216): Bra kämpat! |
 | I-8060 | Result card | Round 31: Nytt rekord! and Snart går det! on the same card | find-record-no-medal.png | low | Lead | Live (Zelda, run 216): no record before the first medal |
+| I-8070 | Lagrum, Djurhus | Round 32: a pet let go in the door lands behind the house and is not seen | find-pethouse-hidden.png | medium | Lead | Fixing (T-524): what would be hidden stands in front, or beside it at the end of the floor |
+| I-8080 | Mitt rum, Pokalhylla | Round 32: put out from Låda the number of cups may lie under the right arrow | find-cups-sign-arrow.png | low | Lead | Fixing (T-524) |
+| I-8090 | Garderob | Round 32: Klänningen åkte av! / Under jackan! reads as if the dress is under the jacket | find-dress-off-under.png | low | Lead | Fixing (T-524): Den nya är under jackan! |
+| I-8100 | Mintsoffa | Round 32: sage green, not mint | find-mintsoffa.png | low | Lead | Fixing (T-524), tint in code |
+| I-8110 | Lagrum, Fest | Round 32: Klä om during Fest ends the party | | low | Lead | Accepted: leaving the room ends it, also with the arrow |
