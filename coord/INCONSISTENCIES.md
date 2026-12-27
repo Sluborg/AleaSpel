@@ -738,3 +738,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7300 | Lagrummet, big team | Review 3: put on the empty floor where one stood who is away, one is hidden when she comes back | | medium | Lead | Fixed (T-518): the one moved last keeps the spot, the other stands beside |
 | I-7310 | Lagrummet (T-518, never live) | Review 4: the one who gave way jumps back when the other is moved; the first three places are not checked against furniture; two put 35 apart on purpose are parted | | low | Lead | Fixed (T-518) |
 | I-7320 | Lagrummet, very full room | Review 5: some new girls stand behind the pet house or on the sofa although the front floor is empty: `furnished()` uses half the width as depth too | | low | Lead | Open, next round |
+| I-7330 | Garderob from a present (T-518, never live) | Found by the touch check: what she just got is put on, but its NY! ribbon stays | | low | Lead | Fixed (T-518) |
