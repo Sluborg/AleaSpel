@@ -734,3 +734,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7260 | Barr | Review 2: a round can begin with the trick the last one ended on | | low | Lead | Fixed (T-518) |
 | I-7270 | Butik (T-518, never live) | Review 2: long dresses come off for socks and shoes they do not hide | | low | Lead | Fixed (T-518) |
 | I-7280 | Djuren (T-518, never live) | Review 2: a height change stops the meal | | low | Lead | Fixed (T-518): it waits until the pet has eaten |
+| I-7290 | Lagrummet, big team (T-518, never live) | Review 3: the fourth girl's first place is in the sofa, the fifth's in front of the table | | medium | Lead | Fixed (T-518): the free floor nearest to the others |
+| I-7300 | Lagrummet, big team | Review 3: put on the empty floor where one stood who is away, one is hidden when she comes back | | medium | Lead | Fixed (T-518): the one moved last keeps the spot, the other stands beside |
