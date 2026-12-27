@@ -727,3 +727,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7190 | Lagrummet | Round 23: put close beside a friend who was never moved, and the friend stands somewhere else next time | img/find/find-cleo-moves.jpg | medium | Lead | Fixed (T-518): when one is moved, the others' places are saved too |
 | I-7200 | Djuren, Tävlingsdag, Bom, Hopp | Round 23: when the window gets lower the lowest buttons are cut |  | low | Lead | Fixed (T-518) |
 | I-7210 | Hopp, level 1 | Round 23: the same jump three or four times in a row |  | low | Lead | Fixed (T-518): never the same twice in a row, in all apparatus |
+| I-7220 | Butik (T-518, never live) | Review: the height changes while a pop-up is open, then the list no longer scrolls | | high | Lead | Fixed (T-518): the rebuild waits until the pop-up is gone |
+| I-7230 | Butik, Volangstrumpor | Review: hidden under closed shoes when tried on and put on | | medium | Lead | Fixed (T-518): the shoes come off, Ångra brings them back |
+| I-7240 | Garderob, Pynt | Review: no Färg for the bracelet when Julhalsduk is put on after it | | low | Lead | Fixed (T-518) |
