@@ -801,3 +801,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7930 | Barr | Round 29: after Stanna högst upp! it says Åt andra hållet! though she goes the way of the arrows | find-barr-wrong-way.png | medium | Lead | Fixing (T-523) |
 | I-7940 | Fristående and the other drawing games | Round 29: small nicks along her line | find-line-nicks.png | low | Lead | Fixing (T-523) |
 | I-7950 | Djur | Round 29: the yellow dashes hang in the air beside pony and rabbit | find-pet-marks.png | low | Lead | Fixing (T-523): by the ear of each kind |
+| I-7960 | Barr | Round 30: Snurra och släpp, Släpp vid stjärnan: she turns the wrong way and nobody says so; the word when she lets go is wrong | find-barr-catch-back.png | medium | Lead | Fixing (T-523): one rule for all tricks, how far she has turned back |
+| I-7970 | Barr, Två varv! | Round 30: the second lap the wrong way: told late, and then nearly two more laps are needed | find-barr-two-back.png | medium | Lead | Fixing (T-523): the first lap stays done |
+| I-7980 | Barr | Round 30: the finger slides off the track as it lifts, and För tidigt! is never seen | | low | Lead | Fixing (T-523) |
+| I-7990 | Bom | Round 30: a thumb resting on the left half counts as the left button | | low | Lead | Accepted: the whole half is the button, so a child hits it without looking |
+| I-8000 | Lagrum, Fest | Round 30: a sofa put behind the pet basket lies in the dusk, and the girl on it | find-fest-dark-sofa.png | medium | Lead | Fixing (T-523): the dusk lies under everything that stands |
+| I-8010 | Present, Stjärnspänne | Round 30: tiny picture shown very big: blurry, points cut flat | find-star-clip.png | low | Astra | Open (T-474, like Pärlarmband I-6000) |
