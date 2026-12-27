@@ -19,7 +19,7 @@ import { ScrollList } from '../ui/ScrollList';
 import { Sliding } from '../ui/sliding';
 import { isTap, onTap } from '../ui/tap';
 import { toast, toastOn } from '../ui/toast';
-import { fitCamera } from '../ui/fit';
+import { fitCamera, onResize } from '../ui/fit';
 import { BaseScene, LOOK } from './BaseScene';
 import {
   furnitureArtKey,
@@ -270,6 +270,11 @@ export abstract class RoomScene extends BaseScene {
       return pin(t).setDepth(39000);
     });
     this.setupInput();
+    onResize(
+      this,
+      () => this.refit(),
+      () => !!this.dragging,
+    );
     // Phaser keeps it for the next visit, which should open as usual.
     this.sys.settings.data = {};
     if (data?.show) this.lookAt(data.show);
@@ -570,6 +575,7 @@ export abstract class RoomScene extends BaseScene {
       // After this touch's own handlers: a piece she grabbed mid-demo stays in her hand (the drag
       // saves it); anything else goes back where it was saved.
       this.time.delayedCall(0, () => {
+        home.y = target.y; // only sideways: the screen may have got lower meanwhile
         if (target.active) target.setScale(scale);
         // Held: only a drag moves it, a tap puts it back (dragend).
         if (this.dragging === target) target.setData('home', home);
@@ -586,6 +592,27 @@ export abstract class RoomScene extends BaseScene {
       const obj = this.place(item);
       return obj.setPosition(this.drawnX(item.x), this.drawnY(item.y));
     });
+    this.settle(all);
+  }
+
+  // The screen got lower or taller: nothing is left under its edge, and the card comes along.
+  private refit(): void {
+    this.landAll();
+    const all = this.items();
+    this.settle(all);
+    // Where those at the party go afterwards.
+    for (const o of all) {
+      const back = o.getData('back') as Position | undefined;
+      if (!back) continue;
+      const { x, y } = o;
+      this.clampInto(o, this.unitX(back.x), this.unitY(back.y));
+      o.setData('back', { x: o.x, y: o.y }).setPosition(x, y);
+    }
+    this.sortByDepth();
+    if (this.selected) this.select(this.selected);
+  }
+
+  private settle(all: Phaser.GameObjects.Container[]): void {
     const settle = (obj: Phaser.GameObjects.Container) => {
       if (this.carrier(obj)) return;
       const riders = all.filter((o) => this.isOn(o, obj));

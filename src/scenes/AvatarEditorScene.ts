@@ -185,8 +185,11 @@ export class AvatarEditorScene extends BaseScene {
       const c = this.add.container(x, row * (i + 0.5));
       const name = panelText(this, 0, row / 2 - 24, g.name, 24);
       // A long name a little smaller, and then cut: her whole name stands beside her when chosen.
-      for (let n = g.name.length - 1; name.width * NAME_MIN > NAME_W; n--)
-        name.setText(`${g.name.slice(0, n)}…`);
+      const letters = [...g.name]; // an emoji is one of them
+      while (name.width * NAME_MIN > NAME_W) {
+        letters.pop();
+        name.setText(`${letters.join('')}…`);
+      }
       name.setScale(Math.min(1, NAME_W / name.width));
       c.add([
         tileShape(this, 0, 0, SIDE_W, row - 8, {

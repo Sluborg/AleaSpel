@@ -2257,6 +2257,43 @@ const TESTS = {
     await p.waitForTimeout(400);
     ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under'));
   },
+  // The window gets lower (split screen, a browser bar): the card and what stands far down come along.
+  lowroom: async (open) => {
+    const p = await open('Home', 0, (s) => {
+      s.gymnasts[1].name = 'Stjärn🦄🦄🦄';
+    });
+    const lower = (height) =>
+      p.setViewportSize({ width: 412, height }).then(() => p.waitForTimeout(1200));
+    const edge = () => p.x('return x.cameras.main.scrollY+x.cameras.main.height');
+    await lower(915);
+    await p.settle('Home');
+    // Her card lies under the title when she stands far down, a piece higher up has it at the bottom.
+    const pick = (far) =>
+      p.x(`const o=x.items().find((i)=>i.getData('id')===x.opensAt());
+      if(${far})x.clampInto(o,x.unitX(o.x),9999);
+      x.select(${far}?o:x.items().filter((i)=>/^furn/.test(i.getData('id'))).sort((a,b)=>a.y-b.y)[0])`);
+    const card = () => p.x('return x.bar.getBounds().bottom');
+    await pick(false);
+    ok('lowroom: the card is on the screen', (await card()) <= (await edge()));
+    await lower(720);
+    const low = [await card(), await edge()];
+    ok('lowroom: also when the window gets lower', low[0] <= low[1], low.map(Math.round));
+    await p.screenshot({ path: OUT + 'lowroom-0.png' });
+    await lower(915);
+    await pick(true);
+    await lower(720);
+    const foot = await p.x('return x.drawnRect(x.selected).bottom');
+    ok('lowroom: and so does she', foot <= (await edge()), [foot, await edge()].map(Math.round));
+    await p.screenshot({ path: OUT + 'lowroom-1.png' });
+    await p.go('AvatarEditor');
+    const names = await p.said();
+    ok(
+      'lowroom: no name is cut inside an emoji',
+      names.every((n) => n.isWellFormed()),
+      names,
+    );
+  },
+
   // Fest: a tall piece beside the active one. Nobody dances behind it.
   behind: async (open) => {
     const p = await open('Clubhouse', 0, (s) => {
