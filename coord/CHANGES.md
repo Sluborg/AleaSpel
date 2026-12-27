@@ -3,6 +3,14 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Wilma, 27 december
+
+- **Rummen:** saker och gymnaster står kvar på sin plats när skärmen ändrar höjd, och de som satt i soffan sitter där efter festen.
+- **Pokalhyllan:** antalet pokaler syns även när hon ställer något på hyllan.
+- **Djurspel:** hjälptexten försvinner när den gjort sitt, så öronen inte göms. Önskebubblan går bort när djuret får mat.
+- **Små spel:** gymnasten står på golvet även när skärmen blir lägre.
+- **Tävlingsdag:** ett långt namn gör inte längre alla andra namn små. Emoji i namn klipps aldrig av.
+
 ## Vilda, 27 december
 
 - **Menyn utan internet:** bilderna kommer tillbaka av sig själva när nätet är tillbaka. Förut var den svart tills spelet startades om.
