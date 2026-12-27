@@ -77,6 +77,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-516 | Lead   | Rounds 21 and 22, fixes and release                              | Done (Saga)  | T-515        | `lead/T-516-round21`         |
 | T-517 | Lead   | Barr: a track that gets narrower, five kinds of tricks (Stefan)  | Done (Tindra)     | T-516        | `lead/T-517-barr`            |
 | T-518 | Lead   | Fixes from finding round 23                                  | Done (Ulla)  | T-517        | `lead/T-518-round23` |
+| T-519 | Lead   | Fixes from finding round 24                                  | Active       | T-518        | `lead/T-519-round24` |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | (Solhatt: withdrawn, solved in Quinny.) The top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |
@@ -109,7 +110,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-472 | Astra  | Seven things that stand and hang right in the rooms          | Ready to start | -          | `astra/T-472-room-things` |
 | T-475 | Lead   | Round 2: shadows on the apparatus, shoulder spike, what the finders see | Done, live | T-471 | `lead/T-475-round-2` |
 | T-476 | Lead   | Hotfix: the party froze the game                            | Done, live   | T-471      | `lead/T-476-party-freeze` |
-| T-474 | Astra  | What is left: 4, 7 to 11, 13, 14 (toy box, cup shelf, tree pot, hair, brows, scarf, medal) | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
+| T-474 | Astra  | What is left: 4, 7 to 11, 13 to 16 (toy box, cup shelf, tree pot, hair, brows, scarf, medal) | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
 | T-478 | Lead   | Small things from finding round 2                             | Done, live | T-475      | `lead/T-478-small-things` |
 | T-480 | Lead   | Stefan's list: one game per apparatus, what lies on what, tutu, boots, free basics | Done, live | T-478 | `lead/T-480-stefans-list` |
 | T-481 | Art02 | Everyday clothes, free from the start, and a picture for Fristående | Ready to start | T-472 | `astra/T-481-everyday` |
@@ -430,6 +431,8 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
    (`coord/img/find/find-medal-collar.jpg`). Ribbon ends that go in under the collar, or tell Lead which mask to use.
 15. `shadow_wing`: the outer end tapers off softly instead of a straight cut, and the shadow lies on the lid down to the lash line on the
    open eyes too (`coord/img/find/find-wing-shadow.jpg`).
+16. `shoes_strap` (come 4 January, so before that): the ankle strap is a loose, square-cut band on a bare foot. It goes round the ankle
+   with soft ends and joins the heel of the shoe (`coord/img/find/find-strap-band.jpg`).
 
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.
