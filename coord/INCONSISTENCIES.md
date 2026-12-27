@@ -745,3 +745,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7370 | Lagrummet, Fest | A girl can dance hidden behind a tall piece that was moved | r24/maw.jpg | low | Lead | Fixing (T-519) |
 | I-7380 | Volangstrumpor with Leggings | The frill sticks out behind the legs only, like torn ears | r24/mv.jpg | low | Lead | Fixing (T-519) |
 | I-7390 | Finskor (come 4 January) | The ankle strap is a loose square-cut band on a bare foot | r24/mv.jpg | low | Astra | Ordered (T-474, 16) |
+| I-7400 | Djur, Balans | The pale ring looks cut up, fine lines like cogs all round | r24/pet_rabbit_big_hold_start.jpg | low | Lead | Fixing (T-519) |
+| I-7410 | Lagrummet, a very wide pet name | 16 wide letters run off the screen or over the next name | r24/club_pop_small.jpg | low | Lead | Fixing (T-519) |
+| I-7420 | Djur, Boll, low screen | The counter lies over the bow and ear when the pet hops to the left | r24/pet_guinea_small_ball2_f1.jpg | low | Lead | Fixing (T-519) |
+| I-7430 | Djur, Bubblor | Bubbles left over float over the face after the end, and do nothing | r24/pet_guinea_small_bubbles_f2.jpg | low | Lead | Fixing (T-519) |
+| I-7440 | Tävlingsdag, prize | 4th place says how many medals the team has, 1st to 3rd do not | r24/t_small_3_midgoodbad_prize1.jpg | low | Lead | Fixing (T-519) |
