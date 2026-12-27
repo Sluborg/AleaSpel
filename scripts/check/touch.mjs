@@ -2272,6 +2272,20 @@ const TESTS = {
       return out})()`);
     for (const [way, stop, task, at, done, right] of went)
       ok(`ontop: ${task} after ${stop * way} degrees`, done && right && at > 100, [at, right]);
+    // Lifted on top she swings down, and nothing is done by itself or said.
+    const swung = await p.x(`return (async()=>{
+      x.limit=x.left=1e6;const said=[];const say=x.say;x.say=(t)=>{said.push(t);say(t)};const out=[];
+      for(const way of [1,-1])for(const stop of [165,195])for(const task of ['lap','turn','two','catch','off']){
+        x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=way;x.from=0;x.turned=x.wanted=stop*way;x.begin();
+        x.next();said.length=0;await new Promise((r)=>x.time.delayedCall(2500,r));
+        out.push([way*stop,task,x.did,Math.round(x.gone),said.join()]);x.did=1}
+      return out})()`);
+    for (const [stop, task, did, gone, said] of swung)
+      ok(
+        `ontop: let go at ${stop} before ${task}`,
+        did === 2 && Math.abs(gone) < 15 && !said.includes('hållet!'),
+        [did, gone, said],
+      );
   },
   // In Garderob a top goes under the jacket, and she is told.
   under: async (open) => {

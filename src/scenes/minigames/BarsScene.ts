@@ -121,6 +121,7 @@ export class BarsScene extends PatternGameScene {
   private once = false; // the first of two laps is done
   private wrong = false; // she has been told that she goes the wrong way
   private held = 0; // ms still in the green
+  private onTop = false; // this task began on top of the bar, half a lap up
   private flying = false; // between the bar and the bar
   private caught = false;
   private star!: Phaser.GameObjects.Image; // in the middle of the green
@@ -247,7 +248,7 @@ export class BarsScene extends PatternGameScene {
 
   private begin(): void {
     this.held = 0;
-    this.wrong = this.once = false;
+    this.wrong = this.once = this.onTop = false;
     const greens = GREEN[this.task as keyof typeof GREEN];
     this.greenAt = greens ? Phaser.Utils.Array.GetRandom(greens) : 0;
     // The finger points out where to stay; at the star she lets go.
@@ -316,7 +317,13 @@ export class BarsScene extends PatternGameScene {
       // Without a finger on the track she swings back down.
       const down = Math.round(this.turned / 360) * 360;
       this.wanted = Phaser.Math.Linear(this.wanted, down, 1 - Math.exp(-ms / 260));
+      // Let go on top of the bar: she hangs again, and the task begins from here.
+      if (this.onTop && Math.abs(this.turned - down) < 40) {
+        this.onTop = false;
+        this.from = down;
+      }
     } else {
+      if (this.gone > 225) this.onTop = false;
       // Her feet come to the finger, wherever on the track it took hold.
       let to = Phaser.Math.Angle.WrapDegrees(finger.angle - 90 - this.wanted);
       // About as far both ways: she goes the way of the arrows.
@@ -344,10 +351,14 @@ export class BarsScene extends PatternGameScene {
         Sound.play('whoosh');
         burst(this, BAR_X, BAR_Y, 'star', 2);
         this.tell();
-      } else if (!this.wrong && this.gone < -120) {
+      } else if (
+        !this.wrong &&
+        this.gone < (this.onTop ? 60 : -120) &&
+        finger?.angle !== undefined
+      ) {
         this.wrong = true;
         this.say('Åt andra hållet!');
-      } else if (this.wrong && this.gone > 40) {
+      } else if (this.wrong && this.gone > (this.onTop ? 100 : 40)) {
         this.wrong = false;
         this.tell();
       }
@@ -382,7 +393,9 @@ export class BarsScene extends PatternGameScene {
     else {
       this.begin();
       const laps = (this.turned * this.side) / 360;
-      if (from === undefined) this.from = Math.floor(laps) * 360 * this.side;
+      if (from !== undefined) return;
+      this.from = Math.floor(laps) * 360 * this.side;
+      this.onTop = true;
     }
   }
 
