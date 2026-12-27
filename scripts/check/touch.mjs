@@ -2290,6 +2290,8 @@ const TESTS = {
       const go=(deg)=>{let left=Math.abs(deg);return tick((d)=>{const by=Math.min(left,0.2*d);left-=by;a+=Math.sign(deg)*by*Math.PI/180;put('pointermove');return left<=0||x.did>1})};
       const up=()=>{f.isDown=false;x.input.emit('pointerup',f)};
       const rest=(ms)=>new Promise((r)=>x.time.delayedCall(ms,r));
+      // Until she hangs still, however slow the machine is.
+      const hang=()=>new Promise((r)=>{let n=0;const u=()=>{const at=((x.turned%360)+360)%360;if(Math.min(at,360-at)<0.5||++n>3000){x.events.off('update',u);r()}};x.events.on('update',u)});
       for(const task of ['lap','turn','two','catch','off']){start(task);await go(-200*x.side);out['back '+task]=said.join();up();await rest(1500)}
       start('two');await go(400);await go(-300);out.second=said.join();said.length=0;await go(520);out.right=said.join();out.done=x.did;up();await rest(1500);
       start('catch');x.greenAt=120;await go(-90);said.length=0;up();out.early=said.join();await rest(1500);
@@ -2297,10 +2299,10 @@ const TESTS = {
       start('lap');await go(-100);await go(200);out.little=said.join();up();await rest(1500);
       const top=(task,at)=>{x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=1;x.from=0;x.turned=x.wanted=at;x.begin();x.next();a=Math.PI/2+at*Math.PI/180;f.isDown=true;put('pointerdown')};
       const stars=()=>x.did-2;const far=(deg)=>{let left=Math.abs(deg);const d0=x.did;return tick((d)=>{const by=Math.min(left,0.2*d);left-=by;a+=Math.sign(deg)*by*Math.PI/180;put('pointermove');return left<=0||x.did>d0})};
-      top('turn',146);await far(-14);up();await rest(4500);out.free1=stars();
+      top('turn',146);await far(-14);up();await hang();out.free1=stars();
       top('lap',172);await far(28);put('pointermove',420);await rest(100);put('pointermove');await far(190);out.slipped=stars();up();await rest(1500);
-      start('two');await go(400);await go(-245);await go(20);up();await rest(4500);out.free2=x.did-1;
-      start('lap');await go(240);up();await rest(4500);out.swing=x.did-1;
+      start('two');await go(400);await go(-245);await go(20);up();await hang();out.free2=x.did-1;
+      start('lap');await go(240);up();await hang();out.swing=x.did-1;
       start('lap');for(let i=0;i<4;i++){await go(-120);up();await rest(700);a=Math.PI/2;f.isDown=true;put('pointerdown')}await go(365);out.after=x.did-1;up();
       return out})()`);
     for (const task of ['lap', 'turn', 'two', 'catch', 'off'])
@@ -2336,10 +2338,10 @@ const TESTS = {
     ok('barwords: let go and taken again', !bad.length, bad);
     // Lifted on top she swings down, and nothing is done by itself or said.
     const swung = await p.x(`return (async()=>{
-      x.limit=x.left=1e6;const said=[];const say=x.say.bind(x);x.say=(t)=>{said.push(t);say(t)};const out=[];
+      x.limit=x.left=1e6;const said=[];const say=x.say.bind(x);x.say=(t)=>{said.push(t);say(t)};const out=[];const hang=()=>new Promise((r)=>{let n=0;const u=()=>{const at=((x.turned%360)+360)%360;if(Math.min(at,360-at)<0.5||++n>3000){x.events.off('update',u);r()}};x.events.on('update',u)});
       for(const way of [1,-1])for(const stop of [165,195])for(const task of ['lap','turn','off']){
         x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=way;x.from=0;x.turned=x.wanted=stop*way;x.begin();
-        x.next();said.length=0;await new Promise((r)=>x.time.delayedCall(4500,r));
+        x.next();said.length=0;await hang();
         out.push([way*stop,task,x.did,Math.round(x.gone),said.join()]);x.did=1}
       return out})()`);
     for (const [stop, task, did, gone, said] of swung)
