@@ -102,8 +102,9 @@ export class VaultScene extends PatternGameScene {
     this.next = -1;
     this.mode = 'run';
     // What to do better than the last time.
-    const tip = this.missed ? 'Tryck när ringarna möts!' : 'Spring fort: vänster, höger!';
-    this.say(this.slow ? 'Spring ännu fortare!' : tip);
+    const run = this.slow ? 'Spring ännu fortare!' : 'Spring fort: vänster, höger!';
+    // The tap gives the most stars.
+    this.say(this.missed ? 'Tryck när ringarna möts!' : run);
     this.pads.show(true);
     this.pads.light(this.next, true);
   }
