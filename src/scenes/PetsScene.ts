@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, FONT, GAME_WIDTH, view } from '../config';
+import { nearestColour } from '../data/colours';
 import { PET_FOODS, PET_GAMES, type PetFood, type PetGame } from '../data/petActivities';
 import {
   PET_PATTERNS,
@@ -280,8 +281,13 @@ export class PetsScene extends BaseScene {
     const pet = this.current();
     if (!pet || this.mode !== 'idle' || this.busy) return;
     this.voice(pet);
-    void this.pet?.reactToCare('pet');
     this.save(() => care(pet, 'fun', 4));
+    // Its ears come up where the bubble is.
+    const { bubble } = this;
+    bubble?.setVisible(false);
+    void this.pet
+      ?.reactToCare('pet')
+      .then(() => bubble?.active && !toastOn(this) && bubble.setVisible(true));
   }
 
   // Its own sound (a row in data/sounds.ts with the species' id), else a sparkle.
@@ -714,10 +720,12 @@ export class PetsScene extends BaseScene {
         choices.add([bg, onTap(hit, choose)]);
       };
       if (tab === 'color') {
+        // An old colour that is not a choice any more: the one nearest to it is marked.
+        const near = nearestColour(PET_COLORS, color);
         PET_COLORS.forEach((c, i) => {
           const x = 132 + (i % 4) * 152;
           const y = 820 + Math.floor(i / 4) * 124;
-          tile(x, y, 112, c === color, () => {
+          tile(x, y, 112, c === near, () => {
             color = c;
             wear();
           });
