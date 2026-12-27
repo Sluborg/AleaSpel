@@ -736,3 +736,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7280 | Djuren (T-518, never live) | Review 2: a height change stops the meal | | low | Lead | Fixed (T-518): it waits until the pet has eaten |
 | I-7290 | Lagrummet, big team (T-518, never live) | Review 3: the fourth girl's first place is in the sofa, the fifth's in front of the table | | medium | Lead | Fixed (T-518): the free floor nearest to the others |
 | I-7300 | Lagrummet, big team | Review 3: put on the empty floor where one stood who is away, one is hidden when she comes back | | medium | Lead | Fixed (T-518): the one moved last keeps the spot, the other stands beside |
+| I-7310 | Lagrummet (T-518, never live) | Review 4: the one who gave way jumps back when the other is moved; the first three places are not checked against furniture; two put 35 apart on purpose are parted | | low | Lead | Fixed (T-518) |
