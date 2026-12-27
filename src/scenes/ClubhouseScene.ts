@@ -418,6 +418,7 @@ export class ClubhouseScene extends RoomScene {
           const name = iconText(this, 0, size * 0.45 + 34, pet.name, {
             size: 24 / this.lens.scale,
             pill: true,
+            maxWidth: 200 / this.lens.scale,
           });
           return [view, name];
         },

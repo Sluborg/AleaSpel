@@ -40,9 +40,8 @@ type Runner = (ctx: GameContext) => () => void;
 const text = (scene: Phaser.Scene, x: number, y: number, s: string, size = 44) =>
   iconText(scene, x, y, s, { size, pill: true }).setDepth(45);
 
-// How far she has come, under the hint.
-// To the left: in the middle it would lie over the face of a pet that jumps.
-const count = (ctx: GameContext, s: string) => text(ctx.scene, 96, 308, s, 36);
+// How far she has come, beside the title: lower down it would lie over a pet that jumps or runs.
+const count = (ctx: GameContext, s: string) => text(ctx.scene, ctx.width - 96, 79, s, 36);
 
 const hop = (ctx: GameContext, height = 70, onDone?: () => void) =>
   ctx.scene.tweens.add({
@@ -302,7 +301,7 @@ const hold: Runner = (ctx) => {
       const ms = Math.min(250, ctx.scene.time.now - last);
       last = ctx.scene.time.now;
       held = holding ? held + ms : Math.max(0, held - ms / 2);
-      ring.clear().lineStyle(26, 0xffffff, 0.7).strokeCircle(ctx.pet.x, ctx.pet.y, 228);
+      ring.clear().lineStyle(26, 0xffffff).strokeCircle(ctx.pet.x, ctx.pet.y, 228);
       if (held)
         ring
           .lineStyle(18, 0x5cc36a, 1)
@@ -622,6 +621,9 @@ const bubbles: Runner = (ctx) => {
       counter.setText(`${popped} / ${goal}`);
       if (popped >= goal) {
         done = true;
+        // The others go too: nothing happens when she taps them now.
+        for (const other of live)
+          ctx.scene.tweens.add({ targets: other, alpha: 0, scale: 1.3, duration: 250 });
         ctx.scene.tweens.killTweensOf(ctx.pet);
         ctx.pet.setPosition(ctx.home.x, ctx.home.y);
         spin(ctx, ctx.finish);
