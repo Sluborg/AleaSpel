@@ -2371,6 +2371,67 @@ const TESTS = {
     await r.screenshot({ path: OUT + 'lowroom-cups.png' });
   },
 
+  // Small things a child would notice: the end of the gym, a pet let go behind a sofa, who sat on a
+  // sofa that was moved at Fest, a word when the dress comes off, a word under a pop-up.
+  smallfix: async (open) => {
+    const g = await open('Gym', 0, (s) => {
+      s.owned = [];
+      s.gym.equipment = {};
+    });
+    ok(
+      'smallfix: no empty gym to look at',
+      !(await g.x('return x.arrows[1].visible')) && (await g.x('return x.maxScroll()')) === 0,
+    );
+    const p = await open('Clubhouse', 0, (s) => {
+      s.furniture = [{ uid: 'sofa', def: 'club_sofa', x: 400, y: 1000 }];
+      s.clubhouse.pets = {
+        g1: { x: 1500, y: 860 },
+        g2: { x: 400, y: 900 },
+        g3: { x: 1300, y: 860 },
+        p1: { x: 1000, y: 1400 },
+      };
+      s.team.trophies = [{ place: 1 }];
+    });
+    const on = (id) =>
+      p.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
+        return x.carrier(o('${id}'))===o('furn:sofa')`);
+    await p.x(`const o=(id)=>x.items().find((i)=>i.getData('id')===id);
+      const r=x.drawnRect(o('furn:sofa'));const pet=o('pet:p1');
+      pet.setPosition(r.centerX+60,r.top+20);x.letDown([pet])`);
+    ok('smallfix: a pet let go behind the sofa sits on it', await on('pet:p1'));
+    ok('smallfix: a girl is on it too', await on('gymnast:g2'));
+    await p.x('x.lookTo(0)');
+    await p.tap(360, 1240);
+    await p.press('Fest', 1500);
+    await p.x('x.lookTo(0)');
+    const [x, y] = await p.x(`const r=x.drawnRect(x.items().find((i)=>
+      i.getData('id')==='furn:sofa'));return [r.left+25-x.cameras.main.scrollX,r.centerY+20]`);
+    await p.drag(x, y, x + 150, y + 200);
+    const moved = (await p.save()).furniture[0];
+    ok('smallfix: the sofa is moved at Fest', moved.x > 450, moved);
+    await p.press('Stoppa', 1500);
+    ok('smallfix: she goes back to it', await on('gymnast:g2'));
+    await p.screenshot({ path: OUT + 'smallfix-fest.png' });
+    const w = await open('Wardrobe', { gymnastId: 'g1', occasion: 'vardag' }, (s) => {
+      s.owned.push('dress_basic', 'skirt_tutu');
+      s.gymnasts.find((o) => o.id === 'g1').looks.vardag = { onepiece: { item: 'dress_basic' } };
+    });
+    await w.x(`x.tab='Byxor';x.renderPanel();x.wear(x.items.find((i)=>i.id==='skirt_tutu'))`);
+    await w.waitForTimeout(400);
+    ok(
+      'smallfix: a word when the dress comes off',
+      (await w.said()).includes('Klänningen åkte av!'),
+    );
+    // A word that is still on the screen does not shine over a pop-up.
+    const h = await open('Pets', 0, (s) => s.pets.forEach((q) => (q.needs.food = 5)));
+    await h.tap(360, 560, 100);
+    ok('smallfix: no bubble in its ears', !(await h.x('return x.bubble?.visible')));
+    await h.waitForTimeout(2500);
+    ok('smallfix: it still wants something', await h.x('return x.bubble?.visible'));
+    await h.x(`x.say('Hej!')`);
+    await h.press('Stil');
+    ok('smallfix: no word over the pop-up', !(await h.said()).includes('Hej!'));
+  },
   // Fest: a tall piece beside the active one. Nobody dances behind it.
   behind: async (open) => {
     const p = await open('Clubhouse', 0, (s) => {
