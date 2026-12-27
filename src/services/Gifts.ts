@@ -147,7 +147,7 @@ function pick(manifest: AssetManifest | undefined, now: Date, eventFirst: boolea
   // Two things that look the same (Julgran and Lagets julgran) never come together.
   const look = (id: string) => {
     const f = FURNITURE.find((x) => x.id === id);
-    return f?.art ? JSON.stringify([f.art, f.hue]) : id;
+    return f ? JSON.stringify([f.art ?? `furn_${f.id}`, f.hue]) : id;
   };
   const isNew = (id: string) => !not.some((n) => look(n) === look(id));
   const choices = shopItems(manifest, day).filter(
