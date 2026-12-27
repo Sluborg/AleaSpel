@@ -853,6 +853,15 @@ export function vestTexture(
           ? [40, 0.35, hem]
           : [6, 0.35, corner];
     const from = layer === 'onepiece' ? hem : end;
+    // A frill at the neck stays inside the collar.
+    for (let y = Math.round(360 / cell); y < h * 0.3; y++) {
+      const row = data.subarray(y * w * 4, (y + 1) * w * 4).filter((_, i) => i % 4 === 3);
+      const left = row.findIndex((a) => a > 200);
+      if (left < 0) continue;
+      ctx.clearRect(0, y * cell, left * cell, cell);
+      const right = row.findLastIndex((a) => a > 200) + 1;
+      ctx.clearRect(right * cell, y * cell, (w - right) * cell, cell);
+    }
     for (let y = Math.round(h * 0.3); y < end; y++) {
       if (!covers(w / 2, y)) continue; // the neckline
       let { left, right } = span(y);
@@ -862,6 +871,18 @@ export function vestTexture(
       ctx.clearRect(0, y * cell, left * cell, cell);
       ctx.clearRect(right * cell, y * cell, (w - right) * cell, cell);
     }
+    // A bow on the waist hangs down over the skirt, which stays whole for when she tucks.
+    const bow = rigLayerRule(layer, key).redBow;
+    if (bow)
+      for (let y = end; y < Math.min(hem, bow[3] / cell); y++) {
+        const { left, right } = span(y);
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          // Red, or its dark outline.
+          const part = own[i + 3] > 0 && (own[i] > own[i + 1] * 1.25 || own[i + 1] < 120);
+          if (part && (x < left || x > right)) ctx.clearRect(x * cell, y * cell, cell, cell);
+        }
+      }
   }
   const at = layerPlace(scene, key);
   const made = layerLike(scene, vest, key, (c) => c.drawImage(whole, -at.x, -at.y));
