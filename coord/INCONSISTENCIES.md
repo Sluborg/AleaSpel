@@ -755,3 +755,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7470 | Lag, the heads to the left | A long name with emoji is cut in the middle of one and shows a black box | `img/r25/find-emoji-name.jpg` | low | Lead (Astra's scene) | Fixing (T-520) |
 | I-7480 | Mitt rum, Lagrum | The window gets lower with a piece chosen: its card stays where it was, cut or outside | `img/r25/find-room-card-cut.jpg` | low | Lead | Fixing (T-520) |
 | I-7490 | Mitt rum, Lagrum | The window gets lower: what stands far down is cut until she comes back to the room | `img/r25/v05_bottomlow.jpg` | low | Lead | Fixing (T-520) |
+| I-7500 | Sifferhopp, Pricka rätt, Färgminne | The window gets lower during the game: the gymnast is cut at the legs for the rest of it | `img/r25/ql.jpg` | low | Lead | Fixing (T-520) |
+| I-7510 | Djur, Trick | The hint stays up in the last spin, the ears go behind it | `img/r25/z7.jpg` | low | Lead | Fixing (T-520) |
+| I-7520 | Djur, Kurragömma | The hint stays up when the pet is found, the ears go behind it in the jump | `img/r25/z9.jpg` | low | Lead | Fixing (T-520) |
