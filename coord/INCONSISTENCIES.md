@@ -739,3 +739,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7310 | Lagrummet (T-518, never live) | Review 4: the one who gave way jumps back when the other is moved; the first three places are not checked against furniture; two put 35 apart on purpose are parted | | low | Lead | Live (Ulla) |
 | I-7320 | Lagrummet, very full room | Review 5: some new girls stand behind the pet house or on the sofa although the front floor is empty: `furnished()` uses half the width as depth too | | low | Lead | Open, next round |
 | I-7330 | Garderob from a present (T-518, never live) | Found by the touch check: what she just got is put on, but its NY! ribbon stays | | low | Lead | Live (Ulla) |
+| I-7340 | Menu, first start without network | The menu stays black (houses, logo, her clothes) after the network is back, until a reload; the menu's pictures are also the last ones kept for offline | r24/mbb.jpg | medium | Lead | Fixing (T-519) |
+| I-7350 | Garderob, a top under a closed jacket | The ring moves but nothing shows on her, and no word why; in Butiken the jacket comes off | r24/mar.jpg | low | Lead (Astra's scene) | Fixing (T-519) |
+| I-7360 | Butiken, Gå dit or Ta på and back | The list jumps to the top; Vinn medaljer keeps the place | r24/maj.jpg | low | Lead | Fixing (T-519) |
+| I-7370 | Lagrummet, Fest | A girl can dance hidden behind a tall piece that was moved | r24/maw.jpg | low | Lead | Fixing (T-519) |
+| I-7380 | Volangstrumpor with Leggings | The frill sticks out behind the legs only, like torn ears | r24/mv.jpg | low | Lead | Fixing (T-519) |
+| I-7390 | Finskor (come 4 January) | The ankle strap is a loose square-cut band on a bare foot | r24/mv.jpg | low | Astra | Ordered (T-474, 16) |
