@@ -3,6 +3,15 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Xena, 27 december
+
+- **Rummen:** nallar och djur som släpps bakom soffan hamnar i den, i stället för att gömmas. Den som satt i en soffa sitter där igen efter festen, även om soffan flyttats.
+- **Gymmet** slutar vid det sista redskapet, inte i en tom vägg.
+- **Garderob:** strumpor går utanpå leggings och mjukisbyxor. Den säger till när klänningen åker av, och när en bild inte går att hämta utan internet.
+- **Djuren:** i Kurragömma hoppar djuret upp ur lådan i lådans storlek. Önskebubblan döljer inte öronen när hon klappar.
+- **Bom och Hopp:** de bleka knapparna är inte genomskinliga längre.
+- **Korta meddelanden** lyser inte igenom rutor. Viktiga varningar syns ändå.
+
 ## Wilma, 27 december
 
 - **Rummen:** saker och gymnaster står kvar på sin plats när skärmen ändrar höjd, och de som satt i soffan sitter där efter festen.

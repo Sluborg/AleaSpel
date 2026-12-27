@@ -149,12 +149,12 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1410 | Djur, Pynt | 'Täcke' is a cape |  | low | Lead | Live (Wilma). Fixed (T-475) |
 | I-1420 | Djur, Mönster | Hardly shows on brown fur |  | low | Astra | Open |
 | I-1430 | Djur, Hopplek | The counter covers the pony's ears |  | low | Lead | Live (Hilma) |
-| I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-1440 | Djur, Kurragömma | Boxes half as wide as the hamster |  | low | Lead | Live (Xena, run 214) |
 | I-1450 | Garderob, Hjärtväska on Molnjacka | The strap starts with a cut end on the hood |  | low | Astra | Ordered (T-474, bag strap) |
 | I-1460 | Garderob, Skridskor | Blades vanish against the white floor |  | low | Lead | Gone, checked 27 December. Wood floor now, blades visible |
 | I-1470 | Garderob, ankle socks | Nothing shows under boots |  | low | Lead | Gone, checked 27 December. "I skorna!" is shown |
 | I-1480 | Garderob, Tutu and Shorts under long tops | Tutu sticks out like wings, shorts hidden |  | low | Lead | Gone, checked 27 December. Tutu lies right under long tops, shorts show |
-| I-1490 | Garderob, Hattar | The category picture is a hair bow |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-1490 | Garderob, Hattar | The category picture is a hair bow |  | low | Lead | Live (Xena, run 214) |
 | I-1500 | Smink, wording | A tool called 'Ansikte'; undo is a word here, an arrow elsewhere |  | low | Astra | Open |
 | I-1510 | Smink, Zooma | Thin green edge around ears and hair |  | low | Astra | Open |
 | I-1520 | Färgminne | Icon colours are not the pads' colours |  | low | Astra | Open |
@@ -206,7 +206,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-1980 | Mitt rum, a bed at the wall | Review: what stood in the toy box stays in the air after Lägg undan |  | medium | Lead | Live (Wilma). Fixed (T-464) |
 | I-1990 | Mitt rum, things on a piece | Random test: they changed order when it was moved far |  | low | Lead | Live (Wilma). Fixed (T-464, check:furnish) |
 | I-2000 | Lagrummet, Fest | Review: a pet on the sofa stays behind when the sofa is moved during Fest, right again after reopening |  | low | Lead | Live (Xena) |
-| I-2010 | Lagrummet and Mitt rum, sofa | Review: toys high on the backrest are almost hidden behind it (before too) |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-2010 | Lagrummet and Mitt rum, sofa | Review: toys high on the backrest are almost hidden behind it (before too) |  | low | Lead | Live (Xena, run 214) |
 | I-2020 | Mitt rum, wall | Review: a small toy dropped on the wall stays there (before too, allowed for the window sill) |  | low | Lead | Live (Hilma) |
 | I-2030 | Barr, in the middle of a move | She lets go of the bar: arms down while she still circles it | r3-bars-lets-go.jpg | high | Lead | Live (Xena) |
 | I-2040 | Tävlingsdag, left halfway | Finished routines are thrown away without a word |  | medium | Lead | Live (Xena) |
@@ -226,9 +226,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2180 | Pricka rätt, Färgminne | The score pill covers the bar and the pads |  | low | Lead | Live (Xena) |
 | I-2190 | Färgminne | Jagged white inner line on the pads |  | low | Lead | Live (Xena) |
 | I-2200 | Pricka rätt | It is unclear which line is "strecket" |  | low | Lead | Live (Xena) |
-| I-2210 | Bom | The mat shows through the faded arrow button; she glides |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-2210 | Bom | The mat shows through the faded arrow button; she glides |  | low | Lead | Live (Xena, run 214) |
 | I-2220 | Lagrummet, new player | Sofa hides her feet; her selection frame is much larger than she is |  | low | Lead | Live (Bella) |
-| I-2230 | Rooms | A toast stays bright on top of the veil of a pop-up |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-2230 | Rooms | A toast stays bright on top of the veil of a pop-up |  | low | Lead | Live (Xena, run 214) |
 | I-2240 | Lagrummet, Fest | Veil and lights lie over her and the pets; the frame and the bar stay |  | low | Lead | Gone, checked 27 December. Veil and lights lie behind the guests |
 | I-2250 | Rooms, floors | Lone V and mirrored planks; a light cone without a lamp |  | low | Astra | Open |
 | I-2260 | Rooms, scrolled right | Empty |  | low | Lead | Won't fix: room for her own furniture |
@@ -241,7 +241,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2330 | Garderob, Skor and Strumpor zoomed | She stands in the air in front of the wall | r3-feet-on-wall-zoom.jpg | medium | Lead | Live (Xena) |
 | I-2340 | Djuren, + Nytt | The animal changes colour when it is picked |  | medium | Lead | Live (Xena) |
 | I-2350 | Butiken, furniture, Gå dit | The bought thing is not to be seen |  | medium | Lead | Live (Xena): Lådan opens |
-| I-2360 | Garderob, ankle socks and leggings | The sock edge stands up as small horns |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-2360 | Garderob, ankle socks and leggings | The sock edge stands up as small horns |  | low | Lead | Live (Xena, run 214) |
 | I-2370 | Smink, Zooma | The hint lies over her eyebrow; on a small phone over her head |  | low | Astra | Open |
 | I-2380 | Smink | Ångra and Sudda look active with nothing to undo; another mark for the chosen colour than in Garderob |  | low | Astra | Open |
 | I-2390 | Garderob, Färg | The undo arrow also closes the colours |  | low | Astra | Open |
@@ -249,7 +249,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-2410 | Djuren, Fånga musen | Several taps on one mouse counted as several catches |  | low | Lead | Live (Xena) |
 | I-2420 | Ansikte, open mouth | Faint green spots on the jaw |  | low | Astra | Open |
 | I-2430 | Djuren, Hopplek | Hint and counter overlap a little |  | low | Lead | Live (Hilma) |
-| I-2440 | Djuren, Stil, old save | No colour marked when the old one is not a choice |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-2440 | Djuren, Stil, old save | No colour marked when the old one is not a choice |  | low | Lead | Live (Xena, run 214) |
 | I-2450 | Garderob, long names | The name of the look is dropped |  | low | Astra | Open |
 | I-2460 | Garderob | Opens on Skor without zoom, comes back to it with |  | low | Astra | Open |
 | I-2470 | Garderob, zoomed (never released) | Review: she was blurry after the smoothing of small figures |  | high | Lead | Live (Xena) |
@@ -341,11 +341,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3330 | Smink, Ögon | Round 7: with other eyes than the first ones the eye shadow is hidden by the skin in the eye picture; the wing was cut ragged |  | high | Lead | Live (Cleo) |
 | I-3340 | Smink, Ansikte | Round 7: the rainbow lies over her eye |  | medium | Lead | Live (Cleo) |
 | I-3350 | Garderob, Butiken | Round 7: small pictures of open shoes look like handbags, Solhatt has a hole |  | medium | Lead | Live (Cleo) |
-| I-3360 | Garderob | Round 7: a tutu on a dress takes the dress off without a word (undo brings it back) |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-3360 | Garderob | Round 7: a tutu on a dress takes the dress off without a word (undo brings it back) |  | low | Lead | Live (Xena, run 214) |
 | I-3370 | Ansikte, Bryn | Round 7: glasses stay on and hide the brows; Smink takes them off |  | low | Lead | Live (Juni): hats and glasses are off in Ansikte |
 | I-3380 | Ansikte, Mun | Round 7: the tiles are whole faces with small mouths |  | low | Lead | Gone, checked 27 December. Mun tiles are close-ups of the mouth |
 | I-3390 | Loading | Round 7: dark purple at the start and starry night between places in a pastel game |  | low | Astra | Open |
-| I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-3400 | Garderob, offline | Round 7: the jacket is marked but never comes, and nothing says so |  | low | Lead | Live (Xena, run 214) |
 | I-3410 | Present | Round 7: says where the thing is, but has no "Gå dit" as Butiken has |  | low | Lead | Live: one thing has the button Gå dit, several are tapped |
 | I-3420 | Djuren, Fånga musen | Round 7: no counter, no reaction to a miss, hard to hit; the speed is unchanged |  | medium | Lead | Live (Cleo), speed is a question for Stefan |
 | I-3430 | Djuren | Round 7: the bowl stays when she changes pet or brushes |  | medium | Lead | Live (Cleo) |
@@ -356,13 +356,13 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-3480 | Barr, dismount | Round 7: jumps 60 aside and the arms snap down |  | low | Lead, Motion | Jump fixed (T-488), arms open |
 | I-3490 | Gymmet | Round 7: rear leg of a beam on the wall padding |  | low | Lead | Live (Cleo) |
 | I-3500 | Gymmet | Round 7: first place of Guldbock covers Lila matta |  | low | Lead | Live (Cleo) |
-| I-3510 | Gymmet, new player | Round 7: the arrow leads to an empty half |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-3510 | Gymmet, new player | Round 7: the arrow leads to an empty half |  | low | Lead | Live (Xena, run 214) |
 | I-3520 | Tävlingsdag | Round 7: a win pays the same for a team of 1 and 8 |  | low | Stefan | Open |
 | I-3530 | Smink | Review T-488: eye shadow floats above a bare lid with sleepy and winking eyes |  | low | Astra | Open |
 | I-3540 | Smink | Review T-488: the rainbow touches the corner of two open mouths and the lower lid of two eyes by a few pixels |  | low | Astra | Open |
 | I-3550 | Garderob, Butiken | Review T-488: the inside of Solhatt is a flat patch with a straight edge |  | low | Lead | See I-4750 |
 | I-3560 | Garderob, Butiken | Review T-488: a square bit of grey tights at the top of Glitterboots, Snökängor and Finskor |  | low | Lead | Accepted 27 December: only seen enlarged. Grey in boot tops, looks like the lining at normal size |
-| I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-3570 | Garderob | Review T-488: "Laddar…" is partly behind her foot while Före is shown |  | low | Lead | Live (Xena, run 214) |
 | I-3580 | Garderob | Review T-488: console error "Texture key already in use" when leaving in the middle of loading and coming back |  | low | Lead | Live (Hilma) |
 | I-3590 | Presenter, Huset | Review T-488: Röd julstjärna was orange, Isblå julgran dark green, Rosa klappar purple and lime |  | medium | Lead | Live (Cleo) |
 | I-3600 | Djuren | Review T-488: the food did not count if she changed pet, brushed or left while the pet was eating |  | medium | Lead | Live (Cleo) |
@@ -536,9 +536,9 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-5280 | Lagrummet, Fest | Review T-505: with girls far apart only one was seen dancing; quick presses, a shelf and a tap left them halfway |  | medium | Lead | Live (Hilma) |
 | I-5290 | Lagrummet, team of 4 to 8 | Review T-505: girls who stay change place when another becomes active |  | low | Lead | Live (Hilma) |
 | I-5300 | Fristående | Review T-505: a sloppy V got a star for sicksack |  | low | Lead | Live (Hilma): never came out |
-| I-5310 | Lagrummet, Fest | Review T-505: moving the sofa during Fest, a girl who sat on it goes back to the old place |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-5310 | Lagrummet, Fest | Review T-505: moving the sofa during Fest, a girl who sat on it goes back to the old place |  | low | Lead | Live (Xena, run 214) |
 | I-5320 | Bom, very slow phone | Review T-505: Saxhopp hangs 0.2 s over the beam at 13 pictures a second |  | low | Lead | Accepted 27 December: only seen enlarged. At 13 fps: no hang; legs close 0.15 s after landing |
-| I-5330 | Rooms | Review T-505: a pet let go above a sofa lands behind it |  | low | Lead | Fixing (T-521), reviewed OK |
+| I-5330 | Rooms | Review T-505: a pet let go above a sofa lands behind it |  | low | Lead | Live (Xena, run 214) |
 | I-5340 | Lagrummet, Fest | Release Hilma: the pointing hand seemed to go on in the middle of Fest |  | low | Lead | Closed: only in the check, which started Fest without a tap; every real tap stops the hand |
 | I-5350 | Mitt rum, Lagrum: Låda | Round 11: everything taken out of Lådan landed on the same spot, so one tree stood hidden behind the other | r12a/a6s_two.png | medium | Lead | Live (Idun) |
 | I-5360 | Lagrum, Prisskåp | Round 11: the sign with the number of cups was cut off by the board beside it, 14 read as 1 | r12a/b6s_14.png | medium | Lead | Live (Idun) |
@@ -765,10 +765,11 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7570 | Djur, Trick | The pony's ears go behind the hint in the jump up | `img/r25/26-apex-big-pony-trick.jpg` | low | Lead | Live (Wilma, run 213) |
 | I-7580 | Djur, Mata | "Jag är hungrig!" covers an ear when the pet hops for food | `img/r25/26-t-small-cat-3.jpg` | low | Lead | Live (Wilma, run 213) |
 | I-7590 | Tävlingsdag, line-up | One very wide name makes every row tiny | `img/r25/26-big3-00list.jpg` | low | Lead | Live (Wilma, run 213) |
-| I-7600 | Djur | Patting a pet that wants something, or feeding it again while it eats: the bubble covers the tips of its ears in the hop | | low | Lead | Fixing (T-521), reviewed OK |
-| I-7610 | T-521, never live | Review: a white cap over the round buttons of Bom and Hopp when they are pressed; the warning that the phone is full was lost when she bought something | | medium | Lead | Fixing (T-521), reviewed OK |
-| I-7620 | Mitt rum, Lagrum | Review: a toy or pet let go high on a sofa that stands at the wall falls behind it, only the ears show (before too) | | low | Lead | Fixing (T-521), reviewed OK |
-| I-7630 | Garderob, joggers and jeans | Review: ankle and knee socks stand out like small horns at joggers, the frill sticks out beside the cuff | | low | Lead | Fixing (T-521), reviewed OK |
+| I-7600 | Djur | Patting a pet that wants something, or feeding it again while it eats: the bubble covers the tips of its ears in the hop | | low | Lead | Live (Xena, run 214) |
+| I-7610 | T-521, never live | Review: a white cap over the round buttons of Bom and Hopp when they are pressed; the warning that the phone is full was lost when she bought something | | medium | Lead | Live (Xena, run 214) |
+| I-7620 | Mitt rum, Lagrum | Review: a toy or pet let go high on a sofa that stands at the wall falls behind it, only the ears show (before too) | | low | Lead | Live (Xena, run 214) |
+| I-7630 | Garderob, joggers and jeans | Review: ankle and knee socks stand out like small horns at joggers, the frill sticks out beside the cuff | | low | Lead | Live (Xena, run 214) |
 | I-7640 | Mitt rum, Lagrum | Review: with the sofa pushed all the way to the wall, a toy let go on its back falls to the floor in front of it, not to the seat (before too) | | low | Lead | Accepted: it is fully seen, and a little lower down it goes to the seat |
-| I-7650 | T-521, never live | Touch check: a toy with a layer she chose got a slightly wrong layer when it slid to the seat | | low | Lead | Fixing (T-521), reviewed OK |
+| I-7650 | T-521, never live | Touch check: a toy with a layer she chose got a slightly wrong layer when it slid to the seat | | low | Lead | Live (Xena, run 214) |
 | I-7660 | Mitt rum | Review: a thing she put Bakom keeps that when she moves it, and can be nearly hidden behind the next low piece (computed, 142 of 36,000 drops; before too) | | low | Lead | Accepted: she chose it herself, Framför brings it back |
+| I-7670 | Garderob, short sleeves | A T-shirt or sleeveless leotard shows grey long sleeves: the top is painted on the figure herself (always so) | find-grey-arms.png | medium | Stefan | Waits for Stefan: bare arms need a new picture of the figure (master), which is locked |
