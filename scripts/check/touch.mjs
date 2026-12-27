@@ -2347,6 +2347,16 @@ const TESTS = {
         return Math.round(near)`);
     const apart = await seen();
     ok('sidebyside: the one who comes back is seen', apart > 60, apart);
+    // The one who gave way stays there when the other is moved.
+    const spots = () =>
+      full.x(`return Object.fromEntries(x.items().filter(o=>/^gymnast/.test(o.getData('id')))
+        .map(o=>[o.getData('id').split(':')[1],[Math.round(o.x),Math.round(o.y)].join()]))`);
+    const gave = (await spots()).g3;
+    await full.x(`x.savePosition('gymnast:g1',{x:500,y:900})`);
+    await full.go('Home');
+    await full.go('Clubhouse');
+    const kept = (await spots()).g3;
+    ok('sidebyside: the one who gave way stays there', gave === kept, [gave, kept]);
     await full.screenshot({ path: OUT + 'sidebyside-1.png' });
     await p.go('Vault', { gymnastId: 'g1' });
     const twice =

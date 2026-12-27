@@ -63,11 +63,14 @@ const SPOTS: Position[] = [
   { x: 1170, y: 850 },
 ];
 // More of them for a big team, the closest to the others first. Only where no furniture stands.
-const FREE_SPOTS: Position[] = [860, 900, 960]
+const FREE_SPOTS: Position[] = [860, 900, 960, 1060, 1160]
   .flatMap((y) => Array.from({ length: 23 }, (_, i) => ({ x: 380 + i * 75, y })))
-  .sort((a, b) => Math.abs(a.x - SPOTS[1].x) - Math.abs(b.x - SPOTS[1].x));
+  .sort((a, b) => fromTheMiddle(a) - fromTheMiddle(b));
+function fromTheMiddle(s: Position): number {
+  return Math.abs(s.x - SPOTS[1].x) + Math.abs(s.y - 860);
+}
 const NEAR = 110; // she gives another one she did not choose to stand by this much room
-const HIDDEN = 45; // so close only one of them is seen
+const HIDDEN = 28; // so close only one of them is seen
 // Before each had a spot of her own there was one, for the active gymnast.
 const OLD_KEY = 'gymnast';
 
@@ -329,11 +332,11 @@ export class ClubhouseScene extends RoomScene {
     if (old && !clubhouse.pets[activeGymnastId]) clubhouse.pets[activeGymnastId] = old;
     delete clubhouse.pets[OLD_KEY]; // saved with the next thing that is
     const here = teamInRoom().sort((a, b) => gymnasts.indexOf(a) - gymnasts.indexOf(b));
-    // Side by side counts more than in front of and behind.
-    const clear = (s: Position, of: Position[]) =>
-      of.every((p) => Math.hypot(p.x - s.x, (p.y - s.y) / 3) > NEAR);
     const at = new Map<string, Position>();
-    const free = (s: Position) => clear(s, [...at.values()]);
+    // On the free floor side by side counts more than in front of and behind.
+    const clear = (s: Position, of: Position[], deep = 1) =>
+      of.every((p) => Math.hypot(p.x - s.x, (p.y - s.y) / deep) > NEAR);
+    const free = (s: Position, deep = 1) => clear(s, [...at.values()], deep);
     // Someone was put where another one stood who was away: the one moved last keeps the spot.
     for (const id of Object.keys(clubhouse.pets).reverse()) {
       const s = clubhouse.pets[id];
@@ -348,12 +351,18 @@ export class ClubhouseScene extends RoomScene {
       const s = stood?.get(g.id);
       if (!at.has(g.id) && s && free(s)) at.set(g.id, s);
     }
-    const floor = FREE_SPOTS.filter((s) => !this.furnished(s));
+    // Until one of them is moved they stand where they always did, whatever stands there.
+    const moved = gymnasts.some((g) => clubhouse.pets[g.id]);
+    const bare = (s: Position) => !moved || !this.furnished(s);
     for (const g of here) {
       if (at.has(g.id)) continue;
       const own = SPOTS[gymnasts.indexOf(g) % SPOTS.length];
-      const spots = [own, ...SPOTS, ...floor, ...FREE_SPOTS].filter(free);
-      at.set(g.id, spots.find((s) => clear(s, away)) ?? spots[0] ?? own);
+      const spots = [
+        ...[own, ...SPOTS].filter((s) => free(s)),
+        ...FREE_SPOTS.filter((s) => free(s, 3)),
+      ];
+      const best = spots.filter((s) => bare(s) && clear(s, away));
+      at.set(g.id, best[0] ?? spots.find(bare) ?? spots[0] ?? own);
     }
     ClubhouseScene.rooms.set(clubhouse.pets, at);
     return at;
@@ -414,8 +423,11 @@ export class ClubhouseScene extends RoomScene {
     const key = id.split(':')[1];
     for (const g of [...this.team].reverse()) {
       const at = stood?.get(g.id);
-      if (id.startsWith('gymnast:') && g.id !== key && at && !pets[g.id]) this.standAt(g.id, at);
+      const saved = pets[g.id];
+      const same = at && saved && at.x === saved.x && at.y === saved.y;
+      if (id.startsWith('gymnast:') && g.id !== key && at && !same) this.standAt(g.id, at);
     }
+    stood?.set(key, pos);
     this.standAt(key, pos);
   }
 }
