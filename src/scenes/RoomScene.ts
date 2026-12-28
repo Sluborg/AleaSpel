@@ -1108,33 +1108,68 @@ export abstract class RoomScene extends BaseScene {
   }
 
   // Let go against a solid thing that stands further down it would land behind it, out of sight (a pet in
-  // the door of Djurhus): it stands in front of it instead, or beside it when the floor ends there.
-  // From where it has fallen `by`.
+  // the door of Djurhus): it goes to the nearest spot in front of something or beside it where it is seen,
+  // and where nothing that stands there ends up on it. How far it goes; `by`: how far it falls anyway.
   private outFront(obj: Phaser.GameObjects.Container, by: number): Position {
     const stay = { x: 0, y: by };
     if (obj.getData('flat') || obj.getData('hangs') || this.carrier(obj)) return stay;
-    const { scale } = this.lens;
-    const own = this.drawnRect(obj);
-    own.y += by;
-    const row = this.floorDepth(obj) + by / scale;
+    const from = { x: obj.x, y: obj.y };
+    const z = obj.getData('z') as number | undefined;
+    const put = (to: Position) => {
+      obj.setPosition(from.x + to.x, from.y + to.y);
+      if (z !== undefined) obj.setData('z', z + to.y / this.lens.scale);
+    };
+    const others = this.items().filter((o) => o !== obj && !o.getData('flat'));
+    const riders = () => others.filter((o) => this.carrier(o) === obj);
+    const before = riders();
+    put(stay);
+    let best = stay;
     // A piece of furniture may stand behind another one, as long as something of it is seen.
-    const most = obj.getData('stands') ? 0.95 : 0.6;
-    const over = this.items()
-      .filter((o) => o !== obj && !o.getData('flat') && this.depthOf(o) > row)
-      .filter((o) => Phaser.Geom.Rectangle.Overlaps(own, this.drawnRect(o)))
-      .find((o) => this.hidden(own, o) > most);
-    if (!over) return stay;
-    const down = by + (this.footOf(over) + 2 - row + STANDING) * scale;
-    const lowest = this.floorEnd() - (obj.getData('sign') as number);
-    const front =
-      obj.getData('z') === undefined && STANDING + this.footOf(over) + 2 > this.depthOf(over);
-    if (front && this.footOf(obj) + down / scale <= lowest) return { x: 0, y: down };
-    const r = this.drawnRect(over);
-    const b = this.bounds();
-    const sides = [r.x - own.right, r.right - own.x].filter(
-      (x) => own.x + x >= this.drawnX(b.left) && own.right + x <= this.drawnX(b.right),
+    if (this.outOfSight(obj, others, obj.getData('stands') ? 0.95 : 0.6)) {
+      const own = this.drawnRect(obj);
+      const foot = this.footOf(obj);
+      const b = this.bounds();
+      const lowest = Math.max(foot, this.floorEnd() - (obj.getData('sign') as number));
+      const spots = others.flatMap((o) => {
+        const r = this.drawnRect(o);
+        return [
+          { x: 0, y: by + (this.footOf(o) + 2 - foot) * this.lens.scale },
+          { x: r.x - own.right, y: by },
+          { x: r.right - own.x, y: by },
+        ];
+      });
+      const far = (s: Position) => Math.hypot(s.x, s.y - by);
+      const seen = spots
+        .filter((s) => s.y >= by && foot + (s.y - by) / this.lens.scale <= lowest)
+        .filter(
+          (s) => own.x + s.x >= this.drawnX(b.left) && own.right + s.x <= this.drawnX(b.right),
+        )
+        .sort((a, c) => far(a) - far(c))
+        .find((s) => {
+          put(s);
+          return !this.outOfSight(obj, others, 0.35) && riders().every((o) => before.includes(o));
+        });
+      best = seen ?? stay;
+    }
+    obj.setPosition(from.x, from.y);
+    if (z !== undefined) obj.setData('z', z);
+    return best;
+  }
+
+  // Is more than `most` of it behind one thing, where it stands now?
+  private outOfSight(
+    obj: Phaser.GameObjects.Container,
+    others: Phaser.GameObjects.Container[],
+    most: number,
+  ): boolean {
+    const own = this.drawnRect(obj);
+    const depth = this.depthOf(obj);
+    return others.some(
+      (o) =>
+        Phaser.Geom.Rectangle.Overlaps(own, this.drawnRect(o)) &&
+        this.depthOf(o) > depth &&
+        this.hidden(own, o) > most,
     );
-    return { x: sides.sort((a, c) => Math.abs(a) - Math.abs(c))[0] ?? 0, y: by };
   }
 
   // How much of what is drawn in `own` this thing covers, looked at in its picture.

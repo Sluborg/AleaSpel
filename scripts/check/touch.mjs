@@ -2306,6 +2306,39 @@ const TESTS = {
       ok(`indoor: ${where} also later`, later.front || later.hidden < 0.2, later);
     }
   },
+  // Behind one thing and behind the next one, and a table behind the board: seen, and nothing lies on it.
+  indeep: async (open) => {
+    const drop = async (scene, things, last) => {
+      const p = await open(scene, undefined, (s) => {
+        s.furniture = things.map(([def, x, y]) => ({ uid: def, def, x, y }));
+        s.clubhouse.pets = {};
+      });
+      const got =
+        await p.x(`x.landAll();const o=x.items().find((i)=>i.getData('id')==='furn:${last}');
+        x.letDown([o]);x.landAll();
+        const others=x.items().filter((i)=>i!==o&&!i.getData('flat'));
+        return {gone:x.outOfSight(o,others,0.6),on:others.filter((i)=>x.carrier(i)===o).map((i)=>i.getData('id'))}`);
+      await p.screenshot({ path: OUT + `indeep-${last}.png` });
+      ok(`indeep: ${last} is seen`, !got.gone && !got.on.length, got);
+    };
+    await drop(
+      'Home',
+      [
+        ['mirror', 560, 960],
+        ['plant', 540, 960],
+        ['plush_teddy', 545, 985],
+      ],
+      'plush_teddy',
+    );
+    await drop(
+      'Clubhouse',
+      [
+        ['club_board', 330, 800],
+        ['club_table', 330, 790],
+      ],
+      'club_table',
+    );
+  },
   // Barr: the words fit what she does, and no star comes by itself.
   barwords: async (open) => {
     const p = await open('Bars', { gymnastId: 'g1' });
