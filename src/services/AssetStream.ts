@@ -281,8 +281,12 @@ export function letGoOfLayers(scene: Phaser.Scene, keep?: Iterable<string>, spar
     .flatMap((t) => t.source)
     .reduce((sum, s) => sum + s.width * s.height * 4, 0);
   if (held < ROOMY) return;
-  for (const a of all.filter(isRoom))
-    if (!stay.has(a.id) && scene.textures.exists(a.id)) scene.textures.remove(a.id);
+  // With those in another colour (`applyHue`).
+  const rooms = new Set(all.filter(isRoom).map((a) => a.id));
+  for (const k of keys) {
+    const id = k.split('@')[0];
+    if (rooms.has(id) && !stay.has(id) && scene.textures.exists(k)) scene.textures.remove(k);
+  }
 }
 
 // Välj stil shows every pattern and accessory of one animal, so meanwhile those of the others are let go.
