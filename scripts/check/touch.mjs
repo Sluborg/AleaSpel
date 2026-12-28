@@ -2484,6 +2484,25 @@ const TESTS = {
       x.sortByDepth();x.letDown([kex]);x.landAll();
       return !x.outOfSight(kex,its.filter((i)=>i!==kex),0.35)`);
     ok('infront: a hamster before the pony', got);
+    // Low down at the edge, with the pony a step in front of the girl: each of them is seen.
+    for (const [who, onto] of [
+      ['pet:p2', 'gymnast:g1'],
+      ['gymnast:g2', 'gymnast:g1'],
+      ['pet:p1', 'pet:p2'],
+      ['gymnast:g1', 'pet:p2'],
+    ]) {
+      const all =
+        await q.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')===id);
+        const put=(o,px,py)=>{x.clampInto(o,px,py);o.setData('z',undefined);x.sortByDepth()};
+        const [who,onto]=[g('${who}'),g('${onto}')];
+        its.filter((i)=>/^(gym|pet)/.test(i.getData('id'))).forEach((o,i)=>put(o,900+i*130,1000));put(onto,500,1500);
+        if('${onto}'==='gymnast:g1')put(g('pet:p1'),500,1530);
+        const a=x.drawnRect(onto),b=x.drawnRect(who);
+        put(who,x.unitX(who.x+a.centerX-b.centerX),x.unitY(who.y+a.centerY-b.centerY));
+        x.letDown([who]);x.landAll();
+        return [who,onto].map((o)=>!x.outOfSight(o,its.filter((i)=>i!==o),0.7))`);
+      ok(`infront: ${who} on ${onto} at the edge`, all.every(Boolean), all);
+    }
   },
   // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
   // on the table.
@@ -2505,9 +2524,9 @@ const TESTS = {
     const close = await p.x(`const [a,b]=x.items().filter((i)=>/^gym/.test(i.getData('id')));
       const f=x.items().find((i)=>i.getData('id')==='furn:tree');f.setPosition(200,f.y);
       x.items().filter((i)=>/^pet/.test(i.getData('id'))).forEach((o)=>o.setPosition(200,o.y));
-      a.setPosition(700,a.y);b.setPosition(720,a.y+5);const same=(o,x)=>Math.abs(o.x-x)<2;
-      const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,720)};const one=down();
-      b.setPosition(720,a.y-5);return [one,down()]`);
+      a.setPosition(700,a.y);b.setPosition(745,a.y+5);const same=(o,x)=>Math.abs(o.x-x)<2;
+      const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,745)};const one=down();
+      b.setPosition(745,a.y-5);return [one,down()]`);
     ok('aside: friends stand close', close.every(Boolean), close);
     // Let go in front of the legs of a table: up on it, or down on the floor. A girl in front of the table
     // on the bed is in front of the toy on it too.

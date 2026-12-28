@@ -115,6 +115,7 @@ const CARD_ROW = MIN_TOUCH + 8;
 const SIGN = 'sign'; // how many cups there are
 const CARD_TOP = 146; // under the title, when the piece stands where the card would be
 
+const CLOSE = 32; // two friends this close to each other look like one
 const isFigure = (o: Phaser.GameObjects.Container) =>
   /^(gymnast|pet):/.test(o.getData('id') as string);
 
@@ -488,7 +489,11 @@ export abstract class RoomScene extends BaseScene {
       const pos = this.snap(o);
       o.setData('spot', { ...pos, z });
       if (id.startsWith('furn:'))
-        this.saveFurniture(id.slice(5), (f) => Object.assign(f, pos, z !== undefined && { z }));
+        this.saveFurniture(id.slice(5), (f) => {
+          Object.assign(f, pos);
+          if (z === undefined) delete f.z;
+          else f.z = z;
+        });
       else this.savePosition(id, pos);
     }
   }
@@ -1279,13 +1284,13 @@ export abstract class RoomScene extends BaseScene {
 
   // Let go on a plant or a friend it would be gone behind it: it goes in front, on the floor as well as on
   // a table. Moves it there; how far, as it is drawn.
-  private toFront(obj: Phaser.GameObjects.Container): number {
+  private toFront(obj: Phaser.GameObjects.Container): Position {
     const small = (o: Phaser.GameObjects.Container) =>
       isFigure(o) ||
       ((o.getData('id') as string).startsWith('furn:') &&
         !['flat', 'hangs', 'stands'].some((key) => o.getData(key)));
-    if (!small(obj)) return 0;
-    const from = obj.y;
+    const from = { x: obj.x, y: obj.y };
+    if (!small(obj)) return { x: 0, y: 0 };
     const others = this.items().filter((o) => o !== obj && small(o));
     const covering = () => {
       if (!this.outOfSight(obj, others, 0.7)) return [];
@@ -1295,25 +1300,52 @@ export abstract class RoomScene extends BaseScene {
         (o) => this.depthOf(o) > depth && Phaser.Geom.Rectangle.Overlaps(own, this.drawnRect(o)),
       );
     };
-    const move = (by: number) => {
-      obj.y += by;
+    const go = (x: number, y: number) => {
+      const by = y - obj.y;
+      obj.setPosition(x, y);
       this.shiftLayer([obj], by);
     };
-    const front = covering();
-    if (!front.length) return 0;
-    const row = Math.max(...front.map((o) => this.footOf(o))) + 2;
     const lowest = this.floorEnd() - (obj.getData('sign') as number);
-    move(Math.max(0, Math.min(row, lowest) - this.footOf(obj)) * this.lens.scale);
-    move(this.toTop(obj)); // as far as the table goes
-    this.snap(obj);
-    const still = covering();
-    // The layer of a girl or a pet is not saved: the plant goes back instead.
-    if (still.length && !isFigure(obj))
-      obj.setData('z', Math.max(...still.map((o) => this.depthOf(o))) + 1e-7);
-    else
-      for (const o of still)
-        if (!isFigure(o)) o.setData({ z: this.depthOf(obj) - 1e-7, moved: true });
-    return obj.y - from;
+    let front = covering();
+    // Before the friend it may stand behind the next one.
+    for (let i = 0; i < 4 && front.length; i++) {
+      const row = Math.min(Math.max(...front.map((o) => this.footOf(o))) + 2, lowest);
+      const down = Math.max(0, row - this.footOf(obj)) * this.lens.scale;
+      go(obj.x, obj.y + down);
+      go(obj.x, obj.y + this.toTop(obj)); // as far as the table goes
+      this.snap(obj);
+      front = covering();
+      if (down < 1) break;
+    }
+    // Nor may she hide a friend herself, or two of them stand as one.
+    const friends = others.filter(isFigure);
+    const crowded = () =>
+      covering().length > 0 ||
+      friends.some(
+        (o) =>
+          this.outOfSight(o, [obj], 0.7) ||
+          Math.hypot(o.x - obj.x, o.y - obj.y) < CLOSE * this.lens.scale,
+      );
+    if (front.length && !isFigure(obj)) {
+      const z = Math.max(...front.map((o) => this.depthOf(o))) + 1e-7;
+      obj.setData({ z, front: true });
+    } else if (isFigure(obj) && crowded()) {
+      // The layer of a girl or a pet is not saved: it goes a little aside.
+      const { x, y } = obj;
+      const on = this.carrier(obj);
+      const b = this.bounds();
+      const half = this.drawnRect(obj).width / 2;
+      const seen = [...Array(20).keys()]
+        .flatMap((i) => [x - (i + 1) * 12, x + (i + 1) * 12])
+        .filter((to) => to - half >= this.drawnX(b.left) && to + half <= this.drawnX(b.right))
+        .find((to) => {
+          obj.setPosition(to, y);
+          return this.carrier(obj) === on && !crowded();
+        });
+      obj.setPosition(seen ?? x, y);
+      this.snap(obj);
+    }
+    return { x: obj.x - from.x, y: obj.y - from.y };
   }
 
   // Is more than `most` of it behind other things, where it stands now?
@@ -1374,7 +1406,11 @@ export abstract class RoomScene extends BaseScene {
   // She let go of these: saved where they are, and what hangs in the air falls first. The same for what lay
   // on the bed when that went into the box.
   protected letDown(things: Phaser.GameObjects.Container[]): void {
-    for (const o of things) o.setData('back', undefined); // she stands here now
+    for (const o of things) {
+      o.setData('back', undefined); // she stands here now
+      // The layer it got where it lay before (toFront).
+      if (o.getData('front')) o.setData({ z: undefined, front: false });
+    }
     const loose = things.filter((o) => {
       const on = this.carrier(o);
       return !on || !things.includes(on);
@@ -1400,7 +1436,10 @@ export abstract class RoomScene extends BaseScene {
       for (const o of all) o.setPosition(o.x + by.x, o.y + by.y);
       this.shiftLayer(all, by.y);
     }
-    for (const f of falls) f.by = { x: f.by.x, y: f.by.y + this.toFront(f.all[0]) };
+    for (const f of falls) {
+      const to = this.toFront(f.all[0]);
+      f.by = { x: f.by.x + to.x, y: f.by.y + to.y };
+    }
     // What a table was put behind does not hang in front of its legs.
     for (const o of this.items()) {
       const up = things.includes(o) ? 0 : this.toTop(o);
