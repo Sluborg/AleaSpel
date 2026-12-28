@@ -15,13 +15,17 @@ const EXTRA_MS = 450; // half of the little jump for a pattern drawn on her way 
 // Where a cartwheel begins and where it ends at most.
 const LEFT = 66;
 const RIGHT = GAME_WIDTH - 66;
+// As long as the jump the other moves are drawn in.
+const BOUNCES = 6;
+const BOUNCE_MS = (PREP_MS + 2 * UP_MS) / BOUNCES;
+const FLIP_MS = 820; // up in a somersault
 const READ_MS = 900; // card is shown this long before the prep bounce
 
 // Fristående: her floor routine. Draw the pattern on the card while she takes off, and she does
 // the move. All the patterns are here, a new one each round.
 export class FloorScene extends PatternGameScene {
   protected readonly def = MINIGAMES.find((g) => g.id === 'floor')!;
-  protected readonly introText = `{name} gör 5 rörelser på golvet.\nRita mönstret med fingret\ninnan hon landar!`;
+  protected readonly introText = `{name} gör 5 rörelser på golvet.\nRita mönstret med fingret,\nså gör hon rörelsen!`;
   protected override readonly draws = true;
   private gotStars = 0;
   private performed = false;
@@ -56,6 +60,8 @@ export class FloorScene extends PatternGameScene {
     this.performed = false;
     this.openWindow();
     if (Math.abs(this.view.x - GAME_WIDTH / 2) > 4) void this.hop(GAME_WIDTH / 2);
+    // A somersault or a cartwheel starts from the mat: she bounces a little until it is drawn.
+    if (this.move?.pose === 'flip') return void this.time.delayedCall(READ_MS, () => this.bounce());
     // Time to read the card, she bends her knees, then jumps.
     this.time.delayedCall(READ_MS, () =>
       this.tweens.add({
@@ -70,26 +76,43 @@ export class FloorScene extends PatternGameScene {
     );
   }
 
-  private jump(): void {
+  private bounce(left = BOUNCES): void {
+    if (!this.patternDone && left) {
+      this.tweens.add({
+        targets: this.view,
+        y: STAND_Y - 34,
+        duration: BOUNCE_MS / 2,
+        ease: 'Quad.out',
+        yoyo: true,
+        onComplete: () => this.bounce(left - 1),
+      });
+      return;
+    }
+    this.closeWindow(); // counts a line she is still drawing
+    if (!this.gotStars) this.roundDone();
+    else if (this.tumble) void this.tumbling();
+    else this.jump(FLIP_MS);
+  }
+
+  private jump(ms = UP_MS): void {
     Sound.play('whoosh');
     const scale = this.view.scaleX;
-    // A somersault begins as she leaves the mat. Not drawn by then: one more jump for it.
-    const flip = this.move?.pose === 'flip' && !this.tumble;
-    if (flip) this.performPose(2 * UP_MS);
+    // A somersault begins as she leaves the mat.
+    const flip = this.move?.pose === 'flip';
+    if (flip) this.performPose(2 * ms);
     this.tweens.add({
       targets: this.view,
       y: APEX,
-      duration: UP_MS,
+      duration: ms,
       ease: 'Quad.out',
       yoyo: true,
       onYoyo: () => {
-        if (!flip) this.performPose(UP_MS);
+        if (!flip) this.performPose();
       },
       onComplete: () => {
         this.view.setScale(scale).setAngle(0).setY(STAND_Y);
         Sound.play('thud');
         this.closeWindow(); // counts a line she is still drawing
-        if (this.gotStars && this.tumble) return void this.tumbling();
         if (this.performed || !this.gotStars) this.roundDone();
         else this.extraJump();
       },
@@ -99,7 +122,7 @@ export class FloorScene extends PatternGameScene {
   // She drew it after the top of the jump: she bounces once more and does it then.
   private extraJump(): void {
     Sound.play('whoosh');
-    this.performPose(2 * EXTRA_MS);
+    this.performPose();
     this.tweens.add({
       targets: this.view,
       y: STAND_Y - 190,
@@ -146,13 +169,8 @@ export class FloorScene extends PatternGameScene {
   }
 
   // Other poses play at the apex, if the pattern was already drawn.
-  private performPose(ms: number): void {
+  private performPose(ms = 0): void {
     if (!this.move || !this.patternDone || this.gotStars === 0) return;
-    if (this.tumble) {
-      // On the mat, when she is down: she comes down at the end of it.
-      this.tweens.add({ targets: this.view, x: LEFT, duration: ms, ease: 'Sine.inOut' });
-      return;
-    }
     this.performed = true;
     switch (this.move.pose) {
       case 'flip':

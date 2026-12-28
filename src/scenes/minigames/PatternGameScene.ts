@@ -242,9 +242,10 @@ export abstract class PatternGameScene extends BaseScene {
   protected salto(
     ms: number,
     move = this.move?.turn === 'salto_back' ? 'salto_back' : 'salto',
+    from = 0,
   ): void {
     this.turning = true;
-    void this.view.play(move, { ms: ms * SALTO_ALL });
+    void this.view.play(move, { ms: ms * SALTO_ALL, from });
   }
 
   // Her knees give after a somersault.

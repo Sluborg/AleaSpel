@@ -649,20 +649,19 @@ export class BarsScene extends PatternGameScene {
     });
   }
 
-  // The way down begins where she let go: up in a bow and onto the mat, feet first.
+  // The way down begins where she let go: up in a somersault and onto the mat, feet first.
   private away(): void {
-    const a = Phaser.Math.DegToRad(this.turned);
     const angle = Phaser.Math.Angle.WrapDegrees(this.turned);
+    const a = Phaser.Math.DegToRad(angle);
+    const middle = this.view.middleY();
+    const r = this.hangY + middle;
     void this.view.setGripMode(false);
     this.pivot.remove(this.view);
     this.add.existing(this.view);
-    this.view
-      .setPosition(BAR_X - Math.sin(a) * this.hangY, BAR_Y + Math.cos(a) * this.hangY)
-      .setAngle(angle);
-    // On around to standing.
-    const stand = angle * this.side > 0 ? 360 * this.side : 0;
+    this.view.setPosition(BAR_X - Math.sin(a) * r, BAR_Y + Math.cos(a) * r - middle).setAngle(0);
+    // On around to standing, curled up.
     Sound.play('whoosh');
-    this.tweens.add({ targets: this.view, angle: stand, duration: 800, ease: 'Sine.out' });
+    this.salto(850, this.side > 0 ? 'salto' : 'salto_back', angle);
     this.tweens.add({ targets: this.view, x: BAR_X + 90 * this.side, duration: 850 });
     this.tweens.chain({
       targets: this.view,
@@ -671,7 +670,6 @@ export class BarsScene extends PatternGameScene {
         { y: 1070 - GYMNAST_H / 2 + 8, duration: 570, ease: 'Quad.in' },
       ],
       onComplete: () => {
-        this.view.setAngle(0);
         Sound.play('thud');
         this.roundDone();
       },

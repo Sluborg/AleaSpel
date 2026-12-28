@@ -18,7 +18,7 @@ const BEAM_SLOPE = 0.0925; // rise per pixel of the painted beam
 const WALK_MS = 4200; // from one stop to the next
 const FALL = 26; // degrees: past this she loses her balance
 const STEADY = 11; // up to this she stands straight (the green part of the scale)
-const FLIP_ON = 60; // so far a somersault takes her
+const FLIP_ON = 24; // so far a somersault takes her
 const WHEEL_FROM = 88; // a cartwheel needs nearly all of the beam
 const SCALE_Y = 330; // the scale that shows how much she leans
 
