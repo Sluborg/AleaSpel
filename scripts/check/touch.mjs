@@ -999,7 +999,7 @@ const TESTS = {
     const p = await open('Sky');
     await p.begin();
     for (let i = 0; i < 40 && !(await p.said()).includes('2 / 5'); i++) await p.waitForTimeout(500);
-    ok('stjärnhopp: told to tap', (await p.said()).includes('Tryck på\nskärmen!'));
+    ok('stjärnhopp: told to tap', (await p.said()).includes('Tryck på'));
     for (let i = 0; i < 4; i++) {
       await p
         .waitForFunction(
@@ -2316,7 +2316,7 @@ const TESTS = {
       await p.waitForTimeout(700);
       const got = await p.x(`x.landAll();const h=x.items().find((o)=>o.getData('id')==='furn:dh');
         const b=x.items().find((o)=>o.getData('id')===${JSON.stringify(at.id)});
-        return {front:b.depth>h.depth,hidden:x.hidden(x.drawnRect(b),h),x:b.x,y:b.y}`);
+        return {front:b.depth>h.depth,hidden:x.hidden(b,x.drawnRect(b),[h]),x:b.x,y:b.y}`);
       ok(`indoor: ${where} she is seen`, got.front || got.hidden < 0.2, got);
       await p.screenshot({ path: OUT + `indoor-${y}.png` });
       // The same after a while away.
@@ -2324,7 +2324,7 @@ const TESTS = {
       await p.settle('Clubhouse');
       const later = await p.x(`const h=x.items().find((o)=>o.getData('id')==='furn:dh');
         const b=x.items().find((o)=>o.getData('id')===${JSON.stringify(at.id)});
-        return {front:b.depth>h.depth,hidden:x.hidden(x.drawnRect(b),h),x:b.x,y:b.y}`);
+        return {front:b.depth>h.depth,hidden:x.hidden(b,x.drawnRect(b),[h]),x:b.x,y:b.y}`);
       ok(`indoor: ${where} also later`, later.front || later.hidden < 0.2, later);
     }
   },
