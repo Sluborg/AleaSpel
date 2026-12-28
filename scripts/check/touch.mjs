@@ -2010,7 +2010,7 @@ const TESTS = {
     const press = (from, to) =>
       p.x(`const n=(c)=>Number(c.list[1].text);
         x.layer.list.filter((c)=>c.input?.enabled&&c.list?.[1]?.text).sort((a,b)=>n(a)-n(b))
-          .slice(${from},${to}).forEach((c)=>c.emit('pointerdown'))`);
+          .slice(${from},${to}).forEach((c)=>c.emit('pointerdown',{downTime:performance.now()}))`);
     const count = await p.x(
       'return x.layer.list.filter((c)=>c.input?.enabled&&c.list?.[1]?.text).length',
     );
@@ -2157,6 +2157,7 @@ const TESTS = {
       said,
     );
     // Slow taps, on her way up: too late, never too early, and the next landing is still there to take.
+    await p.rest();
     const r = await open('Trampoline', { gymnastId: 'g1', practice: true });
     await r.begin();
     await r.x(`window.__said=[];const say=x.say.bind(x);x.say=(m)=>{window.__said.push(m);say(m)}`);
@@ -2172,6 +2173,7 @@ const TESTS = {
       slow.includes('Lite för sent!') && !slow.includes('Lite för tidigt!'),
       slow,
     );
+    await r.rest();
     const q = await open('Vault', { gymnastId: 'g1', practice: true });
     await q.begin();
     await q.waitForFunction(() => window.__game.scene.getScene('Vault').mode === 'run', null, {
@@ -2197,11 +2199,13 @@ const TESTS = {
       at.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])),
     );
     ok('manypets: none on top of another', Math.min(...gaps) > 90, Math.round(Math.min(...gaps)));
+    await p.rest();
     const q = await open('Clubhouse', undefined, (s) => {
       s.pets = [];
     });
     await q.press('Hämta ett djur', 2500);
     ok('manypets: the first one is one tap away', (await q.said()).includes('Välj ett djur'));
+    await q.rest();
     const r = await open('Wardrobe', { gymnastId: 'g1' });
     await r.x('x.palette=true;x.renderPanel()');
     await r.x('x.goBack()');
@@ -2393,6 +2397,55 @@ const TESTS = {
       ],
       'club_table',
     );
+  },
+  // Let go low on a bed, a sofa or a shelf: up on it, on a plank, or down on the floor, never on its front.
+  front: async (open) => {
+    const p = await open('Home', undefined, (s) => {
+      s.furniture = [
+        'bed',
+        'sofa',
+        'bookshelf',
+        'trophy_shelf',
+        'plush_teddy',
+        'plant',
+        'plush_toybox',
+      ].map((def, i) => ({
+        uid: def,
+        def,
+        x: 260 + i * 330,
+        y: 860,
+      }));
+    });
+    const drop = (who, on, at) =>
+      p.x(`x.landAll();const its=x.items();const f=its.find((i)=>i.getData('id')==='furn:${on}');
+        const w=its.find((i)=>i.getData('id').startsWith('${who}'));const r=x.drawnRect(f);
+        const foot=()=>x.drawnY(x.footOf(w));
+        w.setPosition(r.centerX,w.y+r.y+r.height*${at}-foot()).setData('z',undefined);x.sortByDepth();
+        x.letDown([w]);x.landAll();return Math.round((foot()-r.y)/r.height*100)`);
+    for (const [who, on, at, to] of [
+      ['furn:plush_teddy', 'bed', 0.5, 50],
+      ['furn:plush_teddy', 'bed', 0.85, 67],
+      ['furn:plush_teddy', 'bed', 0.96, 101],
+      ['gymnast:', 'bed', 0.9, 101],
+      ['furn:plush_teddy', 'sofa', 0.8, 66],
+      ['furn:plush_teddy', 'bookshelf', 0.62, 48],
+      ['furn:plush_teddy', 'bookshelf', 0.7, 82],
+      ['gymnast:', 'bookshelf', 0.6, 101],
+      ['furn:plush_teddy', 'trophy_shelf', 0.3, 52],
+      ['furn:plant', 'trophy_shelf', 0.6, 52],
+    ]) {
+      const got = await drop(who, on, at);
+      ok(`front: ${who} let go at ${at} of ${on}`, Math.abs(got - to) < 2, got);
+    }
+    // The toy box stands low on the bed: who is let go before it stays there when something else is moved.
+    await drop('furn:plush_toybox', 'bed', 0.82);
+    const girl = await drop('gymnast:', 'bed', 0.9);
+    await drop('furn:plant', 'sofa', 0.6);
+    const later =
+      await p.x(`const its=x.items();const r=x.drawnRect(its.find((i)=>i.getData('id')==='furn:bed'));
+      const w=its.find((i)=>i.getData('id').startsWith('gymnast:'));
+      return Math.round((x.drawnY(x.footOf(w))-r.y)/r.height*100)`);
+    ok('front: before the toy box on the bed', girl > 100 && later === girl, [girl, later]);
   },
   // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
   // on the table.
@@ -2650,7 +2703,7 @@ const TESTS = {
       ];
       s.clubhouse.pets = {
         g1: { x: 300, y: 1000 },
-        g2: { x: 700, y: 1380 },
+        g2: { x: 700, y: 1370 },
         g3: { x: 1500, y: 1450 },
       };
       s.team.trophies = [{ place: 1 }];

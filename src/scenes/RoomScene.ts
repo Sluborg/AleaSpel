@@ -60,7 +60,9 @@ export interface Placeable {
   ground?: number; // its foot never comes above this (gym apparatus stay off the wall)
   stands?: FurnitureDef['stands']; // carries things, or only stands on the floor
   seat?: number; // where its seat or top begins (FurnitureDef)
-  top?: readonly [number, number]; // its table top (FurnitureDef)
+  top?: FurnitureDef['top']; // its table top, or how far down one can lie on it (FurnitureDef)
+  edge?: FurnitureDef['edge'];
+  planks?: FurnitureDef['planks'];
   sign?: number; // room for the name under its foot, which stays on the screen too
   def?: string; // furniture id, for pieces of furniture
   feet?: { x: number; y: number; w: number }[]; // a shadow under each foot instead of one for all
@@ -115,6 +117,26 @@ const CARD_TOP = 146; // under the title, when the piece stands where the card w
 
 const isFigure = (o: Phaser.GameObjects.Container) =>
   /^(gymnast|pet):/.test(o.getData('id') as string);
+
+// How far down one can stand or lie on it at x (shares of its width and height): the round front of a table
+// top, or where the footboard of a bed or the front of a sofa begins.
+function frontEdge(on: Phaser.GameObjects.Container, x: number): number | undefined {
+  const top = on.getData('top') as FurnitureDef['top'];
+  if (top) {
+    const aside = Phaser.Math.Clamp(x * 2 - 1, -0.95, 0.95);
+    return top[0] + top[1] * Math.sqrt(1 - aside * aside);
+  }
+  const edge = on.getData('edge') as FurnitureDef['edge'];
+  if (!edge) return undefined;
+  const i = Phaser.Math.Clamp(
+    edge.findIndex((p) => p[0] >= x),
+    x > edge[0][0] ? 1 : 0,
+    edge.length - 1,
+  );
+  if (!i || x >= edge[edge.length - 1][0]) return edge[i ? edge.length - 1 : 0][1];
+  const [a, b] = [edge[i - 1], edge[i]];
+  return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
+}
 
 // Base for rooms with drag-and-drop (Mina hus, Mitt gym, Klubbstugan): places items, keeps them
 // inside the room, sorts depth by where things stand, saves positions on drop, turns short drags
@@ -679,15 +701,17 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private settle(all: Phaser.GameObjects.Container[]): void {
-    const settle = (obj: Phaser.GameObjects.Container) => {
+    const toTop = (obj: Phaser.GameObjects.Container) => {
       const up = this.toTop(obj);
-      if (up) {
-        obj.y += up;
-        this.shiftLayer([obj], up);
-        this.snap(obj);
-        obj.setData('moved', true);
-      }
-      if (up || this.carrier(obj)) return;
+      if (!up) return false;
+      obj.y += up;
+      this.shiftLayer([obj], up);
+      this.snap(obj);
+      obj.setData('moved', true);
+      return true;
+    };
+    const settle = (obj: Phaser.GameObjects.Container) => {
+      if (toTop(obj) || this.carrier(obj)) return;
       let riders = all.filter((o) => this.isOn(o, obj));
       const { x, y } = obj;
       this.clampInto(obj, this.unitX(x), this.unitY(y));
@@ -702,6 +726,7 @@ export abstract class RoomScene extends BaseScene {
         if (o !== obj) this.snap(o.setPosition(o.x + obj.x - x, o.y + obj.y - y));
         o.setData('moved', true);
       }
+      toTop(obj); // it may have come down before the footboard of a bed
     };
     const stands = (o: Phaser.GameObjects.Container) => !!o.getData('stands');
     all
@@ -753,6 +778,8 @@ export abstract class RoomScene extends BaseScene {
       stands: item.stands,
       seat: item.seat ?? 0,
       top: item.top,
+      edge: item.edge,
+      planks: item.planks,
       sign: item.sign ?? 0,
       selectable: item.id.startsWith('furn:') || !!item.action,
       onSelect: item.onSelect,
@@ -1057,6 +1084,8 @@ export abstract class RoomScene extends BaseScene {
       stands: def.stands,
       seat: def.seat,
       top: def.top,
+      edge: def.edge,
+      planks: def.planks,
       ground: def.hangs || small ? undefined : this.floorRow + high * deep,
       shadow: def.thick ? width : undefined,
     };
@@ -1112,21 +1141,63 @@ export abstract class RoomScene extends BaseScene {
     return ((above ? sills.row : this.floorRow + 30) - foot) * this.lens.scale;
   }
 
-  // Let go in front of the legs of a table it would hang there in the air: it goes up on the table, or
-  // down on the floor if that is nearer. How far, as it is drawn.
+  // Let go in front of the legs of a table it would hang there in the air, and so it would on the footboard
+  // of a bed or before the books of a shelf: it goes up on it, or down on the floor if that is nearer. How
+  // far, as it is drawn.
   private toTop(obj: Phaser.GameObjects.Container): number {
+    const y = obj.y;
+    const z = obj.getData('z') as number | undefined;
+    let by = 0;
+    // Up on the bed it may have come before the legs of the table that stands there.
+    for (let i = 0; i < 4; i++) {
+      const step = this.stepToTop(obj);
+      if (Math.abs(step) < 3) break;
+      by += step;
+      obj.y = y + by;
+      if (z !== undefined) obj.setData('z', z + by / this.lens.scale);
+    }
+    obj.y = y;
+    if (z !== undefined) obj.setData('z', z);
+    return by;
+  }
+
+  // Where one stands in front of it: on the floor, or on the bed that carries it if there is room.
+  private inFrontOf(on: Phaser.GameObjects.Container, atX: number): number {
+    const front = this.drawnRect(on).bottom + 2;
+    const under = this.carrier(on);
+    if (!under) return front;
+    const r = this.drawnRect(under);
+    const edge = frontEdge(under, Phaser.Math.Clamp((atX - r.x) / r.width, 0, 1));
+    return edge !== undefined && front <= r.y + r.height * edge
+      ? front
+      : this.inFrontOf(under, atX);
+  }
+
+  private stepToTop(obj: Phaser.GameObjects.Container): number {
     const on = this.carrier(obj);
-    const top = on?.getData('top') as readonly [number, number] | undefined;
-    if (!on || !top || obj.getData('stands')) return 0;
+    if (!on || obj.getData('stands')) return 0;
     const r = this.drawnRect(on);
+    const x = Phaser.Math.Clamp((obj.x - r.x) / r.width, 0, 1);
     const y = this.drawnY(this.footOf(obj));
-    const aside = Phaser.Math.Clamp((obj.x - r.centerX) / (r.width / 2), -0.95, 0.95);
-    const edge = r.y + r.height * (top[0] + top[1] * Math.sqrt(1 - aside * aside));
-    if (y <= edge + 1) return 0;
-    const floor = r.bottom + 2;
+    const floor = this.inFrontOf(on, obj.x);
+    let edge = frontEdge(on, x);
+    const planks = on.getData('planks') as FurnitureDef['planks'];
+    if (planks) {
+      const rows = planks.map(([left, right]) => r.y + r.height * (left + (right - left) * x));
+      const girl = (obj.getData('id') as string).startsWith('gymnast:');
+      if (!girl && this.drawnRect(obj).height < r.height) {
+        const to = [...rows, floor].sort((a, b) => Math.abs(a - y) - Math.abs(b - y))[0];
+        return Math.abs(to - y) < 1.5 ? 0 : to - y;
+      }
+      // A girl, or what is taller than the shelf, can only stand on top of it, if it has a top.
+      edge = planks[0][0] < 0.2 ? planks[0][0] : -1;
+    }
+    if (edge === undefined) return 0;
+    const top = r.y + r.height * edge;
+    if (y <= top + 1) return 0;
     // A girl or a pet does not jump up from there.
-    const near = isFigure(obj) ? 0.35 : 0.7;
-    return y - edge < (floor - edge) * near ? edge - y : floor - y;
+    const near = edge < 0 ? 0 : isFigure(obj) ? 0.35 : 0.7;
+    return y - top < (floor - top) * near ? top - y : floor - y;
   }
 
   // Let go against the back of a sofa it would stand behind it, nearly out of sight: it slides down on
@@ -1272,7 +1343,15 @@ export abstract class RoomScene extends BaseScene {
     const down = (o: Phaser.GameObjects.Container) => {
       const by = this.fall(o) || this.toTop(o);
       const seat = this.toSeat(o, by);
-      return seat ? { x: 0, y: by + seat } : this.outFront(o, by);
+      const to = seat ? { x: 0, y: by + seat } : this.outFront(o, by);
+      // There it may have come before the legs of a table.
+      const { x, y } = o;
+      const z = o.getData('z') as number | undefined;
+      o.setPosition(x + to.x, y + to.y);
+      if (z !== undefined) o.setData('z', z + to.y / this.lens.scale);
+      const more = this.toTop(o);
+      o.setPosition(x, y).setData('z', z);
+      return { x: to.x, y: to.y + more };
     };
     const falls = loose.map((o) => ({
       by: down(o),
