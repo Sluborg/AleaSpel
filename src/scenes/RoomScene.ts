@@ -1139,7 +1139,9 @@ export abstract class RoomScene extends BaseScene {
     put(stay);
     let best = stay;
     // A piece of furniture may stand behind another one, as long as something of it is seen.
-    if (this.outOfSight(obj, others, obj.getData('stands') ? 0.8 : 0.6)) {
+    // Friends may stand close together.
+    const solid = others.filter((o) => !isFigure(o));
+    if (this.outOfSight(obj, solid, obj.getData('stands') ? 0.8 : isFigure(obj) ? 0.5 : 0.6)) {
       const own = this.drawnRect(obj);
       const foot = this.footOf(obj);
       const b = this.bounds();
@@ -1252,7 +1254,7 @@ export abstract class RoomScene extends BaseScene {
     }
     // Saved where they land at once: she may leave the room while they fall.
     this.keep(...things);
-    falls.push(...this.aside(things));
+    falls.push(...this.aside(things.filter((o) => !isFigure(o))));
     for (const { by, all } of falls)
       if (by.x || by.y)
         for (const o of all) {

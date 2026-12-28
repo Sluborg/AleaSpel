@@ -2407,6 +2407,14 @@ const TESTS = {
         x.letDown([o]);x.landAll();return {before,after:x.outOfSight(who,others,0.6)}`);
       ok(`aside: the ${who} is seen`, got.before && !got.after, got);
     }
+    // Friends may stand close: nobody walks away from the other.
+    const close = await p.x(`const [a,b]=x.items().filter((i)=>/^gym/.test(i.getData('id')));
+      const f=x.items().find((i)=>i.getData('id')==='furn:tree');f.setPosition(200,f.y);
+      x.items().filter((i)=>/^pet/.test(i.getData('id'))).forEach((o)=>o.setPosition(200,o.y));
+      a.setPosition(700,a.y);b.setPosition(720,a.y+5);const same=(o,x)=>Math.abs(o.x-x)<2;
+      const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,720)};const one=down();
+      b.setPosition(720,a.y-5);return [one,down()]`);
+    ok('aside: friends stand close', close.every(Boolean), close);
     const q = await open('Home', undefined, (s) => {
       s.furniture = [
         ['bed', 300, 900],

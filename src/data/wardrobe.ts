@@ -181,11 +181,13 @@ export const ITEM_RULES: ItemRule[] = [
   { match: /^hat_sun$/, order: 5, front: 'hat_sun_front' },
 ];
 
+const HIGH_SHOES = /^(shoes_(boots|snow|high|sneakers)|skates_)/;
 // What hides a thing. It comes off when she tries the thing on in Butiken or gets it as a present, so
 // what is new always shows. In Garderob she chooses herself what goes over what, and is told where
 // the thing went (UNDER, by the layer of what hides it).
-// `partly`: a good part still shows, so in Garderob there is nothing to tell.
-const COVERS: { match: RegExp; by: RegExp; partly?: true }[] = [
+// `partly`: a good part still shows, so in Garderob there is nothing to tell. `and`: so it does unless
+// she wears one of these too.
+const COVERS: { match: RegExp; by: RegExp; partly?: true; and?: RegExp }[] = [
   { match: /^(top|tshirt|leotard)_/, by: /^jacket_/ },
   { match: /^dress_/, by: /^jacket_/, partly: true },
   { match: /^leotard_/, by: /^top_jul/ },
@@ -196,8 +198,8 @@ const COVERS: { match: RegExp; by: RegExp; partly?: true }[] = [
   { match: /^(leggings|pants)_/, by: /^dress_(lucia|rose)/ },
   { match: /^socks_knee/, by: /^dress_lucia/ },
   { match: /^socks_knee/, by: /^dress_rose/, partly: true },
-  { match: /^socks_(ankle|frill)/, by: /^(shoes_(boots|snow|high|sneakers)|skates_)/ },
-  { match: /^socks_knee/, by: /^(leggings|pants)_/ },
+  { match: /^socks_(ankle|frill)/, by: HIGH_SHOES },
+  { match: /^socks_knee/, by: /^(leggings|pants)_/, and: HIGH_SHOES },
 ];
 
 const UNDER: Record<string, string> = {
@@ -209,12 +211,18 @@ const UNDER: Record<string, string> = {
 };
 
 export function hiddenUnder(look: Record<string, { item: string }>, itemId: string) {
-  const over = Object.entries(look).find(([, w]) => covers(w.item, itemId, true));
-  return over && UNDER[over[0]];
+  const worn = Object.entries(look);
+  const wears = (which: RegExp) => worn.find(([, w]) => which.test(w.item));
+  for (const c of COVERS) {
+    if (!c.match.test(itemId) || c.partly || (c.and && !wears(c.and))) continue;
+    const over = wears(c.by);
+    if (over) return UNDER[over[0]];
+  }
+  return undefined;
 }
 
-export function covers(over: string, itemId: string, wholly = false): boolean {
-  return COVERS.some((c) => c.match.test(itemId) && c.by.test(over) && !(wholly && c.partly));
+export function covers(over: string, itemId: string): boolean {
+  return COVERS.some((c) => c.match.test(itemId) && c.by.test(over));
 }
 
 export function itemRule(itemId: string): ItemRule | undefined {
