@@ -826,5 +826,8 @@ export class WardrobeScene extends BaseScene {
       this.chosen.set(w.item, color);
       w.tint = color;
     });
+    // Nothing on her changed: where the thing is.
+    const under = hiddenUnder(this.look(), this.look()[layer]?.item ?? '');
+    if (under) toast(this, `${under}!`, LEGS_Y);
   }
 }

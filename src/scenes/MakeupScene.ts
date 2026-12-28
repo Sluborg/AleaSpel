@@ -41,6 +41,7 @@ const MASTER_W = 1024;
 const MASTER_H = 1536;
 // Where make-up lies on the master, with room round it.
 const PAINTED = { x: 400, y: 220, w: 224, h: 152 };
+const CHEEK_Y = 314; // the middle of her cheek there
 const SCALE = 1.99; // master px -> design px
 const FACE_X = GAME_WIDTH / 2;
 const FACE_Y = 474;
@@ -262,11 +263,12 @@ export class MakeupScene extends BaseScene {
     const z = this.zone(tool.layer);
     const mark = this.zoneMark!.clear().lineStyle(4, 0xffffff, 0.8).fillStyle(0xffffff, 0.3);
     if (tool.pair) {
-      // On her cheeks the mark is smaller than the paint: clear of her eyes and inside her face.
+      // On her cheeks the mark is smaller than the paint, in the middle of the cheek.
       const cheeks = tool.pair === 'cheeks';
       const w = z.width * (cheeks ? 0.27 : PAIR_SHARE);
-      const h = cheeks ? z.height * 0.52 : z.height - ZONE_ROOM;
-      const y = z.top + z.height * (cheeks ? 0.58 : 0.5);
+      const h = cheeks ? z.width * 0.215 : z.height - ZONE_ROOM;
+      const img = this.images.get(tool.layer)!;
+      const y = cheeks ? img.y + (CHEEK_Y - MASTER_H / 2) * img.scaleY : z.centerY;
       const side = z.width * (cheeks ? 0.225 : PAIR_SHARE / 2) + (cheeks ? 0 : ZONE_ROOM / 2);
       for (const x of [z.left + side, z.right - side])
         mark.fillEllipse(x, y, w, h).strokeEllipse(x, y, w, h);

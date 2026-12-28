@@ -112,6 +112,9 @@ const CARD_ROW = MIN_TOUCH + 8;
 const SIGN = 'sign'; // how many cups there are
 const CARD_TOP = 146; // under the title, when the piece stands where the card would be
 
+const isFigure = (o: Phaser.GameObjects.Container) =>
+  /^(gymnast|pet):/.test(o.getData('id') as string);
+
 // Base for rooms with drag-and-drop (Mina hus, Mitt gym, Klubbstugan): places items, keeps them
 // inside the room, sorts depth by where things stand, saves positions on drop, turns short drags
 // into taps and scrolls sideways. A tap picks a thing: it reacts, gets a frame, and a bar at the
@@ -1132,6 +1135,7 @@ export abstract class RoomScene extends BaseScene {
     const others = this.items().filter((o) => o !== obj && !o.getData('flat'));
     const riders = () => others.filter((o) => this.carrier(o) === obj);
     const before = riders();
+    const friends = others.filter(isFigure);
     put(stay);
     let best = stay;
     // A piece of furniture may stand behind another one, as long as something of it is seen.
@@ -1157,7 +1161,11 @@ export abstract class RoomScene extends BaseScene {
         .sort((a, c) => far(a) - far(c))
         .find((s) => {
           put(s);
-          return !this.outOfSight(obj, others, 0.35) && riders().every((o) => before.includes(o));
+          if (this.outOfSight(obj, others, 0.35)) return false;
+          // Nor does a girl step up on a table, or in front of a friend.
+          if (isFigure(obj) && this.carrier(obj)) return false;
+          if (isFigure(obj) && friends.some((o) => this.outOfSight(o, [obj], 0.35))) return false;
+          return riders().every((o) => before.includes(o));
         });
       best = seen ?? stay;
     }
@@ -1207,6 +1215,11 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private paintedAt(obj: Phaser.GameObjects.Container, x: number, y: number): boolean {
+    // A girl or a pet moves all the time: about where the body is.
+    if (isFigure(obj)) {
+      const r = this.drawnRect(obj);
+      return Math.abs(x - r.centerX) < r.width * 0.3 && y > r.top && y < r.bottom;
+    }
     return obj.list.some((o) => {
       if (!(o instanceof Phaser.GameObjects.Image) || o.texture.key.startsWith('soft-shadow'))
         return false;
@@ -1250,19 +1263,37 @@ export abstract class RoomScene extends BaseScene {
     this.sortByDepth();
   }
 
-  // A girl or a pet who can no longer be seen behind what was put in front of them takes a step. They
-  // stand there already when this returns.
-  protected aside(except: Phaser.GameObjects.Container[] = []) {
-    return this.items()
-      .filter((o) => /^(gymnast|pet):/.test(o.getData('id') as string) && !except.includes(o))
+  // A girl or a pet who can no longer be seen behind what was put there (`by`; without it: behind
+  // anything) takes a step. They stand there already when this returns.
+  protected aside(by?: Phaser.GameObjects.Container[], who = this.figures()) {
+    return who
+      .filter((o) => !by?.includes(o) && (!by || this.outOfSight(o, by, 0.25)))
       .flatMap((o) => {
-        const by = this.outFront(o, 0);
-        if (!by.x && !by.y) return [];
-        o.setPosition(o.x + by.x, o.y + by.y);
-        this.shiftLayer([o], by.y);
-        this.keep(o);
-        return [{ by, all: [o] }];
+        const step = this.outFront(o, 0);
+        if (!step.x && !step.y) return [];
+        o.setPosition(o.x + step.x, o.y + step.y);
+        this.shiftLayer([o], step.y);
+        // At Fest she only dances there: her place in the save stays.
+        if (!o.getData('back')) this.keep(o);
+        return [{ by: step, all: [o] }];
       });
+  }
+
+  // They are where they are going: shown walking there from where they were.
+  protected walk(from: Map<Phaser.GameObjects.Container, Position>): void {
+    for (const [o, was] of from) {
+      const to = { x: o.x, y: o.y };
+      if (to.x === was.x && to.y === was.y) continue;
+      this.moveTo(o.setPosition(was.x, was.y), to, 450, 'Sine.inOut');
+    }
+  }
+
+  protected places(): Map<Phaser.GameObjects.Container, Position> {
+    return new Map(this.figures().map((o) => [o, { x: o.x, y: o.y }]));
+  }
+
+  protected figures(): Phaser.GameObjects.Container[] {
+    return this.items().filter(isFigure);
   }
 
   // Something goes there by itself. A touch anywhere, and it is there at once (landAll): stopped on the

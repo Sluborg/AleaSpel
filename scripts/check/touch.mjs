@@ -2421,6 +2421,17 @@ const TESTS = {
       return [x.carrier(t)?.getData('id'),x.carrier(b)?.getData('id'),b.depth>t.depth]`);
     ok('aside: the toy is on the table on the bed', on.join() === 'furn:bed,furn:table,true', on);
   },
+  // A new colour for what lies under a T-shirt: she is told where it is.
+  undercolour: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1' }, (s) => {
+      s.gymnasts[0].outfit = {
+        onepiece: { item: 'leotard_basic', tint: 0xff4f7b },
+        tops: { item: 'tshirt_basic', tint: 0xffd84d },
+      };
+    });
+    await p.x("x.setTint('onepiece',0x5aa9ff)");
+    ok('undercolour: says where it is', (await p.said()).includes('Under tröjan!'), await p.said());
+  },
   // Barr: the words fit what she does, and no star comes by itself.
   barwords: async (open) => {
     const p = await open('Bars', { gymnastId: 'g1' });
