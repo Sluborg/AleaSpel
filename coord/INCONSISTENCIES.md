@@ -818,3 +818,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8100 | Mintsoffa | Round 32: sage green, not mint | find-mintsoffa.png | low | Lead | Fixing (T-524), tint in code |
 | I-8110 | Lagrum, Fest | Round 32: Klä om during Fest ends the party | | low | Lead | Accepted: leaving the room ends it, also with the arrow |
 | I-8120 | Hopp | Round 32: slow and no tap at the board: the next jump only says Spring ännu fortare!, though the tap gives the most stars | | low | Lead | Fixing (T-524) |
+| I-8130 | Mitt rum, Lagrum | Stefan 28 Dec: the sofas float: painted at an angle, with a straight round shadow under the middle. The same for 19 pieces with legs or corners | find-floating-sofas.jpg | medium | Lead | Fixing (T-525): the shadow follows the corners |
