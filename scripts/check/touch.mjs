@@ -2517,6 +2517,27 @@ const TESTS = {
       x.sortByDepth();x.letDown([cat]);x.landAll();
       return [cat,girl].map((o)=>!x.outOfSight(o,its.filter((i)=>i!==o),0.7))`);
     ok('infront: a cat on a girl behind the sofa', cat.every(Boolean), cat);
+    await c.rest();
+    const w = await open('Home', undefined, (s) => {
+      s.furniture = ['sofa', 'plush_whale'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 500 + i * 600,
+        y: 1000,
+      }));
+      s.room = { x: 500, y: 850 };
+    });
+    const whale = await w.x(`x.landAll();const its=x.items();const [girl]=x.figures();
+      const toy=its.find((i)=>i.getData('id')==='furn:plush_whale');const sofa=x.drawnRect(its.find((i)=>i.getData('id')==='furn:sofa'));
+      girl.setPosition(girl.x+sofa.centerX-x.drawnRect(girl).centerX,girl.y+sofa.y+30-x.drawnRect(girl).bottom);x.sortByDepth();x.letDown([girl]);x.landAll();
+      const a=x.drawnRect(girl),b=x.drawnRect(toy);
+      toy.setPosition(toy.x+a.centerX-b.centerX,toy.y+a.centerY-b.centerY).setData('z',undefined);x.sortByDepth();x.letDown([toy]);x.landAll();
+      return {layer:toy.getData('z')??null,on:x.carrier(toy)?.getData('def')??null,seen:!x.outOfSight(toy,its.filter((i)=>i!==toy),0.7)}`);
+    ok(
+      'infront: a whale on a girl behind the sofa',
+      whale.seen && (whale.on || whale.layer === null),
+      whale,
+    );
     // The heap on the table is as it was when the table is moved.
     const h = await open('Home', undefined, (s) => {
       s.furniture = ['table', 'plant', 'plush_whale', 'plush_teddy', 'plush_cat'].map((def, i) => ({

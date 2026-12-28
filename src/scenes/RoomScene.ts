@@ -1333,13 +1333,12 @@ export abstract class RoomScene extends BaseScene {
           this.outOfSight(o, [obj], 0.7) ||
           Math.hypot(o.x - obj.x, o.y - obj.y) < CLOSE * this.lens.scale,
       );
-    if (front.length && !isFigure(obj)) {
-      const z = Math.max(...front.map((o) => this.depthOf(o))) + 1e-7;
-      obj.setData({ z, front: true });
-    } else if (isFigure(obj) && crowded()) {
-      // The layer of a girl or a pet is not saved: it goes a little aside.
+    const on = this.carrier(obj);
+    // The layer of a girl or a pet is not saved, and a toy in front of the tummy of a friend on the floor
+    // hangs in the air: they go a little aside. On a table a toy may lie on top of the heap.
+    const heap = !isFigure(obj) && on;
+    if (!heap && (front.length || (isFigure(obj) && crowded()))) {
       const { x, y } = obj;
-      const on = this.carrier(obj);
       const b = this.bounds();
       const half = this.drawnRect(obj).width / 2;
       const seen = [...Array(20).keys()]
@@ -1351,6 +1350,11 @@ export abstract class RoomScene extends BaseScene {
         });
       obj.setPosition(seen ?? x, y);
       this.snap(obj);
+      front = covering();
+    }
+    if (front.length && !isFigure(obj)) {
+      const z = Math.max(...front.map((o) => this.depthOf(o))) + 1e-7;
+      obj.setData({ z, front: true });
     }
     return { x: obj.x - from.x, y: obj.y - from.y };
   }
