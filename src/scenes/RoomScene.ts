@@ -1282,6 +1282,15 @@ export abstract class RoomScene extends BaseScene {
       for (const o of all) o.setPosition(o.x + by.x, o.y + by.y);
       this.shiftLayer(all, by.y);
     }
+    // What a table was put behind does not hang in front of its legs.
+    for (const o of this.items()) {
+      const up = things.includes(o) ? 0 : this.toTop(o);
+      if (!up) continue;
+      o.y += up;
+      this.shiftLayer([o], up);
+      this.keep(o);
+      falls.push({ by: { x: 0, y: up }, all: [o] });
+    }
     // Saved where they land at once: she may leave the room while they fall.
     this.keep(...things);
     falls.push(...this.aside(things.filter((o) => !isFigure(o))));

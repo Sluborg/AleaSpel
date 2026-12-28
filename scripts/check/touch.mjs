@@ -2430,16 +2430,23 @@ const TESTS = {
       const at=(s)=>{const r=x.drawnRect(t);b.setPosition(r.centerX+20,b.y+r.y+r.height*s-foot());
         x.letDown([b]);x.landAll();return [(foot()-r.y)/r.height,x.carrier(b)===t]};
       const got=[at(0.3),at(0.6),at(0.95)];
+      const r=x.drawnRect(t);b.setPosition(r.centerX,b.y+r.y+r.height*0.6-foot());x.letDown([t]);
+      x.landAll();got.push([(foot()-x.drawnRect(t).y)/r.height,x.carrier(b)===t]);
       const bed=x.drawnRect(f('bed'));t.setPosition(bed.centerX,t.y+bed.centerY-x.drawnRect(t).centerY);at(0.3);
       const g=x.items().find((i)=>/^gym/.test(i.getData('id')));
       g.setPosition(t.x,g.y+x.drawnRect(t).bottom+8-x.drawnY(x.footOf(g)));x.sortByDepth();
       return [...got,[x.carrier(g)===f('bed'),x.carrier(b)===t,g.depth>b.depth&&b.depth>t.depth]]`);
     ok(
       'aside: nothing hangs in front of a table',
-      legs[0][1] && legs[1][1] && legs[1][0] < 0.43 && legs[2][0] > 1 && !legs[2][1],
+      legs[0][1] &&
+        legs[1][1] &&
+        legs[1][0] < 0.43 &&
+        legs[2][0] > 1 &&
+        !legs[2][1] &&
+        legs[3][0] < 0.43,
       legs,
     );
-    ok('aside: she is in front of the toy on the table', legs[3].every(Boolean), legs[3]);
+    ok('aside: she is in front of the toy on the table', legs[4].every(Boolean), legs[4]);
     const q = await open('Home', undefined, (s) => {
       s.furniture = [
         ['bed', 300, 900],
