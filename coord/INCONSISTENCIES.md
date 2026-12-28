@@ -869,3 +869,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8610 | Mitt rum | Round 43: a toy let go on the middle of a plant on a table, bed, sofa or shelf is gone behind it | find-behind-plant.png | medium | Lead | Fixing (T-528) |
 | I-8620 | Lagrum | Round 43: a small pet let go on a big one is gone behind it | find-pet-behind-pony.png | medium | Lead | Fixing (T-528) |
 | I-8630 | Julklappar | Round 43: Volangstrumpor look like two small dresses | find-frillsocks-present.png | low | Astra | Open |
+| I-8640 | Garderob, Kanindiadem | Round 43: the tips of the ears go a few pixels behind the title | find-ears-title.png | low | Astra | Open |
