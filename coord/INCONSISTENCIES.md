@@ -817,3 +817,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8090 | Garderob | Round 32: Klänningen åkte av! / Under jackan! reads as if the dress is under the jacket | find-dress-off-under.png | low | Lead | Fixing (T-524): Den nya är under jackan! |
 | I-8100 | Mintsoffa | Round 32: sage green, not mint | find-mintsoffa.png | low | Lead | Fixing (T-524), tint in code |
 | I-8110 | Lagrum, Fest | Round 32: Klä om during Fest ends the party | | low | Lead | Accepted: leaving the room ends it, also with the arrow |
+| I-8120 | Hopp | Round 32: slow and no tap at the board: the next jump only says Spring ännu fortare!, though the tap gives the most stars | | low | Lead | Fixing (T-524) |
