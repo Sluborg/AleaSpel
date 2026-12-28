@@ -826,3 +826,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8180 | Mitt rum, Lagrum, Gym | Shadow review: against the wall only the front leg reached the floor, the others stood on the skirting board; out of Lådan the sofa had the old round shadow | | medium | Lead | Fixing (T-525) |
 | I-8190 | Smink, Hjärtan | Round 34: the upper heart lies on the lower corner of big eyes (green, blue) | find-hearts-on-eye.jpg | low | Lead (Astra's art, moved only) | Fixing (T-525): 7 px down |
 | I-8200 | Lagrum | Review: a beanbag or Djurhus let go behind the big tree or Anslagstavla vanishes completely (live too) | find-hidden-behind-tree.jpg | medium | Lead | Fixing (T-525): it comes out in front or beside |
+| I-8210 | Fristående | Round 34: "Rita: cirkel": going around 1.5 or 2 times without lifting gives 0 stars | find-round-and-round.jpg | medium | Lead | Fixing (T-525): the first and last time around count, for every closed shape |
+| I-8220 | Fristående | Round 34: "Rita: hus": a neat house whose roof is wider than its walls gives 0 or 1 star | find-round-and-round.jpg | medium | Lead | Fixing (T-525) |
+| I-8230 | Djuren, Mata | Round 34: Mums!, but the food lies untouched in the bowl | find-round-and-round.jpg | low | Lead | Fixing (T-525): eaten bite by bite; what it dislikes it only tastes |
