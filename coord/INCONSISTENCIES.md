@@ -859,8 +859,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8510 | Smink, Rouge | Round 41: the round rouge in a strong colour looks cut under the eyes | find-rouge-edge.png | low | Lead | Fixing (T-527) |
 | I-8520 | Sifferhopp, Bokstavsjakt | Round 41: the second of two quick taps on Kör! can count as a mistake | find-double-kor.png | low | Lead | Fixing (T-527) |
 | I-8530 | Result card | Round 41: Nytt rekord! together with Nästa gång blir det lättare! | find-record-easier.png | low | Lead | Fixing (T-527) |
-| I-8540 | Mitt rum, shelves | Review of T-527: a toy let go at the side of a shelf hangs half outside it (old) | | low | Lead | Open |
+| I-8540 | Mitt rum, Lagrum | A toy let go at the outer edge of a shelf, sofa, table or toy box hangs half outside it (old; round 42 widened it) | find-toy-half-outside.png | low | Lead | Open |
 | I-8550 | Mitt rum | Review of T-527: where a table and the trophy shelf overlap a toy can stop between the two (rare) | find-between-table-shelf.png | low | Lead | Open |
 | I-8560 | Garderob, Volangstrumpor with sneakers or skates | Round 42: a scrap of frill at each side of the ankle, nothing in front | find-frill-shoes-bag.png | low | Astra | Open |
 | I-8570 | Hjärtväska on Lagjacka, Rosklänning | Round 42: the same first colour, so the bag almost disappears (like I-5580) | find-frill-shoes-bag.png | low | Astra | Open |
 | I-8580 | Butiken, Garderob, Väskor | Round 42: the strap fills the tile, so the bag itself is tiny | find-bag-tile.png | low | Lead | Open |
+| I-8590 | Mitt rum | Round 42: what stands on the floor right beside the head of the bed comes along when the bed is moved | find-beside-bed-head.png | low | Lead | Open |
+| I-8600 | Lagrum | Round 42: a girl let go on the wall above Fikabord lands on it, in front of a pet that is there | find-girl-before-pet-table.png | low | Lead | Open |
