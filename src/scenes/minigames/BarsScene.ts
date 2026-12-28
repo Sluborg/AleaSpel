@@ -4,6 +4,7 @@ import { bars, equipment } from '../../ui/apparatus';
 import { artImage, backdrop, followShadow } from '../../ui/art';
 import { burst } from '../../ui/effects';
 import { MINIGAMES } from '../../data/minigames';
+import { TRACKS, type Track } from '../../data/tracks';
 import { PatternGameScene } from './PatternGameScene';
 import { paint } from '../../ui/Button';
 import theme from '../../ui/theme.json';
@@ -17,7 +18,8 @@ const GYMNAST_H = 290;
 // Time for three laps, by level; the other tasks get EXTRA on top of their share of it.
 const TIME_MS = [9600, 8700, 7800, 7200, 6600];
 const TOP_SPEED = 620; // degrees per second: how fast she can follow the finger
-const RING = 240; // the middle of the track around the bar
+const RING = 240; // from the bar to the middle of the track, when it is round
+const PICTURE = 720; // the track's own picture: this wide and high, the bar in its middle
 // Half the width of the track: narrower with the level, and with every round. Never narrower than
 // a child's finger.
 const HALF = [92, 86, 80, 73, 66];
@@ -139,6 +141,9 @@ export class BarsScene extends PatternGameScene {
   private readonly hands = new Map<Phaser.Input.Pointer, Hand>();
   private turner?: Phaser.Input.Pointer;
   private touched = false;
+  private tracks: Track[] = []; // a new one for each round
+  private track!: Phaser.GameObjects.Image;
+  private drawn = ''; // what the track's picture shows
   private guide!: Phaser.GameObjects.Graphics;
   private signs!: Phaser.GameObjects.Graphics; // the arrows, in front of the bars
   private frame!: Phaser.GameObjects.Graphics; // the bars, in front of the track
@@ -186,6 +191,14 @@ export class BarsScene extends PatternGameScene {
     void this.view.setGripMode(true);
     this.spinning = false;
     this.routine = routine(this.level);
+    // Round first, to learn it; then a new shape every round.
+    const [round, ...shapes] = TRACKS;
+    this.tracks = [round, ...Phaser.Utils.Array.Shuffle(shapes)];
+    this.drawn = '';
+    if (!this.textures.exists('bars-track'))
+      this.textures.createCanvas('bars-track', PICTURE, PICTURE);
+    this.track = this.add.image(BAR_X, BAR_Y, 'bars-track').setVisible(false);
+    this.children.moveBelow(this.track, this.frame);
     this.guide = this.add.graphics();
     this.children.moveBelow(this.guide, this.frame);
     this.signs = this.add.graphics();
@@ -273,12 +286,31 @@ export class BarsScene extends PatternGameScene {
     return Math.max(NARROWEST, HALF[this.level - 1] - (this.round - 1) * NARROWER);
   }
 
+  private get shape(): Track {
+    return this.tracks[(Math.max(1, this.round) - 1) % this.tracks.length];
+  }
+
+  // The middle of the track at this angle around the bar (degrees, 0 is right and 90 is down).
+  private spot(degrees: number): { x: number; y: number } {
+    const { far } = this.shape;
+    const at = Phaser.Math.Wrap(degrees, 0, 360);
+    const i = Math.floor(at) % 360;
+    const d = RING * Phaser.Math.Linear(far[i], far[(i + 1) % 360], at - Math.floor(at));
+    const a = Phaser.Math.DegToRad(at);
+    return { x: BAR_X + Math.cos(a) * d, y: BAR_Y + Math.sin(a) * d };
+  }
+
   // Where the finger is around the bar; undefined beside the track.
   private angleOf(x: number, y: number): number | undefined {
     const dx = x - BAR_X;
     const dy = y - BAR_Y;
-    if (Math.abs(Math.hypot(dx, dy) - RING) > this.half + NEAR) return undefined;
-    return Phaser.Math.RadToDeg(Math.atan2(dy, dx));
+    const at = Phaser.Math.RadToDeg(Math.atan2(dy, dx));
+    // The track bends: the nearest of it may be a bit to the side.
+    for (let by = -60; by <= 60; by += 3) {
+      const s = this.spot(at + by);
+      if (Math.hypot(s.x - x, s.y - y) <= this.half + NEAR) return at;
+    }
+    return undefined;
   }
 
   private turn(p: Phaser.Input.Pointer): void {
@@ -498,54 +530,77 @@ export class BarsScene extends PatternGameScene {
     });
   }
 
+  // The track with its green, drawn again only when it looks different.
+  private drawTrack(mid: number, open: boolean): void {
+    const wide = this.half * 2;
+    const blink = !!this.off && Math.floor(this.time.now / 160) % 2 > 0;
+    const shown = this.greenAt > 0 && !this.flying;
+    // How much of the handstand she has done, in steps.
+    const held = Math.ceil((20 * this.held) / HOLD_MS[this.level - 1]) / 20;
+    const track = this.shape;
+    const look = [track.id, wide, blink, shown && [mid, open, held]].join();
+    this.track.setVisible(true);
+    if (look === this.drawn) return;
+    this.drawn = look;
+    const picture = this.textures.get('bars-track') as Phaser.Textures.CanvasTexture;
+    const c = picture.context;
+    c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, PICTURE, PICTURE);
+    c.lineJoin = 'round';
+    const line = (from: number, to: number, width: number, colour: string) => {
+      c.beginPath();
+      const n = Math.ceil((to - from) / 2);
+      for (let i = 0; i <= n; i++) {
+        const { x, y } = this.spot(from + ((to - from) * i) / n);
+        c.lineTo(x - BAR_X + PICTURE / 2, y - BAR_Y + PICTURE / 2);
+      }
+      if (to - from === 360) c.closePath();
+      c.lineWidth = width;
+      c.strokeStyle = colour;
+      c.stroke();
+    };
+    line(0, 360, wide, blink ? '#ffdbe6' : '#e6dafb');
+    c.globalCompositeOperation = 'source-atop';
+    if (shown) {
+      const h = GREEN_HALF[this.level - 1];
+      line(mid - h, mid + h, wide + 40, open ? '#7be0a8' : '#d3f0df');
+      if (held) line(mid - h, mid - h + 2 * h * held, wide + 40, '#3fbf7d');
+    }
+    // Its shape, to follow.
+    c.setLineDash([2, 26]);
+    c.lineCap = 'round';
+    line(0, 360, 8, blink ? '#ffb3c8' : '#c9b5ef');
+    c.setLineDash([]);
+    c.lineCap = 'butt';
+    c.globalCompositeOperation = 'destination-over';
+    line(0, 360, wide + 12, blink ? '#ff8fb0' : '#b79be8');
+    picture.refresh();
+  }
+
   // The track around the bar with arrows on it, the green, a dot for each task and the time.
   private drawGuide(): void {
     const g = this.guide.clear();
-    const wide = this.half * 2;
-    const blink = this.off && Math.floor(this.time.now / 160) % 2;
-    // In two halves that overlap: a circle in one piece shows a seam where it closes.
-    const ring = (w: number, color: number) => {
-      g.lineStyle(w, color, 1);
-      for (const a of [0, Math.PI])
-        g.beginPath()
-          .arc(BAR_X, BAR_Y, RING, a - 0.02, a + Math.PI + 0.02)
-          .strokePath();
-    };
-    ring(wide + 12, blink ? 0xff8fb0 : 0xb79be8);
-    ring(wide, blink ? 0xffdbe6 : 0xe6dafb);
     const shown = this.greenAt > 0 && !this.flying;
-    if (shown) {
-      const mid = 90 + this.from + this.greenAt * this.side;
-      const h = GREEN_HALF[this.level - 1];
-      const open = this.task !== 'off' || this.gone >= 270;
-      const [a, b] = [mid - h, mid + h].map(Phaser.Math.DegToRad);
-      g.lineStyle(wide, open ? 0x7be0a8 : 0xd3f0df, 1);
-      g.beginPath().arc(BAR_X, BAR_Y, RING, a, b).strokePath();
-      if (this.held) {
-        const k = this.held / HOLD_MS[this.level - 1];
-        g.lineStyle(wide, 0x3fbf7d, 1);
-        g.beginPath()
-          .arc(BAR_X, BAR_Y, RING, a, a + (b - a) * k)
-          .strokePath();
-      }
-      const m = Phaser.Math.DegToRad(mid);
-      this.star.setPosition(BAR_X + Math.cos(m) * RING, BAR_Y + Math.sin(m) * RING);
-      this.star.setAlpha(open ? 1 : 0.4);
-    }
+    const mid = 90 + this.from + this.greenAt * this.side;
+    const open = this.task !== 'off' || this.gone >= 270;
+    this.drawTrack(mid, open);
+    const m = this.spot(mid);
+    this.star.setPosition(m.x, m.y).setAlpha(open ? 1 : 0.4);
     this.star.setVisible(shown);
     const s = this.signs.clear();
     for (const spot of [0, 120, 240]) {
       const turn = ((this.limit - this.left) / 14) * this.side * 0.4;
-      const a = Phaser.Math.DegToRad(spot + 30 + turn);
+      const a = spot + 30 + turn;
       // They fade by the star, and in the whole green in the handstand: there she stays.
-      const mid = 90 + this.from + this.greenAt * this.side;
-      const away = Math.abs(Phaser.Math.Angle.WrapDegrees(Phaser.Math.RadToDeg(a) - mid));
+      const away = Math.abs(Phaser.Math.Angle.WrapDegrees(a - mid));
       const near = this.task === 'hold' ? GREEN_HALF[this.level - 1] + 4 : 16;
       const seen = shown ? Phaser.Math.Clamp((away - near) / 8, 0, 1) : 1;
       if (!seen) continue;
       s.lineStyle(14, paint(theme.berry), seen);
-      const [x, y] = [BAR_X + Math.cos(a) * RING, BAR_Y + Math.sin(a) * RING];
-      const [tx, ty] = [-Math.sin(a) * this.side, Math.cos(a) * this.side];
+      const { x, y } = this.spot(a);
+      const [back, on] = [this.spot(a - 5 * this.side), this.spot(a + 5 * this.side)];
+      const step = Math.hypot(on.x - back.x, on.y - back.y);
+      const [tx, ty] = [(on.x - back.x) / step, (on.y - back.y) / step];
       // 60 from its point to its ends.
       s.beginPath()
         .moveTo(x - tx * 24 + ty * 30, y - ty * 24 - tx * 30)
@@ -564,14 +619,15 @@ export class BarsScene extends PatternGameScene {
     // Until she tries: a hand that shows how.
     this.hand.setVisible(!this.touched);
     if (!this.touched) {
-      const a = Phaser.Math.DegToRad(90) + (this.time.now / 500) * this.side;
-      this.hand.setPosition(BAR_X + Math.cos(a) * RING + 20, BAR_Y + Math.sin(a) * RING + 40);
+      const { x, y } = this.spot(90 + (this.time.now / 8.7) * this.side);
+      this.hand.setPosition(x + 20, y + 40);
     }
   }
 
   private finishSpin(got: number): void {
     this.spinning = false;
     this.guide.clear();
+    this.track.setVisible(false);
     this.signs.clear();
     this.star.setVisible(false);
     this.hand.setVisible(false);
