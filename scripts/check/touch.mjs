@@ -2394,6 +2394,37 @@ const TESTS = {
       'club_table',
     );
   },
+  // Let go low on a bed, a sofa or a shelf: up on it, on a plank, or down on the floor, never on its front.
+  front: async (open) => {
+    const p = await open('Home', undefined, (s) => {
+      s.furniture = ['bed', 'sofa', 'bookshelf', 'trophy_shelf', 'plush_teddy'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 260 + i * 330,
+        y: 860,
+      }));
+    });
+    const drop = (who, on, at) =>
+      p.x(`x.landAll();const its=x.items();const f=its.find((i)=>i.getData('id')==='furn:${on}');
+        const w=its.find((i)=>i.getData('id').startsWith('${who}'));const r=x.drawnRect(f);
+        const foot=()=>x.drawnY(x.footOf(w));
+        w.setPosition(r.centerX,w.y+r.y+r.height*${at}-foot()).setData('z',undefined);x.sortByDepth();
+        x.letDown([w]);x.landAll();return Math.round((foot()-r.y)/r.height*100)`);
+    for (const [who, on, at, to] of [
+      ['furn:plush_teddy', 'bed', 0.5, 50],
+      ['furn:plush_teddy', 'bed', 0.85, 67],
+      ['furn:plush_teddy', 'bed', 0.96, 101],
+      ['gymnast:', 'bed', 0.9, 101],
+      ['furn:plush_teddy', 'sofa', 0.8, 66],
+      ['furn:plush_teddy', 'bookshelf', 0.62, 48],
+      ['furn:plush_teddy', 'bookshelf', 0.7, 82],
+      ['gymnast:', 'bookshelf', 0.6, 101],
+      ['furn:plush_teddy', 'trophy_shelf', 0.3, 52],
+    ]) {
+      const got = await drop(who, on, at);
+      ok(`front: ${who} let go at ${at} of ${on}`, Math.abs(got - to) < 2, got);
+    }
+  },
   // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
   // on the table.
   aside: async (open) => {
