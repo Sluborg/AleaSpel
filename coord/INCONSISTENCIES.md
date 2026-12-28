@@ -859,3 +859,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8510 | Smink, Rouge | Round 41: the round rouge in a strong colour looks cut under the eyes | find-rouge-edge.png | low | Lead | Fixing (T-527) |
 | I-8520 | Sifferhopp, Bokstavsjakt | Round 41: the second of two quick taps on Kör! can count as a mistake | find-double-kor.png | low | Lead | Fixing (T-527) |
 | I-8530 | Result card | Round 41: Nytt rekord! together with Nästa gång blir det lättare! | find-record-easier.png | low | Lead | Fixing (T-527) |
+| I-8540 | Mitt rum, shelves | Review of T-527: a toy let go at the side of a shelf hangs half outside it (old) | | low | Lead | Open |
