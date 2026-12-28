@@ -1150,6 +1150,39 @@ const TESTS = {
     const log = await p.evaluate(() => window.__log.join());
     ok('cheer: the next round comes after it', log.startsWith('cheer,done,next'), log);
   },
+  // Underställ: the grey suit is there only while she wears nothing else, and her own choice stays.
+  undersuit: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1' }, (s) => {
+      s.gymnasts[0].looks = {};
+      s.gymnasts[0].outfit = {};
+    });
+    const wears = () =>
+      p.x(
+        `return x.view.layers.filter((l) => l.layer === 'undersuit').map((l) => [l.key, l.tint])[0]`,
+      );
+    const wear = async (id) => {
+      await p.x(`x.wear(${id ? `x.items.find((i) => i.id === '${id}')` : 'null'}); return 1`);
+      await p.waitForTimeout(900);
+      return wears();
+    };
+    const tab = (label) => p.x(`x.tab = '${label}'; x.renderPanel(); return 1`);
+    ok('undersuit: nothing on, the grey suit', (await wears())?.[0] === 'under_full');
+    await tab('Tröjor');
+    const tee = await wear('tshirt_basic');
+    ok('undersuit: a top takes it away', tee?.[0] === 'under_vest_low', tee);
+    await tab('Dräkter');
+    await wear('leotard_basic');
+    await tab('Tröjor');
+    ok('undersuit: nothing under a leotard', (await wear(null)) === undefined);
+    await tab('Underställ');
+    ok('undersuit: her own choice', (await wear('under_sleeves'))?.[0] === 'under_sleeves');
+    await p.x('x.setTint("undersuit", 0x5aa9ff); return 1');
+    await p.waitForTimeout(300);
+    const [, tint] = await wears();
+    const kept = (await p.save()).gymnasts[0].looks.vardag.undersuit;
+    ok('undersuit: in her colour, and saved', tint === 0x5aa9ff && kept?.tint === tint, kept);
+    ok('undersuit: taken off again', (await wear(null)) === undefined);
+  },
   late: async (open) => {
     // Fristående: a pattern drawn on her way down still gives the move, in one more little jump.
     for (const turn of ['', 'salto_back']) {
@@ -2830,7 +2863,7 @@ const TESTS = {
     await p.waitForTimeout(2600);
     await p.x(`x.wear(x.items.find((i)=>i.id==='dress_basic'))`);
     await p.waitForTimeout(400);
-    ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under'));
+    ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under jackan'));
   },
   // The window gets lower (split screen, a browser bar): the card and what stands far down come along.
   lowroom: async (open) => {

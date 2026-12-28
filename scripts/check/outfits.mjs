@@ -60,6 +60,7 @@ const layerOf = {};
 
 const TINTS = [0xff56aa, 0xffffff, 0xffd84d, 0x5aa9ff, 0x2f2a4a, 0x7ed957];
 const CHANCE = {
+  undersuit: 0.4,
   tops: 0.45,
   bottoms: 0.6,
   outerwear: 0.35,
@@ -75,11 +76,11 @@ const CHANCE = {
   mouth: 0.3,
 };
 function outfit() {
-  const o = { onepiece: pick(items.onepiece) };
+  const o = random() < 0.75 ? { onepiece: pick(items.onepiece) } : {};
   for (const [layer, chance] of Object.entries(CHANCE))
     if (items[layer] && random() < chance) o[layer] = pick(items[layer]);
   // The game's own rules (services/Dress.ts).
-  if (o.onepiece.id.startsWith('dress_')) {
+  if (o.onepiece?.id.startsWith('dress_')) {
     delete o.tops;
     if (o.bottoms?.id.startsWith('skirt_tutu')) delete o.bottoms;
   }

@@ -13,7 +13,8 @@ import {
 } from './hair';
 
 export const ANCHORS_KEY = 'base-anchors';
-export const BASE_BODY_ID = 'base_body';
+// Her as the game draws her: the master with bare arms and legs (scripts/art/undersuit.py).
+export const BASE_BODY_ID = 'base_bare';
 
 export interface Anchors {
   bbox: { x: number; y: number; w: number; h: number };
@@ -64,6 +65,7 @@ export const CATEGORY_TABS: WardrobeTab[] = [
   { label: 'Tröjor', categories: ['tops'] },
   { label: 'Byxor', categories: ['bottoms'] },
   { label: 'Jackor', categories: ['outerwear'] },
+  { label: 'Underställ', categories: ['undersuit'] },
   { label: 'Strumpor', categories: ['socks'] },
   { label: 'Skor', categories: ['shoes'] },
   { label: 'Väskor', categories: ['acc_bag'] },
@@ -117,6 +119,11 @@ export interface ItemRule {
 }
 const OPEN_MOUTHS = ['open', 'o', 'tongue', 'grin'];
 export const ITEM_RULES: ItemRule[] = [
+  // Its straps would show beside those of what she wears over it.
+  ...['under_vest', 'under_legs'].map((id) => ({
+    match: new RegExp(`^${id}$`),
+    under: [{ with: /^(top|tshirt|dress|leotard)_/, as: `${id}_low` }],
+  })),
   // A tutu draws above a leotard and would cut across the dress. Keep only this
   // skirt conflict, leaving shorts and leggings underneath the dress.
   { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
@@ -243,7 +250,13 @@ export function layerOrder(layer: string): number {
 }
 
 // Pictures an item turns into, never worn by themselves.
-const PARTS = ['skirt_tutu_low', 'wristbands_wide', ...OPEN_MOUTHS.map((m) => `lips_on_${m}`)];
+const PARTS = [
+  'skirt_tutu_low',
+  'wristbands_wide',
+  'under_vest_low',
+  'under_legs_low',
+  ...OPEN_MOUTHS.map((m) => `lips_on_${m}`),
+];
 
 export const isPart = (id: string): boolean => PARTS.includes(id);
 

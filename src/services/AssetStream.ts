@@ -9,7 +9,7 @@ import { PAIR_ART } from '../data/minigames';
 import { PET_SPECIES } from '../data/pets';
 import { SHOP_TABS, shopItems } from '../data/shop';
 import { BALD_BASE_ID } from '../data/hair';
-import { DEFAULT_OCCASION, headLook, outfitFor } from '../data/occasions';
+import { DEFAULT_OCCASION, headLook, dressedIn } from '../data/occasions';
 import { BASE_BODY_ID, isPart, itemArt } from '../data/wardrobe';
 import { layerFile } from '../ui/layerPixels';
 import { TeamDays } from './TeamDay';
@@ -51,7 +51,7 @@ function manifestOf(scene: Phaser.Scene): AssetEntry[] {
 
 // Her body and everything she wears in one look.
 export function gymnastArt(g: Gymnast, occasion: string): string[] {
-  const worn = Object.values(outfitFor(g, occasion)).flatMap((w) => itemArt(w.item));
+  const worn = Object.values(dressedIn(g, occasion)).flatMap((w) => itemArt(w.item));
   return [...new Set([BASE_BODY_ID, ...worn])];
 }
 // Her head as a small picture (ui/headView.ts): the body and small pictures, never whole layers.

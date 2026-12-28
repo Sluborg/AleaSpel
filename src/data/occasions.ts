@@ -2,6 +2,7 @@
 // while face and hair are shared. Scenes pick the occasion: Klubbstugan = chill, Mitt gym =
 // träning, Tävlingar = tävling, Mina hus and Laget = vardag, events = fest.
 import type { Gymnast, WornItem } from '../services/SaveService';
+import { colourOf } from './colours';
 import { HAIR_LAYER } from './hair';
 import { FACE_CATEGORIES } from './wardrobe';
 
@@ -46,6 +47,23 @@ export function outfitFor(gymnast: Gymnast, occasion: string): Record<string, Wo
     Object.entries(gymnast.outfit).filter(([l]) => isSharedLayer(l)),
   );
   return { ...shared, ...lookOf(gymnast, occasion) };
+}
+
+// ... and what is under it. Until she chooses something there herself: a top and short shorts in the
+// colour of what she wears over them, or the grey suit when she wears nothing else. A leotard needs
+// nothing.
+const CLOTHES = ['tops', 'onepiece', 'bottoms', 'outerwear'];
+export function dressedIn(gymnast: Gymnast, occasion: string): Record<string, WornItem> {
+  const outfit = outfitFor(gymnast, occasion);
+  if (outfit.undersuit) return outfit;
+  if (!CLOTHES.some((l) => outfit[l]))
+    return { ...outfit, undersuit: { item: 'under_full', tint: 0xd4d4d4 } };
+  const over = outfit.tops ?? outfit.onepiece;
+  if (!outfit.tops && over?.item.startsWith('leotard_')) return outfit;
+  // Her tummy shows under a short top: not as if the top went on.
+  const same = over && over.item !== 'top_crop';
+  const tint = (same && colourOf(over.item, over.tint)) || 0xffffff;
+  return { ...outfit, undersuit: { item: 'under_vest', tint } };
 }
 
 // The same gymnast without hat and glasses, while she works on the face: they hide brows and eyes, and

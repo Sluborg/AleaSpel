@@ -380,6 +380,8 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   },
   { match: /^scarf_/, rule: RULE_SCARF },
   { match: /^mittens_/, rule: { ...RULE_DEFAULT, id: 'mitten', mitten: true } },
+  // Cut just like the body, which it covers everywhere.
+  { match: /^under_/, rule: { ...RULE_DEFAULT, id: 'under', hardEdge: true } },
   { match: /^pants_/, rule: { ...RULE_NO_ARMS, id: 'pants', hipRound: 58 } },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },

@@ -2,7 +2,7 @@ import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { ensureArt, gymnastArt } from '../services/AssetStream';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
-import { DEFAULT_OCCASION, outfitFor } from '../data/occasions';
+import { DEFAULT_OCCASION, dressedIn } from '../data/occasions';
 import { BAR_GRIP_POSE, moveById, moveUsesRig } from '../data/moves';
 import { RIG_PARTS, type RigPart, type RigPose } from '../data/rig';
 import { HAIR_LAYER } from '../data/hair';
@@ -476,13 +476,13 @@ export class GymnastView extends Phaser.GameObjects.Container {
   // Dresses her. Art that is not in memory yet is fetched first: until then she keeps what she has on.
   refresh(gymnast: Gymnast, occasion = DEFAULT_OCCASION): void {
     const turn = ++this.dressing;
-    const outfit = outfitFor(gymnast, occasion);
+    const outfit = dressedIn(gymnast, occasion);
     ensureArt(this.scene, gymnastArt(gymnast, occasion), () => {
       if (turn === this.dressing && this.scene) this.dress(outfit);
     });
   }
 
-  private dress(outfit: ReturnType<typeof outfitFor>): void {
+  private dress(outfit: ReturnType<typeof dressedIn>): void {
     this.spinner.removeAll(true);
     this.rig = undefined;
     this.rigReady = undefined;

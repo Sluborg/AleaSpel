@@ -683,7 +683,7 @@
     "y": 128,
     "w": 512,
     "h": 1320,
-    "version": "b3664a"
+    "version": "1df20f"
   },
   "hat_sun_front": {
     "x": 304,
@@ -887,6 +887,55 @@
     "w": 288,
     "h": 296,
     "version": "bd9fa0"
+  },
+  "base_bare": {
+    "x": 256,
+    "y": 112,
+    "w": 512,
+    "h": 1336,
+    "version": "3a7b71"
+  },
+  "under_vest": {
+    "x": 384,
+    "y": 392,
+    "w": 256,
+    "h": 432,
+    "version": "14e94d"
+  },
+  "under_vest_low": {
+    "x": 384,
+    "y": 480,
+    "w": 256,
+    "h": 344,
+    "version": "931924"
+  },
+  "under_legs": {
+    "x": 376,
+    "y": 392,
+    "w": 272,
+    "h": 936,
+    "version": "6a27f8"
+  },
+  "under_legs_low": {
+    "x": 376,
+    "y": 480,
+    "w": 272,
+    "h": 848,
+    "version": "1a35c1"
+  },
+  "under_sleeves": {
+    "x": 272,
+    "y": 392,
+    "w": 480,
+    "h": 432,
+    "version": "a2c406"
+  },
+  "under_full": {
+    "x": 272,
+    "y": 392,
+    "w": 480,
+    "h": 936,
+    "version": "c1fa23"
   },
   "pet_cat_fur": {
     "x": 0,
