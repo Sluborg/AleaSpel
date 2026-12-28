@@ -2447,6 +2447,116 @@ const TESTS = {
       return Math.round((x.drawnY(x.footOf(w))-r.y)/r.height*100)`);
     ok('front: before the toy box on the bed', girl > 100 && later === girl, [girl, later]);
   },
+  // Let go on the middle of a plant or a big friend: seen in front of it, on a table as on the floor.
+  infront: async (open) => {
+    const p = await open('Home', undefined, (s) => {
+      s.furniture = ['table', 'bed', 'bookshelf', 'plant', 'plush_whale'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 260 + i * 330,
+        y: 860,
+      }));
+    });
+    for (const on of ['table', 'bed', 'bookshelf', '']) {
+      const got = await p.x(`x.landAll();const its=x.items();
+        const [f,plant,toy]=['${on}','plant','plush_whale'].map((id)=>its.find((i)=>i.getData('id')==='furn:'+id));
+        const put=(o,cx,cy)=>{const r=x.drawnRect(o);o.setPosition(o.x+cx-r.centerX,o.y+cy-r.centerY).setData('z',undefined);
+          x.sortByDepth();x.letDown([o]);x.landAll()};
+        const r=f?x.drawnRect(f):{centerX:900,centerY:x.drawnY(1150)};
+        put(plant,r.centerX,r.centerY-60);const q=x.drawnRect(plant);put(toy,q.centerX,q.centerY);
+        const others=its.filter((i)=>i!==toy);
+        const seen=()=>!x.outOfSight(toy,others,0.35);
+        return {seen:seen(),on:x.carrier(toy)===x.carrier(plant)}`);
+      ok(`infront: the whale before the plant on ${on || 'the floor'}`, got.seen && got.on, got);
+    }
+    await p.rest();
+    const q = await open('Clubhouse', undefined, (s) => {
+      s.pets = [
+        { ...s.pets[0], id: 'p1', species: 'pony', name: 'Stella' },
+        { ...s.pets[0], id: 'p2', species: 'hamster', name: 'Kex' },
+      ];
+      s.clubhouse.pets = { 'pet:p1': { x: 500, y: 1100 }, 'pet:p2': { x: 200, y: 1300 } };
+    });
+    const got = await q.x(`x.landAll();const its=x.items();
+      const [pony,kex]=['p1','p2'].map((id)=>its.find((i)=>i.getData('id')==='pet:'+id));
+      const r=x.drawnRect(pony),k=x.drawnRect(kex);
+      kex.setPosition(kex.x+r.centerX-k.centerX,kex.y+r.centerY-k.centerY).setData('z',undefined);
+      x.sortByDepth();x.letDown([kex]);x.landAll();
+      return !x.outOfSight(kex,its.filter((i)=>i!==kex),0.35)`);
+    ok('infront: a hamster before the pony', got);
+    // Low down at the edge, with the pony a step in front of the girl: each of them is seen.
+    for (const [who, onto] of [
+      ['pet:p2', 'gymnast:g1'],
+      ['gymnast:g2', 'gymnast:g1'],
+      ['pet:p1', 'pet:p2'],
+      ['gymnast:g1', 'pet:p2'],
+    ]) {
+      const all =
+        await q.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')===id);
+        const put=(o,px,py)=>{x.clampInto(o,px,py);o.setData('z',undefined);x.sortByDepth()};
+        const [who,onto]=[g('${who}'),g('${onto}')];
+        its.filter((i)=>/^(gym|pet)/.test(i.getData('id'))).forEach((o,i)=>put(o,900+i*130,1000));put(onto,500,1500);
+        if('${onto}'==='gymnast:g1')put(g('pet:p1'),500,1530);
+        const a=x.drawnRect(onto),b=x.drawnRect(who);
+        put(who,x.unitX(who.x+a.centerX-b.centerX),x.unitY(who.y+a.centerY-b.centerY));
+        x.letDown([who]);x.landAll();
+        return [who,onto].map((o)=>!x.outOfSight(o,its.filter((i)=>i!==o),0.7))`);
+      ok(`infront: ${who} on ${onto} at the edge`, all.every(Boolean), all);
+    }
+    await q.rest();
+    // A girl stands behind the sofa: a cat let go on her does not go down behind it.
+    const c = await open('Clubhouse', undefined, (s) => {
+      s.furniture = [{ uid: 'sofa', def: 'club_sofa', x: 600, y: 1000 }];
+      s.pets = [{ ...s.pets[0], id: 'p1', species: 'cat', name: 'Morris' }];
+      s.clubhouse.pets = { g1: { x: 600, y: 830 }, p1: { x: 1200, y: 1200 } };
+    });
+    const cat =
+      await c.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')===id);
+      const [girl,cat]=[g('gymnast:g1'),g('pet:p1')];const a=x.drawnRect(girl),b=x.drawnRect(cat);
+      cat.setPosition(cat.x+a.centerX-b.centerX,cat.y+a.centerY-b.centerY-20).setData('z',undefined);
+      x.sortByDepth();x.letDown([cat]);x.landAll();
+      return [cat,girl].map((o)=>!x.outOfSight(o,its.filter((i)=>i!==o),0.7))`);
+    ok('infront: a cat on a girl behind the sofa', cat.every(Boolean), cat);
+    await c.rest();
+    const w = await open('Home', undefined, (s) => {
+      s.furniture = ['sofa', 'plush_whale'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 500 + i * 600,
+        y: 1000,
+      }));
+      s.room = { x: 500, y: 850 };
+    });
+    const whale = await w.x(`x.landAll();const its=x.items();const [girl]=x.figures();
+      const toy=its.find((i)=>i.getData('id')==='furn:plush_whale');const sofa=x.drawnRect(its.find((i)=>i.getData('id')==='furn:sofa'));
+      girl.setPosition(girl.x+sofa.centerX-x.drawnRect(girl).centerX,girl.y+sofa.y+30-x.drawnRect(girl).bottom);x.sortByDepth();x.letDown([girl]);x.landAll();
+      const a=x.drawnRect(girl),b=x.drawnRect(toy);
+      toy.setPosition(toy.x+a.centerX-b.centerX,toy.y+a.centerY-b.centerY).setData('z',undefined);x.sortByDepth();x.letDown([toy]);x.landAll();
+      return {layer:toy.getData('z')??null,on:x.carrier(toy)?.getData('def')??null,seen:!x.outOfSight(toy,its.filter((i)=>i!==toy),0.7)}`);
+    ok(
+      'infront: a whale on a girl behind the sofa',
+      whale.seen && (whale.on || whale.layer === null),
+      whale,
+    );
+    // The heap on the table is as it was when the table is moved.
+    const h = await open('Home', undefined, (s) => {
+      s.furniture = ['table', 'plant', 'plush_whale', 'plush_teddy', 'plush_cat'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 260 + i * 330,
+        y: 860,
+      }));
+    });
+    const heap =
+      await h.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')==='furn:'+id);
+      const table=g('table'),r=x.drawnRect(table);const list=['plant','plush_whale','plush_teddy','plush_cat'].map(g);
+      for(const o of list){const q=x.drawnRect(o);o.setPosition(o.x+r.centerX-q.centerX,o.y+r.centerY-60-q.centerY).setData('z',undefined);
+        x.sortByDepth();x.letDown([o]);x.landAll()}
+      const order=()=>{x.sortByDepth();return list.slice().sort((a,b)=>a.depth-b.depth).map((o)=>o.getData('def')).join()};
+      const was=order();const all=[table,...list.filter((o)=>x.isOn(o,table))];
+      all.forEach((o)=>o.setPosition(o.x+90,o.y+40));x.shiftLayer(all,40);x.letDown(all);x.landAll();return [was,order(),all.length]`);
+    ok('infront: the heap on a moved table', heap[0] === heap[1] && heap[2] === 5, heap);
+  },
   // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
   // on the table.
   aside: async (open) => {
@@ -2467,9 +2577,9 @@ const TESTS = {
     const close = await p.x(`const [a,b]=x.items().filter((i)=>/^gym/.test(i.getData('id')));
       const f=x.items().find((i)=>i.getData('id')==='furn:tree');f.setPosition(200,f.y);
       x.items().filter((i)=>/^pet/.test(i.getData('id'))).forEach((o)=>o.setPosition(200,o.y));
-      a.setPosition(700,a.y);b.setPosition(720,a.y+5);const same=(o,x)=>Math.abs(o.x-x)<2;
-      const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,720)};const one=down();
-      b.setPosition(720,a.y-5);return [one,down()]`);
+      a.setPosition(700,a.y);b.setPosition(745,a.y+5);const same=(o,x)=>Math.abs(o.x-x)<2;
+      const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,745)};const one=down();
+      b.setPosition(745,a.y-5);return [one,down()]`);
     ok('aside: friends stand close', close.every(Boolean), close);
     // Let go in front of the legs of a table: up on it, or down on the floor. A girl in front of the table
     // on the bed is in front of the toy on it too.
