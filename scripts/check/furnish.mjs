@@ -41,11 +41,14 @@ async function run(size) {
   const room = () =>
     inScene(
       page,
-      `x.sortByDepth();
+      `x.landAll(); // what falls has fallen
+       x.sortByDepth();
        return x.items().filter((o) => o.getData('def')).sort((a, b) => a.depth - b.depth).map((o) => ({
          id: o.getData('id'), x: Math.round(x.unitX(o.x)), y: Math.round(x.unitY(o.y)),
          on: x.carrier(o)?.getData('id'), big: !!o.getData('stands'),
-         air: x.footOf(o) < x.floorRow - 2 && !o.getData('flat') && !x.carrier(o),
+         // On the window sill it stands too.
+         air: x.footOf(o) < x.floorRow - 2 && !o.getData('flat') && !x.carrier(o) &&
+           (!!o.getData('stands') || Math.abs(x.footOf(o) - x.sills.row) > 2),
        }))`,
       'Home',
     );
