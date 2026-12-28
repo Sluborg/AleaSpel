@@ -255,7 +255,7 @@ Alea's wish: nicer furniture and clothes are bought with prizes from winning com
   (`hue` in the row): Rosa and Lila matta, Mintbom, Minitramp, Guldbock.
 - No real money, no timers, no loot boxes. Prices tuned so a new item comes every few games.
 - Built: **Butiken** (`scenes/ShopScene.ts`, data in `data/shop.ts`): tabs Möbler and Kläder,
-  tiles with price, "Köp" when affordable, "Din" when owned, "N till" otherwise. Furniture rows
+  tiles with price, "Köp" when affordable, "Har" when owned, "N till" otherwise. Furniture rows
   with a `price` in `data/furniture.ts` are for sale and appear in Mitt rum once bought. Clothes
   for sale are manifest ids in `CLOTHES_PRICES`: a wardrobe item without a row is a free starter,
   every row is sold in Butiken (the wardrobe hides it until owned). Rows with `gift: true` are

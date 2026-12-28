@@ -2469,7 +2469,10 @@ const TESTS = {
         tops: { item: 'tshirt_basic', tint: 0xffd84d },
       };
     });
-    await p.x("x.setTint('onepiece',0x5aa9ff)");
+    // In a look she never dressed before, the same again is nothing to undo.
+    await p.x("x.occasion='fest';x.setTint('onepiece',x.look().onepiece?.tint)");
+    ok('undercolour: nothing to undo', (await p.x('return x.past.length')) === 0);
+    await p.x("x.occasion='vardag';x.setTint('onepiece',0x5aa9ff)");
     ok('undercolour: says where it is', (await p.said()).includes('Under tröjan!'), await p.said());
   },
   // Barr: the words fit what she does, and no star comes by itself.
