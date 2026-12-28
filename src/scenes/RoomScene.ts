@@ -1277,6 +1277,45 @@ export abstract class RoomScene extends BaseScene {
     return best;
   }
 
+  // Let go on a plant or a friend it would be gone behind it: it goes in front, on the floor as well as on
+  // a table. Moves it there; how far, as it is drawn.
+  private toFront(obj: Phaser.GameObjects.Container): number {
+    const small = (o: Phaser.GameObjects.Container) =>
+      isFigure(o) ||
+      ((o.getData('id') as string).startsWith('furn:') &&
+        !['flat', 'hangs', 'stands'].some((key) => o.getData(key)));
+    if (!small(obj)) return 0;
+    const from = obj.y;
+    const others = this.items().filter((o) => o !== obj && small(o));
+    const covering = () => {
+      if (!this.outOfSight(obj, others, 0.7)) return [];
+      const own = this.drawnRect(obj);
+      const depth = this.depthOf(obj);
+      return others.filter(
+        (o) => this.depthOf(o) > depth && Phaser.Geom.Rectangle.Overlaps(own, this.drawnRect(o)),
+      );
+    };
+    const move = (by: number) => {
+      obj.y += by;
+      this.shiftLayer([obj], by);
+    };
+    const front = covering();
+    if (!front.length) return 0;
+    const row = Math.max(...front.map((o) => this.footOf(o))) + 2;
+    const lowest = this.floorEnd() - (obj.getData('sign') as number);
+    move(Math.max(0, Math.min(row, lowest) - this.footOf(obj)) * this.lens.scale);
+    move(this.toTop(obj)); // as far as the table goes
+    this.snap(obj);
+    const still = covering();
+    // The layer of a girl or a pet is not saved: the plant goes back instead.
+    if (still.length && !isFigure(obj))
+      obj.setData('z', Math.max(...still.map((o) => this.depthOf(o))) + 1e-7);
+    else
+      for (const o of still)
+        if (!isFigure(o)) o.setData({ z: this.depthOf(obj) - 1e-7, moved: true });
+    return obj.y - from;
+  }
+
   // Is more than `most` of it behind other things, where it stands now?
   private outOfSight(
     obj: Phaser.GameObjects.Container,
@@ -1361,6 +1400,7 @@ export abstract class RoomScene extends BaseScene {
       for (const o of all) o.setPosition(o.x + by.x, o.y + by.y);
       this.shiftLayer(all, by.y);
     }
+    for (const f of falls) f.by = { x: f.by.x, y: f.by.y + this.toFront(f.all[0]) };
     // What a table was put behind does not hang in front of its legs.
     for (const o of this.items()) {
       const up = things.includes(o) ? 0 : this.toTop(o);

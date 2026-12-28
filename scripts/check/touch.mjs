@@ -2447,6 +2447,44 @@ const TESTS = {
       return Math.round((x.drawnY(x.footOf(w))-r.y)/r.height*100)`);
     ok('front: before the toy box on the bed', girl > 100 && later === girl, [girl, later]);
   },
+  // Let go on the middle of a plant or a big friend: seen in front of it, on a table as on the floor.
+  infront: async (open) => {
+    const p = await open('Home', undefined, (s) => {
+      s.furniture = ['table', 'bed', 'bookshelf', 'plant', 'plush_whale'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 260 + i * 330,
+        y: 860,
+      }));
+    });
+    for (const on of ['table', 'bed', 'bookshelf', '']) {
+      const got = await p.x(`x.landAll();const its=x.items();
+        const [f,plant,toy]=['${on}','plant','plush_whale'].map((id)=>its.find((i)=>i.getData('id')==='furn:'+id));
+        const put=(o,cx,cy)=>{const r=x.drawnRect(o);o.setPosition(o.x+cx-r.centerX,o.y+cy-r.centerY).setData('z',undefined);
+          x.sortByDepth();x.letDown([o]);x.landAll()};
+        const r=f?x.drawnRect(f):{centerX:900,centerY:x.drawnY(1150)};
+        put(plant,r.centerX,r.centerY-60);const q=x.drawnRect(plant);put(toy,q.centerX,q.centerY);
+        const others=its.filter((i)=>i!==toy);
+        const seen=()=>!x.outOfSight(toy,others,0.35);
+        return {seen:seen(),on:x.carrier(toy)===x.carrier(plant)}`);
+      ok(`infront: the whale before the plant on ${on || 'the floor'}`, got.seen && got.on, got);
+    }
+    await p.rest();
+    const q = await open('Clubhouse', undefined, (s) => {
+      s.pets = [
+        { ...s.pets[0], id: 'p1', species: 'pony', name: 'Stella' },
+        { ...s.pets[0], id: 'p2', species: 'hamster', name: 'Kex' },
+      ];
+      s.clubhouse.pets = { 'pet:p1': { x: 500, y: 1100 }, 'pet:p2': { x: 200, y: 1300 } };
+    });
+    const got = await q.x(`x.landAll();const its=x.items();
+      const [pony,kex]=['p1','p2'].map((id)=>its.find((i)=>i.getData('id')==='pet:'+id));
+      const r=x.drawnRect(pony),k=x.drawnRect(kex);
+      kex.setPosition(kex.x+r.centerX-k.centerX,kex.y+r.centerY-k.centerY).setData('z',undefined);
+      x.sortByDepth();x.letDown([kex]);x.landAll();
+      return !x.outOfSight(kex,its.filter((i)=>i!==kex),0.35)`);
+    ok('infront: a hamster before the pony', got);
+  },
   // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
   // on the table.
   aside: async (open) => {
