@@ -772,7 +772,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-7640 | Mitt rum, Lagrum | Review: with the sofa pushed all the way to the wall, a toy let go on its back falls to the floor in front of it, not to the seat (before too) | | low | Lead | Accepted: it is fully seen, and a little lower down it goes to the seat |
 | I-7650 | T-521, never live | Touch check: a toy with a layer she chose got a slightly wrong layer when it slid to the seat | | low | Lead | Live (Xena, run 214) |
 | I-7660 | Mitt rum | Review: a thing she put Bakom keeps that when she moves it, and can be nearly hidden behind the next low piece (computed, 142 of 36,000 drops; before too) | | low | Lead | Accepted: she chose it herself, Framför brings it back |
-| I-7670 | Garderob, short sleeves | A T-shirt or sleeveless leotard shows grey long sleeves: the top is painted on the figure herself (always so) | find-grey-arms.png | medium | Stefan | Waits for Stefan: bare arms need a new picture of the figure (master), which is locked |
+| I-7670 | Garderob, short sleeves | A T-shirt or sleeveless leotard shows grey long sleeves: the top is painted on the figure herself (always so) | find-grey-arms.png | medium | Stefan | Stefan 28 Dec: hide it under clothes, let her choose it. Tint works, no new art (T-531) |
 | I-7680 | Molnjacka with braids or a low ponytail | Proof 2, round 27: the edge of the hood cuts a thin spike across the hair, standing too | find-hood-braids.png | low | Lead | Live (Ylva, run 215) |
 | I-7690 | Träningsjacka over Luciaklänning | Proof 2, round 27: white frill tips beside the collar (and the red bow of I-2680) | find-lucia-jacket.png | low | Lead | Live (Ylva, run 215) |
 | I-7700 | Mitt rum, Ljusstake | Proof 1, round 27: big beside her, about 40 % of her height |  | low | Lead | Accepted: smaller it could not be picked up with a finger |
@@ -877,3 +877,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8690 | Barr | Stefan 28 Dec: still the same circle again and again | - | high | Lead | Fixing (T-529) |
 | I-8700 | Ansikte | Stefan 28 Dec: the tab Hår is to be called Frisyr | - | medium | Lead (in Astra's file) | Fixing (T-529) |
 | I-8710 | Ansikte | Alea's wish 28 Dec: colour single strands of the hair, zoomed in, tap a strand (sketch) | slingor.png | wish | Lead | Waiting for Stefan: save addition |
+| I-8720 | Garderob | Stefan 28 Dec: the grey suit goes away under a top or shorts, and she can choose and colour what she has under | understall.png | high | Lead | Planned (T-531) |
