@@ -838,3 +838,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8300 | Smink, Rouge | Round 36: rouge outside her jaw and on her ear | | low | Lead | Fixing (T-526) |
 | I-8310 | Lagrum | Review of T-526 (never live): a pet that steps aside stands on another pet | find-pet-on-pet.jpg | high | Lead | Fixed before release |
 | I-8320 | Lagrum, Fest | Review of T-526: a girl who comes to the dance can land behind the tree | | medium | Lead | Fixing (T-526) |
+| I-8330 | Lagrum | Review of T-526 (never live): friends could not stand close, one walked away | | medium | Lead | Fixed before release |
+| I-8340 | Garderob | Review of T-526: knee socks with trousers said "Under byxorna!" though the feet show | | low | Lead | Fixing (T-526) |
+| I-8350 | Lagrum | Review of T-526: at the edge of a tree a girl can stay though more than half of her is hidden | | low | Lead | Fixing (T-526): steps from 50 % |
+| I-8360 | Smink | Review of T-526: a pale crescent under the closed eye of the wink with strong rouge | | low | Astra | Open |
+| I-8370 | Smink | Review of T-526: the small tile of the round rouge looks like a cut petal | | low | Astra | Open, with I-5180 |
