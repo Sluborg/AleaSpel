@@ -243,6 +243,7 @@ export class ClubhouseScene extends RoomScene {
   // Gives the middle of them.
   private gather(): number {
     this.landAll();
+    this.aside();
     const team = this.gymnasts.flatMap((find) => find()?.parentContainer ?? []);
     const middle = (xs: number[]) => (Math.min(...xs) + Math.max(...xs)) / 2;
     const at = team.map((o) => o.x);

@@ -2391,6 +2391,36 @@ const TESTS = {
       'club_table',
     );
   },
+  // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
+  // on the table.
+  aside: async (open) => {
+    const p = await open('Clubhouse', undefined, (s) => {
+      s.furniture = [{ uid: 'tree', def: 'julgran_lag', x: 900, y: 900 }];
+    });
+    for (const who of ['gymnast', 'pet']) {
+      const got = await p.x(`x.landAll();const its=x.items();
+        const o=its.find((i)=>i.getData('id')==='furn:tree');
+        const who=its.find((i)=>i.getData('id').startsWith('${who}:'));
+        o.setPosition(who.x,who.y+x.drawnY(x.footOf(who)+30)-x.drawnY(x.footOf(o))-(who.y-o.y)).setData('z',undefined);
+        x.sortByDepth();const others=its.filter((i)=>i!==who&&!i.getData('flat'));
+        const before=x.outOfSight(who,others,0.6);
+        x.letDown([o]);x.landAll();return {before,after:x.outOfSight(who,others,0.6)}`);
+      ok(`aside: the ${who} is seen`, got.before && !got.after, got);
+    }
+    const q = await open('Home', undefined, (s) => {
+      s.furniture = [
+        ['bed', 300, 900],
+        ['table', 300, 880],
+        ['plush_teddy', 300, 780],
+      ].map(([def, x, y]) => ({ uid: def, def, x, y }));
+    });
+    const on = await q.x(`x.landAll();const f=(d)=>x.items().find((i)=>i.getData('id')==='furn:'+d);
+      const t=f('table'),b=f('plush_teddy'),r=x.drawnRect(t);
+      b.setPosition(r.centerX,b.y+r.y+r.height*0.25-x.drawnY(x.footOf(b)));x.letDown([b]);x.landAll();
+      x.sortByDepth();
+      return [x.carrier(t)?.getData('id'),x.carrier(b)?.getData('id'),b.depth>t.depth]`);
+    ok('aside: the toy is on the table on the bed', on.join() === 'furn:bed,furn:table,true', on);
+  },
   // Barr: the words fit what she does, and no star comes by itself.
   barwords: async (open) => {
     const p = await open('Bars', { gymnastId: 'g1' });

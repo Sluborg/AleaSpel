@@ -817,7 +817,7 @@ export abstract class RoomScene extends BaseScene {
     if (obj.getData('flat')) return undefined;
     const own = this.drawnRect(obj);
     const y = obj.y + (obj.getData('foot') as number) * this.lens.scale;
-    let best: { o: Phaser.GameObjects.Container; off: number } | undefined;
+    const found: { o: Phaser.GameObjects.Container; off: number }[] = [];
     for (const o of this.items()) {
       if (o === obj || o.getData('stands') !== 'under') continue;
       const r = this.drawnRect(o);
@@ -825,8 +825,11 @@ export abstract class RoomScene extends BaseScene {
         ? own.width < r.width && Phaser.Geom.Rectangle.ContainsRect(r, own)
         : r.contains(obj.x, y) && y >= r.y + r.height * (o.getData('seat') as number);
       const off = Math.hypot((obj.x - r.centerX) / r.width, (y - r.centerY) / r.height);
-      if (on && (!best || off < best.off)) best = { o, off };
+      if (on) found.push({ o, off });
     }
+    // On the table that stands on the bed: it lies on the table.
+    const under = found.length > 1 ? found.map(({ o }) => this.carrier(o)) : [];
+    const [best] = found.filter(({ o }) => !under.includes(o)).sort((a, b) => a.off - b.off);
     return best?.o;
   }
 
@@ -1236,14 +1239,30 @@ export abstract class RoomScene extends BaseScene {
     }
     // Saved where they land at once: she may leave the room while they fall.
     this.keep(...things);
+    falls.push(...this.aside(things));
     for (const { by, all } of falls)
       if (by.x || by.y)
         for (const o of all) {
           const to = { x: o.x, y: o.y };
           o.setPosition(o.x - by.x, o.y - by.y);
-          this.moveTo(o, to, 260, 'Bounce.out');
+          this.moveTo(o, to, 260, by.x ? 'Sine.inOut' : 'Bounce.out');
         }
     this.sortByDepth();
+  }
+
+  // A girl or a pet who can no longer be seen behind what was put in front of them takes a step. They
+  // stand there already when this returns.
+  protected aside(except: Phaser.GameObjects.Container[] = []) {
+    return this.items()
+      .filter((o) => /^(gymnast|pet):/.test(o.getData('id') as string) && !except.includes(o))
+      .flatMap((o) => {
+        const by = this.outFront(o, 0);
+        if (!by.x && !by.y) return [];
+        o.setPosition(o.x + by.x, o.y + by.y);
+        this.shiftLayer([o], by.y);
+        this.keep(o);
+        return [{ by, all: [o] }];
+      });
   }
 
   // Something goes there by itself. A touch anywhere, and it is there at once (landAll): stopped on the
