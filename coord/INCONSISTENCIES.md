@@ -812,20 +812,20 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8040 | Hopp | Round 31: nothing says why a jump without a tap at the board gets few stars | | low | Lead | Live (Zelda, run 216): the next jump begins with Tryck när ringarna möts! |
 | I-8050 | Tävlingsdag, last place | Round 31: no kind word | | low | Lead | Live (Zelda, run 216): Bra kämpat! |
 | I-8060 | Result card | Round 31: Nytt rekord! and Snart går det! on the same card | find-record-no-medal.png | low | Lead | Live (Zelda, run 216): no record before the first medal |
-| I-8070 | Lagrum, Djurhus | Round 32: a pet let go in the door lands behind the house and is not seen | find-pethouse-hidden.png | medium | Lead | Fixing (T-524): what would be hidden stands in front, or beside it at the end of the floor |
-| I-8080 | Mitt rum, Pokalhylla | Round 32: put out from Låda the number of cups may lie under the right arrow | find-cups-sign-arrow.png | low | Lead | Fixing (T-524) |
-| I-8090 | Garderob | Round 32: Klänningen åkte av! / Under jackan! reads as if the dress is under the jacket | find-dress-off-under.png | low | Lead | Fixing (T-524): Den nya är under jackan! |
-| I-8100 | Mintsoffa | Round 32: sage green, not mint | find-mintsoffa.png | low | Lead | Fixing (T-524), tint in code |
+| I-8070 | Lagrum, Djurhus | Round 32: a pet let go in the door lands behind the house and is not seen | find-pethouse-hidden.png | medium | Lead | Live (Astrid, run 217): what would be hidden stands in front, or beside it at the end of the floor |
+| I-8080 | Mitt rum, Pokalhylla | Round 32: put out from Låda the number of cups may lie under the right arrow | find-cups-sign-arrow.png | low | Lead | Live (Astrid, run 217) |
+| I-8090 | Garderob | Round 32: Klänningen åkte av! / Under jackan! reads as if the dress is under the jacket | find-dress-off-under.png | low | Lead | Live (Astrid, run 217): Den nya är under jackan! |
+| I-8100 | Mintsoffa | Round 32: sage green, not mint | find-mintsoffa.png | low | Lead | Live (Astrid, run 217), tint in code |
 | I-8110 | Lagrum, Fest | Round 32: Klä om during Fest ends the party | | low | Lead | Accepted: leaving the room ends it, also with the arrow |
-| I-8120 | Hopp | Round 32: slow and no tap at the board: the next jump only says Spring ännu fortare!, though the tap gives the most stars | | low | Lead | Fixing (T-524) |
-| I-8130 | Mitt rum, Lagrum | Stefan 28 Dec: the sofas float: painted at an angle, with a straight round shadow under the middle. The same for 19 pieces with legs or corners | find-floating-sofas.jpg | medium | Lead | Fixing (T-525): the shadow follows the corners |
-| I-8140 | Fristående and the other pattern games | Round 33: a neat star drawn round its edge gives 0 stars; the same for a W for Sicksack and a wave that starts downwards | find-star-outline.jpg | medium | Lead | Fixing (T-525) |
-| I-8150 | Stjärnhopp | Round 33: a jump without a tap passes without a word | | low | Lead (Astra's file) | Fixing (T-525): Tryck på skärmen! |
+| I-8120 | Hopp | Round 32: slow and no tap at the board: the next jump only says Spring ännu fortare!, though the tap gives the most stars | | low | Lead | Live (Astrid, run 217) |
+| I-8130 | Mitt rum, Lagrum | Stefan 28 Dec: the sofas float: painted at an angle, with a straight round shadow under the middle. The same for 19 pieces with legs or corners | find-floating-sofas.jpg | medium | Lead | Live (Astrid, run 217): the shadow follows the corners |
+| I-8140 | Fristående and the other pattern games | Round 33: a neat star drawn round its edge gives 0 stars; the same for a W for Sicksack and a wave that starts downwards | find-star-outline.jpg | medium | Lead | Live (Astrid, run 217) |
+| I-8150 | Stjärnhopp | Round 33: a jump without a tap passes without a word | | low | Lead (Astra's file) | Live (Astrid, run 217): Tryck på skärmen! |
 | I-8160 | Stjärnhopp, card | Round 33: Rekord 0 after 0 stars | | low | Lead | Accepted: the same as in every game (I-5250) |
-| I-8170 | Magkli | Round 33: the hearts rise over the eyes of the small pets | find-magkli-hearts.jpg | low | Lead | Fixing (T-525): they rise beside the pet |
-| I-8180 | Mitt rum, Lagrum, Gym | Shadow review: against the wall only the front leg reached the floor, the others stood on the skirting board; out of Lådan the sofa had the old round shadow | | medium | Lead | Fixing (T-525) |
-| I-8190 | Smink, Hjärtan | Round 34: the upper heart lies on the lower corner of big eyes (green, blue) | find-hearts-on-eye.jpg | low | Lead (Astra's art, moved only) | Fixing (T-525): 7 px down |
-| I-8200 | Lagrum | Review: a beanbag or Djurhus let go behind the big tree or Anslagstavla vanishes completely (live too) | find-hidden-behind-tree.jpg | medium | Lead | Fixing (T-525): it comes out in front or beside |
-| I-8210 | Fristående | Round 34: "Rita: cirkel": going around 1.5 or 2 times without lifting gives 0 stars | find-round-and-round.jpg | medium | Lead | Fixing (T-525): the first and last time around count, for every closed shape |
-| I-8220 | Fristående | Round 34: "Rita: hus": a neat house whose roof is wider than its walls gives 0 or 1 star | find-round-and-round.jpg | medium | Lead | Fixing (T-525) |
-| I-8230 | Djuren, Mata | Round 34: Mums!, but the food lies untouched in the bowl | find-round-and-round.jpg | low | Lead | Fixing (T-525): eaten bite by bite; what it dislikes it only tastes |
+| I-8170 | Magkli | Round 33: the hearts rise over the eyes of the small pets | find-magkli-hearts.jpg | low | Lead | Live (Astrid, run 217): they rise beside the pet |
+| I-8180 | Mitt rum, Lagrum, Gym | Shadow review: against the wall only the front leg reached the floor, the others stood on the skirting board; out of Lådan the sofa had the old round shadow | | medium | Lead | Live (Astrid, run 217) |
+| I-8190 | Smink, Hjärtan | Round 34: the upper heart lies on the lower corner of big eyes (green, blue) | find-hearts-on-eye.jpg | low | Lead (Astra's art, moved only) | Live (Astrid, run 217): 7 px down |
+| I-8200 | Lagrum | Review: a beanbag or Djurhus let go behind the big tree or Anslagstavla vanishes completely (live too) | find-hidden-behind-tree.jpg | medium | Lead | Live (Astrid, run 217): it comes out in front or beside |
+| I-8210 | Fristående | Round 34: "Rita: cirkel": going around 1.5 or 2 times without lifting gives 0 stars | find-round-and-round.jpg | medium | Lead | Live (Astrid, run 217): the first and last time around count, for every closed shape |
+| I-8220 | Fristående | Round 34: "Rita: hus": a neat house whose roof is wider than its walls gives 0 or 1 star | find-round-and-round.jpg | medium | Lead | Live (Astrid, run 217) |
+| I-8230 | Djuren, Mata | Round 34: Mums!, but the food lies untouched in the bowl | find-round-and-round.jpg | low | Lead | Live (Astrid, run 217): eaten bite by bite; what it dislikes it only tastes |

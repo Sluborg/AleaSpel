@@ -3,6 +3,18 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Astrid, 28 december
+
+- **Möblerna** svävar inte längre: soffor, sängar, hyllor och bord har en skugga som följer benen, och alla ben står på golvet.
+- **Rummen:** en sittsäck eller ett Djurhus som släpps bakom granen eller soffan försvinner inte. Den kommer fram framför eller bredvid.
+- **Djurhuset:** djuret står i dörren och syns.
+- **Fristående:** en stjärna ritad runt kanten räknas, precis som ett hus med brett tak, flera varv på en cirkel, och en sicksack eller våg som börjar åt andra hållet.
+- **Djuren:** maten tar slut när djuret äter. Hjärtan täcker inte ögonen i Magkli.
+- **Stjärnhopp** säger "Tryck på skärmen!" om hon inte trycker.
+- **Hopp:** tipsen kommer i rätt ordning.
+- **Smink:** Hjärtan sitter på kinden, inte på ögat.
+- **Mintsoffan** är mintgrön.
+
 ## Zelda, 27 december
 
 - **Barr:** "Åt andra hållet!" kommer bara när hon verkligen vänder fel. Ett varv räknas bara om fingret själv gjort en del av det, och det första av två varv försvinner inte.
