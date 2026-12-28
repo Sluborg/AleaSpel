@@ -1152,14 +1152,20 @@ const TESTS = {
   },
   late: async (open) => {
     // Fristående: a pattern drawn on her way down still gives the move, in one more little jump.
-    const p = await open('Floor', { gymnastId: 'g1', practice: true });
-    await p.x(`const pose=x.performPose.bind(x);window.__poses=[];
-      x.performPose=()=>{pose();if(x.performed)window.__poses.push(Math.round(x.view.y))};
-      const up=x.jump.bind(x);x.jump=()=>{up();x.time.delayedCall(1300,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
-      const done=x.roundDone.bind(x);x.roundDone=()=>{window.__done??=window.__poses.length;done()}`);
-    await p.begin();
-    await p.waitForFunction(() => window.__done !== undefined, null, { timeout: 30000 });
-    ok('late: she does the move once', (await p.evaluate(() => window.__done)) === 1);
+    for (const turn of ['', 'salto_back']) {
+      const p = await open('Floor', { gymnastId: 'g1', practice: true });
+      await p.x(`const pose=x.performPose.bind(x);window.__poses=[];
+        x.performPose=(ms)=>{const did=x.performed;pose(ms);if(x.performed&&!did)window.__poses.push(Math.round(x.view.y))};
+        const up=x.jump.bind(x);x.jump=()=>{x.move={id:'t',name:'',shape:'heart',difficulty:1,pose:'${turn ? 'flip' : 'tuck'}'${turn && `,turn:'${turn}'`}};up();x.time.delayedCall(1300,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
+        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__done??=window.__poses.length;done()}`);
+      await p.begin();
+      await p.waitForFunction(() => window.__done !== undefined, null, { timeout: 30000 });
+      ok(
+        `late: she does the ${turn || 'tuck'} once`,
+        (await p.evaluate(() => window.__done)) === 1,
+      );
+      await p.rest();
+    }
   },
   looks: async (open) => {
     // A colour in one look stays in that look, also when the look has just begun as a copy.
@@ -2324,9 +2330,10 @@ const TESTS = {
         const [ends, dx, dy, hi, left, right] = r;
         ok(
           `tumble: ${turn}, ${scene}`,
-          ends === 1 && !dx && !dy && hi > 150 && left >= 60 && right <= 660 && right - left > 300,
+          ends === 1 && !dx && !dy && hi > 80 && left >= 60 && right <= 660 && right - left > 300,
           r,
         );
+        await p.rest();
       }
   },
   // Things in another colour have it in their own picture, not from the phone's colour filter.

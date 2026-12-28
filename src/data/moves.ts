@@ -63,13 +63,6 @@ const BALL: RigPose = {
   lowerArmR: 28,
   head: 14,
 };
-// How far a move on the floor takes her, in her own heights (measured in the game).
-export const TRAVEL: Record<string, number> = {
-  cartwheel: 1.95,
-  round_off: 1.44,
-  handspring: 1.2,
-  roll: 1.34,
-};
 // Coming down from a turn: arms out, a little open.
 const OPEN: RigPose = { upperArmL: 105, upperArmR: -105, thighL: 6, thighR: -6 };
 

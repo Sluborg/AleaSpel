@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { TRAVEL, moveById as bodyMoveById } from '../../data/moves';
+import { moveById as bodyMoveById } from '../../data/moves';
 import { FONT, GAME_WIDTH } from '../../config';
 import { shapeById, type Pt } from '../../data/gestureShapes';
 import { GYM_EQUIPMENT, type EquipmentDef } from '../../data/gymEquipment';
@@ -232,15 +232,7 @@ export abstract class PatternGameScene extends BaseScene {
   // A move that she does on the floor, on her hands or rolling: its row in data/moves.ts.
   protected get tumble(): string | undefined {
     const { pose, turn } = this.move ?? {};
-    return pose === 'flip' && turn && turn in TRAVEL ? turn : undefined;
-  }
-
-  // That move from here to the right, no further than x `to`.
-  protected async playTumble(to: number, height: number): Promise<void> {
-    const id = this.tumble;
-    if (!id) return;
-    const reach = Math.min(1, (to - this.view.x) / (TRAVEL[id] * height));
-    await this.view.play(id, { reach });
+    return pose === 'flip' && turn && bodyMoveById(turn)?.ground ? turn : undefined;
   }
 
   private turning = false; // in a somersault, or just down from one
@@ -259,7 +251,7 @@ export abstract class PatternGameScene extends BaseScene {
   protected landed(): Promise<void> {
     if (!this.turning) return Promise.resolve();
     this.turning = false;
-    return this.view.play('stick', { reach: 0 });
+    return this.view.play('stick', { to: this.view.x });
   }
 
   // --- rounds ------------------------------------------------------------------

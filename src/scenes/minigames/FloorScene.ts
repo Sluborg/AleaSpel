@@ -119,7 +119,7 @@ export class FloorScene extends PatternGameScene {
     this.performed = true;
     if (this.view.x > LEFT + 4) await this.hop(LEFT);
     Sound.play('whoosh');
-    await this.playTumble(RIGHT, GYMNAST_H);
+    await this.view.play(this.tumble!, { to: RIGHT });
     await this.hop(GAME_WIDTH / 2);
     this.roundDone();
   }

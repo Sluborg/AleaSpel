@@ -303,7 +303,10 @@ export class BeamScene extends PatternGameScene {
             this.view.x = Phaser.Math.Linear(from, x, t);
             this.view.y = this.standY() - 45 * Math.sin(t * Math.PI);
           },
-          onComplete: () => resolve(),
+          onComplete: () => {
+            this.view.setPosition(x, this.standY(x));
+            resolve();
+          },
         });
       });
     await hop(WHEEL_FROM);
@@ -311,7 +314,7 @@ export class BeamScene extends PatternGameScene {
     // The beam runs uphill: she follows it.
     const follow = () => this.view.setY(this.standY());
     this.events.on('postupdate', follow);
-    await this.playTumble(GAME_WIDTH - WHEEL_FROM, GYMNAST_H);
+    await this.view.play(this.tumble!, { to: GAME_WIDTH - WHEEL_FROM });
     this.events.off('postupdate', follow);
     await hop(back);
     done();

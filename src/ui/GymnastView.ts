@@ -37,6 +37,15 @@ export const GRIP_Y = 58;
 //   spinner rotation around the middle of the body (or around GRIP_Y for bars moves)
 //   rig     body parts turning at their joints (data/rig.ts), built the first time a move with a
 //           pose plays; until then the layers are plain images (cheaper)
+// Where a move on the floor takes her, one look every WAY_MS: along the floor, where her feet's
+// container is, and how high off the floor she is.
+interface Way {
+  x: number[];
+  y: number[];
+  lift: number[];
+}
+const WAY_MS = 10;
+
 // What of her can stand on the floor in a cartwheel or a roll, on the master.
 const CONTACTS: { id: string; part: RigPart; x: number; y: number }[] = [
   { id: 'footL', part: 'shinL', x: 443, y: FEET_Y },
@@ -145,9 +154,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
   }
 
   // Plays a move from data/moves.ts. Resolves when it ends (never for looping moves). `ms`: in this
-  // time on the scene's own clock, for a move that fits a jump. `reach`: how much of the way a move on
-  // the floor takes her (1 = nothing slides).
-  play(moveId: string, fit: { ms?: number; reach?: number } = {}): Promise<void> {
+  // time on the scene's own clock, for a move that fits a jump. `to`: a move on the floor takes her no
+  // further than this x.
+  play(moveId: string, fit: { ms?: number; to?: number } = {}): Promise<void> {
     // The screen closed while the pose was being made ready: nothing comes after this move. (An
     // answer here made a dance that starts its next move run forever, and the game froze.)
     if (!this.scene) return new Promise(() => undefined);
@@ -173,13 +182,21 @@ export class GymnastView extends Phaser.GameObjects.Container {
     return new Promise((resolve) => {
       // Every value is tweened on one plain object and copied to the containers each frame:
       // Phaser wraps `angle` to -180..180, so a flip from -180 to -360 would take the wrong way.
-      const st: Record<string, number> = { hold: 0, y: feetY, scaleX: 1, scaleY: 1, angle: 0 };
+      const st: Record<string, number> = {
+        hold: 0,
+        clock: 0,
+        y: feetY,
+        scaleX: 1,
+        scaleY: 1,
+        angle: 0,
+      };
       for (const p of RIG_PARTS) {
         st[p.id] = restPose[p.id] ?? 0;
         st[`${p.id}_len`] = 1;
       }
-      const roll = move.ground ? this.rollOn(fit.reach ?? 1) : undefined;
-      const apply = () => {
+      let way: Way | undefined;
+      let gone = 0; // so far along it
+      const draw = () => {
         this.feet.setPosition(0, st.y).setScale(st.scaleX, st.scaleY);
         this.spinner.setAngle(st.angle);
         if (this.rig) {
@@ -191,10 +208,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
             Math.abs((st.upperArmR ?? 0) - gripR) < 15;
           this.rig.setGripHands(onBar && this.fists);
         }
-        roll?.(feetY - st.y);
       };
-      apply();
-      const tweens = move.steps.map((s) => {
+      const steps = move.steps.map((s) => {
         // `hold` keeps steps that change nothing (a pause) a valid tween.
         const props: Record<string, number> = { hold: 0 };
         if (s.y !== undefined) props.y = feetY - s.y * h;
@@ -207,21 +222,41 @@ export class GymnastView extends Phaser.GameObjects.Container {
             props[`${p.id}_len`] = s.stretch?.[p.id] ?? 1;
           }
         }
-        return {
-          targets: st,
-          props,
-          duration: s.duration,
-          ease: s.ease ?? 'Sine.easeInOut',
-          onUpdate: apply,
-        };
+        return { props, duration: s.duration, ease: s.ease ?? 'Sine.easeInOut' };
       });
+      if (move.ground && this.rig) way = this.wayOf(steps, st, draw, feetY);
+      const all = (way?.x.at(-1) ?? 0) * this.scaleX;
+      const room = fit.to === undefined || !all ? 1 : (fit.to - this.x) / all;
+      const reach = Phaser.Math.Clamp(room, 0, 1) * this.scaleX;
+      const apply = () => {
+        draw();
+        if (!way) return;
+        const at = st.clock / WAY_MS;
+        const i = Math.min(Math.floor(at), way.x.length - 1);
+        const between = (list: number[]) =>
+          Phaser.Math.Linear(list[i], list[Math.min(i + 1, list.length - 1)], at - i);
+        this.feet.y = between(way.y);
+        this.lift = between(way.lift);
+        const x = between(way.x) * reach;
+        this.x += x - gone;
+        gone = x;
+      };
+      apply();
+      let clock = 0;
+      const tweens = steps.map(({ props, duration, ease }) => ({
+        targets: st,
+        props: { ...props, clock: { value: (clock += duration), ease: 'Linear' } },
+        duration,
+        ease,
+        onUpdate: apply,
+      }));
       this.tweenChain = this.scene.tweens.chain({
         tweens,
         loop: move.loop ? -1 : 0,
         onComplete: () => {
           this.lift = undefined;
           if (gen === this.playGen) {
-            if (roll) this.feet.setPosition(0, feetY);
+            if (way) this.feet.setPosition(0, feetY);
             this.spinner.setAngle(0);
             if (this.gripMode && this.rig) {
               this.setPivot('grip');
@@ -240,49 +275,79 @@ export class GymnastView extends Phaser.GameObjects.Container {
         },
       });
       // Moves play at real speed even when a scene slows its other tweens (easy levels).
-      const all = move.steps.reduce((sum, s) => sum + s.duration, 0);
-      this.tweenChain.setTimeScale(fit.ms ? all / fit.ms : 1 / (this.scene.tweens.timeScale || 1));
+      this.tweenChain.setTimeScale(
+        fit.ms ? clock / fit.ms : 1 / (this.scene.tweens.timeScale || 1),
+      );
     });
   }
 
   // A cartwheel or a roll: whatever is lowest, a hand, a foot, her back, stands on the floor, and she
-  // moves along so that it stays on its spot there. Called with every new pose; `lift` is how far she
-  // is off the floor (then she flies on as fast as she came).
-  private rollOn(reach: number): (lift: number) => void {
-    const world = new Phaser.GameObjects.Components.TransformMatrix();
-    const tmp = new Phaser.GameObjects.Components.TransformMatrix();
-    const mine = new Phaser.GameObjects.Components.TransformMatrix();
-    const feetY = (FEET_Y - CENTRE_Y) * this.scale0;
+  // moves along so that it stays on its spot there. In the air she goes on as fast as she came. Worked
+  // out for the whole move before it begins, so it is the same on a slow phone.
+  private wayOf(
+    steps: { props: Record<string, number>; duration: number; ease: string }[],
+    st: Record<string, number>,
+    draw: () => void,
+    feetY: number,
+  ): Way {
+    const way: Way = { x: [], y: [], lift: [] };
+    const start = { ...st };
     let on = '';
-    let spot = 0; // where that one stands, in the scene
-    let speed = 0; // px per ms
-    let last = this.scene.time.now;
-    return (lift) => {
-      if (!this.rig) return;
-      this.getWorldTransformMatrix(mine, tmp);
-      const at = CONTACTS.map(({ id, part, x, y }) => {
-        const [jx, jy] = RIG_PARTS.find((p) => p.id === part)!.joint;
-        this.rig!.joints[part].getWorldTransformMatrix(world, tmp);
-        const p = world.transformPoint(x - jx, y - jy);
-        return { id, ...mine.applyInverse(p.x, p.y) };
-      });
+    let spot = 0; // where that one stands
+    let [x, speed] = [0, 0];
+    const look = () => {
+      draw();
+      const at = this.contacts();
       const lowest = at.reduce((a, b) => (b.y > a.y ? b : a));
       // She stays on the one she stands on while two of them are as low.
       const low = at.find((c) => c.id === on && c.y > lowest.y - 2) ?? lowest;
-      this.feet.y += feetY - lowest.y - lift;
-      this.lift = lift;
-      const now = this.scene.time.now;
-      const by = low.x * this.scaleX;
-      if (lift > 1) this.x += speed * (now - last);
+      const lift = feetY - st.y;
+      if (lift > 1) x += speed;
       else if (on === low.id) {
-        const to = this.x + (spot - by - this.x) * reach;
-        if (now > last) speed = Phaser.Math.Linear(speed, (to - this.x) / (now - last), 0.4);
-        this.x = to;
+        speed = Phaser.Math.Linear(speed, spot - low.x - x, 0.3);
+        x = spot - low.x;
       }
       on = low.id;
-      spot = this.x + by;
-      last = now;
+      spot = x + low.x;
+      way.x.push(x);
+      way.y.push(this.feet.y + feetY - lowest.y - lift);
+      way.lift.push(lift);
     };
+    look();
+    let left = WAY_MS; // to the next look
+    for (const { props, duration, ease } of steps) {
+      const from = { ...st };
+      const eased = Phaser.Tweens.Builders.GetEaseFunction(ease);
+      const to = (ms: number) => {
+        const k = eased(ms / duration);
+        for (const key in props) st[key] = from[key] + (props[key] - from[key]) * k;
+      };
+      let ms = left;
+      for (; ms <= duration; ms += WAY_MS) {
+        to(ms);
+        look();
+      }
+      left = ms - duration;
+      to(duration);
+    }
+    look();
+    Object.assign(st, start);
+    return way;
+  }
+
+  // Where her hands, feet, back ... are now, in this view.
+  private contacts(): { id: string; x: number; y: number }[] {
+    const [world, mine, tmp] = [0, 0, 0].map(
+      () => new Phaser.GameObjects.Components.TransformMatrix(),
+    );
+    this.getWorldTransformMatrix(mine, tmp);
+    return CONTACTS.map(({ id, part, x, y }) => {
+      const [jx, jy] = RIG_PARTS.find((p) => p.id === part)!.joint;
+      this.rig!.joints[part].getWorldTransformMatrix(world, tmp);
+      const p = world.transformPoint(x - jx, y - jy);
+      const at = mine.applyInverse(p.x, p.y);
+      return { id, x: at.x, y: at.y };
+    });
   }
 
   // How high a move has lifted her feet above the ground now.
