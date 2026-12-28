@@ -69,10 +69,10 @@ const OPEN: RigPose = { upperArmL: 105, upperArmR: -105, thighL: 6, thighR: -6 }
 // A somersault in the air, `way` 1 forwards: she turns as she leaves the floor, curls up, goes round
 // fast as a ball and stretches out again. The scene lifts her.
 const salto = (way: 1 | -1): MoveStep[] => [
-  { pose: ARMS_UP, angle: 16 * way, duration: 80, ease: 'Sine.easeIn' },
-  { pose: BALL, angle: 95 * way, duration: 150, ease: 'Linear' },
-  { pose: BALL, angle: 290 * way, duration: 240, ease: 'Linear' },
-  { pose: OPEN, angle: 360 * way, duration: 180, ease: 'Sine.easeOut' },
+  { pose: ARMS_UP, angle: 24 * way, duration: 70, ease: 'Sine.easeIn' },
+  { pose: BALL, angle: 110 * way, duration: 140, ease: 'Linear' },
+  { pose: BALL, angle: 295 * way, duration: 250, ease: 'Linear' },
+  { pose: OPEN, angle: 360 * way, duration: 190, ease: 'Sine.easeOut' },
   { pose: OPEN, angle: 360 * way, duration: 110 },
   { pose: {}, angle: 360 * way, duration: 200, ease: 'Sine.easeInOut' },
 ];
@@ -85,7 +85,6 @@ export const MOVES: MoveDef[] = [
     id: 'stick',
     ground: true,
     steps: [
-      { pose: OPEN, duration: 1 },
       {
         pose: { upperArmL: 82, upperArmR: -82, thighL: 26, shinL: -34, thighR: -26, shinR: 34 },
         stretch: { thighL: 0.8, thighR: 0.8 },

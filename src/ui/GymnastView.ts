@@ -4,7 +4,7 @@ import { ensureArt, gymnastArt } from '../services/AssetStream';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, dressedIn } from '../data/occasions';
 import { BAR_GRIP_POSE, moveById, moveUsesRig } from '../data/moves';
-import { RIG_PARTS, type RigPart, type RigPose } from '../data/rig';
+import { RIG_PARTS, type RigPart } from '../data/rig';
 import { HAIR_LAYER } from '../data/hair';
 import { HEAD_LAYERS } from '../data/rig';
 import { drawnLayers } from '../data/wardrobe';
@@ -76,6 +76,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
   private outfitGen = 0;
   private playGen = 0;
   private dressing = 0;
+  private shown: { pose: Partial<Record<string, number>>; frame: number } = { pose: {}, frame: -9 };
   private lift?: number; // off the floor, while she rolls or turns a cartwheel on it
 
   constructor(
@@ -104,9 +105,15 @@ export class GymnastView extends Phaser.GameObjects.Container {
     return (CENTRE_Y - GRIP_Y) * this.scale0;
   }
 
+  // How far the middle she turns around in the air is below the middle of the picture.
+  middleY(): number {
+    return (BODY_MID_Y - CENTRE_Y) * this.scale0;
+  }
+
   // Keeps arms raised on the bar and rotates around GRIP_Y even between moves (BarsScene / Barr lab).
   // `fists` false: she reaches up with open hands, there is no bar.
   setGripMode(enabled: boolean, fists = true): Promise<void> {
+    if (this.gripMode && !enabled) this.shows(BAR_GRIP_POSE);
     this.gripMode = enabled;
     this.fists = fists;
     if (!enabled) {
@@ -155,8 +162,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
 
   // Plays a move from data/moves.ts. Resolves when it ends (never for looping moves). `ms`: in this
   // time on the scene's own clock, for a move that fits a jump. `to`: a move on the floor takes her no
-  // further than this x.
-  play(moveId: string, fit: { ms?: number; to?: number } = {}): Promise<void> {
+  // further than this x. `from`: she is turned this far already, and it takes her on to standing. It
+  // begins in the pose she is in.
+  play(moveId: string, fit: { ms?: number; to?: number; from?: number } = {}): Promise<void> {
     // The screen closed while the pose was being made ready: nothing comes after this move. (An
     // answer here made a dance that starts its next move run forever, and the game froze.)
     if (!this.scene) return new Promise(() => undefined);
@@ -176,7 +184,14 @@ export class GymnastView extends Phaser.GameObjects.Container {
     if (this.rig) this.showRig(needsRig);
     const h = this.viewHeight;
     const feetY = this.feet.y;
-    const restPose: RigPose = this.gripMode ? BAR_GRIP_POSE : {};
+    const now = this.scene.game.loop.frame - this.shown.frame <= 1;
+    const pose: Partial<Record<string, number>> = now
+      ? this.shown.pose
+      : this.gripMode
+        ? BAR_GRIP_POSE
+        : {};
+    const turned = fit.from ?? 0;
+    const turn = (angle: number) => turned + angle * (1 - Math.abs(turned) / 360);
     const gripL = BAR_GRIP_POSE.upperArmL ?? 149;
     const gripR = BAR_GRIP_POSE.upperArmR ?? -149;
     return new Promise((resolve) => {
@@ -188,11 +203,11 @@ export class GymnastView extends Phaser.GameObjects.Container {
         y: feetY,
         scaleX: 1,
         scaleY: 1,
-        angle: 0,
+        angle: turned,
       };
       for (const p of RIG_PARTS) {
-        st[p.id] = restPose[p.id] ?? 0;
-        st[`${p.id}_len`] = 1;
+        st[p.id] = pose[p.id] ?? 0;
+        st[`${p.id}_len`] = pose[`${p.id}_len`] ?? 1;
       }
       let way: Way | undefined;
       let gone = 0; // so far along it
@@ -200,6 +215,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         this.feet.setPosition(0, st.y).setScale(st.scaleX, st.scaleY);
         this.spinner.setAngle(st.angle);
         if (this.rig) {
+          this.shows(st);
           this.setPose(st);
           const onBar =
             useGripPivot &&
@@ -215,7 +231,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         if (s.y !== undefined) props.y = feetY - s.y * h;
         if (s.scaleX !== undefined) props.scaleX = s.scaleX;
         if (s.scaleY !== undefined) props.scaleY = s.scaleY;
-        if (s.angle !== undefined) props.angle = s.angle;
+        if (s.angle !== undefined) props.angle = turn(s.angle);
         if ((s.pose || s.stretch) && this.rig) {
           for (const p of RIG_PARTS) {
             if (s.pose) props[p.id] = s.pose[p.id] ?? 0;
@@ -292,8 +308,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
   ): Way {
     const way: Way = { x: [], y: [], lift: [] };
     const start = { ...st };
-    let on = '';
-    let spot = 0; // where that one stands
+    let on = 'footL'; // the leg she steps off from, going to the right
+    let spot: number | undefined; // where that one stands
     let [x, speed] = [0, 0];
     const look = () => {
       draw();
@@ -303,7 +319,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
       const low = at.find((c) => c.id === on && c.y > lowest.y - 2) ?? lowest;
       const lift = feetY - st.y;
       if (lift > 1) x += speed;
-      else if (on === low.id) {
+      else if (on === low.id && spot !== undefined) {
         speed = Phaser.Math.Linear(speed, spot - low.x - x, 0.3);
         x = spot - low.x;
       }
@@ -376,6 +392,11 @@ export class GymnastView extends Phaser.GameObjects.Container {
       this.showRig(this.gripMode);
     }
   }
+  // The pose on the screen in this frame: the next move goes on from it.
+  private shows(pose: Partial<Record<string, number>>): void {
+    this.shown = { pose: { ...pose }, frame: this.scene.game.loop.frame };
+  }
+
   private showRig(enabled: boolean) {
     for (const child of this.spinner.list) {
       (child as Phaser.GameObjects.Image).setVisible((child === this.rig?.root) === enabled);

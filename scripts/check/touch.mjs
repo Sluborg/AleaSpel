@@ -1184,19 +1184,22 @@ const TESTS = {
     ok('undersuit: taken off again', (await wear(null)) === undefined);
   },
   late: async (open) => {
-    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump.
-    for (const turn of ['', 'salto_back']) {
+    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump. A
+    // somersault and a cartwheel wait for it on the mat, and she turns from the take-off.
+    for (const turn of ['', 'salto_back', 'cartwheel']) {
+      const name = turn || 'tuck';
       const p = await open('Floor', { gymnastId: 'g1', practice: true });
-      await p.x(`const pose=x.performPose.bind(x);window.__poses=[];
-        x.performPose=(ms)=>{const did=x.performed;pose(ms);if(x.performed&&!did)window.__poses.push(Math.round(x.view.y))};
-        const up=x.jump.bind(x);x.jump=()=>{x.move={id:'t',name:'',shape:'heart',difficulty:1,pose:'${turn ? 'flip' : 'tuck'}'${turn && `,turn:'${turn}'`}};up();x.time.delayedCall(1300,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
-        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__done??=window.__poses.length;done()}`);
+      await p.x(`x.pickMove=()=>({id:'t',name:'',shape:'heart',difficulty:1,pose:'${turn ? 'flip' : 'tuck'}'${turn && `,turn:'${turn}'`}});
+        window.__did=[];const play=x.view.play.bind(x.view);
+        x.view.play=(id,fit)=>{if(!window.__end)window.__did.push([id,x.view.y]);return play(id,fit)};
+        const round=x.playRound.bind(x);x.playRound=()=>{round();x.time.delayedCall(2900,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
+        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()}`);
       await p.begin();
-      await p.waitForFunction(() => window.__done !== undefined, null, { timeout: 30000 });
-      ok(
-        `late: she does the ${turn || 'tuck'} once`,
-        (await p.evaluate(() => window.__done)) === 1,
-      );
+      await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
+      const did = await p.evaluate(() => window.__did);
+      const [id, y] = did[0] ?? [];
+      const right = turn ? id === turn && y > 830 : id === 'pose_tuck';
+      ok(`late: she does the ${name} once`, did.length === 1 && right, did);
       await p.rest();
     }
   },
