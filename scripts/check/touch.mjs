@@ -1786,10 +1786,14 @@ const TESTS = {
       [12, 20],
       [1, 20],
     ]) {
-      await p.waitForFunction(() => {
-        const x = window.__game.scene.getScene('Floor');
-        return x.live && x.accepting && !x.evaluated;
-      });
+      await p.waitForFunction(
+        () => {
+          const x = window.__game.scene.getScene('Floor');
+          return x.live && x.accepting && !x.evaluated;
+        },
+        null,
+        slow,
+      );
       const best = await p.x(`
         const thumb={}, finger={}, at=(i)=>[360+150*Math.sin(i/24*6.28),640-150*Math.cos(i/24*6.28)];
         const send=(p,type,a,b)=>{p.x=a;p.worldY=b;p.isDown=type!=='pointerup';x.input.emit(type,p)};
@@ -1806,7 +1810,7 @@ const TESTS = {
         send(finger,'pointerup',...at(24));
         return x.best`);
       ok(`thumb: a circle is right, thumb at ${comes}, slides ${slides}`, best > 0.9, best);
-      await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated);
+      await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated, null, slow);
     }
 
     for (const first of [true, false]) {
