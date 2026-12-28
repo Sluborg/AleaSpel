@@ -877,4 +877,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8690 | Barr | Stefan 28 Dec: still the same circle again and again | - | high | Lead | Fixing (T-529) |
 | I-8700 | Ansikte | Stefan 28 Dec: the tab Hår is to be called Frisyr | - | medium | Lead (in Astra's file) | Fixing (T-529) |
 | I-8710 | Ansikte | Alea's wish 28 Dec: colour single strands of the hair, zoomed in, tap a strand (sketch) | slingor.png | wish | Lead | Waiting for Stefan: save addition |
-| I-8720 | Garderob | Stefan 28 Dec: the grey suit goes away under a top or shorts, and she can choose and colour what she has under | understall.png | high | Lead | Planned (T-531) |
+| I-8720 | Garderob | Stefan 28 Dec: the grey suit goes away under a top or shorts, and she can choose and colour what she has under | understall.png | high | Lead | Built, in review (T-531) |
+| I-8730 | Fristående | A flip drawn after take-off: an empty jump first, then a small one with the flip | - | high | Lead | Fixing (T-529): she waits on the mat until it is drawn |
+| I-8740 | Barr | The dismount with all stars was still a stiff turning picture | - | high | Lead | Fixing (T-529) |
+| I-8750 | All apparatus | One frame in the rest pose as she lands a flip or lets go of the bar | - | medium | Lead | Fixing (T-529) |
+| I-8760 | Bom | A cartwheel began by sliding the wrong way; a walk on the spot after a flip | - | medium | Lead | Fixing (T-529) |
+| I-8770 | Garderob | The short undersuit had ragged edges when she spreads her legs | - | medium | Lead | Fixing (T-531) |
+| I-8780 | Moves | A nick of a few pixels at the elbow with her arms raised | - | low | Motion | Open (T-469) |
