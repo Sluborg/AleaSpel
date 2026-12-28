@@ -166,6 +166,7 @@ export const SHAPES: ShapeDef[] = [
           [walls, roof],
           [walls, roof, poly([0, r], [1, r])],
           [poly([0, 1], [0, r], [0.5, 0], [1, r], [1, 1])],
+          ...[0.12, 0.25].map((out) => [walls, poly([-out, r], [0.5, 0], [1 + out, r], [-out, r])]), // a wide roof
         ];
       }),
     ],

@@ -313,12 +313,10 @@ export class PetsScene extends BaseScene {
     if (hasArt(this, 'pet_bowl')) bowl.add(artImage(this, 0, -10, 'pet_bowl', 170, 170));
     else g.fillStyle(0xff6fae, 1).fillEllipse(0, 0, 150, 50);
     const foodKey = `food_${food.id}`;
-    bowl.add([
-      g,
-      hasArt(this, foodKey)
-        ? artImage(this, 0, -34, foodKey, 90, 90)
-        : this.add.text(0, -30, food.icon, { fontSize: '56px' }).setOrigin(0.5),
-    ]);
+    const meal = hasArt(this, foodKey)
+      ? artImage(this, 0, -34, foodKey, 90, 90)
+      : this.add.text(0, -30, food.icon, { fontSize: '56px' }).setOrigin(0.5);
+    bowl.add([g, meal]);
     layer?.add(bowl);
     this.tweens.add({ targets: bowl, alpha: 1, duration: 200 });
     const liking = react(pet, food.id);
@@ -338,6 +336,17 @@ export class PetsScene extends BaseScene {
         return;
       }
       Sound.play('munch');
+      // Bite by bite, down into the bowl. What it does not like it only tastes.
+      const whole = meal.scale;
+      const bites = liking < 0 ? 1 : 4;
+      for (let i = 1; i <= bites; i++)
+        this.tweens.add({
+          targets: meal,
+          scale: whole * (1 - i / 4),
+          y: meal.y + i * 5,
+          duration: 90,
+          delay: i * 220,
+        });
       void eater?.reactToCare('feed').then(() => {
         if (!this.scene.isActive()) return;
         if (this.layer !== layer) {

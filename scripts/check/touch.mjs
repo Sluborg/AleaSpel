@@ -927,6 +927,12 @@ const TESTS = {
       [360, 490],
       [485, 625],
     ];
+    const wide = [
+      [170, 625],
+      [360, 470],
+      [550, 625],
+      [170, 625],
+    ];
     const roofless = [
       [240, 625],
       [240, 800],
@@ -945,6 +951,10 @@ const TESTS = {
         return [360 + r * Math.sin(a), 640 - r * Math.cos(a)];
       });
     const [edge, plump] = [star(65), star(80)];
+    const round = Array.from({ length: 73 }, (_, i) => {
+      const a = (i * Math.PI) / 18;
+      return [360 + (120 + (i % 3)) * Math.sin(a), 640 - 120 * Math.cos(a)];
+    });
     const square = [
       [250, 530],
       [470, 530],
@@ -956,6 +966,8 @@ const TESTS = {
     for (const [what, shape, lines, wrong] of [
       ['a star drawn round its edge', 'star', [edge]],
       ['a plump star', 'star', [plump]],
+      ['round and round', 'circle', [round]],
+      ['a house with a wide roof', 'house', [box, wide]],
       ['a ring is no star', 'star', [ring(600)], true],
       ['a square is no star', 'star', [square], true],
       ['a zigzag from the top', 'zigzag', [down]],

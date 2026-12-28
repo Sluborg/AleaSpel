@@ -104,7 +104,58 @@ function joinStrokes(a: Pt[], b: Pt[]): Pt[] {
 export function accuracy(raw: Pt[], shapeId: string): number {
   if (raw.length < 6 || pathLength(raw) < 80) return 0;
   // 0.04 is a careful trace on a phone, 0.30 is a different shape.
-  return Math.max(0, Math.min(1, 1 - (matchDistance(raw, shapeId) - 0.04) / 0.26));
+  const like = (pts: Pt[]) =>
+    Math.max(0, Math.min(1, 1 - (matchDistance(pts, shapeId) - 0.04) / 0.26));
+  const once = like(raw);
+  const shape = shapeById(shapeId);
+  const rounds = shape.closed && Math.abs(turns(shape.points).at(-1)!) < 1.1 && twice(raw);
+  if (!rounds) return once;
+  // Round and round without lifting the finger: the first and the last time around.
+  return Math.max(once, (like(rounds[0]) + like(rounds[1])) / 2);
+}
+
+const size = (pts: Pt[]) =>
+  Math.max(
+    ...(['x', 'y'] as const).map((k) => {
+      const v = pts.map((p) => p[k]);
+      return Math.max(...v) - Math.min(...v);
+    }),
+  );
+
+const middle = (pts: Pt[]): Pt => {
+  const mid = (v: number[]) => (Math.max(...v) + Math.min(...v)) / 2;
+  return { x: mid(pts.map((p) => p.x)), y: mid(pts.map((p) => p.y)) };
+};
+
+// How many times a line has gone around its own middle, at each of its points.
+function turns(pts: Pt[]): number[] {
+  const c = middle(pts);
+  let sum = 0;
+  return pts.map((p, i) => {
+    if (i) {
+      const q = pts[i - 1];
+      const step = Math.atan2(p.y - c.y, p.x - c.x) - Math.atan2(q.y - c.y, q.x - c.x);
+      sum += (step - 2 * Math.PI * Math.round(step / (2 * Math.PI))) / (2 * Math.PI);
+    }
+    return sum;
+  });
+}
+
+// The first and the last time around, for a line that goes more than once around and stays on the
+// line she has (a star with its lines through the middle does not).
+function twice(raw: Pt[]): [Pt[], Pt[]] | undefined {
+  const at = turns(raw).map(Math.abs);
+  const all = at[at.length - 1];
+  if (all < 1.1) return undefined;
+  const end = at.findIndex((t) => t >= 1) + 1;
+  const [first, more] = [raw.slice(0, end), raw.slice(end - 1)];
+  const off = more.map((p) => Math.min(...first.map((q) => Math.hypot(p.x - q.x, p.y - q.y))));
+  const wide = size(first);
+  if (off.reduce((a, b) => a + b, 0) / off.length > 0.12 * wide) return undefined;
+  // Around the middle, never through it (an S).
+  const c = middle(raw);
+  if (Math.min(...raw.map((p) => Math.hypot(p.x - c.x, p.y - c.y))) < 0.2 * wide) return undefined;
+  return [first, raw.slice(at.findIndex((t) => t >= all - 1))];
 }
 
 // Smallest average point distance between the stroke and the template (0 = identical).
