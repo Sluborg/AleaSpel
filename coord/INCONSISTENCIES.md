@@ -824,3 +824,4 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8160 | Stjärnhopp, card | Round 33: Rekord 0 after 0 stars | | low | Lead | Accepted: the same as in every game (I-5250) |
 | I-8170 | Magkli | Round 33: the hearts rise over the eyes of the small pets | find-magkli-hearts.jpg | low | Lead | Fixing (T-525): they rise beside the pet |
 | I-8180 | Mitt rum, Lagrum, Gym | Shadow review: against the wall only the front leg reached the floor, the others stood on the skirting board; out of Lådan the sofa had the old round shadow | | medium | Lead | Fixing (T-525) |
+| I-8190 | Smink, Hjärtan | Round 34: the upper heart lies on the lower corner of big eyes (green, blue) | find-hearts-on-eye.jpg | low | Lead (Astra's art, moved only) | Fixing (T-525): 7 px down |
