@@ -49,6 +49,126 @@ export interface FurnitureDef {
 const CLOSED_ROOMS: FurnitureDef['room'][] = ['garden'];
 export const isClosed = (f: FurnitureDef) => CLOSED_ROOMS.includes(f.room);
 
+// Where art seen a little from the side touches the floor, for its shadow: left and right in front, then
+// right and left behind, as shares of the visible picture. The rest gets a round shadow.
+type Corner = readonly [number, number];
+export const ART_BASE: Record<string, readonly Corner[]> = {
+  furn_bed: [
+    [0.13, 0.98],
+    [0.87, 0.99],
+    [0.9, 0.78],
+    [0.1, 0.78],
+  ],
+  furn_table: [
+    [0.09, 0.97],
+    [0.91, 0.97],
+    [0.71, 0.72],
+    [0.29, 0.72],
+  ],
+  furn_bookshelf: [
+    [0.075, 0.92],
+    [0.88, 0.98],
+    [0.95, 0.88],
+    [0.17, 0.84],
+  ],
+  furn_sofa: [
+    [0.14, 0.94],
+    [0.86, 0.98],
+    [0.92, 0.8],
+    [0.1, 0.76],
+  ],
+  furn_mirror: [
+    [0.07, 0.92],
+    [0.77, 0.98],
+    [0.96, 0.9],
+    [0.25, 0.8],
+  ],
+  furn_trophy_shelf: [
+    [0.07, 0.98],
+    [0.93, 0.98],
+    [0.88, 0.92],
+    [0.12, 0.92],
+  ],
+  furn_chair: [
+    [0.1, 0.92],
+    [0.69, 0.98],
+    [0.87, 0.82],
+    [0.31, 0.78],
+  ],
+  furn_desk: [
+    [0.07, 0.88],
+    [0.86, 0.98],
+    [0.95, 0.78],
+    [0.23, 0.69],
+  ],
+  furn_shelf_wall: [
+    [0.19, 0.94],
+    [0.82, 0.98],
+    [0.9, 0.88],
+    [0.27, 0.84],
+  ],
+  furn_club_board: [
+    [0.145, 0.87],
+    [0.82, 0.98],
+    [0.93, 0.9],
+    [0.25, 0.8],
+  ],
+  furn_club_sofa: [
+    [0.08, 0.73],
+    [0.83, 0.98],
+    [0.93, 0.7],
+    [0.22, 0.5],
+  ],
+  furn_club_table: [
+    [0.26, 0.98],
+    [0.75, 0.98],
+    [0.87, 0.82],
+    [0.12, 0.82],
+  ],
+  furn_plush_toybox: [
+    [0.07, 0.83],
+    [0.87, 0.98],
+    [0.93, 0.78],
+    [0.16, 0.62],
+  ],
+  furn_advent: [
+    [0.1, 0.98],
+    [0.9, 0.98],
+    [0.88, 0.92],
+    [0.12, 0.92],
+  ],
+  furn_pepparkakshus: [
+    [0.12, 0.98],
+    [0.88, 0.98],
+    [0.83, 0.93],
+    [0.17, 0.93],
+  ],
+  furn_julklappar: [
+    [0.09, 0.98],
+    [0.91, 0.98],
+    [0.87, 0.94],
+    [0.13, 0.94],
+  ],
+  furn_sled: [
+    [0.05, 0.62],
+    [0.38, 0.97],
+    [0.85, 0.94],
+    [0.95, 0.75],
+  ],
+  furn_birdtable: [
+    [0.27, 0.96],
+    [0.71, 0.98],
+    [0.71, 0.87],
+    [0.32, 0.87],
+  ],
+  pet_house: [
+    [0.145, 0.91],
+    [0.68, 0.98],
+    [0.9, 0.85],
+    [0.37, 0.72],
+  ],
+};
+
 export const FURNITURE: FurnitureDef[] = [
   {
     id: 'julgran',
@@ -576,6 +696,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_board',
+    stands: 'floor',
     reaction: 'heart',
     name: 'Anslagstavla',
     shape: 'rect',
@@ -822,7 +943,7 @@ FURNITURE.push(
   giftVariant('bunny_lamp', 'bunny_lamp_lilac', 'Lila kaninlampa', 300),
   giftVariant('plant', 'plant_lilac', 'Lila växt', 200),
   giftVariant('garden_tree', 'garden_tree_pink', 'Rosa träd', 200),
-  giftVariant('club_sofa', 'club_sofa_mint', 'Mintsoffa', 150),
+  giftVariant('club_sofa', 'club_sofa_mint', 'Mintsoffa', { rgb: [0.86, 1.2, 1.09], keep: 0.3 }),
 );
 
 // Free from the start (no price and not a gift).

@@ -927,6 +927,12 @@ const TESTS = {
       [360, 490],
       [485, 625],
     ];
+    const wide = [
+      [170, 625],
+      [360, 470],
+      [550, 625],
+      [170, 625],
+    ];
     const roofless = [
       [240, 625],
       [240, 800],
@@ -938,7 +944,33 @@ const TESTS = {
         360 + 75 * Math.sin((i / 12) * Math.PI),
         y - 75 * Math.cos((i / 12) * Math.PI),
       ]);
+    const star = (inner) =>
+      Array.from({ length: 11 }, (_, i) => {
+        const a = (i * Math.PI) / 5;
+        const r = i % 2 ? inner : 130;
+        return [360 + r * Math.sin(a), 640 - r * Math.cos(a)];
+      });
+    const [edge, plump] = [star(65), star(80)];
+    const round = Array.from({ length: 73 }, (_, i) => {
+      const a = (i * Math.PI) / 18;
+      return [360 + (120 + (i % 3)) * Math.sin(a), 640 - 120 * Math.cos(a)];
+    });
+    const square = [
+      [250, 530],
+      [470, 530],
+      [470, 750],
+      [250, 750],
+      [250, 530],
+    ];
+    const down = [0, 1, 2, 3, 4].map((i) => [250 + 55 * i, i % 2 ? 740 : 560]);
     for (const [what, shape, lines, wrong] of [
+      ['a star drawn round its edge', 'star', [edge]],
+      ['a plump star', 'star', [plump]],
+      ['round and round', 'circle', [round]],
+      ['a house with a wide roof', 'house', [box, wide]],
+      ['a ring is no star', 'star', [ring(600)], true],
+      ['a square is no star', 'star', [square], true],
+      ['a zigzag from the top', 'zigzag', [down]],
       ['a box and then its roof', 'house', [box, roof]],
       ['a box alone is no house', 'house', [box], true],
       ['a ring is no house', 'house', [ring(600)], true],
@@ -978,7 +1010,9 @@ const TESTS = {
   sky: async (open) => {
     const p = await open('Sky');
     await p.begin();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 40 && !(await p.said()).includes('2 / 5'); i++) await p.waitForTimeout(500);
+    ok('stjärnhopp: told to tap', (await p.said()).includes('Tryck på'));
+    for (let i = 0; i < 4; i++) {
       await p
         .waitForFunction(
           () => {
@@ -1549,6 +1583,7 @@ const TESTS = {
     };
     await p.x(`x.toggleParty()`);
     await p.waitForTimeout(1500);
+    await p.x('x.landAll()'); // on a slow machine they are still on their way
     const party = await all();
     // In a hurry: on, off, on, off.
     for (let i = 0; i < 4; i++) {
@@ -2273,6 +2308,89 @@ const TESTS = {
     for (const [way, stop, task, at, done, right] of went)
       ok(`ontop: ${task} after ${stop * way} degrees`, done && right && at > 100, [at, right]);
   },
+  // Let go in the door of Djurhus a pet stands in front of it, not hidden behind it.
+  indoor: async (open) => {
+    for (const [where, y] of [
+      ['in the middle', 900],
+      ['at the bottom', 5000],
+    ]) {
+      const p = await open('Clubhouse', undefined, (s) => {
+        s.furniture = s.furniture.filter((f) => !f.def.startsWith('club_'));
+        s.furniture.push({ uid: 'dh', def: 'club_pethouse', x: 300, y });
+        s.clubhouse.pets = {};
+      });
+      const at = await p.x(`x.landAll();const h=x.items().find((o)=>o.getData('id')==='furn:dh');
+        const b=x.items().find((o)=>o.getData('id').startsWith('pet:'));
+        x.clampInto(b,x.unitX(h.x)-14,x.unitY(h.y)+30);x.sortByDepth();
+        const from=[b.x-x.cameras.main.scrollX,b.y];const id=b.getData('id');b.setPosition(b.x,b.y-160);x.sortByDepth();
+        return {id,from:[from[0],from[1]-160],to:from}`);
+      await p.drag(...at.from, ...at.to);
+      await p.waitForTimeout(700);
+      const got = await p.x(`x.landAll();const h=x.items().find((o)=>o.getData('id')==='furn:dh');
+        const b=x.items().find((o)=>o.getData('id')===${JSON.stringify(at.id)});
+        return {front:b.depth>h.depth,hidden:x.hidden(b,x.drawnRect(b),[h]),x:b.x,y:b.y}`);
+      ok(`indoor: ${where} she is seen`, got.front || got.hidden < 0.2, got);
+      await p.screenshot({ path: OUT + `indoor-${y}.png` });
+      // The same after a while away.
+      await p.x(`x.scene.restart()`);
+      await p.settle('Clubhouse');
+      const later = await p.x(`const h=x.items().find((o)=>o.getData('id')==='furn:dh');
+        const b=x.items().find((o)=>o.getData('id')===${JSON.stringify(at.id)});
+        return {front:b.depth>h.depth,hidden:x.hidden(b,x.drawnRect(b),[h]),x:b.x,y:b.y}`);
+      ok(`indoor: ${where} also later`, later.front || later.hidden < 0.2, later);
+    }
+  },
+  // Every leg stands on the floor, against the wall and out of Lådan, with a shadow of its own.
+  legs: async (open) => {
+    const defs = ['club_sofa', 'club_pethouse', 'club_table', 'club_trophies', 'club_board'];
+    const p = await open('Clubhouse', undefined, (s) => {
+      s.furniture = defs.map((def, i) => ({ uid: def, def, x: 200 + i * 300, y: 200 }));
+      s.furniture.push({ uid: 'new', def: 'club_sofa_mint', x: 0, y: 0, stored: true });
+    });
+    await p.press('Låda', 900);
+    await p.press('Mintsoffa', 1200);
+    const got =
+      await p.x(`x.landAll();return x.items().filter((o)=>/^furn:/.test(o.getData('id'))).map((o)=>{
+      const s=o.list.find((i)=>i.texture&&i.texture.key.startsWith('soft-shadow:'));
+      return [o.getData('def'),!!s,Math.round(x.footOf(o)-o.getData('ground')),Math.round(o.getData('ground')-x.floorRow)]})`);
+    await p.screenshot({ path: OUT + 'legs.png' });
+    for (const [def, shadow, above, deep] of got)
+      ok(`legs: ${def}`, shadow && above >= -1 && deep >= 10, [shadow, above, deep]);
+    ok('legs: all six are there', got.length === 6, got.length);
+  },
+  // Behind one thing and behind the next one, and a table behind the board: seen, and nothing lies on it.
+  indeep: async (open) => {
+    const drop = async (scene, things, last) => {
+      const p = await open(scene, undefined, (s) => {
+        s.furniture = things.map(([def, x, y]) => ({ uid: def, def, x, y }));
+        s.clubhouse.pets = {};
+      });
+      const got =
+        await p.x(`x.landAll();const o=x.items().find((i)=>i.getData('id')==='furn:${last}');
+        x.letDown([o]);x.landAll();
+        const others=x.items().filter((i)=>i!==o&&!i.getData('flat'));
+        return {gone:x.outOfSight(o,others,0.6),on:others.filter((i)=>x.carrier(i)===o).map((i)=>i.getData('id'))}`);
+      await p.screenshot({ path: OUT + `indeep-${last}.png` });
+      ok(`indeep: ${last} is seen`, !got.gone && !got.on.length, got);
+    };
+    await drop(
+      'Home',
+      [
+        ['mirror', 560, 960],
+        ['plant', 540, 960],
+        ['plush_teddy', 545, 985],
+      ],
+      'plush_teddy',
+    );
+    await drop(
+      'Clubhouse',
+      [
+        ['club_board', 330, 800],
+        ['club_table', 330, 790],
+      ],
+      'club_table',
+    );
+  },
   // Barr: the words fit what she does, and no star comes by itself.
   barwords: async (open) => {
     const p = await open('Bars', { gymnastId: 'g1' });
@@ -2290,6 +2408,8 @@ const TESTS = {
       const go=(deg)=>{let left=Math.abs(deg);return tick((d)=>{const by=Math.min(left,0.2*d);left-=by;a+=Math.sign(deg)*by*Math.PI/180;put('pointermove');return left<=0||x.did>1})};
       const up=()=>{f.isDown=false;x.input.emit('pointerup',f)};
       const rest=(ms)=>new Promise((r)=>x.time.delayedCall(ms,r));
+      // Until she hangs still, however slow the machine is.
+      const hang=()=>new Promise((r)=>{let n=0;const u=()=>{const at=((x.turned%360)+360)%360;if(Math.min(at,360-at)<0.5||++n>3000){x.events.off('update',u);r()}};x.events.on('update',u)});
       for(const task of ['lap','turn','two','catch','off']){start(task);await go(-200*x.side);out['back '+task]=said.join();up();await rest(1500)}
       start('two');await go(400);await go(-300);out.second=said.join();said.length=0;await go(520);out.right=said.join();out.done=x.did;up();await rest(1500);
       start('catch');x.greenAt=120;await go(-90);said.length=0;up();out.early=said.join();await rest(1500);
@@ -2297,10 +2417,10 @@ const TESTS = {
       start('lap');await go(-100);await go(200);out.little=said.join();up();await rest(1500);
       const top=(task,at)=>{x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=1;x.from=0;x.turned=x.wanted=at;x.begin();x.next();a=Math.PI/2+at*Math.PI/180;f.isDown=true;put('pointerdown')};
       const stars=()=>x.did-2;const far=(deg)=>{let left=Math.abs(deg);const d0=x.did;return tick((d)=>{const by=Math.min(left,0.2*d);left-=by;a+=Math.sign(deg)*by*Math.PI/180;put('pointermove');return left<=0||x.did>d0})};
-      top('turn',146);await far(-14);up();await rest(4500);out.free1=stars();
+      top('turn',146);await far(-14);up();await hang();out.free1=stars();
       top('lap',172);await far(28);put('pointermove',420);await rest(100);put('pointermove');await far(190);out.slipped=stars();up();await rest(1500);
-      start('two');await go(400);await go(-245);await go(20);up();await rest(4500);out.free2=x.did-1;
-      start('lap');await go(240);up();await rest(4500);out.swing=x.did-1;
+      start('two');await go(400);await go(-245);await go(20);up();await hang();out.free2=x.did-1;
+      start('lap');await go(240);up();await hang();out.swing=x.did-1;
       start('lap');for(let i=0;i<4;i++){await go(-120);up();await rest(700);a=Math.PI/2;f.isDown=true;put('pointerdown')}await go(365);out.after=x.did-1;up();
       return out})()`);
     for (const task of ['lap', 'turn', 'two', 'catch', 'off'])
@@ -2336,10 +2456,10 @@ const TESTS = {
     ok('barwords: let go and taken again', !bad.length, bad);
     // Lifted on top she swings down, and nothing is done by itself or said.
     const swung = await p.x(`return (async()=>{
-      x.limit=x.left=1e6;const said=[];const say=x.say.bind(x);x.say=(t)=>{said.push(t);say(t)};const out=[];
+      x.limit=x.left=1e6;const said=[];const say=x.say.bind(x);x.say=(t)=>{said.push(t);say(t)};const out=[];const hang=()=>new Promise((r)=>{let n=0;const u=()=>{const at=((x.turned%360)+360)%360;if(Math.min(at,360-at)<0.5||++n>3000){x.events.off('update',u);r()}};x.events.on('update',u)});
       for(const way of [1,-1])for(const stop of [165,195])for(const task of ['lap','turn','off']){
         x.tasks=['lap','hold',task,'lap'];x.did=1;x.side=way;x.from=0;x.turned=x.wanted=stop*way;x.begin();
-        x.next();said.length=0;await new Promise((r)=>x.time.delayedCall(4500,r));
+        x.next();said.length=0;await hang();
         out.push([way*stop,task,x.did,Math.round(x.gone),said.join()]);x.did=1}
       return out})()`);
     for (const [stop, task, did, gone, said] of swung)

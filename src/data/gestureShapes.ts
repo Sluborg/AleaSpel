@@ -11,6 +11,7 @@ export interface ShapeDef {
   closed: boolean; // closed shapes may start anywhere along the path
   points: Pt[];
   also?: Pt[][]; // other lines that are as good, matched like `points`
+  rather?: Pt[][]; // closed shapes: `also` counts only when she drew none of these instead
   // Other pictures of it that count, each as its lines. Only how it looks matters, not the order.
   looks?: Pt[][][];
   unlike?: Pt[][][]; // pictures on the way there that do not count yet
@@ -25,11 +26,36 @@ const param = (n: number, f: (t: number) => [number, number]): Pt[] =>
 
 const circle = (x: number, y: number, r: number) =>
   param(24, (t) => [x + r * Math.cos(t * Math.PI * 2), y + r * Math.sin(t * Math.PI * 2)]);
+const spiral = (n: number) =>
+  param(30 * n, (t) => [
+    0.5 + 0.5 * (0.15 + 0.85 * t) * Math.cos(t * n * Math.PI * 2),
+    0.5 + 0.5 * (0.15 + 0.85 * t) * Math.sin(t * n * Math.PI * 2),
+  ]);
 const oval = (w: number, h: number) =>
   param(40, (t) => [w * Math.cos(t * Math.PI * 2), h * Math.sin(t * Math.PI * 2)]);
 
 const peaks = (n: number, h = 1): Pt[] =>
   Array.from({ length: 2 * n + 1 }, (_, i) => ({ x: i / (2 * n), y: i % 2 ? 0 : h }));
+const upsideDown = (pts: Pt[]): Pt[] => pts.map((p) => ({ x: p.x, y: 1 - p.y }));
+// A star drawn round its edge, with no lines through the middle; `r`: how far in between the points.
+const starEdge = (r: number): Pt[] =>
+  Array.from({ length: 11 }, (_, i) => {
+    const a = (i * Math.PI) / 5;
+    const d = i % 2 ? r : 0.5;
+    return { x: 0.5 + d * Math.sin(a), y: 0.5 - d * Math.cos(a) };
+  });
+// A triangle, a square, a pentagon; `turn`: 0.5 puts a side at the top.
+const corners = (n: number, turn: number): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const a = ((i + turn) * 2 * Math.PI) / n;
+    return { x: 0.5 + 0.5 * Math.sin(a), y: 0.5 - 0.5 * Math.cos(a) };
+  });
+// A flower of five round petals; `r`: how far in between them.
+const petals = (r: number): Pt[] =>
+  param(81, (t) => {
+    const d = r + (0.5 - r) * Math.sqrt(Math.abs(Math.cos(t * Math.PI * 5)));
+    return [0.5 + d * Math.sin(t * Math.PI * 2), 0.5 - d * Math.cos(t * Math.PI * 2)];
+  });
 // An S as she writes it, with a hook at each end; `w` wide.
 const bow = (cy: number, w: number, from: number, to: number) =>
   param(24, (t) => {
@@ -57,7 +83,10 @@ export const SHAPES: ShapeDef[] = [
     name: 'Sicksack',
     closed: false,
     points: peaks(2),
-    also: [peaks(3, 0.55), peaks(3, 0.8)], // one more is as good
+    // One more is as good, and so is one that begins at the top.
+    also: [peaks(3, 0.55), peaks(3, 0.8)]
+      .flatMap((l) => [l, upsideDown(l)])
+      .concat([1, 0.7, 0.45].map((h) => upsideDown(peaks(2, h)))),
   },
   {
     id: 'triangle',
@@ -88,6 +117,12 @@ export const SHAPES: ShapeDef[] = [
     name: 'Stjärna',
     closed: true,
     points: poly([0.5, 0], [0.8, 1], [0, 0.38], [1, 0.38], [0.2, 1], [0.5, 0]),
+    also: [0.2, 0.26, 0.32].map(starEdge),
+    rather: [
+      circle(0.5, 0.5, 0.5),
+      ...[3, 4, 5].flatMap((n) => [corners(n, 0), corners(n, 0.5)]),
+      ...[0.42, 0.36, 0.3].map(petals),
+    ],
   },
   {
     id: 'heart',
@@ -114,6 +149,7 @@ export const SHAPES: ShapeDef[] = [
     name: 'Våg',
     closed: false,
     points: param(40, (t) => [t, 0.5 - 0.45 * Math.sin(t * Math.PI * 3)]),
+    also: [param(40, (t) => [t, 0.5 + 0.45 * Math.sin(t * Math.PI * 3)])], // down first
   },
   {
     id: 'diamond',
@@ -135,6 +171,14 @@ export const SHAPES: ShapeDef[] = [
           [walls, roof],
           [walls, roof, poly([0, r], [1, r])],
           [poly([0, 1], [0, r], [0.5, 0], [1, r], [1, 1])],
+          // a wide roof, with and without a line under it
+          ...[0.12, 0.25].flatMap((out) => {
+            const eaves = poly([-out, r], [0.5, 0], [1 + out, r]);
+            return [
+              [walls, eaves],
+              [walls, eaves, poly([-out, r], [1 + out, r])],
+            ];
+          }),
         ];
       }),
     ],
@@ -142,6 +186,8 @@ export const SHAPES: ShapeDef[] = [
       [poly([0, 0], [0, 1]), poly([1, 0], [1, 1])], // two walls
       [poly([0, 1], [0, 0], [1, 0], [1, 1])], // and a ceiling
       [poly([0, 0], [0, 1], [1, 1], [1, 0])], // or a floor
+      [corners(5, 0)],
+      ...[2, 2.5, 3].map((n) => [spiral(n)]),
     ],
   },
   {

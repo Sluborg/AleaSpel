@@ -359,7 +359,9 @@ const rub: Runner = (ctx) => {
     was.set(p, new Phaser.Math.Vector2(p.x, p.worldY));
     if (dist > 250) {
       dist = 0;
-      ctx.sparkle(p.x, p.worldY - 40, 'heart', 1);
+      // Beside the pet: over the belly they rise in front of its eyes.
+      const side = p.x < ctx.home.x ? -1 : 1;
+      ctx.sparkle(ctx.home.x + side * 185, p.worldY - 40, 'heart', 1);
       ctx.scene.tweens.add({
         targets: ctx.pet,
         angle: { from: -4, to: 4 },

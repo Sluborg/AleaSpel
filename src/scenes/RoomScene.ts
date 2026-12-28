@@ -5,10 +5,17 @@ import { News } from '../services/News';
 import Phaser from 'phaser';
 import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, view } from '../config';
 import { DEFAULT_OCCASION } from '../data/occasions';
-import { FURNITURE, type FurnitureDef } from '../data/furniture';
+import { ART_BASE, FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Gymnast, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
-import { applyHue, artImage, groundShadow, iconOrEmoji, type VisibleBox } from '../ui/art';
+import {
+  applyHue,
+  artImage,
+  baseShadow,
+  groundShadow,
+  iconOrEmoji,
+  type VisibleBox,
+} from '../ui/art';
 import { burst } from '../ui/effects';
 import theme from '../ui/theme.json';
 import { arrowButton, createButton } from '../ui/Button';
@@ -22,11 +29,11 @@ import { toast, toastOn } from '../ui/toast';
 import { fitCamera, onResize } from '../ui/fit';
 import { BaseScene, LOOK } from './BaseScene';
 import {
-  furnitureArtKey,
   furnitureBox,
   furnitureFoot,
   furnitureShape,
   furnitureSize,
+  furnitureArtKey,
 } from '../ui/furnitureView';
 
 export interface Bounds {
@@ -56,6 +63,7 @@ export interface Placeable {
   sign?: number; // room for the name under its foot, which stays on the screen too
   def?: string; // furniture id, for pieces of furniture
   feet?: { x: number; y: number; w: number }[]; // a shadow under each foot instead of one for all
+  base?: readonly (readonly [number, number])[]; // or a shadow between its corners on the floor (ART_BASE)
   shadow?: number; // width of its shadow on the floor; default a little wider than itself
   box?: VisibleBox; // visible part (shares of width/height) for taps and the outline; default all
 }
@@ -669,12 +677,15 @@ export abstract class RoomScene extends BaseScene {
   private settle(all: Phaser.GameObjects.Container[]): void {
     const settle = (obj: Phaser.GameObjects.Container) => {
       if (this.carrier(obj)) return;
-      const riders = all.filter((o) => this.isOn(o, obj));
+      let riders = all.filter((o) => this.isOn(o, obj));
       const { x, y } = obj;
       this.clampInto(obj, this.unitX(x), this.unitY(y));
       obj.y += this.fall(obj);
       this.snap(obj);
       if (Math.hypot(obj.x - x, obj.y - y) < 0.01) return;
+      // What stood in front of it comes along too, else it would stand on it now.
+      const now = all.filter((o) => this.isOn(o, obj) && !riders.includes(o));
+      riders = [...riders, ...now];
       this.shiftLayer([obj, ...riders], obj.y - y);
       for (const o of [obj, ...riders]) {
         if (o !== obj) this.snap(o.setPosition(o.x + obj.x - x, o.y + obj.y - y));
@@ -697,6 +708,12 @@ export abstract class RoomScene extends BaseScene {
         item.feet.map((f) => groundShadow(this, f.x, f.y, f.w)),
         0,
       );
+    } else if (item.base) {
+      const at = item.base.map(([x, y]) => ({
+        x: seen.x - item.width / 2 + x * seen.width,
+        y: seen.y - item.height / 2 + y * seen.height,
+      }));
+      container.addAt(baseShadow(this, item.def ?? item.id, at), 0);
     } else if (!item.flat || item.shadow) {
       const x = seen.centerX - item.width / 2;
       const w = item.shadow ?? seen.width * 1.12;
@@ -1009,14 +1026,19 @@ export abstract class RoomScene extends BaseScene {
     const small = !def.flat && !def.stands;
     // A rug lies on the floor with all of it.
     const { top, bottom } = furnitureBox(this, def);
-    const lies = def.flat ? (bottom - top) * furnitureSize(this, def).height : 0;
+    const high = (bottom - top) * furnitureSize(this, def).height;
+    // So do all the legs of a sofa, not only the one in front.
+    const base = def.flat ? undefined : ART_BASE[furnitureArtKey(this, def) ?? ''];
+    const ys = base?.map(([, y]) => y) ?? [0];
+    const deep = def.flat ? 1 : Math.max(...ys) - Math.min(...ys);
     return {
       flat: def.flat,
+      base,
       hangs: def.hangs,
       foot: furnitureFoot(this, def),
       stands: def.stands,
       seat: def.seat,
-      ground: def.hangs || small ? undefined : this.floorRow + lies,
+      ground: def.hangs || small ? undefined : this.floorRow + high * deep,
       shadow: def.thick ? width : undefined,
     };
   }
@@ -1092,6 +1114,105 @@ export abstract class RoomScene extends BaseScene {
     return 0;
   }
 
+  // Let go against a solid thing that stands further down it would land behind it, out of sight (a pet in
+  // the door of Djurhus): it goes to the nearest spot in front of something or beside it where it is seen,
+  // and where nothing that stands there ends up on it. How far it goes; `by`: how far it falls anyway.
+  private outFront(obj: Phaser.GameObjects.Container, by: number): Position {
+    const stay = { x: 0, y: by };
+    if (obj.getData('flat') || obj.getData('hangs') || this.carrier(obj)) return stay;
+    const from = { x: obj.x, y: obj.y };
+    const z = obj.getData('z') as number | undefined;
+    const put = (to: Position) => {
+      obj.setPosition(from.x + to.x, from.y + to.y);
+      if (z !== undefined) obj.setData('z', z + to.y / this.lens.scale);
+    };
+    const others = this.items().filter((o) => o !== obj && !o.getData('flat'));
+    const riders = () => others.filter((o) => this.carrier(o) === obj);
+    const before = riders();
+    put(stay);
+    let best = stay;
+    // A piece of furniture may stand behind another one, as long as something of it is seen.
+    if (this.outOfSight(obj, others, obj.getData('stands') ? 0.8 : 0.6)) {
+      const own = this.drawnRect(obj);
+      const foot = this.footOf(obj);
+      const b = this.bounds();
+      const lowest = Math.max(foot, this.floorEnd() - (obj.getData('sign') as number));
+      const spots = others.flatMap((o) => {
+        const r = this.drawnRect(o);
+        return [
+          { x: 0, y: by + (this.footOf(o) + 2 - foot) * this.lens.scale },
+          { x: r.x - own.right, y: by },
+          { x: r.right - own.x, y: by },
+        ];
+      });
+      const far = (s: Position) => Math.hypot(s.x, s.y - by);
+      const seen = spots
+        .filter((s) => s.y >= by && foot + (s.y - by) / this.lens.scale <= lowest)
+        .filter(
+          (s) => own.x + s.x >= this.drawnX(b.left) && own.right + s.x <= this.drawnX(b.right),
+        )
+        .sort((a, c) => far(a) - far(c))
+        .find((s) => {
+          put(s);
+          return !this.outOfSight(obj, others, 0.35) && riders().every((o) => before.includes(o));
+        });
+      best = seen ?? stay;
+    }
+    obj.setPosition(from.x, from.y);
+    if (z !== undefined) obj.setData('z', z);
+    return best;
+  }
+
+  // Is more than `most` of it behind other things, where it stands now?
+  private outOfSight(
+    obj: Phaser.GameObjects.Container,
+    others: Phaser.GameObjects.Container[],
+    most: number,
+  ): boolean {
+    const own = this.drawnRect(obj);
+    const depth = this.depthOf(obj);
+    const before = others.filter(
+      (o) =>
+        Phaser.Geom.Rectangle.Overlaps(own, this.drawnRect(o)) &&
+        this.depthOf(o) > depth &&
+        !this.isOn(o, obj),
+    );
+    return before.length > 0 && this.hidden(obj, own, before) > most;
+  }
+
+  // How much of `obj`, drawn in `own`, these things cover, looked at in their pictures.
+  private hidden(
+    obj: Phaser.GameObjects.Container,
+    own: Phaser.Geom.Rectangle,
+    by: Phaser.GameObjects.Container[],
+  ): number {
+    const steps = [0.1, 0.3, 0.5, 0.7, 0.9];
+    let points = obj.getData('points') as Position[] | undefined;
+    if (!points) {
+      const all = steps.flatMap((x) => steps.map((y) => ({ x, y })));
+      // Between the legs of a table there is nothing to hide.
+      const solid = all.filter((p) =>
+        this.paintedAt(obj, own.x + own.width * p.x, own.y + own.height * p.y),
+      );
+      points = solid.length ? solid : all;
+      obj.setData('points', points);
+    }
+    const covered = points.filter((p) =>
+      by.some((o) => this.paintedAt(o, own.x + own.width * p.x, own.y + own.height * p.y)),
+    );
+    return covered.length / points.length;
+  }
+
+  private paintedAt(obj: Phaser.GameObjects.Container, x: number, y: number): boolean {
+    return obj.list.some((o) => {
+      if (!(o instanceof Phaser.GameObjects.Image) || o.texture.key.startsWith('soft-shadow'))
+        return false;
+      const at = o.getWorldTransformMatrix().applyInverse(x, y);
+      const [px, py] = [Math.floor(at.x + o.displayOriginX), Math.floor(at.y + o.displayOriginY)];
+      return this.textures.getPixelAlpha(px, py, o.texture.key) > 200;
+    });
+  }
+
   // She let go of these: saved where they are, and what hangs in the air falls first. The same for what lay
   // on the bed when that went into the box.
   protected letDown(things: Phaser.GameObjects.Container[]): void {
@@ -1102,23 +1223,24 @@ export abstract class RoomScene extends BaseScene {
     });
     const down = (o: Phaser.GameObjects.Container) => {
       const by = this.fall(o);
-      return by + this.toSeat(o, by);
+      const seat = this.toSeat(o, by);
+      return seat ? { x: 0, y: by + seat } : this.outFront(o, by);
     };
     const falls = loose.map((o) => ({
       by: down(o),
       all: [o, ...things.filter((p) => this.isOn(p, o))],
     }));
     for (const { by, all } of falls) {
-      for (const o of all) o.y += by;
-      this.shiftLayer(all, by);
+      for (const o of all) o.setPosition(o.x + by.x, o.y + by.y);
+      this.shiftLayer(all, by.y);
     }
     // Saved where they land at once: she may leave the room while they fall.
     this.keep(...things);
     for (const { by, all } of falls)
-      if (by)
+      if (by.x || by.y)
         for (const o of all) {
           const to = { x: o.x, y: o.y };
-          o.y -= by;
+          o.setPosition(o.x - by.x, o.y - by.y);
           this.moveTo(o, to, 260, 'Bounce.out');
         }
     this.sortByDepth();
@@ -1320,7 +1442,12 @@ export abstract class RoomScene extends BaseScene {
         }
         // Nobody ends up standing on it, and it does not end up on something.
         if (this.carrier(obj) || others.some((o) => this.carrier(o) === obj)) cost += 0.5;
-        for (const a of arrows) cost += area(Phaser.Geom.Rectangle.Intersection(own, a)) / area(a);
+        // The number of cups above a shelf is not under an arrow either.
+        const sign = obj.getByName(SIGN);
+        const all = sign
+          ? new Phaser.Geom.Rectangle(own.x, own.y - 60, own.width, own.height + 60)
+          : own;
+        for (const a of arrows) cost += area(Phaser.Geom.Rectangle.Intersection(all, a)) / area(a);
         if (!best || cost < best.cost) best = { x: obj.x, y: obj.y, cost };
       }
     if (best) obj.setPosition(best.x, best.y);
