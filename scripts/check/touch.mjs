@@ -2397,7 +2397,15 @@ const TESTS = {
   // Let go low on a bed, a sofa or a shelf: up on it, on a plank, or down on the floor, never on its front.
   front: async (open) => {
     const p = await open('Home', undefined, (s) => {
-      s.furniture = ['bed', 'sofa', 'bookshelf', 'trophy_shelf', 'plush_teddy'].map((def, i) => ({
+      s.furniture = [
+        'bed',
+        'sofa',
+        'bookshelf',
+        'trophy_shelf',
+        'plush_teddy',
+        'plant',
+        'plush_toybox',
+      ].map((def, i) => ({
         uid: def,
         def,
         x: 260 + i * 330,
@@ -2420,10 +2428,20 @@ const TESTS = {
       ['furn:plush_teddy', 'bookshelf', 0.7, 82],
       ['gymnast:', 'bookshelf', 0.6, 101],
       ['furn:plush_teddy', 'trophy_shelf', 0.3, 52],
+      ['furn:plant', 'trophy_shelf', 0.6, 52],
     ]) {
       const got = await drop(who, on, at);
       ok(`front: ${who} let go at ${at} of ${on}`, Math.abs(got - to) < 2, got);
     }
+    // The toy box stands low on the bed: who is let go before it stays there when something else is moved.
+    await drop('furn:plush_toybox', 'bed', 0.82);
+    const girl = await drop('gymnast:', 'bed', 0.9);
+    await drop('furn:plant', 'sofa', 0.6);
+    const later =
+      await p.x(`const its=x.items();const r=x.drawnRect(its.find((i)=>i.getData('id')==='furn:bed'));
+      const w=its.find((i)=>i.getData('id').startsWith('gymnast:'));
+      return Math.round((x.drawnY(x.footOf(w))-r.y)/r.height*100)`);
+    ok('front: before the toy box on the bed', girl > 100 && later === girl, [girl, later]);
   },
   // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
   // on the table.

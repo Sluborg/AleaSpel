@@ -1142,22 +1142,51 @@ export abstract class RoomScene extends BaseScene {
   // of a bed or before the books of a shelf: it goes up on it, or down on the floor if that is nearer. How
   // far, as it is drawn.
   private toTop(obj: Phaser.GameObjects.Container): number {
+    const y = obj.y;
+    const z = obj.getData('z') as number | undefined;
+    let by = 0;
+    // Up on the bed it may have come before the legs of the table that stands there.
+    for (let i = 0; i < 4; i++) {
+      const step = this.stepToTop(obj);
+      if (Math.abs(step) < 3) break;
+      by += step;
+      obj.y = y + by;
+      if (z !== undefined) obj.setData('z', z + by / this.lens.scale);
+    }
+    obj.y = y;
+    if (z !== undefined) obj.setData('z', z);
+    return by;
+  }
+
+  // Where one stands in front of it: on the floor, or on the bed that carries it if there is room.
+  private inFrontOf(on: Phaser.GameObjects.Container, atX: number): number {
+    const front = this.drawnRect(on).bottom + 2;
+    const under = this.carrier(on);
+    if (!under) return front;
+    const r = this.drawnRect(under);
+    const edge = frontEdge(under, Phaser.Math.Clamp((atX - r.x) / r.width, 0, 1));
+    return edge !== undefined && front <= r.y + r.height * edge
+      ? front
+      : this.inFrontOf(under, atX);
+  }
+
+  private stepToTop(obj: Phaser.GameObjects.Container): number {
     const on = this.carrier(obj);
     if (!on || obj.getData('stands')) return 0;
     const r = this.drawnRect(on);
     const x = Phaser.Math.Clamp((obj.x - r.x) / r.width, 0, 1);
     const y = this.drawnY(this.footOf(obj));
-    const floor = r.bottom + 2;
+    const floor = this.inFrontOf(on, obj.x);
     let edge = frontEdge(on, x);
     const planks = on.getData('planks') as FurnitureDef['planks'];
     if (planks) {
       const rows = planks.map(([left, right]) => r.y + r.height * (left + (right - left) * x));
-      const tall = this.drawnRect(obj).height > r.height * 0.75;
-      if (!tall) {
+      const girl = (obj.getData('id') as string).startsWith('gymnast:');
+      if (!girl && this.drawnRect(obj).height < r.height) {
         const to = [...rows, floor].sort((a, b) => Math.abs(a - y) - Math.abs(b - y))[0];
         return Math.abs(to - y) < 1.5 ? 0 : to - y;
       }
-      // What is too tall for a plank can only stand on top of it, if it has a top.
+      // A girl, or what is taller than the shelf, can only stand on top of it, if it has a top.
       edge = planks[0][0] < 0.2 ? planks[0][0] : -1;
     }
     if (edge === undefined) return 0;
@@ -1311,7 +1340,15 @@ export abstract class RoomScene extends BaseScene {
     const down = (o: Phaser.GameObjects.Container) => {
       const by = this.fall(o) || this.toTop(o);
       const seat = this.toSeat(o, by);
-      return seat ? { x: 0, y: by + seat } : this.outFront(o, by);
+      const to = seat ? { x: 0, y: by + seat } : this.outFront(o, by);
+      // There it may have come before the legs of a table.
+      const { x, y } = o;
+      const z = o.getData('z') as number | undefined;
+      o.setPosition(x + to.x, y + to.y);
+      if (z !== undefined) o.setData('z', z + to.y / this.lens.scale);
+      const more = this.toTop(o);
+      o.setPosition(x, y).setData('z', z);
+      return { x: to.x, y: to.y + more };
     };
     const falls = loose.map((o) => ({
       by: down(o),
