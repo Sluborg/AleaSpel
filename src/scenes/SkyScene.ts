@@ -46,7 +46,8 @@ export class SkyScene extends BaseScene {
     let score = 0,
       round = 0,
       open = false,
-      falling = false;
+      falling = false,
+      missed = false;
     const tap = this.add.zone(360, 640, 720, 1280 + 2 * BLEED).setInteractive();
     tap.on('pointerdown', () => {
       if (!open) return;
@@ -100,7 +101,9 @@ export class SkyScene extends BaseScene {
       const y = STARS[round++];
       points.setText(`⭐ ${score}`);
       progress.setText(`${round} / 5`);
-      feedback.setText('');
+      // She has not tapped: told until her next one.
+      feedback.setText(missed ? 'Tryck på skärmen!' : '');
+      if (missed) feedback.setY(y);
       ring.setY(y).setStrokeStyle(10, 0xffbc28);
       this.tweens.killTweensOf(star);
       star.setPosition(360, y).setScale(starScale).setAlpha(1);
@@ -120,6 +123,7 @@ export class SkyScene extends BaseScene {
           yoyo: true,
           ease: 'Quad.out',
           onComplete: () => {
+            missed = open;
             open = false;
             this.tweens.add({
               targets: hero,

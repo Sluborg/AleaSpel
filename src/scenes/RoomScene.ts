@@ -1023,14 +1023,19 @@ export abstract class RoomScene extends BaseScene {
     const small = !def.flat && !def.stands;
     // A rug lies on the floor with all of it.
     const { top, bottom } = furnitureBox(this, def);
-    const lies = def.flat ? (bottom - top) * furnitureSize(this, def).height : 0;
+    const high = (bottom - top) * furnitureSize(this, def).height;
+    // So do all the legs of a sofa, not only the one in front.
+    const base = def.flat ? undefined : ART_BASE[furnitureArtKey(this, def) ?? ''];
+    const ys = base?.map(([, y]) => y) ?? [0];
+    const deep = def.flat ? 1 : Math.max(...ys) - Math.min(...ys);
     return {
       flat: def.flat,
+      base,
       hangs: def.hangs,
       foot: furnitureFoot(this, def),
       stands: def.stands,
       seat: def.seat,
-      ground: def.hangs || small ? undefined : this.floorRow + lies,
+      ground: def.hangs || small ? undefined : this.floorRow + high * deep,
       shadow: def.thick ? width : undefined,
     };
   }
@@ -1052,7 +1057,6 @@ export abstract class RoomScene extends BaseScene {
           y: unmoved ? def.defaultY : f.y,
           z: f.z,
           ...this.standing(def, width),
-          base: ART_BASE[furnitureArtKey(this, def) ?? ''],
           def: def.id,
           box: furnitureBox(this, def),
           build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],

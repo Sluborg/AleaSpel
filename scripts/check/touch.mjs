@@ -938,7 +938,16 @@ const TESTS = {
         360 + 75 * Math.sin((i / 12) * Math.PI),
         y - 75 * Math.cos((i / 12) * Math.PI),
       ]);
+    const edge = Array.from({ length: 11 }, (_, i) => {
+      const a = (i * Math.PI) / 5;
+      const r = i % 2 ? 65 : 130;
+      return [360 + r * Math.sin(a), 640 - r * Math.cos(a)];
+    });
+    const down = [0, 1, 2, 3, 4].map((i) => [250 + 55 * i, i % 2 ? 740 : 560]);
     for (const [what, shape, lines, wrong] of [
+      ['a star drawn round its edge', 'star', [edge]],
+      ['a ring is no star', 'star', [ring(600)], true],
+      ['a zigzag from the top', 'zigzag', [down]],
       ['a box and then its roof', 'house', [box, roof]],
       ['a box alone is no house', 'house', [box], true],
       ['a ring is no house', 'house', [ring(600)], true],
@@ -978,7 +987,9 @@ const TESTS = {
   sky: async (open) => {
     const p = await open('Sky');
     await p.begin();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 40 && !(await p.said()).includes('2 / 5'); i++) await p.waitForTimeout(500);
+    ok('stjärnhopp: told to tap', (await p.said()).includes('Tryck på skärmen!'));
+    for (let i = 0; i < 4; i++) {
       await p
         .waitForFunction(
           () => {
@@ -2305,6 +2316,24 @@ const TESTS = {
         return {front:b.depth>h.depth,hidden:x.hidden(x.drawnRect(b),h),x:b.x,y:b.y}`);
       ok(`indoor: ${where} also later`, later.front || later.hidden < 0.2, later);
     }
+  },
+  // Every leg stands on the floor, against the wall and out of Lådan, with a shadow of its own.
+  legs: async (open) => {
+    const defs = ['club_sofa', 'club_pethouse', 'club_table', 'club_trophies'];
+    const p = await open('Clubhouse', undefined, (s) => {
+      s.furniture = defs.map((def, i) => ({ uid: def, def, x: 200 + i * 300, y: 200 }));
+      s.furniture.push({ uid: 'new', def: 'club_sofa_mint', x: 0, y: 0, stored: true });
+    });
+    await p.press('Låda', 900);
+    await p.press('Mintsoffa', 1200);
+    const got =
+      await p.x(`x.landAll();return x.items().filter((o)=>/^furn:/.test(o.getData('id'))).map((o)=>{
+      const s=o.list.find((i)=>i.texture&&i.texture.key.startsWith('soft-shadow:'));
+      return [o.getData('def'),!!s,Math.round(x.footOf(o)-o.getData('ground')),Math.round(o.getData('ground')-x.floorRow)]})`);
+    await p.screenshot({ path: OUT + 'legs.png' });
+    for (const [def, shadow, above, deep] of got)
+      ok(`legs: ${def}`, shadow && above >= -1 && deep >= 10, [shadow, above, deep]);
+    ok('legs: all five are there', got.length === 5, got.length);
   },
   // Behind one thing and behind the next one, and a table behind the board: seen, and nothing lies on it.
   indeep: async (open) => {

@@ -11,6 +11,7 @@ export interface ShapeDef {
   closed: boolean; // closed shapes may start anywhere along the path
   points: Pt[];
   also?: Pt[][]; // other lines that are as good, matched like `points`
+  spikes?: number; // `also` counts only for a line that goes out and in this many times (not a circle)
   // Other pictures of it that count, each as its lines. Only how it looks matters, not the order.
   looks?: Pt[][][];
   unlike?: Pt[][][]; // pictures on the way there that do not count yet
@@ -30,6 +31,14 @@ const oval = (w: number, h: number) =>
 
 const peaks = (n: number, h = 1): Pt[] =>
   Array.from({ length: 2 * n + 1 }, (_, i) => ({ x: i / (2 * n), y: i % 2 ? 0 : h }));
+const upsideDown = (pts: Pt[]): Pt[] => pts.map((p) => ({ x: p.x, y: 1 - p.y }));
+// A star drawn round its edge, with no lines through the middle; `r`: how far in between the points.
+const starEdge = (r: number): Pt[] =>
+  Array.from({ length: 11 }, (_, i) => {
+    const a = (i * Math.PI) / 5;
+    const d = i % 2 ? r : 0.5;
+    return { x: 0.5 + d * Math.sin(a), y: 0.5 - d * Math.cos(a) };
+  });
 // An S as she writes it, with a hook at each end; `w` wide.
 const bow = (cy: number, w: number, from: number, to: number) =>
   param(24, (t) => {
@@ -57,7 +66,10 @@ export const SHAPES: ShapeDef[] = [
     name: 'Sicksack',
     closed: false,
     points: peaks(2),
-    also: [peaks(3, 0.55), peaks(3, 0.8)], // one more is as good
+    // One more is as good, and so is one that begins at the top.
+    also: [peaks(3, 0.55), peaks(3, 0.8)]
+      .flatMap((l) => [l, upsideDown(l)])
+      .concat([upsideDown(peaks(2))]),
   },
   {
     id: 'triangle',
@@ -88,6 +100,8 @@ export const SHAPES: ShapeDef[] = [
     name: 'Stjärna',
     closed: true,
     points: poly([0.5, 0], [0.8, 1], [0, 0.38], [1, 0.38], [0.2, 1], [0.5, 0]),
+    also: [starEdge(0.2), starEdge(0.26)],
+    spikes: 5,
   },
   {
     id: 'heart',
@@ -114,6 +128,7 @@ export const SHAPES: ShapeDef[] = [
     name: 'Våg',
     closed: false,
     points: param(40, (t) => [t, 0.5 - 0.45 * Math.sin(t * Math.PI * 3)]),
+    also: [param(40, (t) => [t, 0.5 + 0.45 * Math.sin(t * Math.PI * 3)])], // down first
   },
   {
     id: 'diamond',
