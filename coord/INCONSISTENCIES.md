@@ -843,3 +843,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8350 | Lagrum | Review of T-526: at the edge of a tree a girl can stay though more than half of her is hidden | | low | Lead | Fixing (T-526): steps from 50 % |
 | I-8360 | Smink | Review of T-526: a pale crescent under the closed eye of the wink with strong rouge | | low | Astra | Open |
 | I-8370 | Smink | Review of T-526: the small tile of the round rouge looks like a cut petal | | low | Astra | Open, with I-5180 |
+| I-8380 | Mitt rum, Bord | Round 38: a toy let go with its middle on the table hangs in front of the legs | find-table-hang-close.jpg | medium | Lead | Fixing (T-526): up on the table, or down on the floor |
+| I-8390 | Mitt rum | Round 38: a toy on the table on the bed covers the girl who stands in front | find-girl-behind-toys-bed-close.jpg | medium | Lead | Fixing (T-526) |
+| I-8400 | Lagrum, Gym | Round 38: name signs of two things close together cover each other | find-two-pets-names-close.jpg | low | Lead | Open |
+| I-8410 | Butiken | Round 38: a present she got is marked "Köpt" | | low | Lead | Fixing (T-526): "Din" |
