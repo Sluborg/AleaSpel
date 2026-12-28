@@ -232,7 +232,7 @@ export class ShopScene extends BaseScene {
     ]);
     // The whole tile is the button; the tag at the bottom only says the price.
     const priceY = TILE_H / 2 - 48;
-    const price = iconText(this, 0, priceY, owned ? '✓ Köpt' : `🏅 ${item.price}`, { size: 34 });
+    const price = iconText(this, 0, priceY, owned ? '✓ Din' : `🏅 ${item.price}`, { size: 34 });
     if (!owned) c.add(tileShape(this, 0, priceY, 148, 62, { radius: 31, fill: theme.lavender }));
     c.add(price);
     if (!owned && medals < item.price) price.setAlpha(0.45);

@@ -2415,6 +2415,31 @@ const TESTS = {
       const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,720)};const one=down();
       b.setPosition(720,a.y-5);return [one,down()]`);
     ok('aside: friends stand close', close.every(Boolean), close);
+    // Let go in front of the legs of a table: up on it, or down on the floor. A girl in front of the table
+    // on the bed is in front of the toy on it too.
+    const t = await open('Home', undefined, (s) => {
+      s.furniture = [
+        ['bed', 300, 900],
+        ['table', 900, 900],
+        ['plush_teddy', 600, 1100],
+      ].map(([def, x, y]) => ({ uid: def, def, x, y }));
+    });
+    const legs =
+      await t.x(`x.landAll();const f=(d)=>x.items().find((i)=>i.getData('id')==='furn:'+d);
+      const t=f('table'),b=f('plush_teddy');const foot=()=>x.drawnY(x.footOf(b));
+      const at=(s)=>{const r=x.drawnRect(t);b.setPosition(r.centerX+20,b.y+r.y+r.height*s-foot());
+        x.letDown([b]);x.landAll();return [(foot()-r.y)/r.height,x.carrier(b)===t]};
+      const got=[at(0.3),at(0.6),at(0.95)];
+      const bed=x.drawnRect(f('bed'));t.setPosition(bed.centerX,t.y+bed.centerY-x.drawnRect(t).centerY);at(0.3);
+      const g=x.items().find((i)=>/^gym/.test(i.getData('id')));
+      g.setPosition(t.x,g.y+x.drawnRect(t).bottom+8-x.drawnY(x.footOf(g)));x.sortByDepth();
+      return [...got,[x.carrier(g)===f('bed'),x.carrier(b)===t,g.depth>b.depth&&b.depth>t.depth]]`);
+    ok(
+      'aside: nothing hangs in front of a table',
+      legs[0][1] && legs[1][1] && legs[1][0] < 0.43 && legs[2][0] > 1 && !legs[2][1],
+      legs,
+    );
+    ok('aside: she is in front of the toy on the table', legs[3].every(Boolean), legs[3]);
     const q = await open('Home', undefined, (s) => {
       s.furniture = [
         ['bed', 300, 900],

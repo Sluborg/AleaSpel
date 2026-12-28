@@ -60,6 +60,7 @@ export interface Placeable {
   ground?: number; // its foot never comes above this (gym apparatus stay off the wall)
   stands?: FurnitureDef['stands']; // carries things, or only stands on the floor
   seat?: number; // where its seat or top begins (FurnitureDef)
+  top?: readonly [number, number]; // its table top (FurnitureDef)
   sign?: number; // room for the name under its foot, which stays on the screen too
   def?: string; // furniture id, for pieces of furniture
   feet?: { x: number; y: number; w: number }[]; // a shadow under each foot instead of one for all
@@ -679,7 +680,14 @@ export abstract class RoomScene extends BaseScene {
 
   private settle(all: Phaser.GameObjects.Container[]): void {
     const settle = (obj: Phaser.GameObjects.Container) => {
-      if (this.carrier(obj)) return;
+      const up = this.toTop(obj);
+      if (up) {
+        obj.y += up;
+        this.shiftLayer([obj], up);
+        this.snap(obj);
+        obj.setData('moved', true);
+      }
+      if (up || this.carrier(obj)) return;
       let riders = all.filter((o) => this.isOn(o, obj));
       const { x, y } = obj;
       this.clampInto(obj, this.unitX(x), this.unitY(y));
@@ -744,6 +752,7 @@ export abstract class RoomScene extends BaseScene {
       ground: item.ground ?? -Infinity,
       stands: item.stands,
       seat: item.seat ?? 0,
+      top: item.top,
       sign: item.sign ?? 0,
       selectable: item.id.startsWith('furn:') || !!item.action,
       onSelect: item.onSelect,
@@ -806,8 +815,11 @@ export abstract class RoomScene extends BaseScene {
   private depthOf(obj: Phaser.GameObjects.Container): number {
     const under = this.carrier(obj);
     if (!under) return this.floorDepth(obj);
-    // Counted from the piece it is on, so the order there is the same wherever that piece goes.
-    const on = this.depthOf(under) + 0.001 + (this.footOf(obj) - this.footOf(under)) / 1e6;
+    // Counted from the piece it is on, so the order there is the same wherever that piece goes. What is
+    // on the table on the bed keeps closer to the table than anything else on the bed.
+    let step = 1e-6;
+    for (let o = this.carrier(under); o; o = this.carrier(o)) step /= 300;
+    const on = this.depthOf(under) + (1000 + this.footOf(obj) - this.footOf(under)) * step;
     const z = obj.getData('z') as number | undefined;
     return z !== undefined && z > this.depthOf(under) ? z : on;
   }
@@ -1044,6 +1056,7 @@ export abstract class RoomScene extends BaseScene {
       foot: furnitureFoot(this, def),
       stands: def.stands,
       seat: def.seat,
+      top: def.top,
       ground: def.hangs || small ? undefined : this.floorRow + high * deep,
       shadow: def.thick ? width : undefined,
     };
@@ -1097,6 +1110,23 @@ export abstract class RoomScene extends BaseScene {
       x % sills.every > sills.from &&
       x % sills.every < sills.to;
     return ((above ? sills.row : this.floorRow + 30) - foot) * this.lens.scale;
+  }
+
+  // Let go in front of the legs of a table it would hang there in the air: it goes up on the table, or
+  // down on the floor if that is nearer. How far, as it is drawn.
+  private toTop(obj: Phaser.GameObjects.Container): number {
+    const on = this.carrier(obj);
+    const top = on?.getData('top') as readonly [number, number] | undefined;
+    if (!on || !top || obj.getData('stands')) return 0;
+    const r = this.drawnRect(on);
+    const y = this.drawnY(this.footOf(obj));
+    const aside = Phaser.Math.Clamp((obj.x - r.centerX) / (r.width / 2), -0.95, 0.95);
+    const edge = r.y + r.height * (top[0] + top[1] * Math.sqrt(1 - aside * aside));
+    if (y <= edge + 1) return 0;
+    const floor = r.bottom + 2;
+    // A girl or a pet does not jump up from there.
+    const near = isFigure(obj) ? 0.35 : 0.7;
+    return y - edge < (floor - edge) * near ? edge - y : floor - y;
   }
 
   // Let go against the back of a sofa it would stand behind it, nearly out of sight: it slides down on
@@ -1240,7 +1270,7 @@ export abstract class RoomScene extends BaseScene {
       return !on || !things.includes(on);
     });
     const down = (o: Phaser.GameObjects.Container) => {
-      const by = this.fall(o);
+      const by = this.fall(o) || this.toTop(o);
       const seat = this.toSeat(o, by);
       return seat ? { x: 0, y: by + seat } : this.outFront(o, by);
     };
@@ -1260,7 +1290,7 @@ export abstract class RoomScene extends BaseScene {
         for (const o of all) {
           const to = { x: o.x, y: o.y };
           o.setPosition(o.x - by.x, o.y - by.y);
-          this.moveTo(o, to, 260, by.x ? 'Sine.inOut' : 'Bounce.out');
+          this.moveTo(o, to, 260, by.x || by.y < 0 ? 'Sine.inOut' : 'Bounce.out');
         }
     this.sortByDepth();
   }
