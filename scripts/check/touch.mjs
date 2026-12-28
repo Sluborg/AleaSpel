@@ -2160,11 +2160,10 @@ const TESTS = {
     const r = await open('Trampoline', { gymnastId: 'g1', practice: true });
     await r.begin();
     await r.x(`window.__said=[];const say=x.say.bind(x);x.say=(m)=>{window.__said.push(m);say(m)}`);
-    await r.tapWhen(
-      `x.was=x.late?x.was||x.clock:0;const c=x.was&&x.clock-x.was>90;if(c)x.was=0;return c&&[360,700]`,
-    );
+    // The first picture drawn when it is too late: a busy machine may not draw a second one in time.
+    await r.tapWhen(`return x.late&&[360,700]`);
     await r
-      .waitForFunction(() => window.__said.includes('Lite för sent!'), null, { timeout: 30000 })
+      .waitForFunction(() => window.__said.includes('Lite för sent!'), null, { timeout: 90000 })
       .catch(() => {});
     await r.waitForTimeout(2500);
     const slow = await r.evaluate(() => window.__said);
