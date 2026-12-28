@@ -26,6 +26,11 @@ const param = (n: number, f: (t: number) => [number, number]): Pt[] =>
 
 const circle = (x: number, y: number, r: number) =>
   param(24, (t) => [x + r * Math.cos(t * Math.PI * 2), y + r * Math.sin(t * Math.PI * 2)]);
+const spiral = (n: number) =>
+  param(30 * n, (t) => [
+    0.5 + 0.5 * (0.15 + 0.85 * t) * Math.cos(t * n * Math.PI * 2),
+    0.5 + 0.5 * (0.15 + 0.85 * t) * Math.sin(t * n * Math.PI * 2),
+  ]);
 const oval = (w: number, h: number) =>
   param(40, (t) => [w * Math.cos(t * Math.PI * 2), h * Math.sin(t * Math.PI * 2)]);
 
@@ -166,7 +171,14 @@ export const SHAPES: ShapeDef[] = [
           [walls, roof],
           [walls, roof, poly([0, r], [1, r])],
           [poly([0, 1], [0, r], [0.5, 0], [1, r], [1, 1])],
-          ...[0.12, 0.25].map((out) => [walls, poly([-out, r], [0.5, 0], [1 + out, r], [-out, r])]), // a wide roof
+          // a wide roof, with and without a line under it
+          ...[0.12, 0.25].flatMap((out) => {
+            const eaves = poly([-out, r], [0.5, 0], [1 + out, r]);
+            return [
+              [walls, eaves],
+              [walls, eaves, poly([-out, r], [1 + out, r])],
+            ];
+          }),
         ];
       }),
     ],
@@ -174,6 +186,8 @@ export const SHAPES: ShapeDef[] = [
       [poly([0, 0], [0, 1]), poly([1, 0], [1, 1])], // two walls
       [poly([0, 1], [0, 0], [1, 0], [1, 1])], // and a ceiling
       [poly([0, 0], [0, 1], [1, 1], [1, 0])], // or a floor
+      [corners(5, 0)],
+      ...[2, 2.5, 3].map((n) => [spiral(n)]),
     ],
   },
   {

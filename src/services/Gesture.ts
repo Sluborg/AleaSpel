@@ -154,7 +154,7 @@ function twice(raw: Pt[]): [Pt[], Pt[]] | undefined {
   if (off.reduce((a, b) => a + b, 0) / off.length > 0.12 * wide) return undefined;
   // Around the middle, never through it (an S).
   const c = middle(raw);
-  if (Math.min(...raw.map((p) => Math.hypot(p.x - c.x, p.y - c.y))) < 0.2 * wide) return undefined;
+  if (Math.min(...raw.map((p) => Math.hypot(p.x - c.x, p.y - c.y))) < 0.13 * wide) return undefined;
   return [first, raw.slice(at.findIndex((t) => t >= all - 1))];
 }
 
