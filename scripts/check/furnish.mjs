@@ -41,7 +41,8 @@ async function run(size) {
   const room = () =>
     inScene(
       page,
-      `x.sortByDepth();
+      `x.landAll(); // what falls has fallen
+       x.sortByDepth();
        return x.items().filter((o) => o.getData('def')).sort((a, b) => a.depth - b.depth).map((o) => ({
          id: o.getData('id'), x: Math.round(x.unitX(o.x)), y: Math.round(x.unitY(o.y)),
          on: x.carrier(o)?.getData('id'), big: !!o.getData('stands'),
