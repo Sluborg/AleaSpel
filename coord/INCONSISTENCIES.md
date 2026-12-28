@@ -855,10 +855,10 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8470 | Lagrum, Fest | Round 40: a dancer can stand in front of a pet on the sofa, over its name | find-fest-girl-on-pet.jpg | low | Lead | Open |
 | I-8480 | Luciaklänning in moves | Proof 2, 28 December: a scrap of the trousers under it shows beside the bow tails, 4 to 5 px, and a hole of 1 to 2 px in star | img/r76/lucia-bow.png | low | Astra | Open, like I-2620: only seen enlarged |
 | I-8490 | Dark joggers in tuck | Proof 2, 28 December: white specks of 1 to 2 px outside the knees | img/r76/jogger-knee.png | low | Motion | Open, like I-2610: only seen enlarged |
-| I-8500 | Mitt rum, Lagrum | Round 41: a toy or a girl let go low on a bed, a sofa or a shelf stays on its front, neither on it nor on the floor | find-bed-front.png | medium | Lead | Fixing (T-527) |
-| I-8510 | Smink, Rouge | Round 41: the round rouge in a strong colour looks cut under the eyes | find-rouge-edge.png | low | Lead | Fixing (T-527) |
-| I-8520 | Sifferhopp, Bokstavsjakt | Round 41: the second of two quick taps on Kör! can count as a mistake | find-double-kor.png | low | Lead | Fixing (T-527) |
-| I-8530 | Result card | Round 41: Nytt rekord! together with Nästa gång blir det lättare! | find-record-easier.png | low | Lead | Fixing (T-527) |
+| I-8500 | Mitt rum, Lagrum | Round 41: a toy or a girl let go low on a bed, a sofa or a shelf stays on its front, neither on it nor on the floor | find-bed-front.png | medium | Lead | Live (Cleo) |
+| I-8510 | Smink, Rouge | Round 41: the round rouge in a strong colour looks cut under the eyes | find-rouge-edge.png | low | Lead | Live (Cleo) |
+| I-8520 | Sifferhopp, Bokstavsjakt | Round 41: the second of two quick taps on Kör! can count as a mistake | find-double-kor.png | low | Lead | Live (Cleo) |
+| I-8530 | Result card | Round 41: Nytt rekord! together with Nästa gång blir det lättare! | find-record-easier.png | low | Lead | Live (Cleo) |
 | I-8540 | Mitt rum, Lagrum | A toy let go at the outer edge of a shelf, sofa, table or toy box hangs half outside it (old; round 42 widened it) | find-toy-half-outside.png | low | Lead | Open |
 | I-8550 | Mitt rum | Review of T-527: where a table and the trophy shelf overlap a toy can stop between the two (rare) | find-between-table-shelf.png | low | Lead | Open |
 | I-8560 | Garderob, Volangstrumpor with sneakers or skates | Round 42: a scrap of frill at each side of the ankle, nothing in front | find-frill-shoes-bag.png | low | Astra | Open |

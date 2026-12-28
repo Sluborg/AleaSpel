@@ -3,6 +3,13 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Cleo, 28 december
+
+- **Rummen:** en leksak som släpps på framsidan av sängen, soffan eller hyllan lägger sig på sängen, på ett hyllplan eller på golvet. Den klistras inte fast längre.
+- **Smink:** den runda rougen är mjuk under ögonen.
+- **Sifferhopp och Bokstavsjakt:** två snabba tryck på Kör! räknas inte som ett fel.
+- **Resultatrutan:** vid Nytt rekord! står det inte längre att det blir lättare nästa gång.
+
 ## Bella, 28 december
 
 - **Rummen:** ställer hon granen framför en flicka eller ett djur tar de ett steg åt sidan i stället för att försvinna. På Festen syns alla som dansar.
