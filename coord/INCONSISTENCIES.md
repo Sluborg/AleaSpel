@@ -819,3 +819,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8110 | Lagrum, Fest | Round 32: Klä om during Fest ends the party | | low | Lead | Accepted: leaving the room ends it, also with the arrow |
 | I-8120 | Hopp | Round 32: slow and no tap at the board: the next jump only says Spring ännu fortare!, though the tap gives the most stars | | low | Lead | Fixing (T-524) |
 | I-8130 | Mitt rum, Lagrum | Stefan 28 Dec: the sofas float: painted at an angle, with a straight round shadow under the middle. The same for 19 pieces with legs or corners | find-floating-sofas.jpg | medium | Lead | Fixing (T-525): the shadow follows the corners |
+| I-8140 | Fristående and the other pattern games | Round 33: a neat star drawn round its edge gives 0 stars; the same for a W for Sicksack and a wave that starts downwards | find-star-outline.jpg | medium | Lead | Fixing (T-525) |
+| I-8150 | Stjärnhopp | Round 33: a jump without a tap passes without a word | | low | Lead (Astra's file) | Fixing (T-525): Tryck på skärmen! |
+| I-8160 | Stjärnhopp, card | Round 33: Rekord 0 after 0 stars | | low | Lead | Accepted: the same as in every game (I-5250) |
+| I-8170 | Magkli | Round 33: the hearts rise over the eyes of the small pets | find-magkli-hearts.jpg | low | Lead | Fixing (T-525): they rise beside the pet |
+| I-8180 | Mitt rum, Lagrum, Gym | Shadow review: against the wall only the front leg reached the floor, the others stood on the skirting board; out of Lådan the sofa had the old round shadow | | medium | Lead | Fixing (T-525) |
