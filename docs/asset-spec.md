@@ -204,7 +204,7 @@ Limits of the key-colour method:
   the master when a hairstyle is worn (`drawnLayers` in `src/data/wardrobe.ts`).
 - **Painted in code:** `scripts/art/hair/build.py` (Python, setup in the file) paints every style and
   updates the manifest. `paint.py` is the strand painter, `styles.py` has one function per style.
-  A new style is a function plus a row in `STYLES`; it then shows in the Hår tab by itself.
+  A new style is a function plus a row in `STYLES`; it then shows in the Frisyr tab by itself.
 - **Rules that keep hair from clipping:**
   - Above the ears the outline is the master's own hair outline, so hats and headbands fit.
   - Volume on top (top bun, high ponytail, space buns) needs a row in `UNDER_HAT`

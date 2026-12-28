@@ -55,6 +55,7 @@ export class FloorScene extends PatternGameScene {
     this.gotStars = 0;
     this.performed = false;
     this.openWindow();
+    if (Math.abs(this.view.x - GAME_WIDTH / 2) > 4) void this.hop(GAME_WIDTH / 2);
     // Time to read the card, she bends her knees, then jumps.
     this.time.delayedCall(READ_MS, () =>
       this.tweens.add({
@@ -72,13 +73,18 @@ export class FloorScene extends PatternGameScene {
   private jump(): void {
     Sound.play('whoosh');
     const scale = this.view.scaleX;
+    // A somersault begins as she leaves the mat. Not drawn by then: one more jump for it.
+    const flip = this.move?.pose === 'flip' && !this.tumble;
+    if (flip) this.performPose(2 * UP_MS);
     this.tweens.add({
       targets: this.view,
       y: APEX,
       duration: UP_MS,
       ease: 'Quad.out',
       yoyo: true,
-      onYoyo: () => this.performPose(),
+      onYoyo: () => {
+        if (!flip) this.performPose(UP_MS);
+      },
       onComplete: () => {
         this.view.setScale(scale).setAngle(0).setY(STAND_Y);
         Sound.play('thud');
@@ -139,8 +145,8 @@ export class FloorScene extends PatternGameScene {
     this.gotStars = got;
   }
 
-  // The pose plays at the apex if the pattern was already drawn.
-  private performPose(ms = UP_MS): void {
+  // Other poses play at the apex, if the pattern was already drawn.
+  private performPose(ms: number): void {
     if (!this.move || !this.patternDone || this.gotStars === 0) return;
     if (this.tumble) {
       // On the mat, when she is down: she comes down at the end of it.
@@ -151,6 +157,12 @@ export class FloorScene extends PatternGameScene {
     switch (this.move.pose) {
       case 'flip':
         this.salto(ms);
+        // On the way she turns.
+        this.tweens.add({
+          targets: this.view,
+          x: this.view.x + (this.move.turn === 'salto_back' ? -90 : 90),
+          duration: ms,
+        });
         break;
       // Real body poses from the cut-out rig.
       default:

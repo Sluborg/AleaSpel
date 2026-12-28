@@ -191,9 +191,9 @@ export class VaultScene extends PatternGameScene {
     if (over) this.salto(FLIGHT_MS, `vault_${over}`);
     else {
       // Over the table at the latest; earlier on a quick level, so her legs are straight when she
-      // lands. A somersault begins a little before the top.
+      // lands. A somersault begins on the board.
       const last = FLIGHT_MS - (POSE_MS + 60) * this.time.timeScale;
-      const top = FLIGHT_MS * (this.move?.pose === 'flip' ? 0.36 : 0.5);
+      const top = FLIGHT_MS * (this.move?.pose === 'flip' ? 0 : 0.5);
       const from = Math.min(top, last);
       this.time.delayedCall(from, () => this.pose(FLIGHT_MS - from));
     }

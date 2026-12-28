@@ -104,10 +104,11 @@ export class TrampolineScene extends PatternGameScene {
     if (last) {
       this.asking = false;
       if (!this.told) this.say();
-      this.time.delayedCall(
-        this.good,
-        () => this.hits && this.performPose(airMs(LOW + HIGHER * this.hits) - this.good),
-      );
+      const air = airMs(LOW + HIGHER * this.hits);
+      // A somersault begins as she leaves the bed; the rest when a late tap has had its time.
+      const now = this.hits > 0 && this.move?.pose === 'flip';
+      if (now) this.performPose(air);
+      else this.time.delayedCall(this.good, () => this.hits && this.performPose(air - this.good));
     }
     this.bounceUp(LOW + HIGHER * this.hits, !last, () => {
       if (!last) return this.hop(no + 1);

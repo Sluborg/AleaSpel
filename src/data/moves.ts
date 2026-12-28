@@ -73,14 +73,14 @@ export const TRAVEL: Record<string, number> = {
 // Coming down from a turn: arms out, a little open.
 const OPEN: RigPose = { upperArmL: 105, upperArmR: -105, thighL: 6, thighR: -6 };
 
-// A somersault in the air, `way` 1 forwards: she curls up, turns fast as a ball and stretches out
-// again. The scene lifts her.
+// A somersault in the air, `way` 1 forwards: she turns as she leaves the floor, curls up, goes round
+// fast as a ball and stretches out again. The scene lifts her.
 const salto = (way: 1 | -1): MoveStep[] => [
-  { pose: ARMS_UP, angle: -8 * way, duration: 90, ease: 'Sine.easeOut' },
-  { pose: BALL, angle: 70 * way, duration: 130, ease: 'Sine.easeIn' },
-  { pose: BALL, angle: 300 * way, duration: 250, ease: 'Linear' },
-  { pose: OPEN, angle: 360 * way, duration: 150, ease: 'Sine.easeOut' },
-  { pose: OPEN, angle: 360 * way, duration: 140 },
+  { pose: ARMS_UP, angle: 16 * way, duration: 80, ease: 'Sine.easeIn' },
+  { pose: BALL, angle: 95 * way, duration: 150, ease: 'Linear' },
+  { pose: BALL, angle: 290 * way, duration: 240, ease: 'Linear' },
+  { pose: OPEN, angle: 360 * way, duration: 180, ease: 'Sine.easeOut' },
+  { pose: OPEN, angle: 360 * way, duration: 110 },
   { pose: {}, angle: 360 * way, duration: 200, ease: 'Sine.easeInOut' },
 ];
 
@@ -326,8 +326,8 @@ export const MOVES: MoveDef[] = [
     id: 'flip',
     steps: [
       { scaleY: 0.88, scaleX: 1.07, duration: 160 },
-      { pose: ARMS_UP, y: 0.14, scaleY: 1, scaleX: 1, angle: -8, duration: 90, ease: 'Linear' },
-      { pose: BALL, y: 0.4, angle: 70, duration: 150, ease: 'Sine.easeOut' },
+      { pose: ARMS_UP, y: 0.14, scaleY: 1, scaleX: 1, angle: 16, duration: 90, ease: 'Linear' },
+      { pose: BALL, y: 0.4, angle: 90, duration: 150, ease: 'Sine.easeOut' },
       { pose: BALL, y: 0.4, angle: 300, duration: 260, ease: 'Linear' },
       { pose: OPEN, y: 0, angle: 360, duration: 200, ease: 'Sine.easeIn' },
       { scaleY: 0.9, scaleX: 1.06, duration: 100 },

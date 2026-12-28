@@ -71,7 +71,7 @@ const STATES = [
     'face-hair',
     'Wardrobe',
     { gymnastId: 'g1', mode: 'face' },
-    `x.tab='Hår';x.renderPanel();x.wear(x.items.find(i=>i.id==='hair_curly'))`,
+    `x.tab='Frisyr';x.renderPanel();x.wear(x.items.find(i=>i.id==='hair_curly'))`,
   ],
   [
     'face-before',

@@ -57,7 +57,7 @@ export const CATEGORY_TABS: WardrobeTab[] = [
     region: { x: 462, y: 307, w: 112, h: 65 },
     near: { x: 454, y: 301, w: 128, h: 77 },
   },
-  { label: 'Hår', categories: ['hair_front'] },
+  { label: 'Frisyr', categories: ['hair_front'] },
   { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },
   // Clothes: the big pieces first, what goes with them after.
   { label: 'Dräkter', categories: ['onepiece'] },

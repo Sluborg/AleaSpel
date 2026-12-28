@@ -1,7 +1,7 @@
 // Hairstyles. A style is two manifest items painted by scripts/art/hair: `<id>` (category
 // hair_front: crown, fringe, locks over the shoulders) and `<id>_back` (hair_back: what hangs behind
 // the body). The save holds only the front id, with its colour. A new style is a function in
-// scripts/art/hair/styles.py; it shows up in the Hår tab through the manifest.
+// scripts/art/hair/styles.py; it shows up in the Frisyr tab through the manifest.
 
 export const HAIR_LAYER = 'hair_front';
 

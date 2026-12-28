@@ -18,6 +18,7 @@ const BEAM_SLOPE = 0.0925; // rise per pixel of the painted beam
 const WALK_MS = 4200; // from one stop to the next
 const FALL = 26; // degrees: past this she loses her balance
 const STEADY = 11; // up to this she stands straight (the green part of the scale)
+const FLIP_ON = 60; // so far a somersault takes her
 const WHEEL_FROM = 88; // a cartwheel needs nearly all of the beam
 const SCALE_Y = 330; // the scale that shows how much she leans
 
@@ -232,15 +233,16 @@ export class BeamScene extends PatternGameScene {
     switch (this.move?.pose) {
       case 'flip':
         Sound.play('whoosh');
+        // A step further along the beam, as she turns.
         this.salto(840);
-        this.tweens.add({
+        this.tweens.add({ targets: this.view, x: this.view.x + FLIP_ON, duration: 840 });
+        this.tweens.chain({
           targets: this.view,
-          y: this.standY() - 170,
-          duration: 420,
-          ease: 'Quad.out',
-          yoyo: true,
+          tweens: [
+            { y: this.standY() - 170, duration: 420, ease: 'Quad.out' },
+            { y: this.standY(this.view.x + FLIP_ON), duration: 420, ease: 'Quad.in' },
+          ],
           onComplete: () => {
-            this.view.setY(this.standY());
             Sound.play('thud');
             void this.landed().then(done);
           },
