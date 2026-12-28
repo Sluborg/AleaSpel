@@ -238,6 +238,51 @@ export function groundShadow(scene: Phaser.Scene, x: number, y: number, w: numbe
     .setAlpha(0.5);
 }
 
+// The same for something with corners or legs, seen from the side: the floor under it is dark between
+// `corners` (where it touches the floor, in the scene's units, in order around it), most at each corner.
+export function baseShadow(
+  scene: Phaser.Scene,
+  name: string,
+  corners: readonly { x: number; y: number }[],
+): Phaser.GameObjects.Image {
+  const xs = corners.map((c) => c.x);
+  const ys = corners.map((c) => c.y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  const wide = Math.max(...xs) - left;
+  const high = Math.max(...ys) - top;
+  const soft = Math.min(16, wide * 0.08);
+  const edge = soft * 3;
+  const key = `soft-shadow:${name}`;
+  if (!scene.textures.exists(key)) {
+    const w = Math.ceil(wide + edge * 2);
+    const tex = scene.textures.createCanvas(key, w, Math.ceil(high + edge * 2))!;
+    const g = tex.context;
+    // Only the blurred shadow of the shape is drawn, the shape itself is outside the picture.
+    const blurred = (alpha: number, blur: number, draw: () => void) => {
+      g.save();
+      g.shadowColor = `rgba(74, 34, 52, ${alpha})`;
+      g.shadowBlur = blur;
+      g.shadowOffsetX = w * 2;
+      g.translate(edge - left - w * 2, edge - top);
+      g.beginPath();
+      draw();
+      g.fill();
+      g.restore();
+    };
+    blurred(0.6, soft * 1.5, () => {
+      corners.forEach((c, i) => (i ? g.lineTo(c.x, c.y) : g.moveTo(c.x, c.y)));
+      g.closePath();
+    });
+    for (const c of corners)
+      blurred(0.4, soft * 1.1, () =>
+        g.ellipse(c.x, c.y - soft * 0.2, soft * 2, soft * 0.9, 0, 0, Math.PI * 2),
+      );
+    tex.refresh();
+  }
+  return scene.add.image(left - edge, top - edge, key).setOrigin(0);
+}
+
 // The visible (opaque) part of a texture as shares of its size (0..1). Art has transparent
 // margins; this is where it really starts and ends.
 export interface VisibleBox {

@@ -5,10 +5,17 @@ import { News } from '../services/News';
 import Phaser from 'phaser';
 import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, view } from '../config';
 import { DEFAULT_OCCASION } from '../data/occasions';
-import { FURNITURE, type FurnitureDef } from '../data/furniture';
+import { ART_BASE, FURNITURE, type FurnitureDef } from '../data/furniture';
 import { SaveService, type Gymnast, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
-import { applyHue, artImage, groundShadow, iconOrEmoji, type VisibleBox } from '../ui/art';
+import {
+  applyHue,
+  artImage,
+  baseShadow,
+  groundShadow,
+  iconOrEmoji,
+  type VisibleBox,
+} from '../ui/art';
 import { burst } from '../ui/effects';
 import theme from '../ui/theme.json';
 import { arrowButton, createButton } from '../ui/Button';
@@ -22,11 +29,11 @@ import { toast, toastOn } from '../ui/toast';
 import { fitCamera, onResize } from '../ui/fit';
 import { BaseScene, LOOK } from './BaseScene';
 import {
-  furnitureArtKey,
   furnitureBox,
   furnitureFoot,
   furnitureShape,
   furnitureSize,
+  furnitureArtKey,
 } from '../ui/furnitureView';
 
 export interface Bounds {
@@ -56,6 +63,7 @@ export interface Placeable {
   sign?: number; // room for the name under its foot, which stays on the screen too
   def?: string; // furniture id, for pieces of furniture
   feet?: { x: number; y: number; w: number }[]; // a shadow under each foot instead of one for all
+  base?: readonly (readonly [number, number])[]; // or a shadow between its corners on the floor (ART_BASE)
   shadow?: number; // width of its shadow on the floor; default a little wider than itself
   box?: VisibleBox; // visible part (shares of width/height) for taps and the outline; default all
 }
@@ -697,6 +705,12 @@ export abstract class RoomScene extends BaseScene {
         item.feet.map((f) => groundShadow(this, f.x, f.y, f.w)),
         0,
       );
+    } else if (item.base) {
+      const at = item.base.map(([x, y]) => ({
+        x: seen.x - item.width / 2 + x * seen.width,
+        y: seen.y - item.height / 2 + y * seen.height,
+      }));
+      container.addAt(baseShadow(this, item.def ?? item.id, at), 0);
     } else if (!item.flat || item.shadow) {
       const x = seen.centerX - item.width / 2;
       const w = item.shadow ?? seen.width * 1.12;
@@ -1038,6 +1052,7 @@ export abstract class RoomScene extends BaseScene {
           y: unmoved ? def.defaultY : f.y,
           z: f.z,
           ...this.standing(def, width),
+          base: ART_BASE[furnitureArtKey(this, def) ?? ''],
           def: def.id,
           box: furnitureBox(this, def),
           build: () => [...furnitureShape(this, def), ...this.furnitureExtras(def)],
@@ -1126,7 +1141,7 @@ export abstract class RoomScene extends BaseScene {
   private hidden(own: Phaser.Geom.Rectangle, by: Phaser.GameObjects.Container): number {
     const art = by.list.filter(
       (o): o is Phaser.GameObjects.Image =>
-        o instanceof Phaser.GameObjects.Image && o.texture.key !== 'soft-shadow',
+        o instanceof Phaser.GameObjects.Image && !o.texture.key.startsWith('soft-shadow'),
     );
     const steps = [0.1, 0.3, 0.5, 0.7, 0.9];
     const covered = steps.flatMap((x) =>
