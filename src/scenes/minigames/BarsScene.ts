@@ -645,15 +645,19 @@ export class BarsScene extends PatternGameScene {
           this.pivot.remove(this.view);
           this.add.existing(this.view);
           this.view.setPosition(BAR_X, BAR_Y + this.hangY).setAngle(0);
-          this.tweens.add({
+          // On the mat, in front of the bars.
+          if (got >= 2) this.salto(850, 'salto');
+          this.tweens.add({ targets: this.view, x: BAR_X + 90, duration: 850 });
+          this.tweens.chain({
             targets: this.view,
-            // On the mat, in front of the bars.
-            x: BAR_X + 90,
-            y: 1070 - GYMNAST_H / 2 + 8,
-            angle: got >= 2 ? 360 : 0,
-            duration: 650,
-            ease: 'Quad.in',
-            onComplete: () => this.roundDone(),
+            tweens: [
+              { y: this.view.y - 90, duration: 300, ease: 'Quad.out' },
+              { y: 1070 - GYMNAST_H / 2 + 8, duration: 550, ease: 'Quad.in' },
+            ],
+            onComplete: () => {
+              Sound.play('thud');
+              this.roundDone();
+            },
           });
         },
       });

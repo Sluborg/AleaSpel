@@ -12,6 +12,9 @@ const APEX = 555; // her head stays below the move card
 const UP_MS = 1000;
 const PREP_MS = 900;
 const EXTRA_MS = 450; // half of the little jump for a pattern drawn on her way down
+// Where a cartwheel begins and where it ends at most.
+const LEFT = 66;
+const RIGHT = GAME_WIDTH - 66;
 const READ_MS = 900; // card is shown this long before the prep bounce
 
 // Fristående: her floor routine. Draw the pattern on the card while she takes off, and she does
@@ -77,12 +80,10 @@ export class FloorScene extends PatternGameScene {
       yoyo: true,
       onYoyo: () => this.performPose(),
       onComplete: () => {
-        this.view
-          .setScale(scale)
-          .setAngle(0)
-          .setPosition(GAME_WIDTH / 2, STAND_Y);
+        this.view.setScale(scale).setAngle(0).setY(STAND_Y);
         Sound.play('thud');
         this.closeWindow(); // counts a line she is still drawing
+        if (this.gotStars && this.tumble) return void this.tumbling();
         if (this.performed || !this.gotStars) this.roundDone();
         else this.extraJump();
       },
@@ -92,7 +93,7 @@ export class FloorScene extends PatternGameScene {
   // She drew it after the top of the jump: she bounces once more and does it then.
   private extraJump(): void {
     Sound.play('whoosh');
-    this.performPose();
+    this.performPose(2 * EXTRA_MS);
     this.tweens.add({
       targets: this.view,
       y: STAND_Y - 190,
@@ -100,10 +101,37 @@ export class FloorScene extends PatternGameScene {
       ease: 'Quad.out',
       yoyo: true,
       onComplete: () => {
-        this.view.setPosition(GAME_WIDTH / 2, STAND_Y);
+        this.view.setY(STAND_Y);
         Sound.play('thud');
         this.roundDone();
       },
+    });
+  }
+
+  // A cartwheel, a roll: along the mat, and back to the middle.
+  private async tumbling(): Promise<void> {
+    this.performed = true;
+    if (this.view.x > LEFT + 4) await this.hop(LEFT);
+    Sound.play('whoosh');
+    await this.playTumble(RIGHT, GYMNAST_H);
+    await this.hop(GAME_WIDTH / 2);
+    this.roundDone();
+  }
+
+  private hop(x: number): Promise<void> {
+    return new Promise((resolve) => {
+      this.tweens.add({ targets: this.view, x, duration: 320, ease: 'Sine.inOut' });
+      this.tweens.add({
+        targets: this.view,
+        y: STAND_Y - 50,
+        duration: 160,
+        ease: 'Quad.out',
+        yoyo: true,
+        onComplete: () => {
+          this.view.setPosition(x, STAND_Y);
+          resolve();
+        },
+      });
     });
   }
 
@@ -112,17 +140,17 @@ export class FloorScene extends PatternGameScene {
   }
 
   // The pose plays at the apex if the pattern was already drawn.
-  private performPose(): void {
+  private performPose(ms = UP_MS): void {
     if (!this.move || !this.patternDone || this.gotStars === 0) return;
+    if (this.tumble) {
+      // On the mat, when she is down: she comes down at the end of it.
+      this.tweens.add({ targets: this.view, x: LEFT, duration: ms, ease: 'Sine.inOut' });
+      return;
+    }
     this.performed = true;
     switch (this.move.pose) {
       case 'flip':
-        this.tweens.add({
-          targets: this.view,
-          angle: this.flipAngle(),
-          duration: 600,
-          onComplete: () => this.view.setAngle(0),
-        });
+        this.salto(ms);
         break;
       // Real body poses from the cut-out rig.
       default:

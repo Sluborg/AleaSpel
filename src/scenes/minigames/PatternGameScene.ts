@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { moveById as bodyMoveById } from '../../data/moves';
+import { TRAVEL, moveById as bodyMoveById } from '../../data/moves';
 import { FONT, GAME_WIDTH } from '../../config';
 import { shapeById, type Pt } from '../../data/gestureShapes';
 import { GYM_EQUIPMENT, type EquipmentDef } from '../../data/gymEquipment';
@@ -26,6 +26,7 @@ import { Sound } from '../../services/Sound';
 //     drawing window and gets the stars in onPattern().
 const MIN_STROKE = 60; // design px: shorter strokes are taps, not patterns
 const LIFT_MS = 650; // she may lift her finger this long and go on with the next line
+const SALTO_ALL = 4 / 3; // a quarter of it is for when she is down
 // Between rounds she reacts with one of these, picked at random so it is not the same every time.
 const TURN_ROOM = 180; // from her middle to the side of the screen when she turns a somersault
 const REACT_GREAT = ['victory', 'arms_up', 'flip', 'happy'];
@@ -228,9 +229,37 @@ export abstract class PatternGameScene extends BaseScene {
       : Promise.resolve();
   }
 
-  // Full turn for a flip: clockwise is forwards when she faces right, backward moves turn back.
-  protected flipAngle(): number {
-    return this.move?.backward ? -360 : 360;
+  // A move that she does on the floor, on her hands or rolling: its row in data/moves.ts.
+  protected get tumble(): string | undefined {
+    const { pose, turn } = this.move ?? {};
+    return pose === 'flip' && turn && turn in TRAVEL ? turn : undefined;
+  }
+
+  // That move from here to the right, no further than x `to`.
+  protected async playTumble(to: number, height: number): Promise<void> {
+    const id = this.tumble;
+    if (!id) return;
+    const reach = Math.min(1, (to - this.view.x) / (TRAVEL[id] * height));
+    await this.view.play(id, { reach });
+  }
+
+  private turning = false; // in a somersault, or just down from one
+
+  // A somersault in the air: she opens up just before she lands, in `ms` of the game's time.
+  // Then landed() for her knees.
+  protected salto(
+    ms: number,
+    move = this.move?.turn === 'salto_back' ? 'salto_back' : 'salto',
+  ): void {
+    this.turning = true;
+    void this.view.play(move, { ms: ms * SALTO_ALL });
+  }
+
+  // Her knees give after a somersault.
+  protected landed(): Promise<void> {
+    if (!this.turning) return Promise.resolve();
+    this.turning = false;
+    return this.view.play('stick', { reach: 0 });
   }
 
   // --- rounds ------------------------------------------------------------------
@@ -398,7 +427,8 @@ export abstract class PatternGameScene extends BaseScene {
     const x = Phaser.Math.Clamp(this.view.x, TURN_ROOM, GAME_WIDTH - TURN_ROOM);
     if (move === 'flip' && x !== this.view.x)
       this.tweens.add({ targets: this.view, x, duration: 220 });
-    return this.view.play(move);
+    // Down from a somersault first.
+    return this.landed().then(() => this.view.play(move));
   }
 
   // --- drawing -----------------------------------------------------------------

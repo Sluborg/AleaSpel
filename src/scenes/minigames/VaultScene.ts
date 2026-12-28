@@ -17,6 +17,7 @@ const TABLE_X = 400;
 const LAND_X = 592;
 const LAND_Y = STAND_Y + 22; // the middle of the mat
 const APEX_Y = 545; // just over the table, and below the move card
+const HANDS_Y = 598; // on her hands on the table
 const STEPS = 6;
 const LAST_MS = 900; // from the last step to the board
 const FLIGHT_MS = 1600;
@@ -186,22 +187,43 @@ export class VaultScene extends PatternGameScene {
   private fly(): void {
     Sound.play('boing');
     const s = this.view.scaleX;
-    this.tweens.add({ targets: this.view, x: LAND_X, duration: FLIGHT_MS, ease: 'Linear' });
-    // Over the table at the latest; earlier on a quick level, so her legs are straight when she lands.
-    const last = FLIGHT_MS - (POSE_MS + 60) * this.time.timeScale;
-    this.time.delayedCall(Math.min(FLIGHT_MS / 2, last), () => this.pose());
+    const over = this.gotStars > 0 && this.tumble;
+    if (over) this.salto(FLIGHT_MS, `vault_${over}`);
+    else {
+      // Over the table at the latest; earlier on a quick level, so her legs are straight when she
+      // lands. A somersault begins a little before the top.
+      const last = FLIGHT_MS - (POSE_MS + 60) * this.time.timeScale;
+      const top = FLIGHT_MS * (this.move?.pose === 'flip' ? 0.36 : 0.5);
+      const from = Math.min(top, last);
+      this.time.delayedCall(from, () => this.pose(FLIGHT_MS - from));
+    }
+    // On her hands she stands on the table for a moment.
+    const [up, on] = over ? [FLIGHT_MS * 0.42, FLIGHT_MS * 0.13] : [FLIGHT_MS / 2, 0];
+    const down = FLIGHT_MS - up - on;
+    const { x } = this.view;
+    this.tweens.chain({
+      targets: this.view,
+      tweens: over
+        ? [
+            { x: TABLE_X - 6, duration: up },
+            { x: TABLE_X + 6, duration: on },
+            { x: LAND_X, duration: down },
+          ]
+        : [{ x: { from: x, to: LAND_X }, duration: FLIGHT_MS }],
+    });
     this.tweens.chain({
       targets: this.view,
       tweens: [
         {
-          y: APEX_Y,
-          duration: FLIGHT_MS / 2,
+          y: over ? HANDS_Y : APEX_Y,
+          duration: up,
           ease: 'Quad.out',
           onComplete: () => {
             this.award(this.gotStars);
           },
         },
-        { y: LAND_Y, duration: FLIGHT_MS / 2, ease: 'Quad.in' },
+        ...(over ? [{ y: HANDS_Y, duration: on }] : []),
+        { y: LAND_Y, duration: down, ease: 'Quad.in' },
       ],
       onComplete: () => {
         this.view.setScale(s).setAngle(0).setY(LAND_Y);
@@ -210,16 +232,11 @@ export class VaultScene extends PatternGameScene {
     });
   }
 
-  private pose(): void {
+  private pose(ms: number): void {
     if (!this.move || this.gotStars === 0) return;
     switch (this.move.pose) {
       case 'flip':
-        this.tweens.add({
-          targets: this.view,
-          angle: this.flipAngle(),
-          duration: 650,
-          onComplete: () => this.view.setAngle(0),
-        });
+        this.salto(ms);
         break;
       // Real body poses from the cut-out rig.
       default:
@@ -230,7 +247,8 @@ export class VaultScene extends PatternGameScene {
   // A stuck landing with two stars or more, else a stumble.
   private land(): void {
     Sound.play('thud');
-    if (this.gotStars >= 2) {
+    if (this.gotStars >= 2 && this.move?.pose === 'flip') this.roundDone();
+    else if (this.gotStars >= 2) {
       this.tweens.add({
         targets: this.view,
         scaleY: this.view.scaleY * 0.9,
