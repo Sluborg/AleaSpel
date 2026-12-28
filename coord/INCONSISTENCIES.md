@@ -846,4 +846,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8380 | Mitt rum, Bord | Round 38: a toy let go with its middle on the table hangs in front of the legs | find-table-hang-close.jpg | medium | Lead | Fixing (T-526): up on the table, or down on the floor |
 | I-8390 | Mitt rum | Round 38: a toy on the table on the bed covers the girl who stands in front | find-girl-behind-toys-bed-close.jpg | medium | Lead | Fixing (T-526) |
 | I-8400 | Lagrum, Gym | Round 38: name signs of two things close together cover each other | find-two-pets-names-close.jpg | low | Lead | Open |
-| I-8410 | Butiken | Round 38: a present she got is marked "Köpt" | | low | Lead | Fixing (T-526): "Din" |
+| I-8410 | Butiken | Round 38: a present she got is marked "Köpt" | | low | Lead | Fixing (T-526): "Har" |
+| I-8420 | Mitt rum | Review of T-526 (never live): a table dragged behind a toy left it hanging | | medium | Lead | Fixed before release |
+| I-8430 | Garderob | Round 39: the second new girl has two teal leotards that look the same, a tap seems to do nothing | find-twin-leotards.jpg | medium | Lead | Fixing (T-526): the other one starts in dark rose |
+| I-8440 | Butiken | Round 39: "Redan köpt!" about a present, and "Din" is wrong Swedish for shoes | | low | Lead | Fixing (T-526): "Har", "Det här har du redan!" |
+| I-8450 | Garderob | Round 39: Ångra comes up when nothing on her changed | | low | Lead | Fixing (T-526) |
