@@ -833,3 +833,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8250 | Mitt rum | Round 35: a toy on a table that stands on the bed lies behind the table | find-table-on-bed.jpg | medium | Lead | Fixing (T-526) |
 | I-8260 | Every result card | Round 35: unlit stars are smaller than lit ones | find-uneven-stars.jpg | low | Lead | Fixing (T-526) |
 | I-8270 | Lagrum, Djurhus at the left wall | Round 35: a rabbit let go in the door landed beside it, its name cut (seen once) | | low | Lead | Not repeated: six drops at both sizes land in the door with the whole name |
+| I-8280 | Garderob, Färg | Round 36: a new colour for a leotard under a T-shirt shows nothing and says nothing | find-colour-under.jpg | medium | Lead | Fixing (T-526): "Under tröjan!" |
+| I-8290 | Smink, Rouge | Round 36: rouge lies over her eyes and tints them, worst with the third shape | find-rouge-over-eyes.jpg | medium | Lead | Fixing (T-526) |
+| I-8300 | Smink, Rouge | Round 36: rouge outside her jaw and on her ear | | low | Lead | Fixing (T-526) |
+| I-8310 | Lagrum | Review of T-526 (never live): a pet that steps aside stands on another pet | find-pet-on-pet.jpg | high | Lead | Fixed before release |
+| I-8320 | Lagrum, Fest | Review of T-526: a girl who comes to the dance can land behind the tree | | medium | Lead | Fixing (T-526) |
