@@ -701,15 +701,17 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private settle(all: Phaser.GameObjects.Container[]): void {
-    const settle = (obj: Phaser.GameObjects.Container) => {
+    const toTop = (obj: Phaser.GameObjects.Container) => {
       const up = this.toTop(obj);
-      if (up) {
-        obj.y += up;
-        this.shiftLayer([obj], up);
-        this.snap(obj);
-        obj.setData('moved', true);
-      }
-      if (up || this.carrier(obj)) return;
+      if (!up) return false;
+      obj.y += up;
+      this.shiftLayer([obj], up);
+      this.snap(obj);
+      obj.setData('moved', true);
+      return true;
+    };
+    const settle = (obj: Phaser.GameObjects.Container) => {
+      if (toTop(obj) || this.carrier(obj)) return;
       let riders = all.filter((o) => this.isOn(o, obj));
       const { x, y } = obj;
       this.clampInto(obj, this.unitX(x), this.unitY(y));
@@ -724,6 +726,7 @@ export abstract class RoomScene extends BaseScene {
         if (o !== obj) this.snap(o.setPosition(o.x + obj.x - x, o.y + obj.y - y));
         o.setData('moved', true);
       }
+      toTop(obj); // it may have come down before the footboard of a bed
     };
     const stands = (o: Phaser.GameObjects.Container) => !!o.getData('stands');
     all
