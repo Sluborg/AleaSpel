@@ -69,7 +69,7 @@ export const SHAPES: ShapeDef[] = [
     // One more is as good, and so is one that begins at the top.
     also: [peaks(3, 0.55), peaks(3, 0.8)]
       .flatMap((l) => [l, upsideDown(l)])
-      .concat([upsideDown(peaks(2))]),
+      .concat([1, 0.7, 0.45].map((h) => upsideDown(peaks(2, h)))),
   },
   {
     id: 'triangle',
@@ -128,7 +128,8 @@ export const SHAPES: ShapeDef[] = [
     name: 'Våg',
     closed: false,
     points: param(40, (t) => [t, 0.5 - 0.45 * Math.sin(t * Math.PI * 3)]),
-    also: [param(40, (t) => [t, 0.5 + 0.45 * Math.sin(t * Math.PI * 3)])], // down first
+    // down first, high or low
+    also: [0.45, 0.3].map((h) => param(40, (t) => [t, 0.5 + h * Math.sin(t * Math.PI * 3)])),
   },
   {
     id: 'diamond',
