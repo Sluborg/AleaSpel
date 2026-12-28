@@ -875,3 +875,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8670 | Djur | Stefan 28 Dec: the pet looks pasted in, another zoom than the room | stefan-pet.png | high | Lead | Fixing (T-529) |
 | I-8680 | Pet games | Stefan 28 Dec: the pet's spin looks odd | - | medium | Lead | Fixing (T-529) |
 | I-8690 | Barr | Stefan 28 Dec: still the same circle again and again | - | high | Lead | Fixing (T-529) |
+| I-8700 | Ansikte | Stefan 28 Dec: the tab Hår is to be called Frisyr | - | medium | Lead (in Astra's file) | Fixing (T-529) |
+| I-8710 | Ansikte | Alea's wish 28 Dec: colour single strands of the hair, zoomed in, tap a strand (sketch) | slingor.png | wish | Lead | Waiting for Stefan: save addition |
