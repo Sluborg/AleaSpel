@@ -829,27 +829,27 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8210 | Fristående | Round 34: "Rita: cirkel": going around 1.5 or 2 times without lifting gives 0 stars | find-round-and-round.jpg | medium | Lead | Live (Astrid, run 217): the first and last time around count, for every closed shape |
 | I-8220 | Fristående | Round 34: "Rita: hus": a neat house whose roof is wider than its walls gives 0 or 1 star | find-round-and-round.jpg | medium | Lead | Live (Astrid, run 217) |
 | I-8230 | Djuren, Mata | Round 34: Mums!, but the food lies untouched in the bowl | find-round-and-round.jpg | low | Lead | Live (Astrid, run 217): eaten bite by bite; what it dislikes it only tastes |
-| I-8240 | Lagrum | Round 35: a tree put just in front of a girl hides her completely, also at Fest | find-girl-behind-tree.jpg | medium | Lead | Fixing (T-526): she takes a step aside |
-| I-8250 | Mitt rum | Round 35: a toy on a table that stands on the bed lies behind the table | find-table-on-bed.jpg | medium | Lead | Fixing (T-526) |
-| I-8260 | Every result card | Round 35: unlit stars are smaller than lit ones | find-uneven-stars.jpg | low | Lead | Fixing (T-526) |
+| I-8240 | Lagrum | Round 35: a tree put just in front of a girl hides her completely, also at Fest | find-girl-behind-tree.jpg | medium | Lead | Live (Bella): she takes a step aside |
+| I-8250 | Mitt rum | Round 35: a toy on a table that stands on the bed lies behind the table | find-table-on-bed.jpg | medium | Lead | Live (Bella) |
+| I-8260 | Every result card | Round 35: unlit stars are smaller than lit ones | find-uneven-stars.jpg | low | Lead | Live (Bella) |
 | I-8270 | Lagrum, Djurhus at the left wall | Round 35: a rabbit let go in the door landed beside it, its name cut (seen once) | | low | Lead | Not repeated: six drops at both sizes land in the door with the whole name |
-| I-8280 | Garderob, Färg | Round 36: a new colour for a leotard under a T-shirt shows nothing and says nothing | find-colour-under.jpg | medium | Lead | Fixing (T-526): "Under tröjan!" |
-| I-8290 | Smink, Rouge | Round 36: rouge lies over her eyes and tints them, worst with the third shape | find-rouge-over-eyes.jpg | medium | Lead | Fixing (T-526) |
-| I-8300 | Smink, Rouge | Round 36: rouge outside her jaw and on her ear | | low | Lead | Fixing (T-526) |
+| I-8280 | Garderob, Färg | Round 36: a new colour for a leotard under a T-shirt shows nothing and says nothing | find-colour-under.jpg | medium | Lead | Live (Bella): "Under tröjan!" |
+| I-8290 | Smink, Rouge | Round 36: rouge lies over her eyes and tints them, worst with the third shape | find-rouge-over-eyes.jpg | medium | Lead | Live (Bella) |
+| I-8300 | Smink, Rouge | Round 36: rouge outside her jaw and on her ear | | low | Lead | Live (Bella) |
 | I-8310 | Lagrum | Review of T-526 (never live): a pet that steps aside stands on another pet | find-pet-on-pet.jpg | high | Lead | Fixed before release |
-| I-8320 | Lagrum, Fest | Review of T-526: a girl who comes to the dance can land behind the tree | | medium | Lead | Fixing (T-526) |
+| I-8320 | Lagrum, Fest | Review of T-526: a girl who comes to the dance can land behind the tree | | medium | Lead | Live (Bella) |
 | I-8330 | Lagrum | Review of T-526 (never live): friends could not stand close, one walked away | | medium | Lead | Fixed before release |
-| I-8340 | Garderob | Review of T-526: knee socks with trousers said "Under byxorna!" though the feet show | | low | Lead | Fixing (T-526) |
-| I-8350 | Lagrum | Review of T-526: at the edge of a tree a girl can stay though more than half of her is hidden | | low | Lead | Fixing (T-526): steps from 50 % |
+| I-8340 | Garderob | Review of T-526: knee socks with trousers said "Under byxorna!" though the feet show | | low | Lead | Live (Bella) |
+| I-8350 | Lagrum | Review of T-526: at the edge of a tree a girl can stay though more than half of her is hidden | | low | Lead | Live (Bella): steps from 50 % |
 | I-8360 | Smink | Review of T-526: a pale crescent under the closed eye of the wink with strong rouge | | low | Astra | Open |
 | I-8370 | Smink | Review of T-526: the small tile of the round rouge looks like a cut petal | | low | Astra | Open, with I-5180 |
-| I-8380 | Mitt rum, Bord | Round 38: a toy let go with its middle on the table hangs in front of the legs | find-table-hang-close.jpg | medium | Lead | Fixing (T-526): up on the table, or down on the floor |
-| I-8390 | Mitt rum | Round 38: a toy on the table on the bed covers the girl who stands in front | find-girl-behind-toys-bed-close.jpg | medium | Lead | Fixing (T-526) |
+| I-8380 | Mitt rum, Bord | Round 38: a toy let go with its middle on the table hangs in front of the legs | find-table-hang-close.jpg | medium | Lead | Live (Bella): up on the table, or down on the floor |
+| I-8390 | Mitt rum | Round 38: a toy on the table on the bed covers the girl who stands in front | find-girl-behind-toys-bed-close.jpg | medium | Lead | Live (Bella) |
 | I-8400 | Lagrum, Gym | Round 38: name signs of two things close together cover each other | find-two-pets-names-close.jpg | low | Lead | Open |
-| I-8410 | Butiken | Round 38: a present she got is marked "Köpt" | | low | Lead | Fixing (T-526): "Har" |
+| I-8410 | Butiken | Round 38: a present she got is marked "Köpt" | | low | Lead | Live (Bella): "Har" |
 | I-8420 | Mitt rum | Review of T-526 (never live): a table dragged behind a toy left it hanging | | medium | Lead | Fixed before release |
-| I-8430 | Garderob | Round 39: the second new girl has two teal leotards that look the same, a tap seems to do nothing | find-twin-leotards.jpg | medium | Lead | Fixing (T-526): the other one starts in dark rose |
-| I-8440 | Butiken | Round 39: "Redan köpt!" about a present, and "Din" is wrong Swedish for shoes | | low | Lead | Fixing (T-526): "Har", "Det här har du redan!" |
-| I-8450 | Garderob | Round 39: Ångra comes up when nothing on her changed | | low | Lead | Fixing (T-526) |
-| I-8460 | Lagrum | Round 40: her first pet is cut by the edge when she comes back with it | find-first-pet-outside.jpg | low | Lead | Fixing (T-526): the room opens at it |
+| I-8430 | Garderob | Round 39: the second new girl has two teal leotards that look the same, a tap seems to do nothing | find-twin-leotards.jpg | medium | Lead | Live (Bella): the other one starts in dark rose |
+| I-8440 | Butiken | Round 39: "Redan köpt!" about a present, and "Din" is wrong Swedish for shoes | | low | Lead | Live (Bella): "Har", "Det här har du redan!" |
+| I-8450 | Garderob | Round 39: Ångra comes up when nothing on her changed | | low | Lead | Live (Bella) |
+| I-8460 | Lagrum | Round 40: her first pet is cut by the edge when she comes back with it | find-first-pet-outside.jpg | low | Lead | Live (Bella): the room opens at it |
 | I-8470 | Lagrum, Fest | Round 40: a dancer can stand in front of a pet on the sofa, over its name | find-fest-girl-on-pet.jpg | low | Lead | Open |

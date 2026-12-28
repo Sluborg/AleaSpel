@@ -3,6 +3,17 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Bella, 28 december
+
+- **Rummen:** ställer hon granen framför en flicka eller ett djur tar de ett steg åt sidan i stället för att försvinna. På Festen syns alla som dansar.
+- **Bordet:** en leksak hamnar på bordet eller på golvet, aldrig i luften framför benen. Står bordet på sängen ligger leksaken kvar på bordet.
+- **Första djuret:** Lagrummet visar det direkt när hon kommer tillbaka.
+- **Smink:** rouge hamnar på kinderna, inte över ögonen eller öronen.
+- **Garderob:** väljer hon ny färg på något som är dolt säger spelet var det sitter ("Under tröjan!"). Ångra kommer bara när något ändrats.
+- **Nya flickor** har inte längre två dräkter som ser likadana ut.
+- **Butiken:** det hon redan har är märkt "Har", även presenter.
+- **Resultatrutan:** alla stjärnor är lika stora.
+
 ## Astrid, 28 december
 
 - **Möblerna** svävar inte längre: soffor, sängar, hyllor och bord har en skugga som följer benen, och alla ben står på golvet.
