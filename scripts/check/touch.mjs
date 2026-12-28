@@ -2866,7 +2866,10 @@ const TESTS = {
     await p.waitForTimeout(2600);
     await p.x(`x.wear(x.items.find((i)=>i.id==='dress_basic'))`);
     await p.waitForTimeout(400);
-    ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under jackan'));
+    ok(
+      'under: no word for a dress, its skirt shows',
+      !(await p.said()).join().includes('Under jackan'),
+    );
   },
   // The window gets lower (split screen, a browser bar): the card and what stands far down come along.
   lowroom: async (open) => {

@@ -581,7 +581,8 @@ export function cutLayer(
     const x = j % w;
     const y = (j - x) / w;
     // The leg of shorts goes along whole, hem and all.
-    if (layer === 'bottoms' && RIG_PARTS[k].capFill && y > RIG_PARTS[k].joint[1] * res) return true;
+    const legs = layer === 'bottoms' || layer === 'undersuit';
+    if (legs && RIG_PARTS[k].capFill && y > RIG_PARTS[k].joint[1] * res) return true;
     if (x < inset || y < inset || x >= w - inset || y >= h - inset) return false;
     return (
       src[(j - inset) * 4 + 3] > 200 &&
