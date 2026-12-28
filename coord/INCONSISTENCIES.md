@@ -861,3 +861,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8530 | Result card | Round 41: Nytt rekord! together with Nästa gång blir det lättare! | find-record-easier.png | low | Lead | Fixing (T-527) |
 | I-8540 | Mitt rum, shelves | Review of T-527: a toy let go at the side of a shelf hangs half outside it (old) | | low | Lead | Open |
 | I-8550 | Mitt rum | Review of T-527: where a table and the trophy shelf overlap a toy can stop between the two (rare) | find-between-table-shelf.png | low | Lead | Open |
+| I-8560 | Garderob, Volangstrumpor with sneakers or skates | Round 42: a scrap of frill at each side of the ankle, nothing in front | find-frill-shoes-bag.png | low | Astra | Open |
+| I-8570 | Hjärtväska on Lagjacka, Rosklänning | Round 42: the same first colour, so the bag almost disappears (like I-5580) | find-frill-shoes-bag.png | low | Astra | Open |
+| I-8580 | Butiken, Garderob, Väskor | Round 42: the strap fills the tile, so the bag itself is tiny | find-bag-tile.png | low | Lead | Open |
