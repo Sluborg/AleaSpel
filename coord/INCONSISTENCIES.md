@@ -829,3 +829,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8210 | Fristående | Round 34: "Rita: cirkel": going around 1.5 or 2 times without lifting gives 0 stars | find-round-and-round.jpg | medium | Lead | Live (Astrid, run 217): the first and last time around count, for every closed shape |
 | I-8220 | Fristående | Round 34: "Rita: hus": a neat house whose roof is wider than its walls gives 0 or 1 star | find-round-and-round.jpg | medium | Lead | Live (Astrid, run 217) |
 | I-8230 | Djuren, Mata | Round 34: Mums!, but the food lies untouched in the bowl | find-round-and-round.jpg | low | Lead | Live (Astrid, run 217): eaten bite by bite; what it dislikes it only tastes |
+| I-8240 | Lagrum | Round 35: a tree put just in front of a girl hides her completely, also at Fest | find-girl-behind-tree.jpg | medium | Lead | Fixing (T-526): she takes a step aside |
+| I-8250 | Mitt rum | Round 35: a toy on a table that stands on the bed lies behind the table | find-table-on-bed.jpg | medium | Lead | Fixing (T-526) |
+| I-8260 | Every result card | Round 35: unlit stars are smaller than lit ones | find-uneven-stars.jpg | low | Lead | Fixing (T-526) |
+| I-8270 | Lagrum, Djurhus at the left wall | Round 35: a rabbit let go in the door landed beside it, its name cut (seen once) | | low | Lead | Not repeated: six drops at both sizes land in the door with the whole name |

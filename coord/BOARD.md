@@ -84,6 +84,7 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-523 | Lead   | Finding rounds 28 to 31, fixes and release | Done (Zelda) | T-522        | `lead/T-523-round29` |
 | T-524 | Lead   | Finding round 32 on Zelda, fixes and release | Done (Astrid, run 217) | T-523        | `lead/T-524-round32` |
 | T-525 | Lead   | Shadows of furniture that stands at an angle (Stefan) | Done (Astrid, run 217) | T-524        | `lead/T-525-shadows` |
+| T-526 | Lead   | Finding round 35 on Astrid, fixes and release | Active | T-525        | `lead/T-526-round35` |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | (Solhatt: withdrawn, solved in Quinny.) The top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |
