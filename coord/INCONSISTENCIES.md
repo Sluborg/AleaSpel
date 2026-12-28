@@ -866,3 +866,6 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8580 | Butiken, Garderob, Väskor | Round 42: the strap fills the tile, so the bag itself is tiny | find-bag-tile.png | low | Lead | Open |
 | I-8590 | Mitt rum | Round 42: what stands on the floor right beside the head of the bed comes along when the bed is moved | find-beside-bed-head.png | low | Lead | Open |
 | I-8600 | Lagrum | Round 42: a girl let go on the wall above Fikabord lands on it, in front of a pet that is there | find-girl-before-pet-table.png | low | Lead | Open |
+| I-8610 | Mitt rum | Round 43: a toy let go on the middle of a plant on a table, bed, sofa or shelf is gone behind it | find-behind-plant.png | medium | Lead | Fixing (T-528) |
+| I-8620 | Lagrum | Round 43: a small pet let go on a big one is gone behind it | find-pet-behind-pony.png | medium | Lead | Fixing (T-528) |
+| I-8630 | Julklappar | Round 43: Volangstrumpor look like two small dresses | find-frillsocks-present.png | low | Astra | Open |
