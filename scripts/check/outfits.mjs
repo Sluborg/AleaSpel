@@ -193,8 +193,8 @@ await inParallel([0, 1, 2], 3, async (worker) => {
         }
       gone.forEach((n, k) => {
         const f = sheet[k];
-        // A jacket's sleeve stands in for her arm, and is not as wide in the armpit.
-        if (f && n > (f.o.outerwear ? 350 : 150))
+        // A sleeve stands in for her arm, and is not as wide in the armpit.
+        if (f && n > (f.o.outerwear ? 350 : f.o.tops ? 250 : 150))
           wrong(
             `outfit ${f.n} ${f.pose}: ${n} pixels of her are missing (${Object.values(f.o)
               .map((w) => w.item)
