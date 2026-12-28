@@ -851,3 +851,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8430 | Garderob | Round 39: the second new girl has two teal leotards that look the same, a tap seems to do nothing | find-twin-leotards.jpg | medium | Lead | Fixing (T-526): the other one starts in dark rose |
 | I-8440 | Butiken | Round 39: "Redan köpt!" about a present, and "Din" is wrong Swedish for shoes | | low | Lead | Fixing (T-526): "Har", "Det här har du redan!" |
 | I-8450 | Garderob | Round 39: Ångra comes up when nothing on her changed | | low | Lead | Fixing (T-526) |
+| I-8460 | Lagrum | Round 40: her first pet is cut by the edge when she comes back with it | find-first-pet-outside.jpg | low | Lead | Fixing (T-526): the room opens at it |
+| I-8470 | Lagrum, Fest | Round 40: a dancer can stand in front of a pet on the sofa, over its name | find-fest-girl-on-pet.jpg | low | Lead | Open |
