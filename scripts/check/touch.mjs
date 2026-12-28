@@ -1786,10 +1786,14 @@ const TESTS = {
       [12, 20],
       [1, 20],
     ]) {
-      await p.waitForFunction(() => {
-        const x = window.__game.scene.getScene('Floor');
-        return x.live && x.accepting && !x.evaluated;
-      });
+      await p.waitForFunction(
+        () => {
+          const x = window.__game.scene.getScene('Floor');
+          return x.live && x.accepting && !x.evaluated;
+        },
+        null,
+        slow,
+      );
       const best = await p.x(`
         const thumb={}, finger={}, at=(i)=>[360+150*Math.sin(i/24*6.28),640-150*Math.cos(i/24*6.28)];
         const send=(p,type,a,b)=>{p.x=a;p.worldY=b;p.isDown=type!=='pointerup';x.input.emit(type,p)};
@@ -1806,7 +1810,7 @@ const TESTS = {
         send(finger,'pointerup',...at(24));
         return x.best`);
       ok(`thumb: a circle is right, thumb at ${comes}, slides ${slides}`, best > 0.9, best);
-      await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated);
+      await p.waitForFunction(() => window.__game.scene.getScene('Floor').evaluated, null, slow);
     }
 
     for (const first of [true, false]) {
@@ -2156,11 +2160,10 @@ const TESTS = {
     const r = await open('Trampoline', { gymnastId: 'g1', practice: true });
     await r.begin();
     await r.x(`window.__said=[];const say=x.say.bind(x);x.say=(m)=>{window.__said.push(m);say(m)}`);
-    await r.tapWhen(
-      `x.was=x.late?x.was||x.clock:0;const c=x.was&&x.clock-x.was>90;if(c)x.was=0;return c&&[360,700]`,
-    );
+    // The first picture drawn when it is too late: a busy machine may not draw a second one in time.
+    await r.tapWhen(`return x.late&&[360,700]`);
     await r
-      .waitForFunction(() => window.__said.includes('Lite för sent!'), null, { timeout: 30000 })
+      .waitForFunction(() => window.__said.includes('Lite för sent!'), null, { timeout: 90000 })
       .catch(() => {});
     await r.waitForTimeout(2500);
     const slow = await r.evaluate(() => window.__said);
@@ -2390,6 +2393,110 @@ const TESTS = {
       ],
       'club_table',
     );
+  },
+  // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
+  // on the table.
+  aside: async (open) => {
+    const p = await open('Clubhouse', undefined, (s) => {
+      s.furniture = [{ uid: 'tree', def: 'julgran_lag', x: 900, y: 900 }];
+    });
+    for (const who of ['gymnast', 'pet']) {
+      const got = await p.x(`x.landAll();const its=x.items();
+        const o=its.find((i)=>i.getData('id')==='furn:tree');
+        const who=its.find((i)=>i.getData('id').startsWith('${who}:'));
+        o.setPosition(who.x,who.y+x.drawnY(x.footOf(who)+30)-x.drawnY(x.footOf(o))-(who.y-o.y)).setData('z',undefined);
+        x.sortByDepth();const others=its.filter((i)=>i!==who&&!i.getData('flat'));
+        const before=x.outOfSight(who,others,0.6);
+        x.letDown([o]);x.landAll();return {before,after:x.outOfSight(who,others,0.6)}`);
+      ok(`aside: the ${who} is seen`, got.before && !got.after, got);
+    }
+    // Friends may stand close: nobody walks away from the other.
+    const close = await p.x(`const [a,b]=x.items().filter((i)=>/^gym/.test(i.getData('id')));
+      const f=x.items().find((i)=>i.getData('id')==='furn:tree');f.setPosition(200,f.y);
+      x.items().filter((i)=>/^pet/.test(i.getData('id'))).forEach((o)=>o.setPosition(200,o.y));
+      a.setPosition(700,a.y);b.setPosition(720,a.y+5);const same=(o,x)=>Math.abs(o.x-x)<2;
+      const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,720)};const one=down();
+      b.setPosition(720,a.y-5);return [one,down()]`);
+    ok('aside: friends stand close', close.every(Boolean), close);
+    // Let go in front of the legs of a table: up on it, or down on the floor. A girl in front of the table
+    // on the bed is in front of the toy on it too.
+    const t = await open('Home', undefined, (s) => {
+      s.furniture = [
+        ['bed', 300, 900],
+        ['table', 900, 900],
+        ['plush_teddy', 600, 1100],
+      ].map(([def, x, y]) => ({ uid: def, def, x, y }));
+    });
+    const legs =
+      await t.x(`x.landAll();const f=(d)=>x.items().find((i)=>i.getData('id')==='furn:'+d);
+      const t=f('table'),b=f('plush_teddy');const foot=()=>x.drawnY(x.footOf(b));
+      const at=(s)=>{const r=x.drawnRect(t);b.setPosition(r.centerX+20,b.y+r.y+r.height*s-foot());
+        x.letDown([b]);x.landAll();return [(foot()-r.y)/r.height,x.carrier(b)===t]};
+      const got=[at(0.3),at(0.6),at(0.95)];
+      const r=x.drawnRect(t);b.setPosition(r.centerX,b.y+r.y+r.height*0.6-foot());x.letDown([t]);
+      x.landAll();got.push([(foot()-x.drawnRect(t).y)/r.height,x.carrier(b)===t]);
+      const bed=x.drawnRect(f('bed'));t.setPosition(bed.centerX,t.y+bed.centerY-x.drawnRect(t).centerY);at(0.3);
+      const g=x.items().find((i)=>/^gym/.test(i.getData('id')));
+      g.setPosition(t.x,g.y+x.drawnRect(t).bottom+8-x.drawnY(x.footOf(g)));x.sortByDepth();
+      return [...got,[x.carrier(g)===f('bed'),x.carrier(b)===t,g.depth>b.depth&&b.depth>t.depth]]`);
+    ok(
+      'aside: nothing hangs in front of a table',
+      legs[0][1] &&
+        legs[1][1] &&
+        legs[1][0] < 0.43 &&
+        legs[2][0] > 1 &&
+        !legs[2][1] &&
+        legs[3][0] < 0.43,
+      legs,
+    );
+    ok('aside: she is in front of the toy on the table', legs[4].every(Boolean), legs[4]);
+    const q = await open('Home', undefined, (s) => {
+      s.furniture = [
+        ['bed', 300, 900],
+        ['table', 300, 880],
+        ['plush_teddy', 300, 780],
+      ].map(([def, x, y]) => ({ uid: def, def, x, y }));
+    });
+    const on = await q.x(`x.landAll();const f=(d)=>x.items().find((i)=>i.getData('id')==='furn:'+d);
+      const t=f('table'),b=f('plush_teddy'),r=x.drawnRect(t);
+      b.setPosition(r.centerX,b.y+r.y+r.height*0.25-x.drawnY(x.footOf(b)));x.letDown([b]);x.landAll();
+      x.sortByDepth();
+      return [x.carrier(t)?.getData('id'),x.carrier(b)?.getData('id'),b.depth>t.depth]`);
+    ok('aside: the toy is on the table on the bed', on.join() === 'furn:bed,furn:table,true', on);
+  },
+  // Her first pet: back in the room she sees it, name and all.
+  firstpet: async (open) => {
+    const p = await open('Clubhouse', undefined, (s) => {
+      s.pets = [];
+      s.clubhouse.pets = {};
+      s.activeGymnastId = 'g3';
+    });
+    await p.press('Hämta ett djur', 1500);
+    await p.settle('Pets');
+    await p.press('Kanin', 900);
+    await p.press('Klar', 900);
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(900);
+    await p.press('Klar', 1500).catch(() => {});
+    await p.tap(70, 70, 1500);
+    await p.settle('Clubhouse');
+    const at = await p.x(`x.landAll();const o=x.items().find((i)=>/^pet/.test(i.getData('id')));
+      return o&&[Math.round(o.x-x.cameras.main.scrollX),x.cameras.main.scrollX]`);
+    ok('firstpet: she sees all of it', at && at[0] > 110 && at[0] < 610, at);
+  },
+  // A new colour for what lies under a T-shirt: she is told where it is.
+  undercolour: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1' }, (s) => {
+      s.gymnasts[0].outfit = {
+        onepiece: { item: 'leotard_basic', tint: 0xff4f7b },
+        tops: { item: 'tshirt_basic', tint: 0xffd84d },
+      };
+    });
+    // In a look she never dressed before, the same again is nothing to undo.
+    await p.x("x.occasion='fest';x.setTint('onepiece',x.look().onepiece?.tint)");
+    ok('undercolour: nothing to undo', (await p.x('return x.past.length')) === 0);
+    await p.x("x.occasion='vardag';x.setTint('onepiece',0x5aa9ff)");
+    ok('undercolour: says where it is', (await p.said()).includes('Under tröjan!'), await p.said());
   },
   // Barr: the words fit what she does, and no star comes by itself.
   barwords: async (open) => {

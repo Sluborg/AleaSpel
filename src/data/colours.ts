@@ -40,7 +40,7 @@ export const PALETTE: number[] = [
 const FIRST_COLOUR: Record<string, number> = {
   leotard_basic: HUES.pink,
   leotard_longsleeve: HUES.purple,
-  leotard_sleeveless: HUES.teal,
+  leotard_sleeveless: strong('rose'), // no new girl starts in it, the plain one looks just like it
   dress_basic: light('lilac'),
   dress_party: HUES.lilac,
   dress_pleated: light('teal'),

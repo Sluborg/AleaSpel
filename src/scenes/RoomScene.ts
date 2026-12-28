@@ -60,6 +60,7 @@ export interface Placeable {
   ground?: number; // its foot never comes above this (gym apparatus stay off the wall)
   stands?: FurnitureDef['stands']; // carries things, or only stands on the floor
   seat?: number; // where its seat or top begins (FurnitureDef)
+  top?: readonly [number, number]; // its table top (FurnitureDef)
   sign?: number; // room for the name under its foot, which stays on the screen too
   def?: string; // furniture id, for pieces of furniture
   feet?: { x: number; y: number; w: number }[]; // a shadow under each foot instead of one for all
@@ -111,6 +112,9 @@ const STANDING = 10000; // depth offset of standing things over flat ones
 const CARD_ROW = MIN_TOUCH + 8;
 const SIGN = 'sign'; // how many cups there are
 const CARD_TOP = 146; // under the title, when the piece stands where the card would be
+
+const isFigure = (o: Phaser.GameObjects.Container) =>
+  /^(gymnast|pet):/.test(o.getData('id') as string);
 
 // Base for rooms with drag-and-drop (Mina hus, Mitt gym, Klubbstugan): places items, keeps them
 // inside the room, sorts depth by where things stand, saves positions on drop, turns short drags
@@ -676,7 +680,14 @@ export abstract class RoomScene extends BaseScene {
 
   private settle(all: Phaser.GameObjects.Container[]): void {
     const settle = (obj: Phaser.GameObjects.Container) => {
-      if (this.carrier(obj)) return;
+      const up = this.toTop(obj);
+      if (up) {
+        obj.y += up;
+        this.shiftLayer([obj], up);
+        this.snap(obj);
+        obj.setData('moved', true);
+      }
+      if (up || this.carrier(obj)) return;
       let riders = all.filter((o) => this.isOn(o, obj));
       const { x, y } = obj;
       this.clampInto(obj, this.unitX(x), this.unitY(y));
@@ -741,6 +752,7 @@ export abstract class RoomScene extends BaseScene {
       ground: item.ground ?? -Infinity,
       stands: item.stands,
       seat: item.seat ?? 0,
+      top: item.top,
       sign: item.sign ?? 0,
       selectable: item.id.startsWith('furn:') || !!item.action,
       onSelect: item.onSelect,
@@ -803,8 +815,11 @@ export abstract class RoomScene extends BaseScene {
   private depthOf(obj: Phaser.GameObjects.Container): number {
     const under = this.carrier(obj);
     if (!under) return this.floorDepth(obj);
-    // Counted from the piece it is on, so the order there is the same wherever that piece goes.
-    const on = this.depthOf(under) + 0.001 + (this.footOf(obj) - this.footOf(under)) / 1e6;
+    // Counted from the piece it is on, so the order there is the same wherever that piece goes. What is
+    // on the table on the bed keeps closer to the table than anything else on the bed.
+    let step = 1e-6;
+    for (let o = this.carrier(under); o; o = this.carrier(o)) step /= 300;
+    const on = this.depthOf(under) + (1000 + this.footOf(obj) - this.footOf(under)) * step;
     const z = obj.getData('z') as number | undefined;
     return z !== undefined && z > this.depthOf(under) ? z : on;
   }
@@ -817,7 +832,7 @@ export abstract class RoomScene extends BaseScene {
     if (obj.getData('flat')) return undefined;
     const own = this.drawnRect(obj);
     const y = obj.y + (obj.getData('foot') as number) * this.lens.scale;
-    let best: { o: Phaser.GameObjects.Container; off: number } | undefined;
+    const found: { o: Phaser.GameObjects.Container; off: number }[] = [];
     for (const o of this.items()) {
       if (o === obj || o.getData('stands') !== 'under') continue;
       const r = this.drawnRect(o);
@@ -825,8 +840,11 @@ export abstract class RoomScene extends BaseScene {
         ? own.width < r.width && Phaser.Geom.Rectangle.ContainsRect(r, own)
         : r.contains(obj.x, y) && y >= r.y + r.height * (o.getData('seat') as number);
       const off = Math.hypot((obj.x - r.centerX) / r.width, (y - r.centerY) / r.height);
-      if (on && (!best || off < best.off)) best = { o, off };
+      if (on) found.push({ o, off });
     }
+    // On the table that stands on the bed: it lies on the table.
+    const under = found.length > 1 ? found.map(({ o }) => this.carrier(o)) : [];
+    const [best] = found.filter(({ o }) => !under.includes(o)).sort((a, b) => a.off - b.off);
     return best?.o;
   }
 
@@ -1038,6 +1056,7 @@ export abstract class RoomScene extends BaseScene {
       foot: furnitureFoot(this, def),
       stands: def.stands,
       seat: def.seat,
+      top: def.top,
       ground: def.hangs || small ? undefined : this.floorRow + high * deep,
       shadow: def.thick ? width : undefined,
     };
@@ -1093,6 +1112,23 @@ export abstract class RoomScene extends BaseScene {
     return ((above ? sills.row : this.floorRow + 30) - foot) * this.lens.scale;
   }
 
+  // Let go in front of the legs of a table it would hang there in the air: it goes up on the table, or
+  // down on the floor if that is nearer. How far, as it is drawn.
+  private toTop(obj: Phaser.GameObjects.Container): number {
+    const on = this.carrier(obj);
+    const top = on?.getData('top') as readonly [number, number] | undefined;
+    if (!on || !top || obj.getData('stands')) return 0;
+    const r = this.drawnRect(on);
+    const y = this.drawnY(this.footOf(obj));
+    const aside = Phaser.Math.Clamp((obj.x - r.centerX) / (r.width / 2), -0.95, 0.95);
+    const edge = r.y + r.height * (top[0] + top[1] * Math.sqrt(1 - aside * aside));
+    if (y <= edge + 1) return 0;
+    const floor = r.bottom + 2;
+    // A girl or a pet does not jump up from there.
+    const near = isFigure(obj) ? 0.35 : 0.7;
+    return y - edge < (floor - edge) * near ? edge - y : floor - y;
+  }
+
   // Let go against the back of a sofa it would stand behind it, nearly out of sight: it slides down on
   // the seat instead. Who is seen over the back may stand there. How far down, as it is drawn.
   // `by`: when it has fallen that far.
@@ -1129,10 +1165,13 @@ export abstract class RoomScene extends BaseScene {
     const others = this.items().filter((o) => o !== obj && !o.getData('flat'));
     const riders = () => others.filter((o) => this.carrier(o) === obj);
     const before = riders();
+    const friends = others.filter(isFigure);
     put(stay);
     let best = stay;
     // A piece of furniture may stand behind another one, as long as something of it is seen.
-    if (this.outOfSight(obj, others, obj.getData('stands') ? 0.8 : 0.6)) {
+    // Friends may stand close together.
+    const solid = others.filter((o) => !isFigure(o));
+    if (this.outOfSight(obj, solid, obj.getData('stands') ? 0.8 : isFigure(obj) ? 0.5 : 0.6)) {
       const own = this.drawnRect(obj);
       const foot = this.footOf(obj);
       const b = this.bounds();
@@ -1154,7 +1193,11 @@ export abstract class RoomScene extends BaseScene {
         .sort((a, c) => far(a) - far(c))
         .find((s) => {
           put(s);
-          return !this.outOfSight(obj, others, 0.35) && riders().every((o) => before.includes(o));
+          if (this.outOfSight(obj, others, 0.35)) return false;
+          // Nor does a girl step up on a table, or in front of a friend.
+          if (isFigure(obj) && this.carrier(obj)) return false;
+          if (isFigure(obj) && friends.some((o) => this.outOfSight(o, [obj], 0.35))) return false;
+          return riders().every((o) => before.includes(o));
         });
       best = seen ?? stay;
     }
@@ -1204,6 +1247,11 @@ export abstract class RoomScene extends BaseScene {
   }
 
   private paintedAt(obj: Phaser.GameObjects.Container, x: number, y: number): boolean {
+    // A girl or a pet moves all the time: about where the body is.
+    if (isFigure(obj)) {
+      const r = this.drawnRect(obj);
+      return Math.abs(x - r.centerX) < r.width * 0.3 && y > r.top && y < r.bottom;
+    }
     return obj.list.some((o) => {
       if (!(o instanceof Phaser.GameObjects.Image) || o.texture.key.startsWith('soft-shadow'))
         return false;
@@ -1222,7 +1270,7 @@ export abstract class RoomScene extends BaseScene {
       return !on || !things.includes(on);
     });
     const down = (o: Phaser.GameObjects.Container) => {
-      const by = this.fall(o);
+      const by = this.fall(o) || this.toTop(o);
       const seat = this.toSeat(o, by);
       return seat ? { x: 0, y: by + seat } : this.outFront(o, by);
     };
@@ -1234,16 +1282,59 @@ export abstract class RoomScene extends BaseScene {
       for (const o of all) o.setPosition(o.x + by.x, o.y + by.y);
       this.shiftLayer(all, by.y);
     }
+    // What a table was put behind does not hang in front of its legs.
+    for (const o of this.items()) {
+      const up = things.includes(o) ? 0 : this.toTop(o);
+      if (!up) continue;
+      o.y += up;
+      this.shiftLayer([o], up);
+      this.keep(o);
+      falls.push({ by: { x: 0, y: up }, all: [o] });
+    }
     // Saved where they land at once: she may leave the room while they fall.
     this.keep(...things);
+    falls.push(...this.aside(things.filter((o) => !isFigure(o))));
     for (const { by, all } of falls)
       if (by.x || by.y)
         for (const o of all) {
           const to = { x: o.x, y: o.y };
           o.setPosition(o.x - by.x, o.y - by.y);
-          this.moveTo(o, to, 260, 'Bounce.out');
+          this.moveTo(o, to, 260, by.x || by.y < 0 ? 'Sine.inOut' : 'Bounce.out');
         }
     this.sortByDepth();
+  }
+
+  // A girl or a pet who can no longer be seen behind what was put there (`by`; without it: behind
+  // anything) takes a step. They stand there already when this returns.
+  protected aside(by?: Phaser.GameObjects.Container[], who = this.figures()) {
+    return who
+      .filter((o) => !by?.includes(o) && (!by || this.outOfSight(o, by, 0.25)))
+      .flatMap((o) => {
+        const step = this.outFront(o, 0);
+        if (!step.x && !step.y) return [];
+        o.setPosition(o.x + step.x, o.y + step.y);
+        this.shiftLayer([o], step.y);
+        // At Fest she only dances there: her place in the save stays.
+        if (!o.getData('back')) this.keep(o);
+        return [{ by: step, all: [o] }];
+      });
+  }
+
+  // They are where they are going: shown walking there from where they were.
+  protected walk(from: Map<Phaser.GameObjects.Container, Position>): void {
+    for (const [o, was] of from) {
+      const to = { x: o.x, y: o.y };
+      if (to.x === was.x && to.y === was.y) continue;
+      this.moveTo(o.setPosition(was.x, was.y), to, 450, 'Sine.inOut');
+    }
+  }
+
+  protected places(): Map<Phaser.GameObjects.Container, Position> {
+    return new Map(this.figures().map((o) => [o, { x: o.x, y: o.y }]));
+  }
+
+  protected figures(): Phaser.GameObjects.Container[] {
+    return this.items().filter(isFigure);
   }
 
   // Something goes there by itself. A touch anywhere, and it is there at once (landAll): stopped on the

@@ -133,11 +133,11 @@
     "version": "a3c3a7"
   },
   "blush_round": {
-    "x": 424,
-    "y": 264,
-    "w": 176,
-    "h": 80,
-    "version": "dca7bf"
+    "x": 432,
+    "y": 280,
+    "w": 160,
+    "h": 72,
+    "version": "e87b99"
   },
   "lips_gloss": {
     "x": 480,
@@ -392,18 +392,18 @@
     "version": "d83ca3"
   },
   "blush_heart": {
-    "x": 432,
-    "y": 272,
-    "w": 160,
+    "x": 440,
+    "y": 280,
+    "w": 144,
     "h": 72,
-    "version": "a1197c"
+    "version": "098e5b"
   },
   "blush_sun": {
-    "x": 424,
-    "y": 256,
-    "w": 176,
+    "x": 432,
+    "y": 264,
+    "w": 160,
     "h": 80,
-    "version": "750a4f"
+    "version": "9dea1c"
   },
   "lips_heart": {
     "x": 496,

@@ -34,6 +34,9 @@ export interface FurnitureDef {
   // How far down its picture the seat or the mattress begins (share of its height). What stands higher
   // up than that is behind it, not on it. Default 0: a table, a shelf.
   seat?: number;
+  // The round top of a table: its middle and how far from it the front edge is (shares of the height).
+  // What is let go lower than that goes up on it, or down on the floor in front of it.
+  top?: readonly [number, number];
   flat?: boolean; // lies on the floor or hangs on the wall: always behind standing furniture
   thick?: boolean; // lies there but is high enough for a shadow (a basket)
   hangs?: boolean; // on the wall (with flat): comes out of Lådan at its default height, not on the floor
@@ -397,6 +400,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'table',
     stands: 'under',
+    top: [0.25, 0.17],
     reaction: 'cookie',
     name: 'Bord',
     shape: 'ellipse',
@@ -572,6 +576,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'plush_toybox',
     stands: 'under',
+    top: [0.38, 0.1],
     reaction: 'heart',
     name: 'Leksakslåda',
     shape: 'ellipse',
@@ -638,6 +643,7 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'club_table',
     stands: 'under',
+    top: [0.42, 0.31],
     reaction: 'cookie',
     name: 'Fikabord',
     shape: 'ellipse',
