@@ -1058,7 +1058,7 @@ export abstract class RoomScene extends BaseScene {
     const end = under && dir < 0 ? this.depthOf(under) : passed + 2 * dir;
     const z = (passed + (after ? this.depthOf(after) : end)) / 2;
     this.shiftLayer(riders, (z - this.depthOf(obj)) * this.lens.scale);
-    obj.setData('z', z);
+    obj.setData({ z, front: false });
     this.keep(obj, ...riders);
     this.sortByDepth();
     this.tweens.add({ targets: obj, scale: this.lens.scale * 1.08, duration: 90, yoyo: true });
@@ -1291,7 +1291,9 @@ export abstract class RoomScene extends BaseScene {
         !['flat', 'hangs', 'stands'].some((key) => o.getData(key)));
     const from = { x: obj.x, y: obj.y };
     if (!small(obj)) return { x: 0, y: 0 };
+    this.snap(obj);
     const others = this.items().filter((o) => o !== obj && small(o));
+    const solid = this.items().filter((o) => o !== obj && !small(o) && !o.getData('flat'));
     const covering = () => {
       if (!this.outOfSight(obj, others, 0.7)) return [];
       const own = this.drawnRect(obj);
@@ -1311,16 +1313,21 @@ export abstract class RoomScene extends BaseScene {
     for (let i = 0; i < 4 && front.length; i++) {
       const row = Math.min(Math.max(...front.map((o) => this.footOf(o))) + 2, lowest);
       const down = Math.max(0, row - this.footOf(obj)) * this.lens.scale;
+      const before = { x: obj.x, y: obj.y };
       go(obj.x, obj.y + down);
       go(obj.x, obj.y + this.toTop(obj)); // as far as the table goes
       this.snap(obj);
+      // Not down behind the sofa that the friend stands behind.
+      const gone = this.outOfSight(obj, solid, 0.6);
+      if (gone) go(before.x, before.y);
       front = covering();
-      if (down < 1) break;
+      if (down < 1 || gone) break;
     }
     // Nor may she hide a friend herself, or two of them stand as one.
     const friends = others.filter(isFigure);
     const crowded = () =>
       covering().length > 0 ||
+      this.outOfSight(obj, solid, 0.7) ||
       friends.some(
         (o) =>
           this.outOfSight(o, [obj], 0.7) ||
@@ -1406,15 +1413,13 @@ export abstract class RoomScene extends BaseScene {
   // She let go of these: saved where they are, and what hangs in the air falls first. The same for what lay
   // on the bed when that went into the box.
   protected letDown(things: Phaser.GameObjects.Container[]): void {
-    for (const o of things) {
-      o.setData('back', undefined); // she stands here now
-      // The layer it got where it lay before (toFront).
-      if (o.getData('front')) o.setData({ z: undefined, front: false });
-    }
+    for (const o of things) o.setData('back', undefined); // she stands here now
     const loose = things.filter((o) => {
       const on = this.carrier(o);
       return !on || !things.includes(on);
     });
+    // The layer it got where it lay before (toFront). What only comes along keeps its own.
+    for (const o of loose) if (o.getData('front')) o.setData({ z: undefined, front: false });
     const down = (o: Phaser.GameObjects.Container) => {
       const by = this.fall(o) || this.toTop(o);
       const seat = this.toSeat(o, by);
@@ -1432,9 +1437,15 @@ export abstract class RoomScene extends BaseScene {
       by: down(o),
       all: [o, ...things.filter((p) => this.isOn(p, o))],
     }));
-    for (const { by, all } of falls) {
-      for (const o of all) o.setPosition(o.x + by.x, o.y + by.y);
-      this.shiftLayer(all, by.y);
+    for (const f of falls) {
+      // To whole room units together: half a unit is enough to change the order on a table.
+      const [o, ...riders] = f.all;
+      const from = { x: o.x, y: o.y };
+      o.setPosition(o.x + f.by.x, o.y + f.by.y);
+      this.snap(o);
+      f.by = { x: o.x - from.x, y: o.y - from.y };
+      for (const p of riders) p.setPosition(p.x + f.by.x, p.y + f.by.y);
+      this.shiftLayer(f.all, f.by.y);
     }
     for (const f of falls) {
       const to = this.toFront(f.all[0]);

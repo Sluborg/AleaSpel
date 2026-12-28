@@ -2503,6 +2503,38 @@ const TESTS = {
         return [who,onto].map((o)=>!x.outOfSight(o,its.filter((i)=>i!==o),0.7))`);
       ok(`infront: ${who} on ${onto} at the edge`, all.every(Boolean), all);
     }
+    await q.rest();
+    // A girl stands behind the sofa: a cat let go on her does not go down behind it.
+    const c = await open('Clubhouse', undefined, (s) => {
+      s.furniture = [{ uid: 'sofa', def: 'club_sofa', x: 600, y: 1000 }];
+      s.pets = [{ ...s.pets[0], id: 'p1', species: 'cat', name: 'Morris' }];
+      s.clubhouse.pets = { g1: { x: 600, y: 830 }, p1: { x: 1200, y: 1200 } };
+    });
+    const cat =
+      await c.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')===id);
+      const [girl,cat]=[g('gymnast:g1'),g('pet:p1')];const a=x.drawnRect(girl),b=x.drawnRect(cat);
+      cat.setPosition(cat.x+a.centerX-b.centerX,cat.y+a.centerY-b.centerY-20).setData('z',undefined);
+      x.sortByDepth();x.letDown([cat]);x.landAll();
+      return [cat,girl].map((o)=>!x.outOfSight(o,its.filter((i)=>i!==o),0.7))`);
+    ok('infront: a cat on a girl behind the sofa', cat.every(Boolean), cat);
+    // The heap on the table is as it was when the table is moved.
+    const h = await open('Home', undefined, (s) => {
+      s.furniture = ['table', 'plant', 'plush_whale', 'plush_teddy', 'plush_cat'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 260 + i * 330,
+        y: 860,
+      }));
+    });
+    const heap =
+      await h.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')==='furn:'+id);
+      const table=g('table'),r=x.drawnRect(table);const list=['plant','plush_whale','plush_teddy','plush_cat'].map(g);
+      for(const o of list){const q=x.drawnRect(o);o.setPosition(o.x+r.centerX-q.centerX,o.y+r.centerY-60-q.centerY).setData('z',undefined);
+        x.sortByDepth();x.letDown([o]);x.landAll()}
+      const order=()=>{x.sortByDepth();return list.slice().sort((a,b)=>a.depth-b.depth).map((o)=>o.getData('def')).join()};
+      const was=order();const all=[table,...list.filter((o)=>x.isOn(o,table))];
+      all.forEach((o)=>o.setPosition(o.x+90,o.y+40));x.shiftLayer(all,40);x.letDown(all);x.landAll();return [was,order(),all.length]`);
+    ok('infront: the heap on a moved table', heap[0] === heap[1] && heap[2] === 5, heap);
   },
   // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
   // on the table.
