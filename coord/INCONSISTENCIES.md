@@ -857,3 +857,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8490 | Dark joggers in tuck | Proof 2, 28 December: white specks of 1 to 2 px outside the knees | img/r76/jogger-knee.png | low | Motion | Open, like I-2610: only seen enlarged |
 | I-8500 | Mitt rum, Lagrum | Round 41: a toy or a girl let go low on a bed, a sofa or a shelf stays on its front, neither on it nor on the floor | find-bed-front.png | medium | Lead | Fixing (T-527) |
 | I-8510 | Smink, Rouge | Round 41: the round rouge in a strong colour looks cut under the eyes | find-rouge-edge.png | low | Lead | Fixing (T-527) |
+| I-8520 | Sifferhopp, Bokstavsjakt | Round 41: the second of two quick taps on Kör! can count as a mistake | find-double-kor.png | low | Lead | Fixing (T-527) |
+| I-8530 | Result card | Round 41: Nytt rekord! together with Nästa gång blir det lättare! | find-record-easier.png | low | Lead | Fixing (T-527) |
