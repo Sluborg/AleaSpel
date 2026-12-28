@@ -30,12 +30,14 @@ export function adjustLevel(gymnast: Gymnast, gameId: string, stars: number, max
 // Game speed per level for the apparatus games (animation and drawing window): slower is easier.
 export const LEVEL_TIME_SCALE = [0.7, 0.8, 0.9, 1, 1.1];
 
-// What the end card says about it.
+// What the end card says about it. Under "Nytt rekord!" not that it was too hard.
 export function levelNews(
   before: number,
   after: number,
+  record = false,
 ): Pick<Result, 'badge' | 'status' | 'note'> {
   if (after > before) return { badge: `Ny nivå: ${after}!` };
-  if (after < before) return { status: `Nivå ${after}`, note: 'Nästa gång blir det lättare!' };
+  if (after < before && !record)
+    return { status: `Nivå ${after}`, note: 'Nästa gång blir det lättare!' };
   return { status: `Nivå ${after}` };
 }

@@ -142,7 +142,8 @@ export abstract class QuickGameScene extends BaseScene {
       SaveService.update((d) => {
         d.medals += earned;
         this.gymnast.bests[this.def.id] = Math.max(prev, this.total);
-        level = levelNews(this.level, adjustLevel(this.gymnast, this.def.id, this.total, max));
+        const after = adjustLevel(this.gymnast, this.def.id, this.total, max);
+        level = levelNews(this.level, after, record);
       });
     }
     Sound.play(record ? 'win' : 'done');
