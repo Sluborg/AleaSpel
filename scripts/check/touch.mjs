@@ -2461,6 +2461,26 @@ const TESTS = {
       return [x.carrier(t)?.getData('id'),x.carrier(b)?.getData('id'),b.depth>t.depth]`);
     ok('aside: the toy is on the table on the bed', on.join() === 'furn:bed,furn:table,true', on);
   },
+  // Her first pet: back in the room she sees it, name and all.
+  firstpet: async (open) => {
+    const p = await open('Clubhouse', undefined, (s) => {
+      s.pets = [];
+      s.clubhouse.pets = {};
+      s.activeGymnastId = 'g3';
+    });
+    await p.press('Hämta ett djur', 1500);
+    await p.settle('Pets');
+    await p.press('Kanin', 900);
+    await p.press('Klar', 900);
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(900);
+    await p.press('Klar', 1500).catch(() => {});
+    await p.tap(70, 70, 1500);
+    await p.settle('Clubhouse');
+    const at = await p.x(`x.landAll();const o=x.items().find((i)=>/^pet/.test(i.getData('id')));
+      return o&&[Math.round(o.x-x.cameras.main.scrollX),x.cameras.main.scrollX]`);
+    ok('firstpet: she sees all of it', at && at[0] > 110 && at[0] < 610, at);
+  },
   // A new colour for what lies under a T-shirt: she is told where it is.
   undercolour: async (open) => {
     const p = await open('Wardrobe', { gymnastId: 'g1' }, (s) => {

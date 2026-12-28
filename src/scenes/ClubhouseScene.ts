@@ -74,6 +74,8 @@ const HIDDEN = 28; // so close only one of them is seen
 // Before each had a spot of her own there was one, for the active gymnast.
 const OLD_KEY = 'gymnast';
 
+const NEW_PET = 'new'; // VISITED, when she went to get one
+
 // Huset, Lagrummet: the team's room, next door to Mitt rum. The team's pets live here (drag them
 // around, tap one to say hi and visit it), the active gymnast hangs out, the cups stand here and it
 // is where the team has its party.
@@ -132,7 +134,10 @@ export class ClubhouseScene extends RoomScene {
         182,
         ROW_2,
         'Hämta ett djur',
-        () => this.visit('Pets', { adopt: true }),
+        () => {
+          this.registry.set(VISITED, NEW_PET);
+          this.visit('Pets', { adopt: true });
+        },
         {
           width: 324,
         },
@@ -149,10 +154,11 @@ export class ClubhouseScene extends RoomScene {
     icon?.setVisible(word === 'Fest');
   }
 
-  // Back from a pet the room opens at the pet.
+  // Back from a pet the room opens at the pet, also when she just got it.
   protected opensAt(): string {
-    const id = this.registry.get(VISITED) as string | undefined;
+    const visited = this.registry.get(VISITED) as string | undefined;
     this.registry.remove(VISITED);
+    const id = visited === NEW_PET ? `pet:${SaveService.get().pets.at(-1)?.id}` : visited;
     return id && this.items().some((o) => o.getData('id') === id) ? id : super.opensAt();
   }
 
