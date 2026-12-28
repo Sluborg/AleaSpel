@@ -677,12 +677,15 @@ export abstract class RoomScene extends BaseScene {
   private settle(all: Phaser.GameObjects.Container[]): void {
     const settle = (obj: Phaser.GameObjects.Container) => {
       if (this.carrier(obj)) return;
-      const riders = all.filter((o) => this.isOn(o, obj));
+      let riders = all.filter((o) => this.isOn(o, obj));
       const { x, y } = obj;
       this.clampInto(obj, this.unitX(x), this.unitY(y));
       obj.y += this.fall(obj);
       this.snap(obj);
       if (Math.hypot(obj.x - x, obj.y - y) < 0.01) return;
+      // What stood in front of it comes along too, else it would stand on it now.
+      const now = all.filter((o) => this.isOn(o, obj) && !riders.includes(o));
+      riders = [...riders, ...now];
       this.shiftLayer([obj, ...riders], obj.y - y);
       for (const o of [obj, ...riders]) {
         if (o !== obj) this.snap(o.setPosition(o.x + obj.x - x, o.y + obj.y - y));
@@ -1129,7 +1132,7 @@ export abstract class RoomScene extends BaseScene {
     put(stay);
     let best = stay;
     // A piece of furniture may stand behind another one, as long as something of it is seen.
-    if (this.outOfSight(obj, others, obj.getData('stands') ? 0.95 : 0.6)) {
+    if (this.outOfSight(obj, others, obj.getData('stands') ? 0.8 : 0.6)) {
       const own = this.drawnRect(obj);
       const foot = this.footOf(obj);
       const b = this.bounds();
@@ -1160,7 +1163,7 @@ export abstract class RoomScene extends BaseScene {
     return best;
   }
 
-  // Is more than `most` of it behind one thing, where it stands now?
+  // Is more than `most` of it behind other things, where it stands now?
   private outOfSight(
     obj: Phaser.GameObjects.Container,
     others: Phaser.GameObjects.Container[],
@@ -1168,38 +1171,46 @@ export abstract class RoomScene extends BaseScene {
   ): boolean {
     const own = this.drawnRect(obj);
     const depth = this.depthOf(obj);
-    return others.some(
+    const before = others.filter(
       (o) =>
         Phaser.Geom.Rectangle.Overlaps(own, this.drawnRect(o)) &&
         this.depthOf(o) > depth &&
-        this.hidden(own, o) > most,
+        !this.isOn(o, obj),
     );
+    return before.length > 0 && this.hidden(obj, own, before) > most;
   }
 
-  // How much of what is drawn in `own` this thing covers, looked at in its picture.
-  private hidden(own: Phaser.Geom.Rectangle, by: Phaser.GameObjects.Container): number {
-    const art = by.list.filter(
-      (o): o is Phaser.GameObjects.Image =>
-        o instanceof Phaser.GameObjects.Image && !o.texture.key.startsWith('soft-shadow'),
-    );
+  // How much of `obj`, drawn in `own`, these things cover, looked at in their pictures.
+  private hidden(
+    obj: Phaser.GameObjects.Container,
+    own: Phaser.Geom.Rectangle,
+    by: Phaser.GameObjects.Container[],
+  ): number {
     const steps = [0.1, 0.3, 0.5, 0.7, 0.9];
-    const covered = steps.flatMap((x) =>
-      steps.filter((y) =>
-        art.some((o) => {
-          const at = o
-            .getWorldTransformMatrix()
-            .applyInverse(own.x + own.width * x, own.y + own.height * y);
-          return (
-            this.textures.getPixelAlpha(
-              Math.floor(at.x + o.displayOriginX),
-              Math.floor(at.y + o.displayOriginY),
-              o.texture.key,
-            ) > 200
-          );
-        }),
-      ),
+    let points = obj.getData('points') as Position[] | undefined;
+    if (!points) {
+      const all = steps.flatMap((x) => steps.map((y) => ({ x, y })));
+      // Between the legs of a table there is nothing to hide.
+      const solid = all.filter((p) =>
+        this.paintedAt(obj, own.x + own.width * p.x, own.y + own.height * p.y),
+      );
+      points = solid.length ? solid : all;
+      obj.setData('points', points);
+    }
+    const covered = points.filter((p) =>
+      by.some((o) => this.paintedAt(o, own.x + own.width * p.x, own.y + own.height * p.y)),
     );
-    return covered.length / steps.length ** 2;
+    return covered.length / points.length;
+  }
+
+  private paintedAt(obj: Phaser.GameObjects.Container, x: number, y: number): boolean {
+    return obj.list.some((o) => {
+      if (!(o instanceof Phaser.GameObjects.Image) || o.texture.key.startsWith('soft-shadow'))
+        return false;
+      const at = o.getWorldTransformMatrix().applyInverse(x, y);
+      const [px, py] = [Math.floor(at.x + o.displayOriginX), Math.floor(at.y + o.displayOriginY)];
+      return this.textures.getPixelAlpha(px, py, o.texture.key) > 200;
+    });
   }
 
   // She let go of these: saved where they are, and what hangs in the air falls first. The same for what lay

@@ -696,6 +696,7 @@ export const FURNITURE: FurnitureDef[] = [
   },
   {
     id: 'club_board',
+    stands: 'floor',
     reaction: 'heart',
     name: 'Anslagstavla',
     shape: 'rect',

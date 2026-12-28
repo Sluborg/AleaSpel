@@ -11,7 +11,7 @@ export interface ShapeDef {
   closed: boolean; // closed shapes may start anywhere along the path
   points: Pt[];
   also?: Pt[][]; // other lines that are as good, matched like `points`
-  spikes?: number; // `also` counts only for a line that goes out and in this many times (not a circle)
+  rather?: Pt[][]; // closed shapes: `also` counts only when she drew none of these instead
   // Other pictures of it that count, each as its lines. Only how it looks matters, not the order.
   looks?: Pt[][][];
   unlike?: Pt[][][]; // pictures on the way there that do not count yet
@@ -38,6 +38,18 @@ const starEdge = (r: number): Pt[] =>
     const a = (i * Math.PI) / 5;
     const d = i % 2 ? r : 0.5;
     return { x: 0.5 + d * Math.sin(a), y: 0.5 - d * Math.cos(a) };
+  });
+// A triangle, a square, a pentagon; `turn`: 0.5 puts a side at the top.
+const corners = (n: number, turn: number): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const a = ((i + turn) * 2 * Math.PI) / n;
+    return { x: 0.5 + 0.5 * Math.sin(a), y: 0.5 - 0.5 * Math.cos(a) };
+  });
+// A flower of five round petals; `r`: how far in between them.
+const petals = (r: number): Pt[] =>
+  param(81, (t) => {
+    const d = r + (0.5 - r) * Math.sqrt(Math.abs(Math.cos(t * Math.PI * 5)));
+    return [0.5 + d * Math.sin(t * Math.PI * 2), 0.5 - d * Math.cos(t * Math.PI * 2)];
   });
 // An S as she writes it, with a hook at each end; `w` wide.
 const bow = (cy: number, w: number, from: number, to: number) =>
@@ -100,8 +112,12 @@ export const SHAPES: ShapeDef[] = [
     name: 'Stjärna',
     closed: true,
     points: poly([0.5, 0], [0.8, 1], [0, 0.38], [1, 0.38], [0.2, 1], [0.5, 0]),
-    also: [starEdge(0.2), starEdge(0.26)],
-    spikes: 5,
+    also: [0.2, 0.26, 0.32].map(starEdge),
+    rather: [
+      circle(0.5, 0.5, 0.5),
+      ...[3, 4, 5].flatMap((n) => [corners(n, 0), corners(n, 0.5)]),
+      ...[0.42, 0.36, 0.3].map(petals),
+    ],
   },
   {
     id: 'heart',
@@ -128,8 +144,7 @@ export const SHAPES: ShapeDef[] = [
     name: 'Våg',
     closed: false,
     points: param(40, (t) => [t, 0.5 - 0.45 * Math.sin(t * Math.PI * 3)]),
-    // down first, high or low
-    also: [0.45, 0.3].map((h) => param(40, (t) => [t, 0.5 + h * Math.sin(t * Math.PI * 3)])),
+    also: [param(40, (t) => [t, 0.5 + 0.45 * Math.sin(t * Math.PI * 3)])], // down first
   },
   {
     id: 'diamond',

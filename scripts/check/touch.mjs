@@ -938,15 +938,26 @@ const TESTS = {
         360 + 75 * Math.sin((i / 12) * Math.PI),
         y - 75 * Math.cos((i / 12) * Math.PI),
       ]);
-    const edge = Array.from({ length: 11 }, (_, i) => {
-      const a = (i * Math.PI) / 5;
-      const r = i % 2 ? 65 : 130;
-      return [360 + r * Math.sin(a), 640 - r * Math.cos(a)];
-    });
+    const star = (inner) =>
+      Array.from({ length: 11 }, (_, i) => {
+        const a = (i * Math.PI) / 5;
+        const r = i % 2 ? inner : 130;
+        return [360 + r * Math.sin(a), 640 - r * Math.cos(a)];
+      });
+    const [edge, plump] = [star(65), star(80)];
+    const square = [
+      [250, 530],
+      [470, 530],
+      [470, 750],
+      [250, 750],
+      [250, 530],
+    ];
     const down = [0, 1, 2, 3, 4].map((i) => [250 + 55 * i, i % 2 ? 740 : 560]);
     for (const [what, shape, lines, wrong] of [
       ['a star drawn round its edge', 'star', [edge]],
+      ['a plump star', 'star', [plump]],
       ['a ring is no star', 'star', [ring(600)], true],
+      ['a square is no star', 'star', [square], true],
       ['a zigzag from the top', 'zigzag', [down]],
       ['a box and then its roof', 'house', [box, roof]],
       ['a box alone is no house', 'house', [box], true],
@@ -988,7 +999,7 @@ const TESTS = {
     const p = await open('Sky');
     await p.begin();
     for (let i = 0; i < 40 && !(await p.said()).includes('2 / 5'); i++) await p.waitForTimeout(500);
-    ok('stjärnhopp: told to tap', (await p.said()).includes('Tryck på skärmen!'));
+    ok('stjärnhopp: told to tap', (await p.said()).includes('Tryck på\nskärmen!'));
     for (let i = 0; i < 4; i++) {
       await p
         .waitForFunction(
@@ -2319,7 +2330,7 @@ const TESTS = {
   },
   // Every leg stands on the floor, against the wall and out of Lådan, with a shadow of its own.
   legs: async (open) => {
-    const defs = ['club_sofa', 'club_pethouse', 'club_table', 'club_trophies'];
+    const defs = ['club_sofa', 'club_pethouse', 'club_table', 'club_trophies', 'club_board'];
     const p = await open('Clubhouse', undefined, (s) => {
       s.furniture = defs.map((def, i) => ({ uid: def, def, x: 200 + i * 300, y: 200 }));
       s.furniture.push({ uid: 'new', def: 'club_sofa_mint', x: 0, y: 0, stored: true });
@@ -2333,7 +2344,7 @@ const TESTS = {
     await p.screenshot({ path: OUT + 'legs.png' });
     for (const [def, shadow, above, deep] of got)
       ok(`legs: ${def}`, shadow && above >= -1 && deep >= 10, [shadow, above, deep]);
-    ok('legs: all five are there', got.length === 5, got.length);
+    ok('legs: all six are there', got.length === 6, got.length);
   },
   // Behind one thing and behind the next one, and a table behind the board: seen, and nothing lies on it.
   indeep: async (open) => {

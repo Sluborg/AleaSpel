@@ -107,24 +107,6 @@ export function accuracy(raw: Pt[], shapeId: string): number {
   return Math.max(0, Math.min(1, 1 - (matchDistance(raw, shapeId) - 0.04) / 0.26));
 }
 
-// How many times a line round the middle goes far out and in again: 5 for the edge of a star.
-function spikes(ring: Pt[]): number {
-  const far = ring.map((p) => Math.hypot(p.x, p.y));
-  const mean = far.reduce((a, b) => a + b, 0) / far.length;
-  const spread = Math.sqrt(far.reduce((s, d) => s + (d - mean) ** 2, 0) / far.length);
-  if (spread < mean * 0.12) return 0; // nearly round, or a pentagon
-  let count = 0;
-  let out: boolean | undefined;
-  // Once round, and on until where it began.
-  for (const d of [...far, ...far]) {
-    if (d > mean * 1.05 && out !== true) {
-      if (out === false) count++;
-      out = true;
-    } else if (d < mean * 0.95) out = false;
-  }
-  return Math.round(count / 2);
-}
-
 // Smallest average point distance between the stroke and the template (0 = identical).
 export function matchDistance(raw: Pt[], shapeId: string): number {
   const shape = shapeById(shapeId);
@@ -133,14 +115,19 @@ export function matchDistance(raw: Pt[], shapeId: string): number {
   let best = Infinity;
   if (shape.closed) {
     // The player may start anywhere on a closed shape: try every start point.
-    const also = spikes(stroke) === shape.spikes ? (shape.also ?? []) : [];
-    for (const line of [shape.points, ...also]) {
+    const around = (line: Pt[]) => {
       const ring = resample(line, N + 1);
+      let near = Infinity;
       for (let off = 0; off < N; off++) {
         const t = normalize(resample(rotateStart(ring, off)));
-        best = Math.min(best, avgDistance(stroke, t), avgDistance(reversed, t));
+        near = Math.min(near, avgDistance(stroke, t), avgDistance(reversed, t));
       }
-    }
+      return near;
+    };
+    best = around(shape.points);
+    const also = Math.min(...(shape.also ?? []).map(around));
+    // A circle or a square is not far from the edge of a star: is it nearer to that?
+    if (also < best && also < 0.9 * Math.min(...(shape.rather ?? []).map(around))) best = also;
   } else {
     // As much line as in `also`: a straight line is not a narrow S, nor a V a zigzag.
     const also = (shape.also ?? []).filter(

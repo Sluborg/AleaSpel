@@ -102,7 +102,8 @@ export class SkyScene extends BaseScene {
       points.setText(`⭐ ${score}`);
       progress.setText(`${round} / 5`);
       // She has not tapped: told until her next one.
-      feedback.setText(missed ? 'Tryck på skärmen!' : '');
+      feedback.setText(missed ? 'Tryck på\nskärmen!' : '');
+      feedback.setX(missed ? 584 : 570);
       if (missed) feedback.setY(y);
       ring.setY(y).setStrokeStyle(10, 0xffbc28);
       this.tweens.killTweensOf(star);
