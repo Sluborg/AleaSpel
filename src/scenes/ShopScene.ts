@@ -232,7 +232,7 @@ export class ShopScene extends BaseScene {
     ]);
     // The whole tile is the button; the tag at the bottom only says the price.
     const priceY = TILE_H / 2 - 48;
-    const price = iconText(this, 0, priceY, owned ? '✓ Köpt' : `🏅 ${item.price}`, { size: 34 });
+    const price = iconText(this, 0, priceY, owned ? '✓ Har' : `🏅 ${item.price}`, { size: 34 });
     if (!owned) c.add(tileShape(this, 0, priceY, 148, 62, { radius: 31, fill: theme.lavender }));
     c.add(price);
     if (!owned && medals < item.price) price.setAlpha(0.45);
@@ -282,7 +282,7 @@ export class ShopScene extends BaseScene {
     const button = (label: string, run: () => void) =>
       panel.add(createButton(this, GAME_WIDTH / 2, 1095, label, run, { width: 440 }));
     if (owned) {
-      line(`Redan köpt!\n${where.text}`);
+      line(`Det här har du redan!\n${where.text}`);
       button(item.kind === 'clothes' ? 'Ta på' : 'Gå dit', () => this.goTo(item));
     } else if (missing > 0) {
       line(`Du behöver ${missing} ${missing === 1 ? 'medalj' : 'medaljer'} till.`);

@@ -74,6 +74,8 @@ const HIDDEN = 28; // so close only one of them is seen
 // Before each had a spot of her own there was one, for the active gymnast.
 const OLD_KEY = 'gymnast';
 
+const NEW_PET = 'new'; // VISITED, when she went to get one
+
 // Huset, Lagrummet: the team's room, next door to Mitt rum. The team's pets live here (drag them
 // around, tap one to say hi and visit it), the active gymnast hangs out, the cups stand here and it
 // is where the team has its party.
@@ -132,7 +134,10 @@ export class ClubhouseScene extends RoomScene {
         182,
         ROW_2,
         'Hämta ett djur',
-        () => this.visit('Pets', { adopt: true }),
+        () => {
+          this.registry.set(VISITED, NEW_PET);
+          this.visit('Pets', { adopt: true });
+        },
         {
           width: 324,
         },
@@ -149,10 +154,11 @@ export class ClubhouseScene extends RoomScene {
     icon?.setVisible(word === 'Fest');
   }
 
-  // Back from a pet the room opens at the pet.
+  // Back from a pet the room opens at the pet, also when she just got it.
   protected opensAt(): string {
-    const id = this.registry.get(VISITED) as string | undefined;
+    const visited = this.registry.get(VISITED) as string | undefined;
     this.registry.remove(VISITED);
+    const id = visited === NEW_PET ? `pet:${SaveService.get().pets.at(-1)?.id}` : visited;
     return id && this.items().some((o) => o.getData('id') === id) ? id : super.opensAt();
   }
 
@@ -243,10 +249,15 @@ export class ClubhouseScene extends RoomScene {
   // Gives the middle of them.
   private gather(): number {
     this.landAll();
+    const from = this.places();
+    this.aside();
     const team = this.gymnasts.flatMap((find) => find()?.parentContainer ?? []);
     const middle = (xs: number[]) => (Math.min(...xs) + Math.max(...xs)) / 2;
     const at = team.map((o) => o.x);
-    if (Math.max(...at) - Math.min(...at) < GAME_WIDTH - 200) return middle(at);
+    if (Math.max(...at) - Math.min(...at) < GAME_WIDTH - 200) {
+      this.walk(from);
+      return middle(at);
+    }
     const [first, ...others] = team;
     const step = 190 * this.lens.scale;
     const room = this.maxScroll() + GAME_WIDTH;
@@ -273,10 +284,14 @@ export class ClubhouseScene extends RoomScene {
     others.forEach((o, i) => {
       const back = { x: o.x, y: o.y };
       const y = o.y + (foot - this.footOf(o)) * this.lens.scale;
-      this.moveTo(o, { x: first.x + side[i] * step, y }, 450, 'Sine.inOut');
+      o.setPosition(first.x + side[i] * step, y);
       o.setData({ back, moved: false }); // her place in the save stays
     });
-    return middle([first.x, ...others.map((_, i) => first.x + side[i] * step)]);
+    this.sortByDepth();
+    this.aside(undefined, others);
+    const dance = middle(team.map((o) => o.x));
+    this.walk(from);
+    return dance;
   }
 
   // Would more than the feet of a girl who stands there be behind a piece of furniture?
@@ -292,11 +307,15 @@ export class ClubhouseScene extends RoomScene {
   // Back where they stood, but not one she has moved meanwhile (letDown).
   private walkBack(): void {
     this.landAll();
-    for (const o of this.gymnasts.flatMap((find) => find()?.parentContainer ?? [])) {
-      const back = o.getData('back') as Position | undefined;
-      o.setData('back', undefined);
-      if (back) this.moveTo(o, back, 450, 'Sine.inOut');
+    const from = this.places();
+    const home = this.figures().filter((o) => o.getData('back'));
+    for (const o of home) {
+      const back = o.getData('back') as Position;
+      o.setPosition(back.x, back.y).setData('back', undefined);
     }
+    // Something may have been put in front of her place meanwhile.
+    this.aside(undefined, home);
+    this.walk(from);
   }
 
   private dressTeam(occasion?: string): void {

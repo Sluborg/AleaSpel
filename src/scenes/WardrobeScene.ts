@@ -640,8 +640,9 @@ export class WardrobeScene extends BaseScene {
   }
   private save(change: (g: Gymnast) => void) {
     const before = snapshot(this.gymnast);
+    const seen = JSON.stringify(this.look());
     SaveService.update(() => change(this.gymnast));
-    if (JSON.stringify(before) === JSON.stringify(this.gymnast)) return;
+    if (JSON.stringify(this.look()) === seen) return; // nothing to undo
     this.past.push(before);
     if (this.past.length > 60) this.past.shift();
     this.future = [];
@@ -826,5 +827,8 @@ export class WardrobeScene extends BaseScene {
       this.chosen.set(w.item, color);
       w.tint = color;
     });
+    // Nothing on her changed: where the thing is.
+    const under = hiddenUnder(this.look(), this.look()[layer]?.item ?? '');
+    if (under) toast(this, `${under}!`, LEGS_Y);
   }
 }
