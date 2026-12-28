@@ -853,3 +853,5 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8450 | Garderob | Round 39: Ångra comes up when nothing on her changed | | low | Lead | Live (Bella) |
 | I-8460 | Lagrum | Round 40: her first pet is cut by the edge when she comes back with it | find-first-pet-outside.jpg | low | Lead | Live (Bella): the room opens at it |
 | I-8470 | Lagrum, Fest | Round 40: a dancer can stand in front of a pet on the sofa, over its name | find-fest-girl-on-pet.jpg | low | Lead | Open |
+| I-8480 | Luciaklänning in moves | Proof 2, 28 December: a scrap of the trousers under it shows beside the bow tails, 4 to 5 px, and a hole of 1 to 2 px in star | img/r76/lucia-bow.png | low | Astra | Open, like I-2620: only seen enlarged |
+| I-8490 | Dark joggers in tuck | Proof 2, 28 December: white specks of 1 to 2 px outside the knees | img/r76/jogger-knee.png | low | Motion | Open, like I-2610: only seen enlarged |
