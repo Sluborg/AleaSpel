@@ -870,3 +870,8 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8620 | Lagrum | Round 43: a small pet let go on a big one is gone behind it | find-pet-behind-pony.png | medium | Lead | Fixing (T-528) |
 | I-8630 | Julklappar | Round 43: Volangstrumpor look like two small dresses | find-frillsocks-present.png | low | Astra | Open |
 | I-8640 | Garderob, Kanindiadem | Round 43: the tips of the ears go a few pixels behind the title | find-ears-title.png | low | Astra | Open |
+| I-8650 | All apparatus | Stefan 28 Dec: flips and cartwheels turn the whole stiff girl like a clock hand | stefan-volter.png | high | Lead | Fixing (T-529) |
+| I-8660 | Julklappar, Gym, Butik | Stefan 28 Dec: on his phone the silver present is black and a mat (pink or lilac) is a green square. Colour filter wrong on the phone, right here | - | high | Lead | Fixing (T-529) |
+| I-8670 | Djur | Stefan 28 Dec: the pet looks pasted in, another zoom than the room | stefan-pet.png | high | Lead | Fixing (T-529) |
+| I-8680 | Pet games | Stefan 28 Dec: the pet's spin looks odd | - | medium | Lead | Fixing (T-529) |
+| I-8690 | Barr | Stefan 28 Dec: still the same circle again and again | - | high | Lead | Fixing (T-529) |
