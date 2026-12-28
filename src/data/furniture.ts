@@ -37,6 +37,11 @@ export interface FurnitureDef {
   // The round top of a table: its middle and how far from it the front edge is (shares of the height).
   // What is let go lower than that goes up on it, or down on the floor in front of it.
   top?: readonly [number, number];
+  // The same for a bed or a sofa: how far down one can lie on it, from its left side to its right (shares
+  // of the width and the height). Below that is the footboard or the front.
+  edge?: readonly (readonly [number, number])[];
+  // The planks of a shelf, how far down each one is to the left and to the right.
+  planks?: readonly (readonly [number, number])[];
   flat?: boolean; // lies on the floor or hangs on the wall: always behind standing furniture
   thick?: boolean; // lies there but is high enough for a shadow (a basket)
   hangs?: boolean; // on the wall (with flat): comes out of Lådan at its default height, not on the floor
@@ -388,6 +393,11 @@ export const FURNITURE: FurnitureDef[] = [
     id: 'bed',
     stands: 'under',
     seat: 0.3,
+    edge: [
+      [0.15, 0.72],
+      [0.5, 0.67],
+      [0.85, 0.72],
+    ],
     reaction: 'heart',
     name: 'Säng',
     shape: 'rect',
@@ -451,6 +461,11 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'bookshelf',
     stands: 'under',
+    planks: [
+      [0.12, 0.12],
+      [0.45, 0.5],
+      [0.79, 0.84],
+    ],
     reaction: 'star',
     name: 'Bokhylla',
     shape: 'rect',
@@ -466,6 +481,10 @@ export const FURNITURE: FurnitureDef[] = [
     id: 'sofa',
     stands: 'under',
     seat: 0.45,
+    edge: [
+      [0, 0.66],
+      [1, 0.66],
+    ],
     reaction: 'heart',
     name: 'Soffa',
     shape: 'rect',
@@ -494,6 +513,10 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'trophy_shelf',
     stands: 'under',
+    planks: [
+      [0.52, 0.52],
+      [0.88, 0.88],
+    ],
     reaction: 'cup',
     name: 'Pokalhylla',
     shape: 'rect',
@@ -630,6 +653,10 @@ export const FURNITURE: FurnitureDef[] = [
     id: 'club_sofa',
     stands: 'under',
     seat: 0.45,
+    edge: [
+      [0.1, 0.58],
+      [0.85, 0.77],
+    ],
     reaction: 'heart',
     name: 'Lagsoffa',
     shape: 'rect',
@@ -657,6 +684,10 @@ export const FURNITURE: FurnitureDef[] = [
   {
     id: 'club_trophies',
     stands: 'under',
+    planks: [
+      [0.52, 0.52],
+      [0.88, 0.88],
+    ],
     name: 'Prisskåp',
     shape: 'rect',
     width: 260,
@@ -718,6 +749,10 @@ export const FURNITURE: FurnitureDef[] = [
     id: 'club_beanbag',
     stands: 'under',
     seat: 0.35,
+    edge: [
+      [0, 0.6],
+      [1, 0.6],
+    ],
     reaction: 'heart',
     name: 'Saccosäck',
     shape: 'ellipse',

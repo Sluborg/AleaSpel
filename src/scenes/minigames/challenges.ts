@@ -84,7 +84,8 @@ function orderChallenge(ctx: ChallengeCtx, kind: 'numbers' | 'letters'): void {
     c.setSize(size, size).setInteractive({ useHandCursor: true });
     c.setScale(0).setAngle(Phaser.Math.Between(-8, 8));
     scene.tweens.add({ targets: c, scale: 1, duration: 220, delay: i * 50, ease: 'Back.out' });
-    c.on('pointerdown', () => {
+    c.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (!isTap(p)) return; // the second of two quick taps on Kör!
       if (i === next) {
         next++;
         c.disableInteractive();

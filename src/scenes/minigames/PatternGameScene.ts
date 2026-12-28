@@ -513,7 +513,7 @@ export abstract class PatternGameScene extends BaseScene {
         d.medals += earned;
         this.gymnast.bests[this.def.id] = Math.max(prev, this.total);
         const after = adjustLevel(this.gymnast, this.def.id, this.total, this.maxTotal);
-        level = levelNews(this.level, after);
+        level = levelNews(this.level, after, record);
       });
     }
 
