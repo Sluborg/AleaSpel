@@ -62,7 +62,9 @@ export function dressedIn(gymnast: Gymnast, occasion: string): Record<string, Wo
   if (!outfit.tops && over?.item.startsWith('leotard_')) return outfit;
   // Her tummy shows under a short top: not as if the top went on.
   const same = over && over.item !== 'top_crop';
-  const tint = (same && colourOf(over.item, over.tint)) || 0xffffff;
+  // Short white shorts under a jumper or a jacket look like underwear: dark ones do not.
+  const bare = !outfit.bottoms && (over ? over.item === 'top_jul' : true);
+  const tint = (same && colourOf(over.item, over.tint)) || (bare ? 0x3a3a4a : 0xffffff);
   return { ...outfit, undersuit: { item: 'under_vest', tint } };
 }
 
