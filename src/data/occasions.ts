@@ -46,6 +46,9 @@ export function outfitFor(gymnast: Gymnast, occasion: string): Record<string, Wo
   const shared = Object.fromEntries(
     Object.entries(gymnast.outfit).filter(([l]) => isSharedLayer(l)),
   );
+  const hair = shared[HAIR_LAYER];
+  const strands = hair && gymnast.strands?.[hair.item];
+  if (strands) shared[HAIR_LAYER] = { ...hair, strands };
   return { ...shared, ...lookOf(gymnast, occasion) };
 }
 

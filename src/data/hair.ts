@@ -14,6 +14,11 @@ export const HAIR_DEFAULT_TINT = 0xa1573f;
 
 export const hairBackId = (id: string): string => `${id}_back`;
 
+// Which strand of the style each pixel belongs to (scripts/art/hair, src/ui/strands.ts), for a layer.
+export const strandsId = (layerId: string): string => `${layerId}_strands`;
+// The strands she has coloured, by number. The same number is the same place in every style.
+export type Strands = Record<string, number>;
+
 // Styles with volume on top of the head turn into a low one under a hat (hat_*).
 export const UNDER_HAT: Record<string, string> = {
   hair_ponytail: 'hair_ponytail_low',

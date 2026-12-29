@@ -60,10 +60,19 @@ def save(px, file):
 
 
 def one(name):
-    back, front = paint(name, Head())
-    save(clean(back), f"wardrobe/hair_back/{name}_back_tint.png")
-    save(clean(front), f"wardrobe/hair_front/{name}_tint.png")
-    return name
+    places = {}
+    back, front, *strands = paint(name, Head())
+    for layer, px, who, end in [("hair_back", back, strands[0], "_back"), ("hair_front", front, strands[1], "")]:
+        px = clean(px)
+        save(px, f"wardrobe/{layer}/{name}{end}_tint.png")
+        who[px[..., 3] == 0] = 0
+        path = ROOT / f"strands/{name}{end}.webp"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Only the part with strands on it; `at` in the manifest says where on the master that lies.
+        x, y, w, h = cv2.boundingRect((who[..., 0] > 0).astype(np.uint8))
+        Image.fromarray(who[y : y + h, x : x + w]).save(path, lossless=True, method=6)
+        places[f"{name}{end}"] = [x, y]
+    return name, places
 
 
 def row(id_, category, layer, file, tintable):
@@ -73,10 +82,14 @@ def row(id_, category, layer, file, tintable):
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(STYLES)
-    save(clean(Head().bald), "base/bald.png")
-    save(clean(hat_front()), "wardrobe/acc_head/hat_sun_front_tint.png")
-    with ProcessPoolExecutor() as pool:
-        for name in pool.map(one, names):
+    if not sys.argv[1:]:
+        # Then run scripts/art/undersuit.py: it takes the grey suit off the new bald base.
+        save(clean(Head().bald), "base/bald.png")
+        save(clean(hat_front()), "wardrobe/acc_head/hat_sun_front_tint.png")
+    with ProcessPoolExecutor(3) as pool:
+        at = {}
+        for name, places in pool.map(one, names):
+            at |= places
             print(name)
     path = ROOT / "manifest.json"
     manifest = json.loads(path.read_text("utf-8"))
@@ -85,6 +98,9 @@ if __name__ == "__main__":
     for n in STYLES:
         rows.append(row(n, "hair_front", "hair_front", f"wardrobe/hair_front/{n}_tint.png", True))
         rows.append(row(f"{n}_back", "hair_back", "hair_back", f"wardrobe/hair_back/{n}_back_tint.png", True))
+        for id_ in (n, f"{n}_back"):
+            old = next((a.get("at") for a in manifest["assets"] if a["id"] == f"{id_}_strands"), None)
+            rows.append({**row(f"{id_}_strands", "strands", "strands", f"strands/{id_}.webp", False), "at": at.get(id_, old)})
     ids = {r["id"] for r in rows}
     manifest["assets"] = [a for a in manifest["assets"] if a["id"] not in ids] + rows
     path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", "utf-8")

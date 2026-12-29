@@ -2225,276 +2225,6 @@
       "source": "ChatGPT image generation, T-502 (assets/source/exterior/furn_birdtable-raw.png), extract-object.mjs + art:webp"
     },
     {
-      "id": "base_bald",
-      "category": "base",
-      "layer": "body",
-      "file": "base/bald.png",
-      "tintable": false,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hat_sun_front",
-      "category": "acc_head",
-      "layer": "acc_head",
-      "file": "wardrobe/acc_head/hat_sun_front_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_bun",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_bun_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_bun_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_bun_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_bun_top",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_bun_top_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_bun_top_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_bun_top_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_ponytail",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_ponytail_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_ponytail_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_ponytail_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_ponytail_low",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_ponytail_low_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_ponytail_low_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_ponytail_low_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_buns_space",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_buns_space_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_buns_space_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_buns_space_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_buns_low",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_buns_low_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_buns_low_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_buns_low_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_pigtails",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_pigtails_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_pigtails_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_pigtails_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_braids",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_braids_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_braids_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_braids_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_braid_side",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_braid_side_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_braid_side_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_braid_side_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_long",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_long_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_long_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_long_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_long_fringe",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_long_fringe_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_long_fringe_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_long_fringe_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_bob",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_bob_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_bob_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_bob_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_wavy",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_wavy_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_wavy_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_wavy_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_curly",
-      "category": "hair_front",
-      "layer": "hair_front",
-      "file": "wardrobe/hair_front/hair_curly_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
-      "id": "hair_curly_back",
-      "category": "hair_back",
-      "layer": "hair_back",
-      "file": "wardrobe/hair_back/hair_curly_back_tint.png",
-      "tintable": true,
-      "license": "Project-owned, painted in code for AleaSpel",
-      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
-    },
-    {
       "id": "icon_hand",
       "category": "icons",
       "layer": "ui",
@@ -3042,6 +2772,556 @@
       "tintable": true,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "scripts/art/undersuit.py (the suit of assets/source/base/master.png)"
+    },
+    {
+      "id": "base_bald",
+      "category": "base",
+      "layer": "body",
+      "file": "base/bald.png",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hat_sun_front",
+      "category": "acc_head",
+      "layer": "acc_head",
+      "file": "wardrobe/acc_head/hat_sun_front_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_bun_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_bun_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_bun.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [410, 122]
+    },
+    {
+      "id": "hair_bun_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_bun_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [554, 302]
+    },
+    {
+      "id": "hair_bun_top",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_bun_top_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun_top_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_bun_top_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bun_top_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_bun_top.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [410, 126]
+    },
+    {
+      "id": "hair_bun_top_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_bun_top_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [466, 56]
+    },
+    {
+      "id": "hair_ponytail",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_ponytail_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_ponytail_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_ponytail_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_ponytail_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_ponytail.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [410, 124]
+    },
+    {
+      "id": "hair_ponytail_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_ponytail_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [497, 65]
+    },
+    {
+      "id": "hair_ponytail_low",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_ponytail_low_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_ponytail_low_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_ponytail_low_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_ponytail_low_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_ponytail_low.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [410, 122]
+    },
+    {
+      "id": "hair_ponytail_low_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_ponytail_low_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [452, 200]
+    },
+    {
+      "id": "hair_buns_space",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_buns_space_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_buns_space_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_buns_space_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_buns_space_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_buns_space.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [410, 122]
+    },
+    {
+      "id": "hair_buns_space_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_buns_space_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [394, 86]
+    },
+    {
+      "id": "hair_buns_low",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_buns_low_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_buns_low_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_buns_low_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_buns_low_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_buns_low.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [410, 122]
+    },
+    {
+      "id": "hair_buns_low_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_buns_low_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [395, 295]
+    },
+    {
+      "id": "hair_pigtails",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_pigtails_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_pigtails_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_pigtails_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_pigtails_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_pigtails.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [410, 122]
+    },
+    {
+      "id": "hair_pigtails_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_pigtails_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [342, 246]
+    },
+    {
+      "id": "hair_braids",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_braids_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_braids_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_braids_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_braids_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_braids.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [394, 122]
+    },
+    {
+      "id": "hair_braids_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_braids_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [394, 290]
+    },
+    {
+      "id": "hair_braid_side",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_braid_side_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_braid_side_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_braid_side_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_braid_side_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_braid_side.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [410, 122]
+    },
+    {
+      "id": "hair_braid_side_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_braid_side_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [452, 200]
+    },
+    {
+      "id": "hair_long",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_long_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_long_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_long_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_long_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_long.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [393, 122]
+    },
+    {
+      "id": "hair_long_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_long_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [396, 159]
+    },
+    {
+      "id": "hair_long_fringe",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_long_fringe_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_long_fringe_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_long_fringe_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_long_fringe_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_long_fringe.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [395, 122]
+    },
+    {
+      "id": "hair_long_fringe_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_long_fringe_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [396, 159]
+    },
+    {
+      "id": "hair_bob",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_bob_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bob_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_bob_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_bob_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_bob.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [395, 122]
+    },
+    {
+      "id": "hair_bob_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_bob_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [402, 159]
+    },
+    {
+      "id": "hair_wavy",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_wavy_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_wavy_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_wavy_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_wavy_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_wavy.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [370, 122]
+    },
+    {
+      "id": "hair_wavy_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_wavy_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [395, 197]
+    },
+    {
+      "id": "hair_curly",
+      "category": "hair_front",
+      "layer": "hair_front",
+      "file": "wardrobe/hair_front/hair_curly_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_curly_back",
+      "category": "hair_back",
+      "layer": "hair_back",
+      "file": "wardrobe/hair_back/hair_curly_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)"
+    },
+    {
+      "id": "hair_curly_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_curly.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [358, 122]
+    },
+    {
+      "id": "hair_curly_back_strands",
+      "category": "strands",
+      "layer": "strands",
+      "file": "strands/hair_curly_back.webp",
+      "tintable": false,
+      "license": "Project-owned, painted in code for AleaSpel",
+      "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
+      "at": [377, 196]
     }
   ]
 }

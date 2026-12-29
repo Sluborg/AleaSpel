@@ -1183,6 +1183,85 @@ const TESTS = {
     ok('undersuit: in her colour, and saved', tint === 0x5aa9ff && kept?.tint === tint, kept);
     ok('undersuit: taken off again', (await wear(null)) === undefined);
   },
+  strands: async (open) => {
+    // Coloured strands: found under a finger in every style, once more the same colour takes one away,
+    // each style keeps its own, and they show where she is.
+    const p = await open('Wardrobe', { gymnastId: 'g1', mode: 'face', tab: 'Frisyr' }, (s) => {
+      delete s.gymnasts[0].outfit.hair_front;
+    });
+    const saved = async () => (await p.save()).gymnasts[0].strands ?? {};
+    const styles = await p.x(
+      `return x.items.filter((i) => i.category === 'hair_front').map((i) => i.id)`,
+    );
+    // Where on the screen a strand is widest under a finger.
+    const spot = (n) =>
+      p.x(`const f = x.finder.find, k = (640 / 1536) * x.view.scale; let best = [0];
+        for (let i = 0; i < f.seen.length; i++) { if (f.seen[i] !== ${n}) continue;
+          const px = i % 664, py = (i - px) / 664, X = x.view.x + (px + 180 - 512) * k, Y = x.view.y + (py + 30 - 768) * k;
+          if (X < 180 || X > 545 || Y < 140 || Y > 700) continue;
+          let r = 1; while (r < 14 && f.seen[i - r] === ${n} && f.seen[i + r] === ${n} && f.seen[i - r * 664] === ${n} && f.seen[i + r * 664] === ${n}) r++;
+          if (r > best[0]) best = [r, X, Y] }
+        return best`);
+    await p.press('Färg');
+    await p.press('Slingor', 1200);
+    const [, x, y] = await spot(1);
+    await p.tap(x, y);
+    const first = await saved();
+    ok(
+      'strands: one tap colours one, also in the hair she came with',
+      first.hair_bun?.[1] === 0xff69ad,
+      first,
+    );
+    const drawn = () => p.x(`return x.view.layers.filter((l) => /@strands/.test(l.key)).length`);
+    ok('strands: it shows on her', (await drawn()) > 0);
+    await p.tap(x, y);
+    ok(
+      'strands: the same colour once more takes it away',
+      !(await saved()).hair_bun && !(await drawn()),
+    );
+    await p.press('Ångra');
+    ok('strands: Ångra brings it back', (await saved()).hair_bun?.[1] === 0xff69ad);
+    // Before and now: nothing of the strands lies over the two of her.
+    await p.press('Före');
+    const zone = await p.x(`return x.panel.list.some((o) => o.type === 'Zone' && o.x === 362)`);
+    ok('strands: free to choose in Före', !zone);
+    await p.press('Före');
+    ok('strands: Före takes the strands away again', !(await saved()).hair_bun, await saved());
+    await p.press('Ångra');
+    ok('strands: ... and Ångra gives them back', (await saved()).hair_bun?.[1] === 0xff69ad);
+    // The phone's back while she holds one: it is not coloured.
+    await p.x(`x.held = { finger: 1, n: 2 }; x.goBack(); x.dropStrand(); return 1`);
+    ok('strands: back does not colour one', Object.keys((await saved()).hair_bun).join() === '1');
+    for (const style of styles) {
+      await p.x(
+        `if (x.palette) x.goBack(); x.wear(x.items.find((i) => i.id === '${style}')); return 1`,
+      );
+      await p.waitForTimeout(700);
+      await p.press('Färg', 300);
+      await p.press('Slingor', 900);
+      const numbers = await p.x('return x.finder.find.numbers');
+      const lost = [];
+      for (const n of numbers) {
+        const [r, sx, sy] = await spot(n);
+        const hit =
+          r &&
+          (await p.x(
+            `x.held = { finger: 1 }; x.hold({ id: 1, x: ${sx}, worldY: ${sy} }); const n = x.held.n; x.dropStrand(); return n`,
+          ));
+        if (hit !== n || r < 3) lost.push([n, r, hit]);
+      }
+      ok(
+        `strands: ${style} has ${numbers.length}, all of them can be reached`,
+        numbers.length >= 7 && !lost.length,
+        lost,
+      );
+    }
+    ok(
+      'strands: each style keeps its own',
+      Object.keys(await saved()).join() === 'hair_bun',
+      await saved(),
+    );
+  },
   late: async (open) => {
     // Fristående: a pattern drawn on her way down still gives the move, in one more little jump. A
     // somersault and a cartwheel wait for it on the mat, and she turns from the take-off.
