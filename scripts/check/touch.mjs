@@ -57,6 +57,13 @@ async function start(job, scene, data, change) {
   });
   p.at = (x, y) => [x * SCALE, (y + oy) * SCALE];
   p.x = (js) => inScene(p, js);
+  // Waits for a state, not for a time: a slow machine needs longer to fetch her clothes.
+  p.until = (js) =>
+    p.waitForFunction(
+      (js) => new Function('x', `return ${js}`)(window.__game.scene.getScenes(true)[0]),
+      js,
+      { timeout: 60000 },
+    );
   // A game that waits while another is played: all of them share one processor, and with three on at
   // once the next page may take a minute to load.
   p.rest = () => p.x('x.game.loop.sleep()');
@@ -1162,7 +1169,9 @@ const TESTS = {
       );
     const wear = async (id) => {
       await p.x(`x.wear(${id ? `x.items.find((i) => i.id === '${id}')` : 'null'}); return 1`);
-      await p.waitForTimeout(900);
+      // Until it is on her (a slow machine takes its time to fetch it).
+      if (id) await p.until(`x.view.layers.some((l) => l.key.split('@')[0] === '${id}')`);
+      await p.waitForTimeout(400);
       return wears();
     };
     const tab = (label) => p.x(`x.tab = '${label}'; x.renderPanel(); return 1`);
@@ -1203,7 +1212,8 @@ const TESTS = {
           if (r > best[0]) best = [r, X, Y] }
         return best`);
     await p.press('Färg');
-    await p.press('Slingor', 1200);
+    await p.press('Slingor', 100);
+    await p.until('x.strands');
     const [, x, y] = await spot(1);
     await p.tap(x, y);
     const first = await saved();
@@ -1238,7 +1248,8 @@ const TESTS = {
       );
       await p.waitForTimeout(700);
       await p.press('Färg', 300);
-      await p.press('Slingor', 900);
+      await p.press('Slingor', 100);
+      await p.until(`x.strands && x.finder.style === '${style}'`);
       const numbers = await p.x('return x.finder.find.numbers');
       const lost = [];
       for (const n of numbers) {
