@@ -86,8 +86,9 @@ const PAIR_Y = 190;
 // Closer to her hair, to colour one strand at a time: all of it but the tips of long hair.
 const STRANDS = { x: 362, y: 402, scale: 2.8, middle: 268, left: 172, right: 552, top: 130 };
 const REACH = 46; // a finger this far beside a strand still means it
-// Closer still: two fingers or Zooma. Then a finger that goes this far moves the picture.
-const CLOSER = { button: 2, most: 3, slide: 26 };
+// Closer still: two fingers or Zooma. Then a finger that goes this far moves the picture. Let go
+// under `least` it is all of her hair again.
+const CLOSER = { button: 2, least: 1.15, most: 3, slide: 26 };
 const HAIR = { left: 260, right: 764, top: 110, bottom: 860 }; // on the master: where she can look
 const LOCKS = { x: 408, y: 290 }; // the hair beside her face
 const HEAD_H = 96; // the two buttons over the colours
@@ -240,6 +241,10 @@ export class WardrobeScene extends BaseScene {
     this.placeTitle();
     this.addBackButton();
     onResize(this, () => this.renderPanel());
+    // A second finger anywhere, also on the list: she is not colouring.
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (this.held && p.id !== this.held.finger) this.dropStrand();
+    });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (this.grip) this.slide();
       else this.hold(p);
@@ -247,8 +252,13 @@ export class WardrobeScene extends BaseScene {
     const drop = (p: Phaser.Input.Pointer) => {
       if (p.id === this.held?.finger) this.dropStrand(p.wasCanceled ? undefined : p);
       if (!this.fingers.delete(p.id)) return;
-      if (this.fingers.size) this.takeHold();
-      else this.grip = undefined;
+      if (this.fingers.size) return this.takeHold();
+      this.grip = undefined;
+      // Nearly all of her hair is all of it.
+      const { scale } = this.near;
+      if (!this.strands || scale === 1 || scale > CLOSER.least) return;
+      this.closer(1, MASTER_W / 2, STRANDS.middle);
+      this.renderPanel();
     };
     this.input.on('pointerup', drop).on('pointerupoutside', drop);
   }
@@ -1066,6 +1076,7 @@ export class WardrobeScene extends BaseScene {
         for (const [id, f] of this.fingers) if (!f.isDown) this.fingers.delete(id);
         this.fingers.set(p.id, p);
         if (this.fingers.size > 1) return this.takeHold();
+        this.grip = undefined;
         this.held = { finger: p.id };
         this.hold(p);
       });

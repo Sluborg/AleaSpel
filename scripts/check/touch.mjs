@@ -1321,6 +1321,24 @@ const TESTS = {
       ],
     );
     ok('strandzoom: together again shows all of it', back.slice(0, 3).join() === '1,512,268', back);
+    await fingers(
+      [
+        [330, 400],
+        [390, 400],
+      ],
+      [
+        [327, 400],
+        [393, 400],
+      ],
+    );
+    ok('strandzoom: hardly closer is not closer', (await p.x('return x.near.scale')) === 1);
+    // One finger on her hair, the other on the list beside it.
+    await p.x(`const area = x.panel.list.find((o) => o.type === 'Zone' && o.x === 362);
+      const f = { id: 1, x: 300, y: 300, worldX: 300, worldY: 300, downX: 300, downY: 300, isDown: true };
+      area.emit('pointerdown', f); x.input.emit('pointerdown', f);
+      x.input.emit('pointerdown', { ...f, id: 2, x: 80, worldX: 80 });
+      f.isDown = false; x.input.emit('pointerup', f)`);
+    ok('strandzoom: a finger beside it colours nothing', !Object.keys(await saved()).length);
     await p.press('Zooma');
     ok('strandzoom: Zooma', (await p.x('return x.near.scale')) === 2);
     const spot = await p.x(`const f = x.finder.find, k = (640 / 1536) * x.view.scale;
