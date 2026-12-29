@@ -239,6 +239,7 @@ export class BeamScene extends PatternGameScene {
   private async wheel(done: () => void): Promise<void> {
     const back = this.view.x;
     await this.skip(WHEEL_FROM, this.standY(WHEEL_FROM));
+    await this.landed();
     Sound.play('whoosh');
     // The beam runs uphill: she follows it.
     const follow = () => this.view.setY(this.standY());

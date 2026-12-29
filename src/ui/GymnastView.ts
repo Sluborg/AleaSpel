@@ -244,8 +244,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
       if (move.ground && this.rig) {
         way = this.wayOf(steps, st, draw, feetY);
         const { x } = way;
-        const off = move.goes ? 0 : x[x.length - 1] / (x.length - 1);
-        way.x = x.map((v, i) => v - off * i);
+        const off = move.stands === 'along' ? 0 : x[x.length - 1] / (x.length - 1);
+        way.x = x.map((v, i) => (move.stands ? v - off * i : 0));
       }
       const all = (way?.x.at(-1) ?? 0) * this.scaleX;
       const room = fit.to === undefined || !all ? 1 : (fit.to - this.x) / all;

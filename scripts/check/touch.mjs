@@ -1290,7 +1290,7 @@ const TESTS = {
         ([id]) => !/^(ready|pose_skip)$/.test(id),
       );
       const bent = did.findIndex(([id]) => id === 'takeoff');
-      const moves = did.filter(([id]) => id !== 'takeoff');
+      const moves = did.filter(([id]) => !/^(takeoff|stick)$/.test(id)); // her knees
       const [id, y] = moves[0] ?? [];
       const right = id === (turn || 'pose_tuck') && y > 830;
       ok(`late: she does the ${name} once`, moves.length === 1 && right, did);

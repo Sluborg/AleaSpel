@@ -26,11 +26,13 @@ export interface MoveDef {
   id: string;
   steps: MoveStep[];
   loop?: boolean;
-  // She is on the floor all the time: what is lowest (hand, foot, back) stands still there and she
-  // moves along, so nothing slides. `y` lifts her off it.
+  // She is on the floor all the time: what is lowest (hand, foot, back) stands on it. `y` lifts her
+  // off it.
   ground?: boolean;
-  // With `ground`: it takes her somewhere. Without it she ends on the spot where she began.
-  goes?: boolean;
+  // With `ground`: what she stands on stays on its spot too, and her body moves, so nothing slides.
+  // 'along' takes her somewhere, 'foot' is on one foot and back again. Without it she is on both feet
+  // and her body stays in the middle.
+  stands?: 'along' | 'foot';
   // Rotation pivot for `angle`: 'mid' = middle of the body (default), 'grip' = raised hands on bar.
   pivot?: 'mid' | 'grip';
 }
@@ -195,6 +197,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'balance',
     ground: true,
+    stands: 'foot',
     steps: [
       { pose: { upperArmL: 88, upperArmR: -88 }, duration: 260, ease: 'Sine.easeOut' },
       {
@@ -216,6 +219,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'arabesque',
     ground: true,
+    stands: 'foot',
     steps: [
       { pose: ARMS_UP, duration: 260, ease: 'Sine.easeOut' },
       {
@@ -232,6 +236,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'leg_lift',
     ground: true,
+    stands: 'foot',
     steps: [
       { pose: { upperArmL: 88, upperArmR: -88 }, duration: 240, ease: 'Sine.easeOut' },
       {
@@ -319,7 +324,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'cartwheel',
     ground: true,
-    goes: true,
+    stands: 'along',
     steps: [
       { pose: ARMS_UP, duration: 260, ease: 'Sine.easeOut' },
       // A step out to the side, arms by her ears.
@@ -355,7 +360,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'round_off',
     ground: true,
-    goes: true,
+    stands: 'along',
     steps: [
       { pose: ARMS_UP, duration: 240, ease: 'Sine.easeOut' },
       {
@@ -397,7 +402,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'handspring',
     ground: true,
-    goes: true,
+    stands: 'along',
     steps: [
       { pose: ARMS_UP, duration: 220, ease: 'Sine.easeOut' },
       { pose: { ...ON_HANDS, thighR: -34, shinR: 10 }, angle: 10, duration: 160 },
@@ -447,7 +452,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'roll',
     ground: true,
-    goes: true,
+    stands: 'along',
     steps: [
       { pose: ARMS_UP, duration: 220, ease: 'Sine.easeOut' },
       {
@@ -514,6 +519,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'bow',
     ground: true,
+    stands: 'foot',
     steps: [
       {
         pose: {
@@ -551,6 +557,7 @@ export const MOVES: MoveDef[] = [
   {
     id: 'salute',
     ground: true,
+    stands: 'foot',
     steps: [
       {
         pose: { upperArmL: 86, upperArmR: -136, lowerArmR: -18, thighL: 16 },

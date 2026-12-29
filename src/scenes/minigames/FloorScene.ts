@@ -54,7 +54,7 @@ export class FloorScene extends PatternGameScene {
   protected playRound(): void {
     this.gotStars = 0;
     this.openWindow();
-    if (Math.abs(this.view.x - GAME_WIDTH / 2) > 20) void this.skip(GAME_WIDTH / 2, STAND_Y, 50);
+    if (Math.abs(this.view.x - GAME_WIDTH / 2) > 4) void this.skip(GAME_WIDTH / 2, STAND_Y, 50);
     this.time.delayedCall(READ_MS, () => this.bounce());
   }
 
@@ -92,7 +92,10 @@ export class FloorScene extends PatternGameScene {
 
   // A cartwheel, a roll: along the mat, and back to the middle.
   private async tumbling(): Promise<void> {
-    if (this.view.x > LEFT + 4) await this.skip(LEFT);
+    if (this.view.x > LEFT + 4) {
+      await this.skip(LEFT);
+      await this.landed();
+    }
     Sound.play('whoosh');
     await this.view.play(this.tumble!, { to: RIGHT });
     await this.skip(GAME_WIDTH / 2);
