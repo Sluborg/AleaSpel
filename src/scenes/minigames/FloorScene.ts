@@ -80,7 +80,10 @@ export class FloorScene extends PatternGameScene {
   private bounce(left = BOUNCES): void {
     if (!this.patternDone && left) {
       void this.view.play('ready', { ms: BOUNCE_MS / (this.tweens.timeScale || 1) });
+      let gone = false; // a removed tween can still have one more update
       const next = () => {
+        if (gone) return;
+        gone = true;
         wait.remove();
         this.bounce(left - 1);
       };
