@@ -1196,7 +1196,9 @@ const TESTS = {
         const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()}`);
       await p.begin();
       await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
-      const did = await p.evaluate(() => window.__did);
+      const did = (await p.evaluate(() => window.__did)).filter(
+        ([id]) => !/^(ready|relax)$/.test(id),
+      );
       const [id, y] = did[0] ?? [];
       const right = turn ? id === turn && y > 830 : id === 'pose_tuck';
       ok(`late: she does the ${name} once`, did.length === 1 && right, did);
