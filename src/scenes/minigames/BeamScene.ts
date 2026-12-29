@@ -12,12 +12,13 @@ const BEAM_Y = 850; // top of the beam
 const BEAM_LEFT = 70;
 const BEAM_RIGHT = GAME_WIDTH - 70;
 const GYMNAST_H = 320;
-const THIGH = (295 / 1536) * GYMNAST_H; // 295 of the drawing's 1536 rows
 const STAND_Y = BEAM_Y - GYMNAST_H / 2 + 8;
 const BEAM_SLOPE = 0.0925; // rise per pixel of the painted beam
 const WALK_MS = 4200; // from one stop to the next
 const FALL = 26; // degrees: past this she loses her balance
 const STEADY = 11; // up to this she stands straight (the green part of the scale)
+const JUMP_MS = 840;
+const DISMOUNT_MS = 900;
 const FLIP_ON = 24; // so far a somersault takes her
 const WHEEL_FROM = 88; // a cartwheel needs nearly all of the beam
 const SCALE_Y = 330; // the scale that shows how much she leans
@@ -212,111 +213,39 @@ export class BeamScene extends PatternGameScene {
     const done = () => this.roundDone();
     if (last) {
       // Dismount: up from the beam and down on the mat in front of it, a flip if she did well.
-      this.landing = true;
-      this.tweens.add({ targets: this.view, x: GAME_WIDTH / 2 + 40, duration: 900 });
-      if (got >= 2) this.salto(900, 'salto');
-      this.tweens.chain({
-        targets: this.view,
-        tweens: [
-          { y: this.standY() - 130, duration: 350, ease: 'Quad.out' },
-          { y: BEAM_Y + 262 - GYMNAST_H / 2 + 8, duration: 550, ease: 'Quad.in' },
-        ],
-        onComplete: () => {
-          this.view.setAngle(0);
-          Sound.play('thud');
-          done();
-        },
-      });
+      const y = BEAM_Y + 262 - GYMNAST_H / 2 + 8;
+      const air = () => {
+        this.landing = true;
+        if (got >= 2) this.salto(DISMOUNT_MS, 'salto');
+        else void this.view.play('pose_straight', { ms: (DISMOUNT_MS * 4) / 3 });
+      };
+      const top = this.standY() - 130;
+      void this.leap({ x: GAME_WIDTH / 2 + 40, y, top, ms: DISMOUNT_MS, air }).then(done);
       return;
     }
     if (this.tumble) return void this.wheel(done);
-    switch (this.move?.pose) {
-      case 'flip':
-        Sound.play('whoosh');
-        // A step further along the beam, as she turns.
-        this.salto(840);
-        this.tweens.add({ targets: this.view, x: this.view.x + FLIP_ON, duration: 840 });
-        this.tweens.chain({
-          targets: this.view,
-          tweens: [
-            { y: this.standY() - 170, duration: 420, ease: 'Quad.out' },
-            { y: this.standY(this.view.x + FLIP_ON), duration: 420, ease: 'Quad.in' },
-          ],
-          onComplete: () => {
-            Sound.play('thud');
-            void this.landed().then(done);
-          },
-        });
-        break;
-      case 'straddle': {
-        const posed = this.rigPose();
-        this.tweens.add({
-          targets: this.view,
-          y: this.standY() - 110,
-          duration: 510 * this.tweens.timeScale, // as long in the air as pose_straddle, at real speed
-          ease: 'Quad.out',
-          yoyo: true,
-          onComplete: () => void posed.then(done),
-        });
-        break;
-      }
-      case 'tuck': {
-        // Knäböj: her legs fold and she sinks just as much, so her feet stay on the beam.
-        void this.rigPose();
-        const sink = () => this.view.setY(this.standY() + this.view.fold * THIGH);
-        this.tweens
-          .add({
-            targets: { t: 0 },
-            t: 1,
-            duration: 1000, // pose_tuck, which plays at real speed on every level
-            onUpdate: sink,
-            onComplete: () => {
-              this.view.setY(this.standY());
-              done();
-            },
-          })
-          .setTimeScale(1 / (this.tweens.timeScale || 1));
-        break;
-      }
-      default:
-        this.tweens.add({
-          targets: this.view,
-          y: this.standY() - 40,
-          duration: 300,
-          yoyo: true,
-          onComplete: done,
-        });
-    }
+    if (this.move?.stand) return void this.view.play(this.move.stand).then(done);
+    // In a somersault a step further along the beam, as she turns.
+    const flip = this.move?.pose === 'flip';
+    const x = this.view.x + (flip ? FLIP_ON : 0);
+    const top = this.standY() - (flip ? 170 : 130);
+    const air = () => this.flight(JUMP_MS);
+    void this.leap({ x, y: this.standY(x), top, ms: JUMP_MS, air })
+      .then(() => this.landed())
+      .then(done);
   }
 
   // A cartwheel along the beam, and back to where she was.
   private async wheel(done: () => void): Promise<void> {
     const back = this.view.x;
-    const hop = (x: number) =>
-      new Promise<void>((resolve) => {
-        const from = this.view.x;
-        this.tweens.add({
-          targets: { t: 0 },
-          t: 1,
-          duration: 380,
-          onUpdate: ({ progress: t }) => {
-            this.view.x = Phaser.Math.Linear(from, x, t);
-            this.view.y = this.standY() - 45 * Math.sin(t * Math.PI);
-          },
-          onComplete: () => {
-            this.view.setPosition(x, this.standY(x));
-            resolve();
-          },
-        });
-      });
-    await hop(WHEEL_FROM);
+    await this.skip(WHEEL_FROM, this.standY(WHEEL_FROM));
     Sound.play('whoosh');
     // The beam runs uphill: she follows it.
     const follow = () => this.view.setY(this.standY());
     this.events.on('postupdate', follow);
     await this.view.play(this.tumble!, { to: GAME_WIDTH - WHEEL_FROM });
     this.events.off('postupdate', follow);
-    await hop(back);
+    await this.skip(back, this.standY(back));
     done();
   }
 

@@ -6,7 +6,9 @@ export interface MoveDef {
   shape: string; // shape id from gestureShapes.ts
   difficulty: 1 | 2 | 3; // stars at stake
   // No 'twist': a turn around the long axis cannot be shown on a flat 2D figure.
-  pose: 'tuck' | 'pike' | 'straddle' | 'flip' | 'straight' | 'sit';
+  pose: 'tuck' | 'pike' | 'straddle' | 'flip' | 'straight' | 'sit' | 'skip';
+  // Not a jump: what she does standing on the beam (data/moves.ts).
+  stand?: 'balance' | 'arabesque' | 'leg_lift' | 'squat';
   // flip: how she turns (data/moves.ts). Without it a somersault, curled up in the air.
   turn?: 'salto_back' | 'cartwheel' | 'round_off' | 'handspring' | 'roll';
 }
@@ -30,12 +32,32 @@ export const MOVES: MoveDef[] = [
     turn: 'salto_back',
   },
   // Beam
-  { id: 'balance', name: 'Balans', shape: 'peak', difficulty: 1, pose: 'straight' },
-  { id: 'squat', name: 'Knäböj', shape: 'house', difficulty: 1, pose: 'tuck' },
+  {
+    id: 'balance',
+    name: 'Balans',
+    shape: 'peak',
+    difficulty: 1,
+    pose: 'straight',
+    stand: 'balance',
+  },
+  { id: 'squat', name: 'Knäböj', shape: 'house', difficulty: 1, pose: 'tuck', stand: 'squat' },
   { id: 'leap', name: 'Språng', shape: 'm', difficulty: 2, pose: 'straddle' },
-  // One leg up while she stands on the other: a pose of their own is ordered (T-469).
-  { id: 'arabesque', name: 'Arabesk', shape: 'v', difficulty: 2, pose: 'straight' },
-  { id: 'leg_lift', name: 'Benlyft', shape: 's', difficulty: 2, pose: 'straight' },
+  {
+    id: 'arabesque',
+    name: 'Arabesk',
+    shape: 'v',
+    difficulty: 2,
+    pose: 'straight',
+    stand: 'arabesque',
+  },
+  {
+    id: 'leg_lift',
+    name: 'Benlyft',
+    shape: 's',
+    difficulty: 2,
+    pose: 'straight',
+    stand: 'leg_lift',
+  },
   { id: 'beam_jump', name: 'Saxhopp', shape: 'zigzag', difficulty: 2, pose: 'straddle' },
   {
     id: 'cartwheel',
@@ -69,7 +91,7 @@ export const MOVES: MoveDef[] = [
   { id: 'floor_jump', name: 'Ljushopp', shape: 'peak', difficulty: 1, pose: 'straight' },
   { id: 'floor_tuck', name: 'Grupperat hopp', shape: 'u', difficulty: 1, pose: 'tuck' },
   { id: 'floor_straddle', name: 'Grenhopp', shape: 'v', difficulty: 1, pose: 'straddle' },
-  { id: 'floor_skip', name: 'Skutt', shape: 'wave', difficulty: 1, pose: 'straight' },
+  { id: 'floor_skip', name: 'Skutt', shape: 'wave', difficulty: 1, pose: 'skip' },
   { id: 'floor_pike', name: 'Pikhopp', shape: 'triangle', difficulty: 1, pose: 'pike' },
   {
     id: 'floor_cartwheel',

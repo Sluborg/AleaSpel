@@ -3,7 +3,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import { equipment } from '../../ui/apparatus';
 import { backdrop, followShadow } from '../../ui/art';
 import { MINIGAMES } from '../../data/minigames';
-import { PatternGameScene } from './PatternGameScene';
+import { PatternGameScene, TAKE_OFF_MS } from './PatternGameScene';
 import { Sound } from '../../services/Sound';
 import { burst } from '../../ui/effects';
 import { drawCue, goodMs } from '../../ui/cues';
@@ -16,7 +16,9 @@ const LOW = 150; // the first bounce of a round, and how much each good tap adds
 const HIGHER = 85;
 
 const TAP_NOW = 'Tryck när hon landar!';
-const airMs = (height: number) => 700 + height * 1.5; // from one landing to the next
+const airMs = (height: number) => 700 + height * 1.5; // from the bed and down on it again
+const BED_MS = 190; // in her knees on the bed, before it throws her up
+const SINK = 24; // how far it gives
 
 // Studsmatta: tap when she lands and she bounces higher, three times. Then she does her move on the
 // highest jump. A star for every landing.
@@ -95,22 +97,27 @@ export class TrampolineScene extends PatternGameScene {
     this.late = false;
     this.asking = true;
     this.say(TAP_NOW);
-    this.hop(1);
+    this.hop(1, TAKE_OFF_MS);
   }
 
   // Bounces 1 to 3 end in a landing to tap at; on the fourth, the highest, she does her move.
-  private hop(no: number): void {
+  private hop(no: number, ready = BED_MS): void {
     const last = no > TAPS;
     if (last) {
       this.asking = false;
       if (!this.told) this.say();
-      const air = airMs(LOW + HIGHER * this.hits);
-      // A somersault begins as she leaves the bed; the rest when a late tap has had its time.
-      const now = this.hits > 0 && this.move?.pose === 'flip';
-      if (now) this.performPose(air);
-      else this.time.delayedCall(this.good, () => this.hits && this.performPose(air - this.good));
     }
-    this.bounceUp(LOW + HIGHER * this.hits, !last, () => {
+    const height = LOW + HIGHER * this.hits;
+    const air = airMs(height);
+    const up = () => {
+      // Her move begins as she leaves the bed, or when a late tap has had its time.
+      if (last && this.hits) return this.flight(air);
+      void this.view.play('bounce', { ms: air });
+      const wait = this.good - ready;
+      if (last)
+        this.time.delayedCall(Math.max(0, wait), () => this.hits && this.flight(air - wait));
+    };
+    this.bounceUp(height, ready, !last, up, () => {
       if (!last) return this.hop(no + 1);
       this.told?.remove();
       this.told = undefined;
@@ -119,39 +126,50 @@ export class TrampolineScene extends PatternGameScene {
     });
   }
 
-  // One bounce, `height` up. A tap just after the landing counts too, and lifts the bounce that has
-  // begun.
-  private bounceUp(height: number, asks: boolean, landed: () => void): void {
-    const ms = airMs(height);
+  // One bounce, `height` up, after `ready` ms in her knees. A tap just after the landing counts too,
+  // and lifts the bounce that has begun.
+  private bounceUp(
+    height: number,
+    ready: number,
+    asks: boolean,
+    up: () => void,
+    landed: () => void,
+  ): void {
+    const ms = ready + airMs(height);
     const start = this.clock;
     let toAsk = asks; // once
-    const s = this.view.scaleX;
+    let off = false; // the bed
     this.boost = 0;
     let lift = 0;
     const land = start + ms;
+    void this.view.play(ready > BED_MS ? 'takeoff' : 'press', { ms: ready });
+    this.press(ready);
     this.tweens.add({
       targets: { t: 0 },
       t: 1,
       duration: ms,
       onUpdate: (tween) => {
-        const t = tween.progress;
-        this.clock = start + t * ms;
-        if (toAsk && t > 0.35) {
+        const now = tween.progress * ms;
+        this.clock = start + now;
+        if (toAsk && now > ms * 0.35) {
           toAsk = false;
           this.landAt = land;
         }
-        if (t > 0.5) this.late = false;
-        lift += (this.boost - lift) * 0.2;
-        this.view.setY(STAND_Y - 4 * (height + lift) * t * (1 - t));
+        if (now > ms * 0.5) this.late = false;
+        if (now < ready) this.view.setY(STAND_Y + SINK * Math.sin((Math.PI * now) / ready));
+        else {
+          if (!off) up();
+          off = true;
+          const t = (now - ready) / (ms - ready);
+          lift += (this.boost - lift) * 0.2;
+          this.view.setY(STAND_Y - 4 * (height + lift) * t * (1 - t));
+        }
         this.showCue();
       },
       onComplete: () => {
         this.clock = land;
-        this.view
-          .setScale(s)
-          .setAngle(0)
-          .setPosition(GAME_WIDTH / 2, STAND_Y);
-        this.bounce();
+        this.view.setPosition(GAME_WIDTH / 2, STAND_Y);
+        Sound.play('thud');
         landed();
       },
     });
@@ -197,9 +215,8 @@ export class TrampolineScene extends PatternGameScene {
     burst(this, GAME_WIDTH / 2, MAT_Y, 'star', 4);
   }
 
-  // The bed gives a little when she lands.
-  private bounce(): void {
-    Sound.play('thud');
+  // The bed gives while she is in her knees on it.
+  private press(ms: number): void {
     if (!this.bed) return;
     const s = this.bed.scaleX;
     this.bed.setScale(s);
@@ -207,22 +224,10 @@ export class TrampolineScene extends PatternGameScene {
       targets: this.bed,
       scaleY: s * 0.93,
       scaleX: s * 1.02,
-      duration: 90,
+      duration: ms / 2,
+      ease: 'Sine.out',
       yoyo: true,
       onComplete: () => this.bed?.setScale(s),
     });
-  }
-
-  // Her move, in the air.
-  private performPose(ms: number): void {
-    if (!this.move) return;
-    switch (this.move.pose) {
-      case 'flip':
-        this.salto(ms);
-        break;
-      // Real body poses from the cut-out rig.
-      default:
-        void this.rigPose();
-    }
   }
 }

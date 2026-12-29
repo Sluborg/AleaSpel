@@ -241,11 +241,17 @@ export class GymnastView extends Phaser.GameObjects.Container {
         }
         return { props, duration: s.duration, ease: s.ease ?? 'Sine.easeInOut' };
       });
-      if (move.ground && this.rig) way = this.wayOf(steps, st, draw, feetY);
+      if (move.ground && this.rig) {
+        way = this.wayOf(steps, st, draw, feetY);
+        const { x } = way;
+        const off = move.goes ? 0 : x[x.length - 1] / (x.length - 1);
+        way.x = x.map((v, i) => v - off * i);
+      }
       const all = (way?.x.at(-1) ?? 0) * this.scaleX;
       const room = fit.to === undefined || !all ? 1 : (fit.to - this.x) / all;
       const reach = Phaser.Math.Clamp(room, 0, 1) * this.scaleX;
       const apply = () => {
+        if (gen !== this.playGen) return; // stopped in this very frame: the next move has begun
         draw();
         if (!way) return;
         const at = st.clock / WAY_MS;

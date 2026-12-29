@@ -1274,8 +1274,8 @@ const TESTS = {
     );
   },
   late: async (open) => {
-    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump. A
-    // somersault and a cartwheel wait for it on the mat, and she turns from the take-off.
+    // Fristående: she waits on the mat for the pattern, bends her knees, and does the move from the
+    // moment she takes off.
     for (const turn of ['', 'salto_back', 'cartwheel']) {
       const name = turn || 'tuck';
       const p = await open('Floor', { gymnastId: 'g1', practice: true });
@@ -1287,11 +1287,14 @@ const TESTS = {
       await p.begin();
       await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
       const did = (await p.evaluate(() => window.__did)).filter(
-        ([id]) => !/^(ready|relax)$/.test(id),
+        ([id]) => !/^(ready|pose_skip)$/.test(id),
       );
-      const [id, y] = did[0] ?? [];
-      const right = turn ? id === turn && y > 830 : id === 'pose_tuck';
-      ok(`late: she does the ${name} once`, did.length === 1 && right, did);
+      const bent = did.findIndex(([id]) => id === 'takeoff');
+      const moves = did.filter(([id]) => id !== 'takeoff');
+      const [id, y] = moves[0] ?? [];
+      const right = id === (turn || 'pose_tuck') && y > 830;
+      ok(`late: she does the ${name} once`, moves.length === 1 && right, did);
+      ok(`late: ... out of her knees`, bent === 0, did);
       await p.rest();
     }
   },
