@@ -5,6 +5,7 @@ Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
 ## Dixi, 29 december
 
+- **Slingor:** i Frisyr, Färg, Slingor zoomar bilden in. Hon väljer en färg och trycker på en slinga. Samma färg en gång till tar bort den. Varje frisyr minns sina egna.
 - **Volter:** hon kryper ihop på riktigt: huvudet in, ryggen rund, händerna om smalbenen. På golvet fjädrar hon med knäna medan man ritar och voltar direkt när mönstret är klart.
 - **Hjulning:** händer och fötter står kvar där de sätts ner.
 - **Barr:** hon hoppar av med en riktig volt. Banan har ny form varje varv.
