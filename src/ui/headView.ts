@@ -81,10 +81,10 @@ function drawHead(
           ? HAIR_REGION
           : FACE_REGION;
     c.globalAlpha = d.amount ?? 1;
-    const strands = strandsPicture(scene, d.key, d.strands, source, from);
-    for (const picture of [d.tint === undefined ? source : tinted(source, d.tint), strands])
-      if (picture)
-        c.drawImage(picture, (from.x - head.x) * s, (from.y - head.y) * s, from.w * s, from.h * s);
+    const picture =
+      strandsPicture(scene, d.key, d.strands, d.tint, source, from) ??
+      (d.tint === undefined ? source : tinted(source, d.tint));
+    c.drawImage(picture, (from.x - head.x) * s, (from.y - head.y) * s, from.w * s, from.h * s);
   }
 }
 

@@ -275,14 +275,15 @@ def to_rgba(G, A):
 
 def strand_map(strands, alpha):
     """Which strand each pixel belongs to, as a picture the game reads (src/ui/strands.ts): red = its
-    number x 16, green = how much of the pixel is its (the rest is a neighbour's or nobody's)."""
+    number x 16, green = how much of the pixel is hers to colour (a hair tie is not)."""
     out = np.zeros((H, W, 3), np.uint8)
     if not strands:
         return out
     nums = np.array(sorted(strands))
     share = np.stack([strands[k] for k in nums]) / np.maximum(alpha, 1e-3)
     best = share.argmax(0)
-    much = np.clip(np.take_along_axis(share, best[None], 0)[0], 0, 1) * (alpha > 0.02)
+    # Where two strands meet they share a pixel; together they have all of it.
+    much = smooth(share.sum(0), 0.2, 0.8) * (alpha > 0.02)
     out[..., 0] = np.where(much > 0.03, nums[best] * 16, 0)
     out[..., 1] = np.where(much > 0.03, np.round(much * 255), 0)
     return out

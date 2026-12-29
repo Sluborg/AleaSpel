@@ -520,13 +520,16 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const jacket = !!outfit.outerwear && has(outfit.outerwear.item);
     let bodyDrawn = false;
     for (const d of drawnLayers(outfit, has)) {
-      const { layer, tint } = d;
+      const { layer } = d;
+      const strands = strandsTexture(this.scene, d.key, d.strands, d.tint);
+      const tint = strands ? undefined : d.tint;
       const key =
-        layer === 'body'
+        strands ??
+        (layer === 'body'
           ? cleanBodyTexture(this.scene, d.key)
           : jacket && (layer === 'tops' || layer === 'onepiece')
             ? vestTexture(this.scene, d.key, layer, outfit.outerwear!.item)
-            : d.key;
+            : d.key);
       const small = smallTexture(this.scene, key, scale);
       const img = this.scene.add
         .image(0, offY, small)
@@ -540,13 +543,6 @@ export class GymnastView extends Phaser.GameObjects.Container {
       const back = layer !== 'body' && !bodyDrawn;
       bodyDrawn ||= layer === 'body';
       this.layers.push({ key, layer, tint, alpha, front, back });
-      // Her coloured strands lie on her hair like one more layer of it.
-      const strands = strandsTexture(this.scene, d.key, d.strands);
-      if (!strands) continue;
-      const over = smallTexture(this.scene, strands, scale);
-      const high = this.scene.textures.getFrame(over).realHeight;
-      this.spinner.add(this.scene.add.image(0, offY, over).setScale((scale * MASTER_H) / high));
-      this.layers.push({ key: strands, layer, front, back });
     }
   }
 }

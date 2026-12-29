@@ -194,11 +194,10 @@ export class MakeupScene extends BaseScene {
     const all = { ...outfit, ...Object.fromEntries(this.layers) };
     for (const d of drawnLayers(all, (id) => this.textures.exists(id))) {
       const layer = this.layers.get(d.layer);
-      const img = at(d.key);
+      const strands = strandsTexture(this, d.key, d.strands, d.tint);
+      const img = at(strands ?? d.key);
       if (layer) this.soften(img, d.key);
-      if (d.tint !== undefined) wornTint(img, d.tint);
-      const strands = strandsTexture(this, d.key, d.strands);
-      if (strands) at(strands);
+      if (d.tint !== undefined && !strands) wornTint(img, d.tint);
       if (layer) {
         img.setAlpha(layer.amount);
         this.images.set(d.layer, img);

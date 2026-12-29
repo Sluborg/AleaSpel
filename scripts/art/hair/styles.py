@@ -46,6 +46,7 @@ class Head:
         self.grey = np.interp(lum, [0, *p, 1], [0.2, 0.50, 0.69, 0.80, 0.90, 1, 1]).astype(np.float32)
         # The parting shows skin, thinning out towards the back of the head.
         mid = 514.5 - (yy - 150) * 0.02
+        self.left = xx < mid
         self.part = np.exp(-(((xx - mid) / (0.6 + 0.9 * smooth(yy, 135, 185))) ** 2)) * smooth(yy, 136, 160) * (yy < 190)
         bun = hair.copy()
         bun[:300] = 0
@@ -55,20 +56,18 @@ class Head:
     def _bands(self, raw):
         """The crown's strands: they fall from the parting to the ear, side by side."""
         hair = (raw > 0.5).astype(np.uint8)
-        xs = np.arange(1024)
         face = np.zeros_like(hair)
         for y in range(292):
             on = np.flatnonzero(hair[y])
             if len(on):
-                face[y] = (hair[y] == 0) & (xs > on[0]) & (xs < on[-1])
+                face[y] = (hair[y] == 0) & (np.arange(1024) > on[0]) & (np.arange(1024) < on[-1])
         inner = cv2.distanceTransform(1 - face, cv2.DIST_L2, 5)
         outer = cv2.distanceTransform(np.maximum(hair, face), cv2.DIST_L2, 5)
         rng = np.random.default_rng(5)
         wobble = cv2.GaussianBlur(rng.uniform(-1, 1, hair.shape).astype(np.float32), (0, 0), 9) * 2.2
         t = cv2.GaussianBlur(outer / np.maximum(inner + outer, 1e-3), (0, 0), 2) + wobble * 0.5
         n = np.clip((t * 3).astype(int), 0, 2) + 1
-        left = xs[None] < 512
-        return {k + 6 * s: ((n == k) & (left == bool(s))).astype(np.float32) for k in (1, 2, 3) for s in (0, 1)}
+        return {k + 6 * s: ((n == k) & (self.left == bool(s))).astype(np.float32) for k in (1, 2, 3) for s in (0, 1)}
 
     def crown(self, cv, parting=True):
         cv.put_master(self.grey, self.alpha * (1 - 0.8 * self.part) if parting else self.alpha, self.bands)
@@ -88,7 +87,16 @@ class Head:
         t.mass(curves, clumps * 2, teeth=0, shine=(0.44,), gloss=0.24, tone=0.76, root=0.10, tip=0.14,
                edge=(0, 0), round_=0.05, sep=0.9, flow=0.02, ids=[7, 8, 9, 3, 2, 1])
         G, A = t.finish(outline=1.0)
-        cv.put_master(np.where(A > 0.3, G, 0.62), self.alpha, {k: m / np.maximum(A, 1e-3) for k, m in t.strands().items()})
+        # The rim of the head outside the locks goes with the nearest one.
+        who = t.strands()
+        nums = np.array(sorted(who))
+        share = np.stack([who[k] for k in nums])
+        _, near = cv2.distanceTransformWithLabels((share.sum(0) < 0.5).astype(np.uint8), cv2.DIST_L2, 5,
+                                                  labelType=cv2.DIST_LABEL_PIXEL)
+        known = share.sum(0) >= 0.5
+        of = np.zeros(near.max() + 1, int)
+        of[near[known]] = nums[share.argmax(0)[known]]
+        cv.put_master(np.where(A > 0.3, G, 0.62), self.alpha, {int(k): (of[near] == k).astype(np.float32) for k in nums})
 
 
 def both(f):
@@ -251,7 +259,7 @@ def ponytail(h, back, front):
 def ponytail_low(h, back, front):
     """Low ponytail over one shoulder."""
     back.mass([[(470, 200), (452, 290), (470, 344), (520, 366), (572, 372)], [(560, 200), (580, 270), (592, 310), (600, 330), (606, 352)]],
-              6, tone=0.58, shine=(), teeth=0)
+              6, tone=0.58, shine=(), teeth=0, ids=[4])
     for cv in (back, front):
         t = Canvas(41)
         t.mass([(582, 322), (606, 352), (616, 402), (606, 462), (592, 522), (596, 580)], 4, width=[18, 40, 54, 56, 48, 18],
@@ -310,7 +318,7 @@ def braids(h, back, front):
 def braid_side(h, back, front):
     """One thick braid over one shoulder, with swept locks in front."""
     back.mass([[(470, 200), (452, 290), (470, 344), (520, 366), (572, 372)], [(560, 200), (580, 270), (592, 310), (600, 330), (606, 352)]],
-              6, tone=0.58, shine=(), teeth=0)
+              6, tone=0.58, shine=(), teeth=0, ids=[4])
     for cv in (back, front):
         t = Canvas(31)
         braid(t, [(584, 322), (602, 360), (608, 410), (598, 470), (584, 530), (576, 580)], [40, 50, 51, 48, 41, 26], 9, tail=42)

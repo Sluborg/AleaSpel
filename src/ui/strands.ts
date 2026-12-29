@@ -4,8 +4,8 @@ import { BALD_BASE_ID, hairBackId, strandsId, type Strands } from '../data/hair'
 import { drawLayer, layerLike, layerPlace } from './layerPixels';
 
 // Coloured strands. Every layer of a hairstyle has a map (scripts/art/hair, `strand_map`) that says
-// which strand each pixel belongs to: red = its number x STEP, green = how much of the pixel is its.
-// The coloured ones are drawn once more over the hair, in their own colour.
+// which strand each pixel belongs to: red = its number x STEP, green = how much of the pixel she can
+// colour. The layer is then drawn in all its colours at once.
 const STEP = 16;
 type Region = { x: number; y: number; w: number; h: number }; // in master pixels
 type Source = HTMLImageElement | HTMLCanvasElement;
@@ -31,58 +31,78 @@ function canvas(width: number, height: number): CanvasRenderingContext2D {
   return made.getContext('2d', { willReadFrequently: true })!;
 }
 
-const used = (strands?: Strands) => !!strands && Object.keys(strands).length > 0;
+const css = (tint: number) => '#' + tint.toString(16).padStart(6, '0');
 
-// Only the coloured strands of `layerId`, as they lie in `source`, which shows `from` of the master.
+// The hair in `source`, which shows `from` of the master, in her colour `tint` and with her strands.
 export function strandsPicture(
   scene: Phaser.Scene,
   layerId: string,
   strands: Strands | undefined,
+  tint: number | undefined,
   source: Source,
   from: Region,
 ): HTMLCanvasElement | undefined {
-  if (!strands || !used(strands)) return undefined;
-  const map = mapOf(scene, layerId);
-  if (!map) return undefined;
-  const paint = canvas(map.w, map.h);
-  const img = paint.createImageData(map.w, map.h);
-  for (let i = 0; i < map.data.length; i += 4) {
-    const tint = strands[map.data[i] / STEP];
-    if (tint === undefined) continue;
-    img.data[i] = tint >> 16;
-    img.data[i + 1] = (tint >> 8) & 255;
-    img.data[i + 2] = tint & 255;
-    img.data[i + 3] = map.data[i + 1];
-  }
+  const map = strands && Object.keys(strands).length ? mapOf(scene, layerId) : undefined;
+  if (!strands || !map) return undefined;
+  const own = tint ?? 0xffffff;
+  // The colour of every pixel, a little soft where two strands meet.
+  const { data, w, h } = map;
+  const paint = canvas(w, h);
+  const img = paint.createImageData(w, h);
+  const at = (i: number) => strands[data[i] / STEP] ?? own;
+  for (let y = 0, i = 0; y < h; y++)
+    for (let x = 0; x < w; x++, i += 4) {
+      const mine = at(i);
+      let [r, g, b, count] = [0, 0, 0, 0];
+      for (let dy = y ? -1 : 0; dy <= (y < h - 1 ? 1 : 0); dy++)
+        for (let dx = x ? -1 : 0; dx <= (x < w - 1 ? 1 : 0); dx++) {
+          const j = i + (dy * w + dx) * 4;
+          if (!data[j] && j !== i) continue; // beside the hair
+          const c = data[j] ? at(j) : mine;
+          r += c >> 16;
+          g += (c >> 8) & 255;
+          b += c & 255;
+          count++;
+        }
+      const part = data[i + 1] / 255;
+      const mix = (sum: number, base: number) => (sum / count) * part + base * (1 - part);
+      img.data[i] = mix(r, own >> 16);
+      img.data[i + 1] = mix(g, (own >> 8) & 255);
+      img.data[i + 2] = mix(b, own & 255);
+      img.data[i + 3] = 255;
+    }
   paint.putImageData(img, 0, 0);
   const { width, height } = source;
   const [sx, sy] = [width / from.w, height / from.h];
-  const out = canvas(width, height);
-  out.imageSmoothingQuality = 'high';
-  out.drawImage(paint.canvas, (map.x - from.x) * sx, (map.y - from.y) * sy, map.w * sx, map.h * sy);
+  const out = document.createElement('canvas');
+  Object.assign(out, { width, height });
+  const c = out.getContext('2d')!;
+  c.fillStyle = css(own);
+  c.fillRect(0, 0, width, height);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(paint.canvas, (map.x - from.x) * sx, (map.y - from.y) * sy, w * sx, h * sy);
   // The light and the shadows of the hair, and its edge.
-  const colour = out.getImageData(0, 0, width, height);
-  out.clearRect(0, 0, width, height);
-  out.drawImage(source, 0, 0);
-  const hair = out.getImageData(0, 0, width, height).data;
-  for (let i = 0; i < hair.length; i++)
-    colour.data[i] = Math.round((colour.data[i] * hair[i]) / 255);
-  out.putImageData(colour, 0, 0);
-  return out.canvas;
+  c.globalCompositeOperation = 'multiply';
+  c.drawImage(source, 0, 0);
+  c.globalCompositeOperation = 'destination-in';
+  c.drawImage(source, 0, 0);
+  return out;
 }
 
-// The same as a texture that lies where the layer `key` lies on the master.
+// The same as a texture that lies where the layer `key` lies on the master. Draw it instead of that
+// layer, with no tint. Undefined without strands.
 export function strandsTexture(
   scene: Phaser.Scene,
   key: string,
   strands?: Strands,
+  tint?: number,
 ): string | undefined {
-  if (!strands || !used(strands)) return undefined;
-  const sort = Object.entries(strands).map(([n, tint]) => `${n}.${tint.toString(16)}`);
-  const name = `${key}@strands-${sort.join('-')}`;
+  if (!strands) return undefined;
+  const sort = Object.entries(strands).map(([n, colour]) => `${n}.${colour.toString(16)}`);
+  const name = `${key}@strands-${[tint?.toString(16), ...sort].join('-')}`;
   if (scene.textures.exists(name)) return name;
   const source = scene.textures.get(key).getSourceImage() as Source;
-  const picture = strandsPicture(scene, key, strands, source, layerPlace(scene, key));
+  const picture = strandsPicture(scene, key, strands, tint, source, layerPlace(scene, key));
   if (!picture) return undefined;
   return layerLike(scene, name, key, (c) => c.drawImage(picture, 0, 0)) ? name : undefined;
 }

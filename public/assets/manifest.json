@@ -2855,7 +2855,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 125]
+      "at": [410, 126]
     },
     {
       "id": "hair_bun_top_back_strands",
@@ -2893,7 +2893,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 125]
+      "at": [410, 124]
     },
     {
       "id": "hair_ponytail_back_strands",
@@ -2941,7 +2941,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [568, 315]
+      "at": [452, 200]
     },
     {
       "id": "hair_buns_space",
@@ -3131,7 +3131,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [557, 306]
+      "at": [452, 200]
     },
     {
       "id": "hair_long",
