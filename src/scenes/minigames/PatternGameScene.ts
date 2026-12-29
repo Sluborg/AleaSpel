@@ -27,10 +27,12 @@ import { Sound } from '../../services/Sound';
 const MIN_STROKE = 60; // design px: shorter strokes are taps, not patterns
 const LIFT_MS = 650; // she may lift her finger this long and go on with the next line
 const SALTO_ALL = 4 / 3; // a quarter of it is for when she is down
+export const TAKE_OFF_MS = 380; // her knees before a jump
+const SKIP_MS = 460;
 // Between rounds she reacts with one of these, picked at random so it is not the same every time.
-const TURN_ROOM = 180; // from her middle to the side of the screen when she turns a somersault
-const REACT_GREAT = ['victory', 'arms_up', 'flip', 'happy'];
-const REACT_GOOD = ['happy', 'wave', 'bow'];
+// Never a jump: she has just made one.
+const REACT_GREAT = ['victory', 'salute', 'cheer'];
+const REACT_GOOD = ['salute', 'wave', 'bow'];
 const REACT_MISS = ['wobble'];
 
 // How far a line gets from where it began: a thumb that trembles gets nowhere.
@@ -220,13 +222,52 @@ export abstract class PatternGameScene extends BaseScene {
     });
   }
 
-  // The cut-out rig's apparatus pose (row pose_<pose> in data/moves.ts) on top of the scene's own
-  // motion: grupperad, pikerad, gren. Flips and straight moves stay whole-body motion.
-  protected rigPose(): Promise<void> {
+  // Every jump: she bends her knees and swings her arms as she takes off, does `air` from the moment
+  // she leaves the floor, `ms` long (not first on the top), and lands. Then landed() for her knees.
+  protected async leap(to: {
+    top: number; // y of her middle on the top
+    x?: number;
+    y?: number; // where she comes down, when it is not where she stood
+    ms: number;
+    ready?: number; // ms for her knees before it, 0 when they have been
+    air: () => void;
+  }): Promise<void> {
+    const { view } = this;
+    if (to.ready !== 0) await view.play('takeoff', { ms: to.ready ?? TAKE_OFF_MS });
+    const [from, land] = [view.y, to.y ?? view.y];
+    // Up slower and slower, down faster and faster, the same pull all the way.
+    const [up, down] = [Math.sqrt(from - to.top), Math.sqrt(land - to.top)];
+    const rise = (to.ms * up) / (up + down);
+    Sound.play('whoosh');
+    this.turning = true;
+    to.air();
+    if (to.x !== undefined) this.tweens.add({ targets: view, x: to.x, duration: to.ms });
+    await new Promise<void>((resolve) => {
+      this.tweens.chain({
+        targets: view,
+        tweens: [
+          { y: to.top, duration: rise, ease: 'Quad.out' },
+          { y: land, duration: to.ms - rise, ease: 'Quad.in' },
+        ],
+        onComplete: () => resolve(),
+      });
+    });
+    view.setPosition(to.x ?? view.x, land);
+    Sound.play('thud');
+  }
+
+  // Her move in the air, for `ms`: a somersault, or the pose of the row pose_<pose> in data/moves.ts.
+  protected flight(ms: number): void {
     const pose = this.move?.pose;
-    return pose && bodyMoveById(`pose_${pose}`)
-      ? this.view.play(`pose_${pose}`)
-      : Promise.resolve();
+    if (pose === 'flip') return this.salto(ms);
+    this.turning = true;
+    void this.view.play(`pose_${pose ?? 'straight'}`, { ms: ms * SALTO_ALL });
+  }
+
+  // A skip to the side, on her way to where the next move begins.
+  protected async skip(x: number, y = this.view.y, height = 90): Promise<void> {
+    const air = () => void this.view.play('pose_skip', { ms: SKIP_MS * SALTO_ALL });
+    await this.leap({ x, y, top: Math.min(y, this.view.y) - height, ms: SKIP_MS, ready: 260, air });
   }
 
   // A move that she does on the floor, on her hands or rolling: its row in data/moves.ts.
@@ -408,19 +449,15 @@ export abstract class PatternGameScene extends BaseScene {
       this.trail.clear();
       this.nextRound();
     };
-    // Not before she is done: a somersault is longer than a wave.
+    // Not before she is done: a salute is longer than a wave.
     this.time.delayedCall(650, () => void cheered.then(next));
-    this.time.delayedCall(3000, next); // never stuck
+    this.time.delayedCall(5000, next); // never stuck, also not cut off on a slow phone
   }
 
   protected react(got: number): Promise<void> {
     const pool = got >= 3 ? REACT_GREAT : got > 0 ? REACT_GOOD : REACT_MISS;
     const move = Phaser.Utils.Array.GetRandom(pool);
-    // Upside down she reaches wide: a step in from the side first.
-    const x = Phaser.Math.Clamp(this.view.x, TURN_ROOM, GAME_WIDTH - TURN_ROOM);
-    if (move === 'flip' && x !== this.view.x)
-      this.tweens.add({ targets: this.view, x, duration: 220 });
-    // Down from a somersault first.
+    // Her knees take the landing first.
     return this.landed().then(() => this.view.play(move));
   }
 

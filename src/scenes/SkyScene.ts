@@ -83,7 +83,6 @@ export class SkyScene extends BaseScene {
         s.medals += score;
         s.skyBest = Math.max(score, best);
       });
-      void hero.setGripMode(false);
       void hero.play('victory');
       Sound.play(score > best ? 'win' : 'done');
       resultCard(this, {
@@ -109,7 +108,7 @@ export class SkyScene extends BaseScene {
       this.tweens.killTweensOf(star);
       star.setPosition(360, y).setScale(starScale).setAlpha(1);
 
-      this.time.delayedCall(500, () => {
+      const off = () => {
         open = true;
         falling = false;
         Sound.play('boing');
@@ -126,20 +125,15 @@ export class SkyScene extends BaseScene {
           onComplete: () => {
             missed = open;
             open = false;
-            this.tweens.add({
-              targets: hero,
-              y: 826,
-              scaleY: 0.91,
-              duration: 130,
-              yoyo: true,
-              onComplete: () => {
-                if (round === 5) finish();
-                else jump();
-              },
-            });
+            // The bed gives, and so do her knees.
+            this.tweens.add({ targets: hero, y: 826, duration: 130, yoyo: true });
+            void hero.setGripMode(false);
+            void hero.play('stick').then(() => (round === 5 ? finish() : jump()));
           },
         });
-      });
+      };
+      // She bends her knees and swings her arms, then she is off.
+      this.time.delayedCall(180, () => void hero.play('takeoff').then(off));
     };
     introCard(this, {
       title: 'Stjärnhopp',

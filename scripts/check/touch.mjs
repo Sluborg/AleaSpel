@@ -1141,14 +1141,14 @@ const TESTS = {
     await p.screenshot({ path: OUT + 'face.png' });
   },
   cheer: async (open) => {
-    // The next round waits for her cheer, also the long somersault.
+    // The next round waits for her cheer, also the longest one.
     const p = await open('Trampoline', { gymnastId: 'g1', practice: true });
     await p.begin();
     await p.waitForTimeout(900);
     // The game's timers run slower than its moves on a slow machine: here they keep real time.
     await p.x(`window.__log=[];
       x.react=()=>{window.__log.push('cheer');
-        return x.view.play('flip').then(()=>void window.__log.push('done'))};
+        return x.landed().then(()=>x.view.play('salute')).then(()=>void window.__log.push('done'))};
       const next=x.nextRound.bind(x);
       x.nextRound=()=>{if(window.__log.length)window.__log.push('next');next()};
       const later=x.time.delayedCall.bind(x.time);
@@ -1273,9 +1273,93 @@ const TESTS = {
       await saved(),
     );
   },
+  // Closer to her hair: two fingers or the button; then one finger moves the picture, a tap colours.
+  strandzoom: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1', mode: 'face', tab: 'Frisyr' });
+    await p.press('Färg');
+    await p.press('Slingor', 100);
+    await p.until('x.strands');
+    const saved = async () => (await p.save()).gymnasts[0].strands ?? {};
+    // Fingers from `from` to `to`, all at once.
+    const fingers = (from, to) =>
+      p.x(`const area = () => x.panel.list.find((o) => o.type === 'Zone' && o.x === 362);
+        const on = ${JSON.stringify(from)}.map(([px, py], i) => {
+          const f = { id: i + 1, x: px, y: py, worldX: px, worldY: py, downX: px, downY: py, isDown: true };
+          area().emit('pointerdown', f); return f });
+        for (let k = 1; k <= 8; k++) ${JSON.stringify(to)}.forEach(([px, py], i) => {
+          const f = on[i]; f.x = f.worldX = f.downX + (px - f.downX) * k / 8; f.y = f.worldY = f.downY + (py - f.downY) * k / 8;
+          x.input.emit('pointermove', f) });
+        for (const f of on) { f.isDown = false; x.input.emit('pointerup', f) }
+        return [x.near.scale, x.near.x, x.near.y, x.fingers.size, !!x.grip, !!x.held]`);
+    const apart = await fingers(
+      [
+        [330, 400],
+        [390, 400],
+      ],
+      [
+        [270, 400],
+        [450, 400],
+      ],
+    );
+    ok('strandzoom: two fingers apart come closer', apart[0] > 2.5, apart);
+    ok('strandzoom: ... and colour nothing', !Object.keys(await saved()).length, await saved());
+    ok('strandzoom: every finger is let go', !apart[3] && !apart[4] && !apart[5], apart);
+    const moved = await fingers([[300, 300]], [[450, 360]]);
+    ok('strandzoom: one finger moves it', moved[1] < apart[1] - 20 && moved[0] === apart[0], moved);
+    ok('strandzoom: ... and colours nothing', !Object.keys(await saved()).length, await saved());
+    await fingers([[200, 600]], [[540, 140]]);
+    const far = await fingers([[200, 200]], [[540, 690]]);
+    ok('strandzoom: she never gets lost', far[1] >= 260 && far[2] >= 110, far);
+    const back = await fingers(
+      [
+        [200, 400],
+        [520, 400],
+      ],
+      [
+        [340, 400],
+        [380, 400],
+      ],
+    );
+    ok('strandzoom: together again shows all of it', back.slice(0, 3).join() === '1,512,268', back);
+    await fingers(
+      [
+        [330, 400],
+        [390, 400],
+      ],
+      [
+        [327, 400],
+        [393, 400],
+      ],
+    );
+    ok('strandzoom: hardly closer is not closer', (await p.x('return x.near.scale')) === 1);
+    // One finger on her hair, the other on the list beside it.
+    await p.x(`const area = x.panel.list.find((o) => o.type === 'Zone' && o.x === 362);
+      const f = { id: 1, x: 300, y: 300, worldX: 300, worldY: 300, downX: 300, downY: 300, isDown: true };
+      area.emit('pointerdown', f); x.input.emit('pointerdown', f);
+      x.input.emit('pointerdown', { ...f, id: 2, x: 80, worldX: 80 });
+      f.isDown = false; x.input.emit('pointerup', f)`);
+    ok('strandzoom: a finger beside it colours nothing', !Object.keys(await saved()).length);
+    await p.press('Zooma');
+    ok('strandzoom: Zooma', (await p.x('return x.near.scale')) === 2);
+    const spot = await p.x(`const f = x.finder.find, k = (640 / 1536) * x.view.scale;
+      for (let i = 0; i < f.seen.length; i++) { const px = i % 664, py = (i - px) / 664;
+        const X = x.view.x + (px + 180 - 512) * k, Y = x.view.y + (py + 30 - 768) * k;
+        if (f.seen[i] && f.seen[i] === f.seen[i + 8] && f.seen[i] === f.seen[i - 8] && X > 190 && X < 530 && Y > 200 && Y < 600)
+          return [X, Y, f.seen[i]] }`);
+    await p.tap(spot[0], spot[1]);
+    const mine = Object.values(await saved())[0] ?? {};
+    ok(
+      'strandzoom: a tap colours the one under it',
+      Object.keys(mine).join() === `${spot[2]}`,
+      mine,
+    );
+    ok('strandzoom: ... and she stays as close', (await p.x('return x.near.scale')) === 2);
+    await p.press('Hela');
+    ok('strandzoom: Hela', (await p.x('return x.near.scale')) === 1);
+  },
   late: async (open) => {
-    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump. A
-    // somersault and a cartwheel wait for it on the mat, and she turns from the take-off.
+    // Fristående: she waits on the mat for the pattern, bends her knees, and does the move from the
+    // moment she takes off.
     for (const turn of ['', 'salto_back', 'cartwheel']) {
       const name = turn || 'tuck';
       const p = await open('Floor', { gymnastId: 'g1', practice: true });
@@ -1283,15 +1367,23 @@ const TESTS = {
         window.__did=[];const play=x.view.play.bind(x.view);
         x.view.play=(id,fit)=>{if(!window.__end)window.__did.push([id,x.view.y]);return play(id,fit)};
         const round=x.playRound.bind(x);x.playRound=()=>{round();x.time.delayedCall(2900,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
-        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()}`);
+        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()};
+        window.__plain=0;x.game.events.on('postrender',()=>{
+          if(!window.__end&&window.__did.at(-1)?.[0]==='takeoff'&&!x.view.rig.root.visible)window.__plain++})`);
       await p.begin();
-      await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
+      // A whole round of a cartwheel takes 25 seconds at 8 frames a second.
+      await p.waitForFunction(() => window.__end, null, { timeout: 90000 });
       const did = (await p.evaluate(() => window.__did)).filter(
-        ([id]) => !/^(ready|relax)$/.test(id),
+        ([id]) => !/^(ready|pose_skip)$/.test(id),
       );
-      const [id, y] = did[0] ?? [];
-      const right = turn ? id === turn && y > 830 : id === 'pose_tuck';
-      ok(`late: she does the ${name} once`, did.length === 1 && right, did);
+      const bent = did.findIndex(([id]) => id === 'takeoff');
+      const moves = did.filter(([id]) => !/^(takeoff|stick)$/.test(id)); // her knees
+      const [id, y] = moves[0] ?? [];
+      const right = id === (turn || 'pose_tuck') && y > 830;
+      ok(`late: she does the ${name} once`, moves.length === 1 && right, did);
+      ok(`late: ... out of her knees`, bent === 0, did);
+      const plain = await p.evaluate(() => window.__plain);
+      ok(`late: ... with her arms up as she takes off`, plain === 0, plain);
       await p.rest();
     }
   },
