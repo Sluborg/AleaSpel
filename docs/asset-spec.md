@@ -210,6 +210,10 @@ Limits of the key-colour method:
 - **Painted in code:** `scripts/art/hair/build.py` (Python, setup in the file) paints every style and
   updates the manifest. `paint.py` is the strand painter, `styles.py` has one function per style.
   A new style is a function plus a row in `STYLES`; it then shows in the Frisyr tab by itself.
+- **Strands she can colour:** the same script writes `public/assets/strands/<id>.webp` for each layer: which
+  strand every pixel belongs to (`strand_map` in `paint.py`; `ids` in `styles.py` divides a style). The game
+  draws the coloured ones over the hair (`src/ui/strands.ts`) and saves them by number, so a style keeps its
+  numbers. The script paints the bald base anew when it runs for all styles: run `undersuit.py` after it.
 - **Rules that keep hair from clipping:**
   - Above the ears the outline is the master's own hair outline, so hats and headbands fit.
   - Volume on top (top bun, high ponytail, space buns) needs a row in `UNDER_HAT`

@@ -53,12 +53,14 @@ class Canvas:
         self.a = np.zeros_like(self.g)
         self.soft = np.zeros_like(self.g)  # paint without a contour where it meets skin
         self.rng = np.random.default_rng(seed)
+        self.who = {}  # strand number -> how much of each pixel is its paint (see `strands`)
 
     def _px(self, pts):
         return np.round((np.asarray(pts) - [X0, Y0]) * SS * 16).astype(np.int32)
 
-    def put(self, g, a, box=None, soft=False):
-        """Paints grey g with alpha a over the canvas (box = y0, y1, x0, x1 in canvas pixels)."""
+    def put(self, g, a, box=None, soft=False, who=None):
+        """Paints grey g with alpha a over the canvas (box = y0, y1, x0, x1 in canvas pixels). `who` says
+        which strand the paint belongs to: {number: 0..1 mask, or all of it (None)}."""
         y0, y1, x0, x1 = box or (0, self.g.shape[0], 0, self.g.shape[1])
         G, A = self.g[y0:y1, x0:x1], self.a[y0:y1, x0:x1]
         out = a + A * (1 - a)
@@ -66,17 +68,28 @@ class Canvas:
         A[:] = out
         S = self.soft[y0:y1, x0:x1]
         S[:] = S * (1 - a) + (a if soft else 0)
+        for m in self.who.values():
+            m[y0:y1, x0:x1] *= 1 - a
+        for k, m in (who or {}).items():
+            if k not in self.who:
+                self.who[k] = np.zeros_like(self.g)
+            self.who[k][y0:y1, x0:x1] += a if m is None else a * m
 
-    def put_master(self, G, A):
+    def put_canvas(self, other):
+        """Paints another canvas over this one, strands and all."""
+        self.put(other.g, other.a, who={k: m / np.maximum(other.a, 1e-4) for k, m in other.who.items()})
+
+    def put_master(self, G, A, who=None):
         """Paints a master-size layer (0..1 floats)."""
         size = (self.g.shape[1], self.g.shape[0])
         up = lambda m: np.clip(cv2.resize(m[Y0:Y1, X0:X1], size, interpolation=cv2.INTER_CUBIC), 0, 1)
         a = up(A)
-        self.put(np.clip(up(G * A) / np.maximum(a, 1e-3), 0, 1), a, soft=True)
+        mine = {k: up(m) for k, m in (who or {}).items()}
+        self.put(np.clip(up(G * A) / np.maximum(a, 1e-3), 0, 1), a, soft=True, who=mine)
 
     def mass(self, curves, clumps=6, tone=0.80, shine=(0.35,), gloss=0.20, contrast=1.0, root=0.0, tip=0.10,
              teeth=0.16, uneven=0.08, fade=0.0, edge=(1.0, 1.0), round_=0.12, light=0.0, width=None,
-             sep=0.8, flow=0.05, bands=1.0, point=0.62):
+             sep=0.8, flow=0.05, bands=1.0, point=0.62, ids=()):
         """A body of hair between guide curves (all with the same number of points), or along one
         curve with `width` (a list of thicknesses from root to tip).
 
@@ -87,7 +100,8 @@ class Canvas:
         edge     strength of the contour line on the first and last side
         root/tip extra shade at the ends; light -1..1 = lit from the first or the last side
         sep      strength of the lines between locks; flow = how much strands wander sideways
-        bands    width of the highlight bands; point = shape of the ends (0.6 round, 1 pointed)"""
+        bands    width of the highlight bands; point = shape of the ends (0.6 round, 1 pointed)
+        ids      the strands she can colour in it (numbers), from the first side to the last"""
         rng = self.rng
         nu = 170
         u = np.linspace(0, 1, nu)
@@ -197,7 +211,16 @@ class Canvas:
         for n_ in np.nonzero(on)[0]:
             cv2.fillConvexPoly(tg, quads[n_], int(gi[n_]), cv2.LINE_8, 4)
             cv2.fillConvexPoly(ta, quads[n_], int(ai[n_]), cv2.LINE_8, 4)
-        self.put(tg.astype(np.float32) / 255, ta.astype(np.float32) / 255, (y0, y1, x0, x1))
+        who = {}
+        if ids:
+            # A strand is whole locks where there are enough of them.
+            part = ci * len(ids) // clumps if clumps >= len(ids) else (q * len(ids)).astype(int)
+            of = np.asarray(ids)[np.clip(part, 0, len(ids) - 1)].reshape(-1)
+            ti = np.zeros_like(tg)
+            for n_ in np.nonzero(on)[0]:
+                cv2.fillConvexPoly(ti, quads[n_], int(of[n_]), cv2.LINE_8, 4)
+            who = {int(k): (ti == k).astype(np.float32) for k in set(ids)}
+        self.put(tg.astype(np.float32) / 255, ta.astype(np.float32) / 255, (y0, y1, x0, x1), who=who)
 
     def shade(self, mask_fn, amount):
         """Darkens the paint: mask_fn(x, y) gives 0..1 in master pixels."""
@@ -208,6 +231,8 @@ class Canvas:
         """Removes paint where mask (0..1, master size) is set."""
         m = cv2.resize(mask[Y0:Y1, X0:X1], (self.a.shape[1], self.a.shape[0]), interpolation=cv2.INTER_LINEAR)
         self.a *= 1 - m
+        for w in self.who.values():
+            w *= 1 - m
 
     def finish(self, outline=0.34, skin=None):
         """Outer contour (not where soft paint meets skin = the bald base's alpha), then down to master size: (grey, alpha) as 0..1 floats."""
@@ -226,6 +251,15 @@ class Canvas:
         A[A < 0.02] = 0
         return np.clip(G, 0, 1), np.clip(A, 0, 1)
 
+    def strands(self):
+        """{number: how much of each pixel (0..1, master size) is that strand's}."""
+        out = {}
+        for k, m in self.who.items():
+            M = np.zeros((H, W), np.float32)
+            M[Y0:Y1, X0:X1] = cv2.resize(m, (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_AREA)
+            out[k] = M
+        return out
+
 
 def to_rgba(G, A):
     """Greyscale layer with warm shadows: dark parts lean red, so blond does not turn olive and
@@ -236,4 +270,19 @@ def to_rgba(G, A):
     rgb = G[..., None] - np.minimum(warm, 0.088)
     out = np.dstack([np.round(rgb * 255), np.round(A * 255)]).astype(np.uint8)
     out[out[..., 3] == 0] = 0
+    return out
+
+
+def strand_map(strands, alpha):
+    """Which strand each pixel belongs to, as a picture the game reads (src/ui/strands.ts): red = its
+    number x 16, green = how much of the pixel is its (the rest is a neighbour's or nobody's)."""
+    out = np.zeros((H, W, 3), np.uint8)
+    if not strands:
+        return out
+    nums = np.array(sorted(strands))
+    share = np.stack([strands[k] for k in nums]) / np.maximum(alpha, 1e-3)
+    best = share.argmax(0)
+    much = np.clip(np.take_along_axis(share, best[None], 0)[0], 0, 1) * (alpha > 0.02)
+    out[..., 0] = np.where(much > 0.03, nums[best] * 16, 0)
+    out[..., 1] = np.where(much > 0.03, np.round(much * 255), 0)
     return out

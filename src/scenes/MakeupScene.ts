@@ -1,3 +1,4 @@
+import { strandsTexture } from '../ui/strands';
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { GAME_WIDTH, MIN_TOUCH, view } from '../config';
@@ -196,6 +197,8 @@ export class MakeupScene extends BaseScene {
       const img = at(d.key);
       if (layer) this.soften(img, d.key);
       if (d.tint !== undefined) wornTint(img, d.tint);
+      const strands = strandsTexture(this, d.key, d.strands);
+      if (strands) at(strands);
       if (layer) {
         img.setAlpha(layer.amount);
         this.images.set(d.layer, img);

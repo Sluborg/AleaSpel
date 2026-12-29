@@ -10,6 +10,8 @@ import {
   HAIR_PALETTE,
   hairBackId,
   UNDER_HAT,
+  strandsId,
+  type Strands,
 } from './hair';
 
 export const ANCHORS_KEY = 'base-anchors';
@@ -281,6 +283,15 @@ export function itemArt(id: string): string[] {
   return [BALD_BASE_ID, ...styles.flatMap((s) => [s, hairBackId(s)])];
 }
 
+// ... and of a hairstyle with coloured strands: where they are.
+export function strandArt(id: string, strands?: Strands): string[] {
+  if (!strands || !Object.keys(strands).length) return [];
+  return [id, ...(UNDER_HAT[id] ? [UNDER_HAT[id]] : [])].flatMap((s) => [
+    strandsId(s),
+    strandsId(hairBackId(s)),
+  ]);
+}
+
 // One image of the dressed gymnast. `layer` is the wardrobe layer the item is worn in.
 export interface DrawnLayer {
   key: string;
@@ -288,12 +299,13 @@ export interface DrawnLayer {
   order: number;
   tint?: number;
   amount?: number;
+  strands?: Strands; // coloured ones, drawn over it (ui/strands.ts)
 }
 
 // The gymnast as images, back to front, base body included. `has` tells whether the art of an id
 // is loaded; a hairstyle that is not complete yet leaves the master with its painted hair.
 export function drawnLayers(
-  outfit: Record<string, { item: string; tint?: number; amount?: number }>,
+  outfit: Record<string, { item: string; tint?: number; amount?: number; strands?: Strands }>,
   has: (id: string) => boolean,
 ): DrawnLayer[] {
   const out: DrawnLayer[] = [];
@@ -307,9 +319,16 @@ export function drawnLayers(
     if (complete(style)) {
       const tint = hair.tint ?? HAIR_DEFAULT_TINT;
       body = BALD_BASE_ID;
+      const { strands } = hair;
       out.push(
-        { key: hairBackId(style), layer: 'hair_back', order: layerOrder('hair_back'), tint },
-        { key: style, layer: HAIR_LAYER, order: layerOrder(HAIR_LAYER), tint },
+        {
+          key: hairBackId(style),
+          layer: 'hair_back',
+          order: layerOrder('hair_back'),
+          tint,
+          strands,
+        },
+        { key: style, layer: HAIR_LAYER, order: layerOrder(HAIR_LAYER), tint, strands },
       );
     }
   }

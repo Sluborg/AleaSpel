@@ -5,6 +5,7 @@ export interface AssetEntry {
   layer?: string; // avatar/render layer, e.g. 'hair', 'top'
   file: string; // path relative to public/assets
   tintable?: boolean; // true = light/grayscale art, coloured in code (multiply tint)
+  at?: [number, number]; // where on the master its corner lies (strands of hair)
   detail?: string; // optional untinted overlay file for a tintable item
   license: string;
   source: string;

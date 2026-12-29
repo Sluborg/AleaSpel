@@ -1,3 +1,4 @@
+import type { Strands } from '../data/hair';
 import { FURNITURE, isStarter } from '../data/furniture';
 import { rollTraits } from './PetCare';
 
@@ -57,6 +58,7 @@ function starterFurniture(extra: string[] = [], placed: Record<string, Position>
 export interface WornItem {
   item: string;
   tint?: number;
+  strands?: Strands; // of a hairstyle, filled in by `outfitFor`; saved on the gymnast, per style
   amount?: number; // 0-1 strength (make-up from Sminkbordet); missing = full. Optional, old saves keep working.
 }
 
@@ -66,6 +68,7 @@ export interface Gymnast {
   outfit: Record<string, WornItem>; // key = wardrobe layer id; face and hair are shared here
   looks?: Record<string, Record<string, WornItem>>; // occasion id -> clothes per layer
   bests: Record<string, number>; // minigame id -> best score (stars)
+  strands?: Record<string, Strands>; // hairstyle id -> coloured strands. Optional, old saves keep working.
   levels?: Record<string, number>; // minigame id -> difficulty level 1-5 (services/Difficulty.ts)
 }
 

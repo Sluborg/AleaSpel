@@ -8,6 +8,7 @@ import { RIG_PARTS, type RigPart } from '../data/rig';
 import { HAIR_LAYER } from '../data/hair';
 import { HEAD_LAYERS } from '../data/rig';
 import { drawnLayers } from '../data/wardrobe';
+import { strandsTexture } from './strands';
 import type { Gymnast } from '../services/SaveService';
 import {
   buildRig,
@@ -539,6 +540,13 @@ export class GymnastView extends Phaser.GameObjects.Container {
       const back = layer !== 'body' && !bodyDrawn;
       bodyDrawn ||= layer === 'body';
       this.layers.push({ key, layer, tint, alpha, front, back });
+      // Her coloured strands lie on her hair like one more layer of it.
+      const strands = strandsTexture(this.scene, d.key, d.strands);
+      if (!strands) continue;
+      const over = smallTexture(this.scene, strands, scale);
+      const high = this.scene.textures.getFrame(over).realHeight;
+      this.spinner.add(this.scene.add.image(0, offY, over).setScale((scale * MASTER_H) / high));
+      this.layers.push({ key: strands, layer, front, back });
     }
   }
 }
