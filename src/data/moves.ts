@@ -33,6 +33,8 @@ export interface MoveDef {
   // 'along' takes her somewhere, 'foot' is on one foot and back again. Without it she is on both feet
   // and her body stays in the middle.
   stands?: 'along' | 'foot';
+  // She keeps the last pose, for the move that comes at once: a take-off ends in the air.
+  holds?: boolean;
   // Rotation pivot for `angle`: 'mid' = middle of the body (default), 'grip' = raised hands on bar.
   pivot?: 'mid' | 'grip';
 }
@@ -138,11 +140,12 @@ export const MOVES: MoveDef[] = [
     ground: true,
     steps: [KNEES, { duration: 70 }, { pose: {}, duration: 210, ease: 'Sine.easeInOut' }],
   },
-  { id: 'takeoff', ground: true, steps: TAKE_OFF },
+  { id: 'takeoff', ground: true, holds: true, steps: TAKE_OFF },
   // Down on the trampoline and up again: only her knees and a swing of her arms, there is no time.
   {
     id: 'press',
     ground: true,
+    holds: true,
     steps: [
       {
         pose: { upperArmL: 42, upperArmR: -42, thighL: 28, shinL: -31, thighR: -28, shinR: 31 },
@@ -625,20 +628,18 @@ export const MOVES: MoveDef[] = [
   },
   {
     id: 'victory',
+    ground: true,
     steps: [
       {
-        pose: { upperArmL: 130, lowerArmL: 18, upperArmR: -130, lowerArmR: -18 },
-        scaleY: 1.02,
-        duration: 300,
-        ease: 'Back.easeOut',
+        pose: { upperArmL: 58, upperArmR: -58, thighL: 14, shinL: -18, thighR: -14, shinR: 18 },
+        stretch: { thighL: 0.9, thighR: 0.9 },
+        duration: 180,
+        ease: 'Sine.easeOut',
       },
-      {
-        pose: ARMS_UP,
-        y: 0.03,
-        duration: 220,
-      },
-      { y: 0, duration: 200 },
-      { pose: { upperArmL: 130, lowerArmL: 18, upperArmR: -130, lowerArmR: -18 }, duration: 500 },
+      { pose: ARMS_UP, duration: 260, ease: 'Sine.easeInOut' },
+      { duration: 240 },
+      { pose: { upperArmL: 126, lowerArmL: 18, upperArmR: -126, lowerArmR: -18 }, duration: 240 },
+      { pose: ARMS_UP, duration: 240 },
       { ...REST, duration: 300 },
     ],
   },

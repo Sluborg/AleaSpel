@@ -54,8 +54,10 @@ export class FloorScene extends PatternGameScene {
   protected playRound(): void {
     this.gotStars = 0;
     this.openWindow();
-    if (Math.abs(this.view.x - GAME_WIDTH / 2) > 4) void this.skip(GAME_WIDTH / 2, STAND_Y, 50);
-    this.time.delayedCall(READ_MS, () => this.bounce());
+    const away = Math.abs(this.view.x - GAME_WIDTH / 2) > 4;
+    const back = away ? this.skip(GAME_WIDTH / 2, STAND_Y, 50) : Promise.resolve();
+    // On a slow phone she may still be on her way.
+    this.time.delayedCall(READ_MS, () => void back.then(() => this.bounce()));
   }
 
   // Her feet stay on the mat, only her knees go; as soon as the pattern is drawn, off she goes.

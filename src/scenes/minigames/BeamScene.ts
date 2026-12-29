@@ -243,9 +243,10 @@ export class BeamScene extends PatternGameScene {
     Sound.play('whoosh');
     // The beam runs uphill: she follows it.
     const follow = () => this.view.setY(this.standY());
-    this.events.on('postupdate', follow);
+    const stop = () => this.events.off('postupdate', follow).off('shutdown', stop);
+    this.events.on('postupdate', follow).once('shutdown', stop);
     await this.view.play(this.tumble!, { to: GAME_WIDTH - WHEEL_FROM });
-    this.events.off('postupdate', follow);
+    stop();
     await this.skip(back, this.standY(back));
     done();
   }

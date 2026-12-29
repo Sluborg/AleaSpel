@@ -203,8 +203,10 @@ export class VaultScene extends PatternGameScene {
     if (!over) {
       const air = () => {
         this.time.delayedCall(FLIGHT_MS / 2, () => this.award(this.gotStars));
-        if (this.gotStars) this.flight(FLIGHT_MS);
-        else void this.view.play('pose_straight', { ms: (FLIGHT_MS * 4) / 3 });
+        if (this.gotStars) return this.flight(FLIGHT_MS);
+        void this.view.play('pose_straight', { ms: (FLIGHT_MS * 4) / 3 });
+        // A tap just after she left the board gives her the move too.
+        this.time.delayedCall(GOOD_MS, () => this.gotStars && this.flight(FLIGHT_MS - GOOD_MS));
       };
       void this.leap({ x: LAND_X, y: LAND_Y, top: APEX_Y, ms: FLIGHT_MS, ready: 0, air }).then(() =>
         this.land(),

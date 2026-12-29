@@ -1283,7 +1283,9 @@ const TESTS = {
         window.__did=[];const play=x.view.play.bind(x.view);
         x.view.play=(id,fit)=>{if(!window.__end)window.__did.push([id,x.view.y]);return play(id,fit)};
         const round=x.playRound.bind(x);x.playRound=()=>{round();x.time.delayedCall(2900,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
-        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()}`);
+        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()};
+        window.__plain=0;x.game.events.on('postrender',()=>{
+          if(!window.__end&&window.__did.at(-1)?.[0]==='takeoff'&&!x.view.rig.root.visible)window.__plain++})`);
       await p.begin();
       await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
       const did = (await p.evaluate(() => window.__did)).filter(
@@ -1295,6 +1297,8 @@ const TESTS = {
       const right = id === (turn || 'pose_tuck') && y > 830;
       ok(`late: she does the ${name} once`, moves.length === 1 && right, did);
       ok(`late: ... out of her knees`, bent === 0, did);
+      const plain = await p.evaluate(() => window.__plain);
+      ok(`late: ... with her arms up as she takes off`, plain === 0, plain);
       await p.rest();
     }
   },
