@@ -49,7 +49,8 @@ out to place it in the scene, drag it back to put it away (Toca Boca's character
   events. Tävling and Chill are put aside (Stefan 2026-12-23, too many to choose from); what was
   saved in them stays in the save.
 - Slingor (Alea's wish, 2026-12-28): in Frisyr, Färg, she comes close to the hair and taps one strand at a time to
-  colour it; the same colour once more takes it away. Every hairstyle remembers its own (`Gymnast.strands`).
+  colour it; the same colour once more takes it away. Every hairstyle remembers its own (`Gymnast.strands`). Two fingers or Zooma
+  bring her hair closer (up to three times); then one finger moves the picture and a tap still colours.
 - **Underställ** (Stefan 2026-12-28): the grey suit is gone as soon as she wears clothes. Garderob >
   Underställ: none, vest, long legs, long sleeves or full, in any colour, saved per look like other
   clothes. With none she has a vest and short shorts in the colour of her top (`dressedIn` in

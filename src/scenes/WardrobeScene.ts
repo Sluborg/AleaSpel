@@ -86,6 +86,10 @@ const PAIR_Y = 190;
 // Closer to her hair, to colour one strand at a time: all of it but the tips of long hair.
 const STRANDS = { x: 362, y: 402, scale: 2.8, middle: 268, left: 172, right: 552, top: 130 };
 const REACH = 46; // a finger this far beside a strand still means it
+// Closer still: two fingers or Zooma. Then a finger that goes this far moves the picture.
+const CLOSER = { button: 2, most: 3, slide: 26 };
+const HAIR = { left: 260, right: 764, top: 110, bottom: 860 }; // on the master: where she can look
+const LOCKS = { x: 408, y: 290 }; // the hair beside her face
 const HEAD_H = 96; // the two buttons over the colours
 const WHITE = 0xffffff;
 export type WardrobeMode = 'clothes' | 'face' | 'all';
@@ -128,6 +132,13 @@ export class WardrobeScene extends BaseScene {
   private finder?: { style: string; find: StrandFinder };
   private brush?: number = 0xff69ad;
   private held?: { finger: number; n?: number; picture?: Phaser.GameObjects.Image };
+  // How close to her hair, and what is in the middle of the picture then, on the master.
+  private near = { scale: 1, x: MASTER_W / 2, y: STRANDS.middle };
+  private spot = LOCKS; // the last strand she touched: Zooma goes there
+  private moved = false; // she has found out that the picture moves
+  private readonly fingers = new Map<number, Phaser.Input.Pointer>(); // on her hair
+  private grip?: { scale: number; far: number; x: number; y: number }; // where they took hold
+  private glints: Phaser.GameObjects.Image[] = [];
   private sign?: IconText;
   private shadows: Phaser.GameObjects.Image[] = [];
   private before?: Phaser.GameObjects.RenderTexture;
@@ -180,6 +191,9 @@ export class WardrobeScene extends BaseScene {
     this.strands = false;
     this.finder = undefined;
     this.held = undefined;
+    this.fingers.clear();
+    this.grip = undefined;
+    this.glints = [];
     this.chosen.clear();
     for (const [item, tint] of data.visit?.chosen ?? []) this.chosen.set(item, tint);
     this.remember();
@@ -226,9 +240,16 @@ export class WardrobeScene extends BaseScene {
     this.placeTitle();
     this.addBackButton();
     onResize(this, () => this.renderPanel());
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hold(p));
-    const drop = (p: Phaser.Input.Pointer) =>
-      p.id === this.held?.finger && this.dropStrand(p.wasCanceled ? undefined : p);
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (this.grip) this.slide();
+      else this.hold(p);
+    });
+    const drop = (p: Phaser.Input.Pointer) => {
+      if (p.id === this.held?.finger) this.dropStrand(p.wasCanceled ? undefined : p);
+      if (!this.fingers.delete(p.id)) return;
+      if (this.fingers.size) this.takeHold();
+      else this.grip = undefined;
+    };
     this.input.on('pointerup', drop).on('pointerupoutside', drop);
   }
   private tabs() {
@@ -244,6 +265,7 @@ export class WardrobeScene extends BaseScene {
   // Close to her clothes the pill would lie over her eyes.
   private placeTitle() {
     this.sign?.setVisible(this.mode === 'face' || !this.zoom || this.comparing);
+    if (this.strands && !this.comparing && this.near.scale > 1) this.sign?.setVisible(false);
   }
   private look() {
     return outfitFor(this.gymnast, this.occasion);
@@ -297,7 +319,8 @@ export class WardrobeScene extends BaseScene {
     this.shadows[1].setVisible(false);
     this.placeRoom(this.comparing ? 0 : y + 640 * FEET * factor);
     if (!this.comparing) {
-      const x = this.strands ? STRANDS.x : FIGURE_X;
+      const aside = ((this.near.x - MASTER_W / 2) * 640 * factor) / MASTER_H;
+      const x = this.strands ? STRANDS.x - aside : FIGURE_X;
       this.view.setPosition(x, y).setScale(factor);
       shadow(0, x, y, factor);
       return;
@@ -404,10 +427,7 @@ export class WardrobeScene extends BaseScene {
                   : 603;
     // The whole figure stands clear of the title, high hair and hats too.
     const middle = this.mode === 'face' && !hair ? 408 : 391;
-    const near = (scale: number, at: number, on: number) =>
-      at - (((on - MASTER_H / 2) * 640) / MASTER_H) * scale;
-    if (this.strands && !this.comparing)
-      this.placeViews(STRANDS.scale, near(STRANDS.scale, STRANDS.y, STRANDS.middle));
+    if (this.strands && !this.comparing) this.placeHair();
     else
       this.placeViews(
         factor,
@@ -435,13 +455,15 @@ export class WardrobeScene extends BaseScene {
     } else {
       button(
         75,
-        this.zoom ? 'Hela' : 'Zooma',
+        (this.strands ? this.near.scale > 1 : this.zoom) ? 'Hela' : 'Zooma',
         () => {
-          this.zoom = !this.zoom;
+          if (this.strands)
+            this.closer(this.near.scale > 1 ? 1 : CLOSER.button, this.spot.x, this.spot.y);
+          else this.zoom = !this.zoom;
           this.renderPanel();
         },
         { size: 'normal' },
-      ).setVisible(!this.strands);
+      );
       if (changed) {
         const h = BEFORE[1];
         const hit = this.add
@@ -931,15 +953,75 @@ export class WardrobeScene extends BaseScene {
         return toast(this, 'Inget internet just nu.\nProva igen om en stund.', LEGS_Y);
       this.finder = { style, find: new StrandFinder(this, style) };
       this.strands = true;
+      this.near = { scale: 1, x: MASTER_W / 2, y: STRANDS.middle };
+      this.spot = LOCKS;
       this.renderPanel();
       this.glimmer();
     });
+  }
+  // Her hair as close as she wants it.
+  private placeHair() {
+    const scale = STRANDS.scale * this.near.scale;
+    const y = STRANDS.y - (((this.near.y - MASTER_H / 2) * 640) / MASTER_H) * scale;
+    this.placeViews(scale, y);
+  }
+  // `scale` times as close, with (x, y) of the master in the middle. All of her hair can come there,
+  // more of it the closer she is, and she never gets lost.
+  private closer(scale: number, x: number, y: number) {
+    const s = Phaser.Math.Clamp(scale, 1, CLOSER.most);
+    const free = Math.min(1, (s - 1) * 2);
+    const within = (v: number, middle: number, from: number, to: number) =>
+      Phaser.Math.Clamp(v, middle + (from - middle) * free, middle + (to - middle) * free);
+    this.near = {
+      scale: s,
+      x: within(x, MASTER_W / 2, HAIR.left, HAIR.right),
+      y: within(y, STRANDS.middle, HAIR.top, HAIR.bottom),
+    };
+    // What lay on her hair stays where it was.
+    this.glints.forEach((l) => l.destroy());
+    this.glints = [];
+  }
+  // The middle of her fingers and how far apart they are.
+  private between() {
+    const all = [...this.fingers.values()];
+    const x = all.reduce((sum, p) => sum + p.worldX, 0) / all.length;
+    const y = all.reduce((sum, p) => sum + p.worldY, 0) / all.length;
+    const far = Math.max(1, ...all.map((p) => 2 * Math.hypot(p.worldX - x, p.worldY - y)));
+    return { x, y, far };
+  }
+  // Her fingers hold on to the spot of her hair under them.
+  private takeHold() {
+    this.dropStrand();
+    const { x, y, far } = this.between();
+    const { scale } = this.near;
+    const k = (640 / MASTER_H) * STRANDS.scale * scale;
+    this.grip = {
+      scale,
+      far,
+      x: this.near.x + (x - STRANDS.x) / k,
+      y: this.near.y + (y - STRANDS.y) / k,
+    };
+  }
+  private slide() {
+    const { grip } = this;
+    if (!grip || !this.strands || this.comparing) return;
+    const { x, y, far } = this.between();
+    const was = this.near.scale > 1;
+    const wide = this.fingers.size > 1 ? far / grip.far : 1;
+    const scale = Phaser.Math.Clamp(grip.scale * wide, 1, CLOSER.most);
+    const k = (640 / MASTER_H) * STRANDS.scale * scale;
+    this.closer(scale, grip.x - (x - STRANDS.x) / k, grip.y - (y - STRANDS.y) / k);
+    const learned = !this.moved && was;
+    this.moved ||= was;
+    if (was === this.near.scale > 1 && !learned) this.placeHair();
+    else this.renderPanel(); // the button and the pill change their words
   }
   // The strands light up one after the other: here they are.
   private glimmer() {
     this.finder!.find.numbers.forEach((n, i) => {
       const light = this.strandPicture(n)?.setAlpha(0);
-      if (light)
+      if (light) {
+        this.glints.push(light);
         this.tweens.add({
           targets: light,
           alpha: 0.75,
@@ -948,6 +1030,7 @@ export class WardrobeScene extends BaseScene {
           yoyo: true,
           onComplete: () => light.destroy(),
         });
+      }
     });
   }
   private lit = 0;
@@ -979,13 +1062,25 @@ export class WardrobeScene extends BaseScene {
         .zone((left + right) / 2, (top + LIST_TOP) / 2, right - left, LIST_TOP - top)
         .setInteractive();
       area.on('pointerdown', (p: Phaser.Input.Pointer) => {
-        if (this.held) return;
+        // Fingers that went up outside the window are gone.
+        for (const [id, f] of this.fingers) if (!f.isDown) this.fingers.delete(id);
+        this.fingers.set(p.id, p);
+        if (this.fingers.size > 1) return this.takeHold();
         this.held = { finger: p.id };
         this.hold(p);
       });
       ui.add(area);
-      if (!Object.keys(mine).length)
-        ui.add(this.addPill('Tryck på en slinga!', STRANDS.x, 664, 370, 32));
+      const close = this.near.scale > 1;
+      if (close ? !this.moved : !Object.keys(mine).length)
+        ui.add(
+          this.addPill(
+            close ? 'Dra för att se mer!' : 'Tryck på en slinga!',
+            STRANDS.x,
+            664,
+            370,
+            32,
+          ),
+        );
     }
     const add = (i: number, tint: number, chosen: boolean, colour?: number) => {
       const { x, y } = cell(i, 5, theme.touch);
@@ -1025,6 +1120,9 @@ export class WardrobeScene extends BaseScene {
   private hold(p: Phaser.Input.Pointer) {
     if (p.id !== this.held?.finger) return;
     if (!this.strands || !this.finder || this.comparing) return this.dropStrand();
+    // Close up the strands are wide: a finger that goes on moves the picture instead.
+    const gone = Math.hypot(p.worldX - p.downX, p.y - p.downY);
+    if (this.near.scale > 1 && gone > CLOSER.slide) return this.takeHold();
     const k = (640 / MASTER_H) * this.view.scale;
     const { left, right, top } = STRANDS;
     const inside = p.x > left && p.x < right && p.worldY > top && p.worldY < LIST_TOP;
@@ -1032,6 +1130,7 @@ export class WardrobeScene extends BaseScene {
     const y = (p.worldY - this.view.y) / k + MASTER_H / 2;
     const n = inside ? this.finder.find.at(x, y, Math.round(REACH / k)) : undefined;
     if (n === this.held.n) return;
+    if (n !== undefined) this.spot = { x, y };
     this.held.picture?.destroy();
     const picture = n === undefined ? undefined : this.strandPicture(n);
     if (picture)
