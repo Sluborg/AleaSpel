@@ -1141,14 +1141,14 @@ const TESTS = {
     await p.screenshot({ path: OUT + 'face.png' });
   },
   cheer: async (open) => {
-    // The next round waits for her cheer, also the long somersault.
+    // The next round waits for her cheer, also the longest one.
     const p = await open('Trampoline', { gymnastId: 'g1', practice: true });
     await p.begin();
     await p.waitForTimeout(900);
     // The game's timers run slower than its moves on a slow machine: here they keep real time.
     await p.x(`window.__log=[];
       x.react=()=>{window.__log.push('cheer');
-        return x.view.play('flip').then(()=>void window.__log.push('done'))};
+        return x.landed().then(()=>x.view.play('salute')).then(()=>void window.__log.push('done'))};
       const next=x.nextRound.bind(x);
       x.nextRound=()=>{if(window.__log.length)window.__log.push('next');next()};
       const later=x.time.delayedCall.bind(x.time);
@@ -1371,7 +1371,8 @@ const TESTS = {
         window.__plain=0;x.game.events.on('postrender',()=>{
           if(!window.__end&&window.__did.at(-1)?.[0]==='takeoff'&&!x.view.rig.root.visible)window.__plain++})`);
       await p.begin();
-      await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
+      // A whole round of a cartwheel takes 25 seconds at 8 frames a second.
+      await p.waitForFunction(() => window.__end, null, { timeout: 90000 });
       const did = (await p.evaluate(() => window.__did)).filter(
         ([id]) => !/^(ready|pose_skip)$/.test(id),
       );

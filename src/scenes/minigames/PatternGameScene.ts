@@ -449,9 +449,9 @@ export abstract class PatternGameScene extends BaseScene {
       this.trail.clear();
       this.nextRound();
     };
-    // Not before she is done: a somersault is longer than a wave.
+    // Not before she is done: a salute is longer than a wave.
     this.time.delayedCall(650, () => void cheered.then(next));
-    this.time.delayedCall(3000, next); // never stuck
+    this.time.delayedCall(5000, next); // never stuck, also not cut off on a slow phone
   }
 
   protected react(got: number): Promise<void> {
