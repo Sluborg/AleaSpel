@@ -91,8 +91,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-530 | Lead   | Coloured strands in the hair (Alea) | Live (Dixi) | T-531        | `lead/T-530-strands` |
 | T-531 | Lead   | The grey undersuit goes under clothes, and she can choose it (Stefan) | Live (Dixi) | T-529        | `lead/T-531-undersuit` |
 | T-532 | Lead   | Two touch checks wait for a state, not for a time | Live (Dixi) | T-530        | `lead/T-532-checks` |
-| T-533 | Lead   | Every jump starts in her knees, she poses from the take-off (Stefan) | In review | T-532        | `lead/T-533-takeoff` |
-| T-534 | Lead   | Closer to her hair in Slingor: two fingers or a button (Stefan) | In review | T-530        | `lead/T-534-zoom` |
+| T-533 | Lead   | Every jump starts in her knees, she poses from the take-off (Stefan) | Live (Elsa) | T-532        | `lead/T-533-takeoff` |
+| T-534 | Lead   | Closer to her hair in Slingor: two fingers or a button (Stefan) | Live (Elsa) | T-530        | `lead/T-534-zoom` |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | (Solhatt: withdrawn, solved in Quinny.) The top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |
