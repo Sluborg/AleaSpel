@@ -113,7 +113,13 @@ export const MOVES: MoveDef[] = [
     ],
   },
   // Back to how she stands, from any pose.
-  { id: 'relax', steps: [{ pose: { head: 0 }, duration: 260 }] },
+  {
+    id: 'relax',
+    steps: [
+      { pose: { upperArmL: 6, upperArmR: -6 }, duration: 220 },
+      { pose: {}, duration: 40 },
+    ],
+  },
   // Over the vault: on her hands on the table after 40% of the flight, then off it.
   {
     id: 'vault_handspring',
