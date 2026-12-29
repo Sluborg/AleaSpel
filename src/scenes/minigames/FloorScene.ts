@@ -79,7 +79,7 @@ export class FloorScene extends PatternGameScene {
   // Her feet stay on the mat, only her knees go; as soon as the pattern is drawn, off she goes.
   private bounce(left = BOUNCES): void {
     if (!this.patternDone && left) {
-      void this.view.play('ready', { ms: BOUNCE_MS / (this.tweens.timeScale || 1) });
+      void this.view.play('ready', { ms: BOUNCE_MS - 40 }); // up again before the next
       let gone = false; // a removed tween can still have one more update
       const next = () => {
         if (gone) return;
