@@ -1221,6 +1221,17 @@ const TESTS = {
     );
     await p.press('Ångra');
     ok('strands: Ångra brings it back', (await saved()).hair_bun?.[1] === 0xff69ad);
+    // Before and now: nothing of the strands lies over the two of her.
+    await p.press('Före');
+    const zone = await p.x(`return x.panel.list.some((o) => o.type === 'Zone' && o.x === 362)`);
+    ok('strands: free to choose in Före', !zone);
+    await p.press('Före');
+    ok('strands: Före takes the strands away again', !(await saved()).hair_bun, await saved());
+    await p.press('Ångra');
+    ok('strands: ... and Ångra gives them back', (await saved()).hair_bun?.[1] === 0xff69ad);
+    // The phone's back while she holds one: it is not coloured.
+    await p.x(`x.held = { finger: 1, n: 2 }; x.goBack(); x.dropStrand(); return 1`);
+    ok('strands: back does not colour one', Object.keys((await saved()).hair_bun).join() === '1');
     for (const style of styles) {
       await p.x(
         `if (x.palette) x.goBack(); x.wear(x.items.find((i) => i.id === '${style}')); return 1`,
@@ -1235,7 +1246,7 @@ const TESTS = {
         const hit =
           r &&
           (await p.x(
-            `x.held = {}; x.hold({ x: ${sx}, worldY: ${sy} }); const n = x.held.n; x.letGo(false); return n`,
+            `x.held = { finger: 1 }; x.hold({ id: 1, x: ${sx}, worldY: ${sy} }); const n = x.held.n; x.dropStrand(); return n`,
           ));
         if (hit !== n || r < 3) lost.push([n, r, hit]);
       }
