@@ -462,7 +462,7 @@ export class BarsScene extends PatternGameScene {
     this.say('Ta tag igen!');
     Sound.play('whoosh');
     const down = Math.round(this.turned / 360) * 360;
-    this.fly(() => {
+    this.release(() => {
       this.wanted = this.turned = down;
       this.pivot.setAngle(down);
       // She has the bar all the same. A press a little late counts too, else she may try again.
@@ -510,7 +510,7 @@ export class BarsScene extends PatternGameScene {
 
   // Up above the bar in straddle, then back on the grip. The top (-85) keeps her head below the
   // words. Her arms are back up before her hands reach the bar (bar_release_flight).
-  private fly(then: () => void): void {
+  private release(then: () => void): void {
     void this.view.setGripMode(false);
     void this.view.play('bar_release_flight');
     this.tweens.add({ targets: this.pivot, angle: 0, duration: 200, ease: 'Sine.out' });
@@ -701,7 +701,10 @@ export class BarsScene extends PatternGameScene {
           this.view.setPosition(BAR_X, BAR_Y + this.hangY).setAngle(0);
           // On the mat, in front of the bars.
           if (got >= 2) this.salto(850, 'salto');
-          else void this.view.play('relax');
+          else {
+            this.turning = true;
+            void this.view.play('relax');
+          }
           this.tweens.add({ targets: this.view, x: BAR_X + 90, duration: 850 });
           this.tweens.chain({
             targets: this.view,
@@ -750,7 +753,7 @@ export class BarsScene extends PatternGameScene {
         });
         break;
       case 'straddle':
-        this.fly(done);
+        this.release(done);
         break;
       case 'pike':
       case 'tuck':

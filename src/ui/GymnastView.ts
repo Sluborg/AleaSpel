@@ -176,16 +176,19 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const needsRig = moveUsesRig(move) || this.gripMode;
     if (needsRig && !this.rig) {
       // First pose: cut the layers (a few frames), then play unless another move came first.
-      return this.prepareRig().then(() =>
-        !this.scene || (gen === this.playGen && this.rig) ? this.play(moveId, fit) : undefined,
-      );
+      // As with every move that is stopped, that one gives no answer.
+      return this.prepareRig().then(() => {
+        if (this.scene && gen !== this.playGen) return new Promise(() => undefined);
+        return !this.scene || this.rig ? this.play(moveId, fit) : undefined;
+      });
     }
     const useGripPivot = move.pivot === 'grip' || this.gripMode;
     this.setPivot(useGripPivot ? 'grip' : 'mid');
     if (this.rig) this.showRig(needsRig);
     const h = this.viewHeight;
     const feetY = this.feet.y;
-    const now = this.scene.game.loop.frame - this.shown.frame <= 1;
+    // Between two steps of a move a frame or two go by without a new pose.
+    const now = this.scene.game.loop.frame - this.shown.frame <= 3;
     const pose: Partial<Record<string, number>> = now
       ? this.shown.pose
       : this.gripMode
@@ -241,11 +244,17 @@ export class GymnastView extends Phaser.GameObjects.Container {
         }
         return { props, duration: s.duration, ease: s.ease ?? 'Sine.easeInOut' };
       });
-      if (move.ground && this.rig) way = this.wayOf(steps, st, draw, feetY);
+      if (move.ground && this.rig) {
+        way = this.wayOf(steps, st, draw, feetY);
+        const { x } = way;
+        const off = move.stands === 'along' ? 0 : x[x.length - 1] / (x.length - 1);
+        way.x = x.map((v, i) => (move.stands ? v - off * i : 0));
+      }
       const all = (way?.x.at(-1) ?? 0) * this.scaleX;
       const room = fit.to === undefined || !all ? 1 : (fit.to - this.x) / all;
       const reach = Phaser.Math.Clamp(room, 0, 1) * this.scaleX;
       const apply = () => {
+        if (gen !== this.playGen) return; // stopped in this very frame: the next move has begun
         draw();
         if (!way) return;
         const at = st.clock / WAY_MS;
@@ -272,7 +281,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         loop: move.loop ? -1 : 0,
         onComplete: () => {
           this.lift = undefined;
-          if (gen === this.playGen) {
+          if (gen === this.playGen && !move.holds) {
             if (way) this.feet.setPosition(0, feetY);
             this.spinner.setAngle(0);
             if (this.gripMode && this.rig) {
@@ -371,11 +380,6 @@ export class GymnastView extends Phaser.GameObjects.Container {
   get hop(): number {
     if (this.lift !== undefined) return this.lift * this.scaleY;
     return Math.max(0, (FEET_Y - CENTRE_Y) * this.scale0 - this.feet.y) * this.scaleY;
-  }
-
-  // How much of her thighs' length is folded away now (0 when she stands).
-  get fold(): number {
-    return this.rig?.root.visible ? 1 - this.rig.joints.thighL.scaleY : 0;
   }
 
   // Stops the current move and returns to the rest pose (or bar grip when gripMode is active).

@@ -1274,8 +1274,8 @@ const TESTS = {
     );
   },
   late: async (open) => {
-    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump. A
-    // somersault and a cartwheel wait for it on the mat, and she turns from the take-off.
+    // Fristående: she waits on the mat for the pattern, bends her knees, and does the move from the
+    // moment she takes off.
     for (const turn of ['', 'salto_back', 'cartwheel']) {
       const name = turn || 'tuck';
       const p = await open('Floor', { gymnastId: 'g1', practice: true });
@@ -1283,15 +1283,22 @@ const TESTS = {
         window.__did=[];const play=x.view.play.bind(x.view);
         x.view.play=(id,fit)=>{if(!window.__end)window.__did.push([id,x.view.y]);return play(id,fit)};
         const round=x.playRound.bind(x);x.playRound=()=>{round();x.time.delayedCall(2900,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
-        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()}`);
+        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()};
+        window.__plain=0;x.game.events.on('postrender',()=>{
+          if(!window.__end&&window.__did.at(-1)?.[0]==='takeoff'&&!x.view.rig.root.visible)window.__plain++})`);
       await p.begin();
       await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
       const did = (await p.evaluate(() => window.__did)).filter(
-        ([id]) => !/^(ready|relax)$/.test(id),
+        ([id]) => !/^(ready|pose_skip)$/.test(id),
       );
-      const [id, y] = did[0] ?? [];
-      const right = turn ? id === turn && y > 830 : id === 'pose_tuck';
-      ok(`late: she does the ${name} once`, did.length === 1 && right, did);
+      const bent = did.findIndex(([id]) => id === 'takeoff');
+      const moves = did.filter(([id]) => !/^(takeoff|stick)$/.test(id)); // her knees
+      const [id, y] = moves[0] ?? [];
+      const right = id === (turn || 'pose_tuck') && y > 830;
+      ok(`late: she does the ${name} once`, moves.length === 1 && right, did);
+      ok(`late: ... out of her knees`, bent === 0, did);
+      const plain = await p.evaluate(() => window.__plain);
+      ok(`late: ... with her arms up as she takes off`, plain === 0, plain);
       await p.rest();
     }
   },
