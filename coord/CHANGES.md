@@ -3,6 +3,18 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Dixi, 29 december
+
+- **Volter:** hon kryper ihop på riktigt: huvudet in, ryggen rund, händerna om smalbenen. På golvet fjädrar hon med knäna medan man ritar och voltar direkt när mönstret är klart.
+- **Hjulning:** händer och fötter står kvar där de sätts ner.
+- **Barr:** hon hoppar av med en riktig volt. Banan har ny form varje varv.
+- **Understället:** det grå försvinner under kläder. Ny flik i Garderob, Underställ, med fem att välja på i alla färger.
+- **Persikofärgen** på kläder är nu aprikos, så att hon inte ser naken ut.
+- **Julklapparna:** silverpaketet och mattorna ska ha rätt färg även på telefonen.
+- **Djuren** passar bättre in i sina rum och snurrar mjukare.
+- **"Hår"** heter nu "Frisyr".
+- **Rummen:** det hon släpper syns alltid, även bakom en växt eller ett stort djur.
+
 ## Cleo, 28 december
 
 - **Rummen:** en leksak som släpps på framsidan av sängen, soffan eller hyllan lägger sig på sängen, på ett hyllplan eller på golvet. Den klistras inte fast längre.

@@ -88,8 +88,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-527 | Lead   | Rounds 41, 42: nothing on the front of beds, sofas, shelves; softer rouge | Done (Cleo) | T-526        | #191, #192 |
 | T-528 | Lead   | Round 43: what is let go on a plant or a friend is seen | Merged (#193), out with Dixi | T-527        | `lead/T-528-seen` |
 | T-529 | Lead   | Stefan's playtest 28 Dec: real flips and cartwheels, colours on his phone, pet in its room, Barr rounds, Frisyr | Review | T-528        | `lead/T-529-moves` |
-| T-530 | Lead   | Coloured strands in the hair (Alea) | Waiting for Stefan: save addition | T-531        | -    |
-| T-531 | Lead   | The grey undersuit goes under clothes, and she can choose it (Stefan) | Review | T-529        | `lead/T-531-undersuit` |
+| T-530 | Lead   | Coloured strands in the hair (Alea) | Built, review next (Stefan said yes 29 Dec), out with Elsa | T-531        | `lead/T-530-strands` |
+| T-531 | Lead   | The grey undersuit goes under clothes, and she can choose it (Stefan) | Review, PR #194 | T-529        | `lead/T-531-undersuit` |
 | T-504 | Lead   | Finding round 9: starts without network, updates in the menu | Done (#147)   | T-498        | `lead/T-500b-lows`           |
 | T-498 | Lead   | Finding round 8: memory, freeze after a throw, drawing      | Done (#145)  | T-497        | `lead/T-498-round8`          |
 | T-499 | Astra  | (Solhatt: withdrawn, solved in Quinny.) The top of `scarf` Julhalsduk without dark stumps | Todo         | -            |                              |

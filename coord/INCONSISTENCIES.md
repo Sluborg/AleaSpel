@@ -876,7 +876,7 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8680 | Pet games | Stefan 28 Dec: the pet's spin looks odd | - | medium | Lead | Fixing (T-529) |
 | I-8690 | Barr | Stefan 28 Dec: still the same circle again and again | - | high | Lead | Fixing (T-529) |
 | I-8700 | Ansikte | Stefan 28 Dec: the tab Hår is to be called Frisyr | - | medium | Lead (in Astra's file) | Fixing (T-529) |
-| I-8710 | Ansikte | Alea's wish 28 Dec: colour single strands of the hair, zoomed in, tap a strand (sketch) | slingor.png | wish | Lead | Waiting for Stefan: save addition |
+| I-8710 | Ansikte | Alea's wish 28 Dec: colour single strands of the hair, zoomed in, tap a strand (sketch) | slingor.png | wish | Lead | Built (T-530), Stefan said yes 29 Dec |
 | I-8720 | Garderob | Stefan 28 Dec: the grey suit goes away under a top or shorts, and she can choose and colour what she has under | understall.png | high | Lead | Built, in review (T-531) |
 | I-8730 | Fristående | A flip drawn after take-off: an empty jump first, then a small one with the flip | - | high | Lead | Fixing (T-529): she waits on the mat until it is drawn |
 | I-8740 | Barr | The dismount with all stars was still a stiff turning picture | - | high | Lead | Fixing (T-529) |
@@ -884,3 +884,12 @@ Status: Open, Ordered (art asked for), Fixed (waiting for release), Live, Won't 
 | I-8760 | Bom | A cartwheel began by sliding the wrong way; a walk on the spot after a flip | - | medium | Lead | Fixing (T-529) |
 | I-8770 | Garderob | The short undersuit had ragged edges when she spreads her legs | - | medium | Lead | Fixing (T-531) |
 | I-8780 | Moves | A nick of a few pixels at the elbow with her arms raised | - | low | Motion | Open (T-469) |
+| I-8790 | Garderob | The peach colour is her skin: in a peach suit, or peach shorts under a peach T-shirt, she looks naked | find-peach.png | high | Lead | Fixed (T-531): apricot instead |
+| I-8800 | Garderob | Jultröja or a jacket alone: white underpants below it | - | medium | Lead | Fixed (T-531): dark shorts |
+| I-8810 | Fristående | She hopped stiffly while waiting for the pattern | - | medium | Lead | Fixed (T-529): bends her knees, off the moment it is drawn |
+| I-8820 | Barr | Last round with 0 or 1 star: her arms snapped down in one frame | - | medium | Lead | Fixed (T-529) |
+| I-8830 | Fristående | Stefan 29 Dec: tuck the head in a somersault | - | medium | Lead | Fixed (T-529) |
+| I-8840 | Fristående | A jump move drawn after the top: an empty jump first, then a small one with the move | - | low | Lead | Open |
+| I-8850 | Garderob, Underställ | X is marked while she wears the shorts that come by themselves; the picture of the tab is white on white | - | low | Lead | Open |
+| I-8860 | Garderob | Undersuit: a step at the hem of each thigh with her legs spread; a sliver at the hip with jacket, tutu and one leg out | - | low | Lead | Open |
+| I-8870 | Moves | Cartwheel: her hand goes a little outside the screen at the end | - | low | Lead | Open |
