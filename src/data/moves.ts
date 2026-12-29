@@ -99,6 +99,27 @@ export const MOVES: MoveDef[] = [
       { pose: {}, duration: 210, ease: 'Sine.easeInOut' },
     ],
   },
+  // Her knees give and stretch while she waits to take off.
+  {
+    id: 'ready',
+    ground: true,
+    steps: [
+      {
+        pose: { upperArmL: 30, upperArmR: -30, thighL: 20, shinL: -26, thighR: -20, shinR: 26 },
+        stretch: { thighL: 0.86, thighR: 0.86 },
+        duration: 240,
+      },
+      { pose: {}, duration: 240 },
+    ],
+  },
+  // Back to how she stands, from any pose.
+  {
+    id: 'relax',
+    steps: [
+      { pose: { upperArmL: 6, upperArmR: -6 }, duration: 220 },
+      { pose: {}, duration: 40 },
+    ],
+  },
   // Over the vault: on her hands on the table after 40% of the flight, then off it.
   {
     id: 'vault_handspring',

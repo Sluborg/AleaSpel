@@ -20,12 +20,16 @@ const mix = (a: number, b: number, t: number) => {
 };
 type Hue = keyof typeof HUES;
 const light = (h: Hue) => mix(HUES[h], 0xffffff, 0.55);
+// A light orange is the colour of her skin: in a suit like that she looks bare. So that one is a little
+// stronger, also on what she coloured before that.
+const LIKE_SKIN = light('orange');
+const APRICOT = 0xffae70;
 const strong = (h: Hue) => mix(HUES[h], 0x000000, 0.35);
 const hues = Object.keys(HUES) as Hue[];
 const [WHITE, SILVER, GREY] = [0xffffff, 0xd9d9e0, 0x9aa0a6];
 
 export const PALETTE: number[] = [
-  ...hues.map(light),
+  ...hues.map((h) => (h === 'orange' ? APRICOT : light(h))),
   ...hues.map((h) => HUES[h]),
   ...hues.map(strong),
   WHITE,
@@ -99,7 +103,7 @@ const FIRST_COLOUR: Record<string, number> = {
 
 // The colour a piece is drawn in: the one she chose, else its own first one.
 export function colourOf(item: string, chosen?: number): number | undefined {
-  return chosen ?? FIRST_COLOUR[item];
+  return chosen === undefined ? FIRST_COLOUR[item] : chosen === LIKE_SKIN ? APRICOT : chosen;
 }
 
 // The colour in `palette` that looks most like `colour` (one from the start of the game may not be a dot).

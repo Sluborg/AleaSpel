@@ -76,15 +76,21 @@ export class FloorScene extends PatternGameScene {
     );
   }
 
+  // Her feet stay on the mat, only her knees go; as soon as the pattern is drawn, off she goes.
   private bounce(left = BOUNCES): void {
     if (!this.patternDone && left) {
-      this.tweens.add({
-        targets: this.view,
-        y: STAND_Y - 34,
-        duration: BOUNCE_MS / 2,
-        ease: 'Quad.out',
-        yoyo: true,
-        onComplete: () => this.bounce(left - 1),
+      void this.view.play('ready', { ms: BOUNCE_MS / (this.tweens.timeScale || 1) });
+      let gone = false; // a removed tween can still have one more update
+      const next = () => {
+        if (gone) return;
+        gone = true;
+        wait.remove();
+        this.bounce(left - 1);
+      };
+      const wait = this.tweens.addCounter({
+        duration: BOUNCE_MS,
+        onUpdate: () => this.patternDone && next(),
+        onComplete: next,
       });
       return;
     }
@@ -140,6 +146,7 @@ export class FloorScene extends PatternGameScene {
   // A cartwheel, a roll: along the mat, and back to the middle.
   private async tumbling(): Promise<void> {
     this.performed = true;
+    void this.view.play('relax');
     if (this.view.x > LEFT + 4) await this.hop(LEFT);
     Sound.play('whoosh');
     await this.view.play(this.tumble!, { to: RIGHT });
@@ -184,6 +191,7 @@ export class FloorScene extends PatternGameScene {
         break;
       // Real body poses from the cut-out rig.
       default:
+        this.turning = true;
         void this.rigPose();
     }
   }

@@ -235,7 +235,7 @@ export abstract class PatternGameScene extends BaseScene {
     return pose === 'flip' && turn && bodyMoveById(turn)?.ground ? turn : undefined;
   }
 
-  private turning = false; // in a somersault, or just down from one
+  protected turning = false; // in a somersault or a pose in the air, or just down from one
 
   // A somersault in the air: she opens up just before she lands, in `ms` of the game's time.
   // Then landed() for her knees.
