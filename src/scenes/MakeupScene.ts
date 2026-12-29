@@ -1,8 +1,16 @@
+import { strandsTexture } from '../ui/strands';
 import { wornTint } from '../ui/wornTint';
 import Phaser from 'phaser';
 import { GAME_WIDTH, MIN_TOUCH, view } from '../config';
 import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
-import { DEFAULT_OCCASION, OCCASIONS, bareHead, lookTarget, outfitFor } from '../data/occasions';
+import {
+  DEFAULT_OCCASION,
+  OCCASIONS,
+  bareHead,
+  dressedIn,
+  lookTarget,
+  outfitFor,
+} from '../data/occasions';
 import { DEFAULT_TINT, drawnLayers, FACE_REGION, isPart, itemArt } from '../data/wardrobe';
 import { SaveService, type Gymnast, type WornItem } from '../services/SaveService';
 import { artCropped, backdrop, visibleBox } from '../ui/art';
@@ -115,7 +123,7 @@ export class MakeupScene extends BaseScene {
       this.softened.clear();
     });
     const manifest = this.cache.json.get(ASSET_MANIFEST_KEY) as AssetManifest | undefined;
-    const outfit = outfitFor(bareHead(this.gymnast, this.occasion), this.occasion);
+    const outfit = dressedIn(bareHead(this.gymnast, this.occasion), this.occasion);
     // One tool per kind of make-up that has art; worn make-up keeps its item, else the first one.
     this.tools = TOOLS.filter((t) =>
       (manifest?.assets ?? []).some((a) => a.category === t.layer && this.textures.exists(a.id)),
@@ -186,9 +194,10 @@ export class MakeupScene extends BaseScene {
     const all = { ...outfit, ...Object.fromEntries(this.layers) };
     for (const d of drawnLayers(all, (id) => this.textures.exists(id))) {
       const layer = this.layers.get(d.layer);
-      const img = at(d.key);
+      const strands = strandsTexture(this, d.key, d.strands, d.tint);
+      const img = at(strands ?? d.key);
       if (layer) this.soften(img, d.key);
-      if (d.tint !== undefined) wornTint(img, d.tint);
+      if (d.tint !== undefined && !strands) wornTint(img, d.tint);
       if (layer) {
         img.setAlpha(layer.amount);
         this.images.set(d.layer, img);

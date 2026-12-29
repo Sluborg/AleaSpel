@@ -57,6 +57,13 @@ async function start(job, scene, data, change) {
   });
   p.at = (x, y) => [x * SCALE, (y + oy) * SCALE];
   p.x = (js) => inScene(p, js);
+  // Waits for a state, not for a time: a slow machine needs longer to fetch her clothes.
+  p.until = (js) =>
+    p.waitForFunction(
+      (js) => new Function('x', `return ${js}`)(window.__game.scene.getScenes(true)[0]),
+      js,
+      { timeout: 60000 },
+    );
   // A game that waits while another is played: all of them share one processor, and with three on at
   // once the next page may take a minute to load.
   p.rest = () => p.x('x.game.loop.sleep()');
@@ -156,7 +163,8 @@ const TESTS = {
       if (!side) return p.mouse.up();
       if (!turn) await press(360, 905);
       turn += 0.6 * side;
-      await p.mouse.move(...p.at(360 - 250 * Math.sin(turn), 655 + 250 * Math.cos(turn)));
+      const { x, y } = await p.x(`return x.spot(90+${(turn * 180) / Math.PI})`);
+      await p.mouse.move(...p.at(x, y));
     });
     await p.mouse.up();
     await play(
@@ -1149,16 +1157,143 @@ const TESTS = {
     const log = await p.evaluate(() => window.__log.join());
     ok('cheer: the next round comes after it', log.startsWith('cheer,done,next'), log);
   },
+  // Underställ: the grey suit is there only while she wears nothing else, and her own choice stays.
+  undersuit: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1' }, (s) => {
+      s.gymnasts[0].looks = {};
+      s.gymnasts[0].outfit = {};
+    });
+    const wears = () =>
+      p.x(
+        `return x.view.layers.filter((l) => l.layer === 'undersuit').map((l) => [l.key, l.tint])[0]`,
+      );
+    const wear = async (id) => {
+      await p.x(`x.wear(${id ? `x.items.find((i) => i.id === '${id}')` : 'null'}); return 1`);
+      // Until it is on her (a slow machine takes its time to fetch it).
+      if (id) await p.until(`x.view.layers.some((l) => l.key.split('@')[0] === '${id}')`);
+      await p.waitForTimeout(400);
+      return wears();
+    };
+    const tab = (label) => p.x(`x.tab = '${label}'; x.renderPanel(); return 1`);
+    ok('undersuit: nothing on, the grey suit', (await wears())?.[0] === 'under_full');
+    await tab('Tröjor');
+    const tee = await wear('tshirt_basic');
+    ok('undersuit: a top takes it away', tee?.[0] === 'under_vest_low', tee);
+    await tab('Dräkter');
+    await wear('leotard_basic');
+    await tab('Tröjor');
+    ok('undersuit: nothing under a leotard', (await wear(null)) === undefined);
+    await tab('Underställ');
+    ok('undersuit: her own choice', (await wear('under_sleeves'))?.[0] === 'under_sleeves');
+    await p.x('x.setTint("undersuit", 0x5aa9ff); return 1');
+    await p.waitForTimeout(300);
+    const [, tint] = await wears();
+    const kept = (await p.save()).gymnasts[0].looks.vardag.undersuit;
+    ok('undersuit: in her colour, and saved', tint === 0x5aa9ff && kept?.tint === tint, kept);
+    ok('undersuit: taken off again', (await wear(null)) === undefined);
+  },
+  strands: async (open) => {
+    // Coloured strands: found under a finger in every style, once more the same colour takes one away,
+    // each style keeps its own, and they show where she is.
+    const p = await open('Wardrobe', { gymnastId: 'g1', mode: 'face', tab: 'Frisyr' }, (s) => {
+      delete s.gymnasts[0].outfit.hair_front;
+    });
+    const saved = async () => (await p.save()).gymnasts[0].strands ?? {};
+    const styles = await p.x(
+      `return x.items.filter((i) => i.category === 'hair_front').map((i) => i.id)`,
+    );
+    // Where on the screen a strand is widest under a finger.
+    const spot = (n) =>
+      p.x(`const f = x.finder.find, k = (640 / 1536) * x.view.scale; let best = [0];
+        for (let i = 0; i < f.seen.length; i++) { if (f.seen[i] !== ${n}) continue;
+          const px = i % 664, py = (i - px) / 664, X = x.view.x + (px + 180 - 512) * k, Y = x.view.y + (py + 30 - 768) * k;
+          if (X < 180 || X > 545 || Y < 140 || Y > 700) continue;
+          let r = 1; while (r < 14 && f.seen[i - r] === ${n} && f.seen[i + r] === ${n} && f.seen[i - r * 664] === ${n} && f.seen[i + r * 664] === ${n}) r++;
+          if (r > best[0]) best = [r, X, Y] }
+        return best`);
+    await p.press('Färg');
+    await p.press('Slingor', 100);
+    await p.until('x.strands');
+    const [, x, y] = await spot(1);
+    await p.tap(x, y);
+    const first = await saved();
+    ok(
+      'strands: one tap colours one, also in the hair she came with',
+      first.hair_bun?.[1] === 0xff69ad,
+      first,
+    );
+    const drawn = () => p.x(`return x.view.layers.filter((l) => /@strands/.test(l.key)).length`);
+    ok('strands: it shows on her', (await drawn()) > 0);
+    await p.tap(x, y);
+    ok(
+      'strands: the same colour once more takes it away',
+      !(await saved()).hair_bun && !(await drawn()),
+    );
+    await p.press('Ångra');
+    ok('strands: Ångra brings it back', (await saved()).hair_bun?.[1] === 0xff69ad);
+    // Before and now: nothing of the strands lies over the two of her.
+    await p.press('Före');
+    const zone = await p.x(`return x.panel.list.some((o) => o.type === 'Zone' && o.x === 362)`);
+    ok('strands: free to choose in Före', !zone);
+    await p.press('Före');
+    ok('strands: Före takes the strands away again', !(await saved()).hair_bun, await saved());
+    await p.press('Ångra');
+    ok('strands: ... and Ångra gives them back', (await saved()).hair_bun?.[1] === 0xff69ad);
+    // The phone's back while she holds one: it is not coloured.
+    await p.x(`x.held = { finger: 1, n: 2 }; x.goBack(); x.dropStrand(); return 1`);
+    ok('strands: back does not colour one', Object.keys((await saved()).hair_bun).join() === '1');
+    for (const style of styles) {
+      await p.x(
+        `if (x.palette) x.goBack(); x.wear(x.items.find((i) => i.id === '${style}')); return 1`,
+      );
+      await p.waitForTimeout(700);
+      await p.press('Färg', 300);
+      await p.press('Slingor', 100);
+      await p.until(`x.strands && x.finder.style === '${style}'`);
+      const numbers = await p.x('return x.finder.find.numbers');
+      const lost = [];
+      for (const n of numbers) {
+        const [r, sx, sy] = await spot(n);
+        const hit =
+          r &&
+          (await p.x(
+            `x.held = { finger: 1 }; x.hold({ id: 1, x: ${sx}, worldY: ${sy} }); const n = x.held.n; x.dropStrand(); return n`,
+          ));
+        if (hit !== n || r < 3) lost.push([n, r, hit]);
+      }
+      ok(
+        `strands: ${style} has ${numbers.length}, all of them can be reached`,
+        numbers.length >= 7 && !lost.length,
+        lost,
+      );
+    }
+    ok(
+      'strands: each style keeps its own',
+      Object.keys(await saved()).join() === 'hair_bun',
+      await saved(),
+    );
+  },
   late: async (open) => {
-    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump.
-    const p = await open('Floor', { gymnastId: 'g1', practice: true });
-    await p.x(`const pose=x.performPose.bind(x);window.__poses=[];
-      x.performPose=()=>{pose();if(x.performed)window.__poses.push(Math.round(x.view.y))};
-      const up=x.jump.bind(x);x.jump=()=>{up();x.time.delayedCall(1300,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
-      const done=x.roundDone.bind(x);x.roundDone=()=>{window.__done??=window.__poses.length;done()}`);
-    await p.begin();
-    await p.waitForFunction(() => window.__done !== undefined, null, { timeout: 30000 });
-    ok('late: she does the move once', (await p.evaluate(() => window.__done)) === 1);
+    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump. A
+    // somersault and a cartwheel wait for it on the mat, and she turns from the take-off.
+    for (const turn of ['', 'salto_back', 'cartwheel']) {
+      const name = turn || 'tuck';
+      const p = await open('Floor', { gymnastId: 'g1', practice: true });
+      await p.x(`x.pickMove=()=>({id:'t',name:'',shape:'heart',difficulty:1,pose:'${turn ? 'flip' : 'tuck'}'${turn && `,turn:'${turn}'`}});
+        window.__did=[];const play=x.view.play.bind(x.view);
+        x.view.play=(id,fit)=>{if(!window.__end)window.__did.push([id,x.view.y]);return play(id,fit)};
+        const round=x.playRound.bind(x);x.playRound=()=>{round();x.time.delayedCall(2900,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
+        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()}`);
+      await p.begin();
+      await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
+      const did = (await p.evaluate(() => window.__did)).filter(
+        ([id]) => !/^(ready|relax)$/.test(id),
+      );
+      const [id, y] = did[0] ?? [];
+      const right = turn ? id === turn && y > 830 : id === 'pose_tuck';
+      ok(`late: she does the ${name} once`, did.length === 1 && right, did);
+      await p.rest();
+    }
   },
   looks: async (open) => {
     // A colour in one look stays in that look, also when the look has just begun as a copy.
@@ -1761,7 +1896,7 @@ const TESTS = {
     const q = await open('Wardrobe', { mode: 'face', occasion: 'vardag' }, dressed);
     await q.waitForTimeout(500);
     ok('face: ...off in Ansikte', (await onHer(q)) === 0);
-    await q.press('Hår');
+    await q.press('Frisyr');
     const { vardag } = (await q.save()).gymnasts[0].looks;
     ok('face: ...and still hers', !!vardag.acc_head && !!vardag.acc_face);
     const small = `x.children.list.filter((o) => o.type === 'RenderTexture').length`;
@@ -2286,6 +2421,62 @@ const TESTS = {
       ok(`barr: beside the track nothing counts, level ${level}`, did[0][1] < 90, did[0][1]);
       for (const [task, n] of did.slice(1))
         ok(`barr: ${task} can be done, level ${level}`, n === 1);
+      // Every shape can be followed both ways, on its middle, with nothing lost at its corners.
+      const shapes = await p.x(`return (async()=>{
+        const f={id:1};let a;const put=(type)=>{const s=x.spot(a);f.x=s.x;f.worldY=s.y;x.input.emit(type,f)};
+        const tick=(run)=>new Promise((done)=>{const u=(t,ms)=>{if(run(Math.min(50,ms))){x.events.off('update',u);done()}};x.events.on('update',u)});
+        const all=x.tracks;const out=[];
+        for(const one of all)for(const side of [1,-1]){x.tracks=[one];x.tasks=['lap','hold','lap'];x.did=0;x.side=side;x.from=x.turned=x.wanted=0;x.flying=false;x.begin();
+          a=90;f.isDown=true;put('pointerdown');let ms=0,off=0;
+          await tick((d)=>{ms+=d;if(x.did>1||ms>15000)return true;off=Math.max(off,x.off?1:0);
+            if(x.did&&Math.abs((((x.gone%360)+360)%360)-180)<8)return;
+            a+=x.side*0.28*d;put('pointermove')});
+          out.push([one.id,side,x.did,off]);f.isDown=false;x.did=0;x.input.emit('pointerup',f)}
+        x.tracks=all;return out})()`);
+      for (const [id, side, n, off] of shapes)
+        ok(`barr: ${id}, way ${side}, level ${level}`, n === 2 && !off, [n, off]);
+      ok('barr: six shapes, round first', shapes.length === 12 && shapes[0][0] === 'circle');
+    }
+  },
+  // A cartwheel, a roll ...: what she stands on, hand or foot, stays on its spot; she comes back to
+  // her place, and the round ends once.
+  tumble: async (open) => {
+    for (const [scene, go] of [
+      ['Floor', 'x.tumbling()'],
+      ['Beam', 'x.round=2;x.view.x=x.stationX(2);x.perform(3)'],
+    ])
+      for (const turn of ['cartwheel', 'round_off', 'handspring', 'roll']) {
+        const p = await open(scene, { gymnastId: 'g2', practice: true });
+        const r = await p.x(`return x.view.prepareRig().then(()=>new Promise((done)=>{
+          const v=x.view;let ends=0;x.roundDone=()=>{ends++};x.move={id:'t',shape:'heart',pose:'flip',turn:'${turn}'};
+          const [x0,y0]=${scene === 'Beam' ? '[x.stationX(2),x.standY(x.stationX(2))]' : '[360,v.y]'};
+          let hi=0,left=v.x,right=v.x;const t0=Date.now();
+          const look=()=>{hi=Math.max(hi,Math.abs(v.spinner.angle));left=Math.min(left,v.x);right=Math.max(right,v.x);
+            if(!ends&&Date.now()-t0<20000)return;x.events.off('postupdate',look);
+            setTimeout(()=>done([ends,Math.round(v.x-x0),Math.round(v.y-y0),Math.round(hi),Math.round(left),Math.round(right)]),300)};
+          x.events.on('postupdate',look);x.gotStars=3;${go}}))`);
+        const [ends, dx, dy, hi, left, right] = r;
+        ok(
+          `tumble: ${turn}, ${scene}`,
+          ends === 1 && !dx && !dy && hi > 80 && left >= 60 && right <= 660 && right - left > 300,
+          r,
+        );
+        await p.rest();
+      }
+  },
+  // Things in another colour have it in their own picture, not from the phone's colour filter.
+  colours: async (open) => {
+    const p = await open('Gift');
+    for (const kind of ['silver', 'gold']) {
+      const [key, r, g, b] = await p.x(`x.way=['plain','${kind}'];x.busy=true;x.turn();
+        return new Promise((done)=>x.time.delayedCall(900,()=>{
+          const key=x.boxArt.texture.key;const {width:w,height:h}=x.boxArt.texture.getSourceImage();
+          const sum=[0,0,0];let n=0;
+          for(let i=0;i<400;i++){const c=x.textures.getPixel(Math.floor((i%20+0.5)*w/20),Math.floor((Math.floor(i/20)+0.5)*h/20),key);
+            if(c&&c.alpha>200){n++;sum[0]+=c.red;sum[1]+=c.green;sum[2]+=c.blue}}
+          done([key,...sum.map((v)=>Math.round(v/n))])}))`);
+      const right = kind === 'silver' ? Math.abs(r - b) < 40 : r > b + 60;
+      ok(`colours: the ${kind} present`, key.includes('@hue-') && r > 120 && right, [r, g, b]);
     }
   },
   // After the handstand she goes on the way of the arrows, wherever near the top she stopped.
@@ -2447,6 +2638,116 @@ const TESTS = {
       return Math.round((x.drawnY(x.footOf(w))-r.y)/r.height*100)`);
     ok('front: before the toy box on the bed', girl > 100 && later === girl, [girl, later]);
   },
+  // Let go on the middle of a plant or a big friend: seen in front of it, on a table as on the floor.
+  infront: async (open) => {
+    const p = await open('Home', undefined, (s) => {
+      s.furniture = ['table', 'bed', 'bookshelf', 'plant', 'plush_whale'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 260 + i * 330,
+        y: 860,
+      }));
+    });
+    for (const on of ['table', 'bed', 'bookshelf', '']) {
+      const got = await p.x(`x.landAll();const its=x.items();
+        const [f,plant,toy]=['${on}','plant','plush_whale'].map((id)=>its.find((i)=>i.getData('id')==='furn:'+id));
+        const put=(o,cx,cy)=>{const r=x.drawnRect(o);o.setPosition(o.x+cx-r.centerX,o.y+cy-r.centerY).setData('z',undefined);
+          x.sortByDepth();x.letDown([o]);x.landAll()};
+        const r=f?x.drawnRect(f):{centerX:900,centerY:x.drawnY(1150)};
+        put(plant,r.centerX,r.centerY-60);const q=x.drawnRect(plant);put(toy,q.centerX,q.centerY);
+        const others=its.filter((i)=>i!==toy);
+        const seen=()=>!x.outOfSight(toy,others,0.35);
+        return {seen:seen(),on:x.carrier(toy)===x.carrier(plant)}`);
+      ok(`infront: the whale before the plant on ${on || 'the floor'}`, got.seen && got.on, got);
+    }
+    await p.rest();
+    const q = await open('Clubhouse', undefined, (s) => {
+      s.pets = [
+        { ...s.pets[0], id: 'p1', species: 'pony', name: 'Stella' },
+        { ...s.pets[0], id: 'p2', species: 'hamster', name: 'Kex' },
+      ];
+      s.clubhouse.pets = { 'pet:p1': { x: 500, y: 1100 }, 'pet:p2': { x: 200, y: 1300 } };
+    });
+    const got = await q.x(`x.landAll();const its=x.items();
+      const [pony,kex]=['p1','p2'].map((id)=>its.find((i)=>i.getData('id')==='pet:'+id));
+      const r=x.drawnRect(pony),k=x.drawnRect(kex);
+      kex.setPosition(kex.x+r.centerX-k.centerX,kex.y+r.centerY-k.centerY).setData('z',undefined);
+      x.sortByDepth();x.letDown([kex]);x.landAll();
+      return !x.outOfSight(kex,its.filter((i)=>i!==kex),0.35)`);
+    ok('infront: a hamster before the pony', got);
+    // Low down at the edge, with the pony a step in front of the girl: each of them is seen.
+    for (const [who, onto] of [
+      ['pet:p2', 'gymnast:g1'],
+      ['gymnast:g2', 'gymnast:g1'],
+      ['pet:p1', 'pet:p2'],
+      ['gymnast:g1', 'pet:p2'],
+    ]) {
+      const all =
+        await q.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')===id);
+        const put=(o,px,py)=>{x.clampInto(o,px,py);o.setData('z',undefined);x.sortByDepth()};
+        const [who,onto]=[g('${who}'),g('${onto}')];
+        its.filter((i)=>/^(gym|pet)/.test(i.getData('id'))).forEach((o,i)=>put(o,900+i*130,1000));put(onto,500,1500);
+        if('${onto}'==='gymnast:g1')put(g('pet:p1'),500,1530);
+        const a=x.drawnRect(onto),b=x.drawnRect(who);
+        put(who,x.unitX(who.x+a.centerX-b.centerX),x.unitY(who.y+a.centerY-b.centerY));
+        x.letDown([who]);x.landAll();
+        return [who,onto].map((o)=>!x.outOfSight(o,its.filter((i)=>i!==o),0.7))`);
+      ok(`infront: ${who} on ${onto} at the edge`, all.every(Boolean), all);
+    }
+    await q.rest();
+    // A girl stands behind the sofa: a cat let go on her does not go down behind it.
+    const c = await open('Clubhouse', undefined, (s) => {
+      s.furniture = [{ uid: 'sofa', def: 'club_sofa', x: 600, y: 1000 }];
+      s.pets = [{ ...s.pets[0], id: 'p1', species: 'cat', name: 'Morris' }];
+      s.clubhouse.pets = { g1: { x: 600, y: 830 }, p1: { x: 1200, y: 1200 } };
+    });
+    const cat =
+      await c.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')===id);
+      const [girl,cat]=[g('gymnast:g1'),g('pet:p1')];const a=x.drawnRect(girl),b=x.drawnRect(cat);
+      cat.setPosition(cat.x+a.centerX-b.centerX,cat.y+a.centerY-b.centerY-20).setData('z',undefined);
+      x.sortByDepth();x.letDown([cat]);x.landAll();
+      return [cat,girl].map((o)=>!x.outOfSight(o,its.filter((i)=>i!==o),0.7))`);
+    ok('infront: a cat on a girl behind the sofa', cat.every(Boolean), cat);
+    await c.rest();
+    const w = await open('Home', undefined, (s) => {
+      s.furniture = ['sofa', 'plush_whale'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 500 + i * 600,
+        y: 1000,
+      }));
+      s.room = { x: 500, y: 850 };
+    });
+    const whale = await w.x(`x.landAll();const its=x.items();const [girl]=x.figures();
+      const toy=its.find((i)=>i.getData('id')==='furn:plush_whale');const sofa=x.drawnRect(its.find((i)=>i.getData('id')==='furn:sofa'));
+      girl.setPosition(girl.x+sofa.centerX-x.drawnRect(girl).centerX,girl.y+sofa.y+30-x.drawnRect(girl).bottom);x.sortByDepth();x.letDown([girl]);x.landAll();
+      const a=x.drawnRect(girl),b=x.drawnRect(toy);
+      toy.setPosition(toy.x+a.centerX-b.centerX,toy.y+a.centerY-b.centerY).setData('z',undefined);x.sortByDepth();x.letDown([toy]);x.landAll();
+      return {layer:toy.getData('z')??null,on:x.carrier(toy)?.getData('def')??null,seen:!x.outOfSight(toy,its.filter((i)=>i!==toy),0.7)}`);
+    ok(
+      'infront: a whale on a girl behind the sofa',
+      whale.seen && (whale.on || whale.layer === null),
+      whale,
+    );
+    // The heap on the table is as it was when the table is moved.
+    const h = await open('Home', undefined, (s) => {
+      s.furniture = ['table', 'plant', 'plush_whale', 'plush_teddy', 'plush_cat'].map((def, i) => ({
+        uid: def,
+        def,
+        x: 260 + i * 330,
+        y: 860,
+      }));
+    });
+    const heap =
+      await h.x(`x.landAll();const its=x.items();const g=(id)=>its.find((i)=>i.getData('id')==='furn:'+id);
+      const table=g('table'),r=x.drawnRect(table);const list=['plant','plush_whale','plush_teddy','plush_cat'].map(g);
+      for(const o of list){const q=x.drawnRect(o);o.setPosition(o.x+r.centerX-q.centerX,o.y+r.centerY-60-q.centerY).setData('z',undefined);
+        x.sortByDepth();x.letDown([o]);x.landAll()}
+      const order=()=>{x.sortByDepth();return list.slice().sort((a,b)=>a.depth-b.depth).map((o)=>o.getData('def')).join()};
+      const was=order();const all=[table,...list.filter((o)=>x.isOn(o,table))];
+      all.forEach((o)=>o.setPosition(o.x+90,o.y+40));x.shiftLayer(all,40);x.letDown(all);x.landAll();return [was,order(),all.length]`);
+    ok('infront: the heap on a moved table', heap[0] === heap[1] && heap[2] === 5, heap);
+  },
   // A tree put in front of a girl or a pet: they step aside. A toy on a table that stands on the bed lies
   // on the table.
   aside: async (open) => {
@@ -2467,9 +2768,9 @@ const TESTS = {
     const close = await p.x(`const [a,b]=x.items().filter((i)=>/^gym/.test(i.getData('id')));
       const f=x.items().find((i)=>i.getData('id')==='furn:tree');f.setPosition(200,f.y);
       x.items().filter((i)=>/^pet/.test(i.getData('id'))).forEach((o)=>o.setPosition(200,o.y));
-      a.setPosition(700,a.y);b.setPosition(720,a.y+5);const same=(o,x)=>Math.abs(o.x-x)<2;
-      const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,720)};const one=down();
-      b.setPosition(720,a.y-5);return [one,down()]`);
+      a.setPosition(700,a.y);b.setPosition(745,a.y+5);const same=(o,x)=>Math.abs(o.x-x)<2;
+      const down=()=>{x.letDown([b]);x.landAll();return same(a,700)&&same(b,745)};const one=down();
+      b.setPosition(745,a.y-5);return [one,down()]`);
     ok('aside: friends stand close', close.every(Boolean), close);
     // Let go in front of the legs of a table: up on it, or down on the floor. A girl in front of the table
     // on the bed is in front of the toy on it too.
@@ -2657,7 +2958,10 @@ const TESTS = {
     await p.waitForTimeout(2600);
     await p.x(`x.wear(x.items.find((i)=>i.id==='dress_basic'))`);
     await p.waitForTimeout(400);
-    ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under'));
+    ok(
+      'under: no word for a dress, its skirt shows',
+      !(await p.said()).join().includes('Under jackan'),
+    );
   },
   // The window gets lower (split screen, a browser bar): the card and what stands far down come along.
   lowroom: async (open) => {

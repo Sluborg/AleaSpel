@@ -173,9 +173,12 @@ export function cleanBodyTexture(scene: Phaser.Scene, key: string): string {
   for (let by = 1; by < bh - 1; by++) {
     const sy = y0 + by;
     const inHead = sy < NECK_CUT_Y;
+    // Her arms and legs have no such rim (scripts/art/undersuit.py), only her hands and feet.
+    const limb = sy > 400 && sy < 1316;
     for (let bx = 1; bx < bw - 1; bx++) {
       const d = distIn[by * bw + bx];
       if (d === 0 || d > 6) continue;
+      if (limb && (sy < 765 || Math.abs(x0 + bx - 512) < 170)) continue;
       const o = (sy * w + (x0 + bx)) * 4;
       const a = src[o + 3];
       if (a === 0) continue;
@@ -578,7 +581,8 @@ export function cutLayer(
     const x = j % w;
     const y = (j - x) / w;
     // The leg of shorts goes along whole, hem and all.
-    if (layer === 'bottoms' && RIG_PARTS[k].capFill && y > RIG_PARTS[k].joint[1] * res) return true;
+    const legs = layer === 'bottoms' || layer === 'undersuit';
+    if (legs && RIG_PARTS[k].capFill && y > RIG_PARTS[k].joint[1] * res) return true;
     if (x < inset || y < inset || x >= w - inset || y >= h - inset) return false;
     return (
       src[(j - inset) * 4 + 3] > 200 &&
@@ -645,6 +649,7 @@ export function cutLayer(
         if (capOk(k, pairs[n + 1])) copy(pairs[n], pairs[n + 1]);
       }
     }
+    if (layer === 'body' && /^(thigh|upperArm)/.test(p.id)) skinOnly(img.data);
     // On her face small marks belong there: freckles, hearts, stars.
     if (!rule.thin && !SIDES.has(p.id) && layer !== 'facepaint') dropIslands(img.data, bw, bh, res);
     tex.context.putImageData(img, 0, 0);
@@ -656,6 +661,17 @@ export function cutLayer(
   // Marks a texture with no visible pixels as cut, so it is not read again.
   if (!out.size) scene.textures.createCanvas(`${key}@none@${res}`, 1, 1);
   return out;
+}
+
+// The white that is always on her body (scripts/art/undersuit.py) stays there: what of it lies on her
+// arm or leg has the colour of her skin, or it showed beside her leotard when they move.
+const SKIN = [253, 208, 181];
+function skinOnly(data: Uint8ClampedArray): void {
+  for (let i = 0; i < data.length; i += 4) {
+    const light = Math.max(data[i], data[i + 1], data[i + 2]);
+    if (data[i + 2] < light * 0.73) continue;
+    for (let c = 0; c < 3; c++) data[i + c] = (light * SKIN[c]) / SKIN[0];
+  }
 }
 
 // One worn layer for the rig: texture key, its wardrobe layer, tint and alpha.

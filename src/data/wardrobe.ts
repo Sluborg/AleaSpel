@@ -10,10 +10,13 @@ import {
   HAIR_PALETTE,
   hairBackId,
   UNDER_HAT,
+  strandsId,
+  type Strands,
 } from './hair';
 
 export const ANCHORS_KEY = 'base-anchors';
-export const BASE_BODY_ID = 'base_body';
+// Her as the game draws her: the master with bare arms and legs (scripts/art/undersuit.py).
+export const BASE_BODY_ID = 'base_bare';
 
 export interface Anchors {
   bbox: { x: number; y: number; w: number; h: number };
@@ -57,13 +60,14 @@ export const CATEGORY_TABS: WardrobeTab[] = [
     region: { x: 462, y: 307, w: 112, h: 65 },
     near: { x: 454, y: 301, w: 128, h: 77 },
   },
-  { label: 'Hår', categories: ['hair_front'] },
+  { label: 'Frisyr', categories: ['hair_front'] },
   { label: 'Smink', categories: ['eyeshadow', 'blush', 'lips', 'facepaint'] },
   // Clothes: the big pieces first, what goes with them after.
   { label: 'Dräkter', categories: ['onepiece'] },
   { label: 'Tröjor', categories: ['tops'] },
   { label: 'Byxor', categories: ['bottoms'] },
   { label: 'Jackor', categories: ['outerwear'] },
+  { label: 'Underställ', categories: ['undersuit'] },
   { label: 'Strumpor', categories: ['socks'] },
   { label: 'Skor', categories: ['shoes'] },
   { label: 'Väskor', categories: ['acc_bag'] },
@@ -117,6 +121,11 @@ export interface ItemRule {
 }
 const OPEN_MOUTHS = ['open', 'o', 'tongue', 'grin'];
 export const ITEM_RULES: ItemRule[] = [
+  // Its straps would show beside those of what she wears over it.
+  ...['under_vest', 'under_legs'].map((id) => ({
+    match: new RegExp(`^${id}$`),
+    under: [{ with: /^(top|tshirt|dress|leotard)_/, as: `${id}_low` }],
+  })),
   // A tutu draws above a leotard and would cut across the dress. Keep only this
   // skirt conflict, leaving shorts and leggings underneath the dress.
   { match: /^dress_/, excludes: ['tops'], excludesItem: /^skirt_tutu/ },
@@ -243,7 +252,13 @@ export function layerOrder(layer: string): number {
 }
 
 // Pictures an item turns into, never worn by themselves.
-const PARTS = ['skirt_tutu_low', 'wristbands_wide', ...OPEN_MOUTHS.map((m) => `lips_on_${m}`)];
+const PARTS = [
+  'skirt_tutu_low',
+  'wristbands_wide',
+  'under_vest_low',
+  'under_legs_low',
+  ...OPEN_MOUTHS.map((m) => `lips_on_${m}`),
+];
 
 export const isPart = (id: string): boolean => PARTS.includes(id);
 
@@ -268,6 +283,15 @@ export function itemArt(id: string): string[] {
   return [BALD_BASE_ID, ...styles.flatMap((s) => [s, hairBackId(s)])];
 }
 
+// ... and of a hairstyle with coloured strands: where they are.
+export function strandArt(id: string, strands?: Strands): string[] {
+  if (!strands || !Object.keys(strands).length) return [];
+  return [id, ...(UNDER_HAT[id] ? [UNDER_HAT[id]] : [])].flatMap((s) => [
+    strandsId(s),
+    strandsId(hairBackId(s)),
+  ]);
+}
+
 // One image of the dressed gymnast. `layer` is the wardrobe layer the item is worn in.
 export interface DrawnLayer {
   key: string;
@@ -275,12 +299,13 @@ export interface DrawnLayer {
   order: number;
   tint?: number;
   amount?: number;
+  strands?: Strands; // coloured ones, drawn over it (ui/strands.ts)
 }
 
 // The gymnast as images, back to front, base body included. `has` tells whether the art of an id
 // is loaded; a hairstyle that is not complete yet leaves the master with its painted hair.
 export function drawnLayers(
-  outfit: Record<string, { item: string; tint?: number; amount?: number }>,
+  outfit: Record<string, { item: string; tint?: number; amount?: number; strands?: Strands }>,
   has: (id: string) => boolean,
 ): DrawnLayer[] {
   const out: DrawnLayer[] = [];
@@ -294,9 +319,16 @@ export function drawnLayers(
     if (complete(style)) {
       const tint = hair.tint ?? HAIR_DEFAULT_TINT;
       body = BALD_BASE_ID;
+      const { strands } = hair;
       out.push(
-        { key: hairBackId(style), layer: 'hair_back', order: layerOrder('hair_back'), tint },
-        { key: style, layer: HAIR_LAYER, order: layerOrder(HAIR_LAYER), tint },
+        {
+          key: hairBackId(style),
+          layer: 'hair_back',
+          order: layerOrder('hair_back'),
+          tint,
+          strands,
+        },
+        { key: style, layer: HAIR_LAYER, order: layerOrder(HAIR_LAYER), tint, strands },
       );
     }
   }

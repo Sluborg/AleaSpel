@@ -7,7 +7,8 @@ export interface MoveDef {
   difficulty: 1 | 2 | 3; // stars at stake
   // No 'twist': a turn around the long axis cannot be shown on a flat 2D figure.
   pose: 'tuck' | 'pike' | 'straddle' | 'flip' | 'straight' | 'sit';
-  backward?: boolean; // flip: rotate backwards (Bakåtvolt)
+  // flip: how she turns (data/moves.ts). Without it a somersault, curled up in the air.
+  turn?: 'salto_back' | 'cartwheel' | 'round_off' | 'handspring' | 'roll';
 }
 
 export const MOVES: MoveDef[] = [
@@ -26,7 +27,7 @@ export const MOVES: MoveDef[] = [
     shape: 'infinity',
     difficulty: 3,
     pose: 'flip',
-    backward: true,
+    turn: 'salto_back',
   },
   // Beam
   { id: 'balance', name: 'Balans', shape: 'peak', difficulty: 1, pose: 'straight' },
@@ -36,7 +37,14 @@ export const MOVES: MoveDef[] = [
   { id: 'arabesque', name: 'Arabesk', shape: 'v', difficulty: 2, pose: 'straight' },
   { id: 'leg_lift', name: 'Benlyft', shape: 's', difficulty: 2, pose: 'straight' },
   { id: 'beam_jump', name: 'Saxhopp', shape: 'zigzag', difficulty: 2, pose: 'straddle' },
-  { id: 'cartwheel', name: 'Hjul', shape: 'circle', difficulty: 2, pose: 'flip' },
+  {
+    id: 'cartwheel',
+    name: 'Hjul',
+    shape: 'circle',
+    difficulty: 2,
+    pose: 'flip',
+    turn: 'cartwheel',
+  },
   { id: 'beam_flip', name: 'Volt på bommen', shape: 'heart', difficulty: 3, pose: 'flip' },
   { id: 'dismount', name: 'Avhopp', shape: 'star', difficulty: 3, pose: 'flip' },
   // Bars
@@ -50,16 +58,44 @@ export const MOVES: MoveDef[] = [
   { id: 'flyaway', name: 'Flygande avhopp', shape: 'infinity', difficulty: 3, pose: 'flip' },
   { id: 'bar_dismount', name: 'Avhopp', shape: 'star', difficulty: 3, pose: 'flip' },
   // Floor
-  { id: 'floor_roll', name: 'Kullerbytta', shape: 'circle', difficulty: 1, pose: 'flip' },
+  {
+    id: 'floor_roll',
+    name: 'Kullerbytta',
+    shape: 'circle',
+    difficulty: 1,
+    pose: 'flip',
+    turn: 'roll',
+  },
   { id: 'floor_jump', name: 'Ljushopp', shape: 'peak', difficulty: 1, pose: 'straight' },
   { id: 'floor_tuck', name: 'Grupperat hopp', shape: 'u', difficulty: 1, pose: 'tuck' },
   { id: 'floor_straddle', name: 'Grenhopp', shape: 'v', difficulty: 1, pose: 'straddle' },
   { id: 'floor_skip', name: 'Skutt', shape: 'wave', difficulty: 1, pose: 'straight' },
   { id: 'floor_pike', name: 'Pikhopp', shape: 'triangle', difficulty: 1, pose: 'pike' },
-  { id: 'floor_cartwheel', name: 'Hjulning', shape: 'diamond', difficulty: 2, pose: 'flip' },
-  { id: 'floor_round_off', name: 'Rondat', shape: 'zigzag', difficulty: 2, pose: 'flip' },
+  {
+    id: 'floor_cartwheel',
+    name: 'Hjulning',
+    shape: 'diamond',
+    difficulty: 2,
+    pose: 'flip',
+    turn: 'cartwheel',
+  },
+  {
+    id: 'floor_round_off',
+    name: 'Rondat',
+    shape: 'zigzag',
+    difficulty: 2,
+    pose: 'flip',
+    turn: 'round_off',
+  },
   { id: 'floor_split', name: 'Spagathopp', shape: 'house', difficulty: 2, pose: 'straddle' },
-  { id: 'floor_handspring', name: 'Handvolt', shape: 's', difficulty: 2, pose: 'flip' },
+  {
+    id: 'floor_handspring',
+    name: 'Handvolt',
+    shape: 's',
+    difficulty: 2,
+    pose: 'flip',
+    turn: 'handspring',
+  },
   { id: 'floor_flip', name: 'Frivolt', shape: 'heart', difficulty: 3, pose: 'flip' },
   { id: 'floor_star', name: 'Stjärnhopp', shape: 'star', difficulty: 3, pose: 'straddle' },
   {
@@ -68,16 +104,30 @@ export const MOVES: MoveDef[] = [
     shape: 'infinity',
     difficulty: 3,
     pose: 'flip',
-    backward: true,
+    turn: 'salto_back',
   },
   // Vault
   { id: 'frog', name: 'Katthopp', shape: 'square', difficulty: 1, pose: 'tuck' },
-  { id: 'round_off', name: 'Rondat', shape: 'diamond', difficulty: 2, pose: 'flip' },
+  {
+    id: 'round_off',
+    name: 'Rondat',
+    shape: 'diamond',
+    difficulty: 2,
+    pose: 'flip',
+    turn: 'round_off',
+  },
   { id: 'straight_vault', name: 'Rakt hopp', shape: 'triangle', difficulty: 1, pose: 'straight' },
   { id: 'pike_vault', name: 'Pikhopp', shape: 'v', difficulty: 2, pose: 'pike' },
   { id: 'straddle_vault', name: 'Grenhopp', shape: 'zigzag', difficulty: 2, pose: 'straddle' },
   { id: 'tuck_vault', name: 'Grupperat hopp', shape: 's', difficulty: 2, pose: 'tuck' },
-  { id: 'handspring', name: 'Överslag', shape: 'circle', difficulty: 2, pose: 'flip' },
+  {
+    id: 'handspring',
+    name: 'Överslag',
+    shape: 'circle',
+    difficulty: 2,
+    pose: 'flip',
+    turn: 'handspring',
+  },
   { id: 'vault_flip', name: 'Frivolt', shape: 'heart', difficulty: 3, pose: 'flip' },
   { id: 'vault_star', name: 'Stjärnhopp', shape: 'star', difficulty: 3, pose: 'straddle' },
   {
@@ -86,7 +136,7 @@ export const MOVES: MoveDef[] = [
     shape: 'm',
     difficulty: 3,
     pose: 'flip',
-    backward: true,
+    turn: 'salto_back',
   },
 ];
 

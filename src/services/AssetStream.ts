@@ -9,8 +9,8 @@ import { PAIR_ART } from '../data/minigames';
 import { PET_SPECIES } from '../data/pets';
 import { SHOP_TABS, shopItems } from '../data/shop';
 import { BALD_BASE_ID } from '../data/hair';
-import { DEFAULT_OCCASION, headLook, outfitFor } from '../data/occasions';
-import { BASE_BODY_ID, isPart, itemArt } from '../data/wardrobe';
+import { DEFAULT_OCCASION, headLook, dressedIn } from '../data/occasions';
+import { BASE_BODY_ID, isPart, itemArt, strandArt } from '../data/wardrobe';
 import { layerFile } from '../ui/layerPixels';
 import { TeamDays } from './TeamDay';
 import { localDate, SaveService, type Gymnast } from './SaveService';
@@ -29,7 +29,7 @@ const assetUrl = (a: AssetEntry) => {
 export const thumbId = (id: string) => `thumb_${id}`;
 const isLayer = (a: AssetEntry) => a.file.startsWith('wardrobe/');
 // The pictures that fill the memory: they are let go when they are not on the screen, and loaded again.
-const isBig = (a: AssetEntry) => isLayer(a) || a.file.startsWith('pets/');
+const isBig = (a: AssetEntry) => isLayer(a) || /^(pets|strands)\//.test(a.file);
 // Rooms and furniture stay, so the way back is quick, until there is this much (bytes) in all.
 const isRoom = (a: AssetEntry) => /^(furniture|backdrops)\//.test(a.file);
 const ROOMY = 60e6;
@@ -51,14 +51,25 @@ function manifestOf(scene: Phaser.Scene): AssetEntry[] {
 
 // Her body and everything she wears in one look.
 export function gymnastArt(g: Gymnast, occasion: string): string[] {
-  const worn = Object.values(outfitFor(g, occasion)).flatMap((w) => itemArt(w.item));
+  const worn = Object.values(dressedIn(g, occasion)).flatMap((w) => [
+    ...itemArt(w.item),
+    ...strandArt(w.item, w.strands),
+  ]);
   return [...new Set([BASE_BODY_ID, ...worn])];
 }
 // Her head as a small picture (ui/headView.ts): the body and small pictures, never whole layers.
 export function headArt(g: Gymnast, occasion = DEFAULT_OCCASION): string[] {
-  const parts = Object.values(headLook(g, occasion)).flatMap((w) => itemArt(w.item));
-  return [BASE_BODY_ID, ...parts.map((id) => (id === BALD_BASE_ID ? id : thumbId(id)))];
+  const look = Object.values(headLook(g, occasion));
+  const parts = look.flatMap((w) => itemArt(w.item));
+  return [
+    BASE_BODY_ID,
+    ...parts.map((id) => (id === BALD_BASE_ID ? id : thumbId(id))),
+    ...look.flatMap((w) => strandArt(w.item, w.strands)),
+  ];
 }
+// Every hairstyle she has given strands: Garderob shows them all in small.
+export const allStrands = (g: Gymnast): string[] =>
+  Object.entries(g.strands ?? {}).flatMap(([style, strands]) => strandArt(style, strands));
 // Places where she wears her training clothes.
 const TRAINING = new Set([
   'Sky',
@@ -77,7 +88,8 @@ function shownArt(scene: Phaser.Scene): string[] {
   const everyday = TRAINING.has(scene.scene.key) ? 'traning' : DEFAULT_OCCASION;
   const gymnast =
     SaveService.get().gymnasts.find((g) => g.id === data.gymnastId) ?? SaveService.activeGymnast();
-  return gymnastArt(gymnast, data.occasion ?? everyday);
+  const strands = scene.scene.key === 'Wardrobe' ? allStrands(gymnast) : [];
+  return [...gymnastArt(gymnast, data.occasion ?? everyday), ...strands];
 }
 
 // Who is in Lagrummet: three have room to stand and dance. The active gymnast (she comes first), then those
@@ -248,12 +260,13 @@ export function missingAssets(scene: Phaser.Scene, extra: Iterable<string> = [])
 }
 
 // Every picture that is on a screen now, by manifest id. Drawing one that is gone stops the game.
-function drawnIds(game: Phaser.Game): Set<string> {
+function drawnIds(game: Phaser.Game, whole = false): Set<string> {
   const ids = new Set<string>();
   const walk = (list: Phaser.GameObjects.GameObject[]) => {
     for (const o of list) {
       if (o instanceof Phaser.GameObjects.Container) walk(o.list);
-      else if (o instanceof Phaser.GameObjects.Image) ids.add(o.texture.key.split('@')[0]);
+      else if (o instanceof Phaser.GameObjects.Image)
+        ids.add(whole ? o.texture.key : o.texture.key.split('@')[0]);
     }
   };
   for (const s of game.scene.getScenes(false)) if (s.children) walk(s.children.list);
@@ -273,16 +286,25 @@ export function letGoOfLayers(scene: Phaser.Scene, keep?: Iterable<string>, spar
   const gone = new Set(loose.slice(0, Math.max(0, loose.length - spare)));
   // What was worn under a jacket is a copy of its own for each jacket (`vestTexture`): only for those worn.
   const vestOf = (k: string) => /@vest-([^@]+)/.exec(k)?.[1];
+  // So is every set of coloured strands (`strandsTexture`).
+  const strandsOf = (k: string) => /^[^@]+@strands-[^@]+/.exec(k)?.[0];
+  const shown = new Set([...drawnIds(scene.game, true)].map(strandsOf));
   for (const k of keys) {
     const jacket = vestOf(k);
-    if (gone.has(k.split('@')[0]) || (jacket && !stay.has(jacket))) scene.textures.remove(k);
+    const strands = strandsOf(k);
+    const old = (jacket && !stay.has(jacket)) || (strands && !shown.has(strands));
+    if (gone.has(k.split('@')[0]) || old) scene.textures.remove(k);
   }
   const held = Object.values(scene.textures.list as Record<string, Phaser.Textures.Texture>)
     .flatMap((t) => t.source)
     .reduce((sum, s) => sum + s.width * s.height * 4, 0);
   if (held < ROOMY) return;
-  for (const a of all.filter(isRoom))
-    if (!stay.has(a.id) && scene.textures.exists(a.id)) scene.textures.remove(a.id);
+  // With those in another colour (`applyHue`).
+  const rooms = new Set(all.filter(isRoom).map((a) => a.id));
+  for (const k of keys) {
+    const id = k.split('@')[0];
+    if (rooms.has(id) && !stay.has(id) && scene.textures.exists(k)) scene.textures.remove(k);
+  }
 }
 
 // Välj stil shows every pattern and accessory of one animal, so meanwhile those of the others are let go.

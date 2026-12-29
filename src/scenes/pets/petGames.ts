@@ -53,24 +53,15 @@ const hop = (ctx: GameContext, height = 70, onDone?: () => void) =>
     onComplete: () => onDone?.(),
   });
 
-const spin = (ctx: GameContext, onDone?: () => void) =>
-  ctx.scene.tweens.add({
+// Two little jumps and a high one: hooray!
+const joy = (ctx: GameContext, onDone?: () => void) =>
+  ctx.scene.tweens.chain({
     targets: ctx.pet,
-    angle: 360,
-    y: ctx.home.y - 90,
-    duration: 700,
-    yoyo: false,
-    ease: 'Sine.inOut',
-    onComplete: () => {
-      ctx.pet.setAngle(0);
-      ctx.scene.tweens.add({
-        targets: ctx.pet,
-        y: ctx.home.y,
-        duration: 250,
-        ease: 'Bounce.out',
-        onComplete: () => onDone?.(),
-      });
-    },
+    tweens: [55, 55, 130].flatMap((height, i) => [
+      { y: ctx.home.y - height, angle: [-5, 5, 0][i], duration: 110 + height, ease: 'Quad.out' },
+      { y: ctx.home.y, angle: 0, duration: 100 + height, ease: 'Quad.in' },
+    ]),
+    onComplete: () => onDone?.(),
   });
 
 // The last jump of a game: the hint goes first, else her ears would go behind it.
@@ -185,7 +176,7 @@ const tapfast: Runner = (ctx) => {
     done = true;
     counter.setText('Hopp!');
     rise();
-    spin(ctx, won(ctx));
+    joy(ctx, won(ctx));
   };
   ctx.pet.on('pointerdown', patted);
   return () => {
@@ -195,7 +186,7 @@ const tapfast: Runner = (ctx) => {
   };
 };
 
-// Trick: tap the arrow that shines, and the pet hops that way. Three hops, then a spin.
+// Trick: tap the arrow that shines, and the pet hops that way. Three hops, then hooray.
 const pattern: Runner = (ctx) => {
   ctx.hint('Tryck på pilarna!');
   const ways = [
@@ -255,7 +246,7 @@ const pattern: Runner = (ctx) => {
         duration: 200,
         yoyo: true,
         ease: 'Quad.out',
-        onComplete: () => step === seq.length && i === seq.length - 1 && spin(ctx, won(ctx)),
+        onComplete: () => step === seq.length && i === seq.length - 1 && joy(ctx, won(ctx)),
       });
     });
     ctx.add(a);
@@ -642,7 +633,7 @@ const bubbles: Runner = (ctx) => {
           ctx.scene.tweens.add({ targets: other, alpha: 0, scale: 1.3, duration: 250 });
         ctx.scene.tweens.killTweensOf(ctx.pet);
         ctx.pet.setPosition(ctx.home.x, ctx.home.y);
-        spin(ctx, won(ctx));
+        joy(ctx, won(ctx));
       } else {
         // A hop that starts mid-air would yoyo back to mid-air, so wait for the last one.
         if (!ctx.scene.tweens.isTweening(ctx.pet)) hop(ctx, 50);

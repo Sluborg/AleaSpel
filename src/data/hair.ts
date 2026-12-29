@@ -1,7 +1,7 @@
 // Hairstyles. A style is two manifest items painted by scripts/art/hair: `<id>` (category
 // hair_front: crown, fringe, locks over the shoulders) and `<id>_back` (hair_back: what hangs behind
 // the body). The save holds only the front id, with its colour. A new style is a function in
-// scripts/art/hair/styles.py; it shows up in the Hår tab through the manifest.
+// scripts/art/hair/styles.py; it shows up in the Frisyr tab through the manifest.
 
 export const HAIR_LAYER = 'hair_front';
 
@@ -13,6 +13,11 @@ export const HAIR_DEFAULT = 'hair_bun';
 export const HAIR_DEFAULT_TINT = 0xa1573f;
 
 export const hairBackId = (id: string): string => `${id}_back`;
+
+// Which strand of the style each pixel belongs to (scripts/art/hair, src/ui/strands.ts), for a layer.
+export const strandsId = (layerId: string): string => `${layerId}_strands`;
+// The strands she has coloured, by number. The same number is the same place in every style.
+export type Strands = Record<string, number>;
 
 // Styles with volume on top of the head turn into a low one under a hat (hat_*).
 export const UNDER_HAT: Record<string, string> = {

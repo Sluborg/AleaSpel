@@ -245,7 +245,6 @@ export class GiftScene extends BaseScene {
       duration: 260,
       ease: 'Back.in',
       onComplete: () => {
-        boxArt?.preFX?.clear();
         if (boxArt) applyHue(boxArt, tone);
         Sound.play(gold ? 'gold' : 'silver');
         ring(this, GAME_WIDTH / 2, BOX_Y, 330, light);

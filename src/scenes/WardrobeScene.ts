@@ -15,15 +15,17 @@ import {
   HAIR_REGION,
   HEAD_CENTRE_Y,
   itemArt,
+  strandArt,
+  type DrawnLayer,
   FEET,
   hiddenUnder,
   paletteFor,
   layerOfCategory,
   wardrobeItems,
 } from '../data/wardrobe';
-import { HAIR_DEFAULT, HAIR_DEFAULT_TINT, HAIR_LAYER } from '../data/hair';
+import { HAIR_DEFAULT, HAIR_DEFAULT_TINT, HAIR_LAYER, HAIR_PALETTE } from '../data/hair';
 import { colourOf, nearestColour } from '../data/colours';
-import { ensureArt, gymnastArt, letGoOfLayers, thumbId } from '../services/AssetStream';
+import { allStrands, ensureArt, gymnastArt, letGoOfLayers, thumbId } from '../services/AssetStream';
 import {
   DEFAULT_OCCASION,
   OCCASIONS,
@@ -38,6 +40,9 @@ import { SaveService, type Gymnast } from '../services/SaveService';
 import { putOn, tryOn } from '../services/Dress';
 import { onTap } from '../ui/tap';
 import { toast } from '../ui/toast';
+import { burst } from '../ui/effects';
+import { StrandFinder, strandsPicture, strandsTexture } from '../ui/strands';
+import { Sound } from '../services/Sound';
 import { backdrop, clothesPicture, groundShadow, iconOrEmoji } from '../ui/art';
 import type { IconText } from '../ui/IconText';
 import { ScrollList } from '../ui/ScrollList';
@@ -51,7 +56,7 @@ import {
   panelCount,
 } from '../ui/Panel';
 import { onResize } from '../ui/fit';
-import { GymnastView, MASTER_H } from '../ui/GymnastView';
+import { GymnastView, MASTER_H, MASTER_W } from '../ui/GymnastView';
 import { BaseScene, LOOK } from './BaseScene';
 import type { ShopTrip } from './ShopScene';
 
@@ -78,6 +83,10 @@ const BEFORE = [134, 150] as const;
 // Före and Nu beside each other.
 const PAIR_X = [303, 581] as const;
 const PAIR_Y = 190;
+// Closer to her hair, to colour one strand at a time: all of it but the tips of long hair.
+const STRANDS = { x: 362, y: 402, scale: 2.8, middle: 268, left: 172, right: 552, top: 130 };
+const REACH = 46; // a finger this far beside a strand still means it
+const HEAD_H = 96; // the two buttons over the colours
 const WHITE = 0xffffff;
 export type WardrobeMode = 'clothes' | 'face' | 'all';
 // What she did before Sminkbordet or a trip to Butiken, so Före and Ångra still know when she comes back.
@@ -96,7 +105,7 @@ export interface WardrobeData {
   wear?: string; // just bought or unpacked: comes on at once, and back leads to where she got it
 }
 
-const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Hår', 'Smink']);
+const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Frisyr', 'Smink']);
 const snapshot = (g: Gymnast): Gymnast => JSON.parse(JSON.stringify(g));
 
 export class WardrobeScene extends BaseScene {
@@ -114,6 +123,11 @@ export class WardrobeScene extends BaseScene {
   // Colours she gave things on this visit (and has on), so a thing keeps its colour when it comes back.
   private readonly chosen = new Map<string, number>();
   private comparing = false;
+  // Slingor: which style the strands are found in, the colour in her hand (undefined = back to her own).
+  private strands = false;
+  private finder?: { style: string; find: StrandFinder };
+  private brush?: number = 0xff69ad;
+  private held?: { finger: number; n?: number; picture?: Phaser.GameObjects.Image };
   private sign?: IconText;
   private shadows: Phaser.GameObjects.Image[] = [];
   private before?: Phaser.GameObjects.RenderTexture;
@@ -123,7 +137,7 @@ export class WardrobeScene extends BaseScene {
   private zoom = false;
   private wasBare = false;
   private get bare(): boolean {
-    return this.mode === 'face' && (this.zoom || this.comparing || this.tab === 'Hår');
+    return this.mode === 'face' && (this.zoom || this.comparing || this.tab === 'Frisyr');
   }
   private room: { img: Phaser.GameObjects.Image; x: number; y: number; sx: number; sy: number }[] =
     [];
@@ -163,6 +177,9 @@ export class WardrobeScene extends BaseScene {
     this.beforeView = undefined;
     this.palette = false;
     this.comparing = false;
+    this.strands = false;
+    this.finder = undefined;
+    this.held = undefined;
     this.chosen.clear();
     for (const [item, tint] of data.visit?.chosen ?? []) this.chosen.set(item, tint);
     this.remember();
@@ -209,6 +226,10 @@ export class WardrobeScene extends BaseScene {
     this.placeTitle();
     this.addBackButton();
     onResize(this, () => this.renderPanel());
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hold(p));
+    const drop = (p: Phaser.Input.Pointer) =>
+      p.id === this.held?.finger && this.dropStrand(p.wasCanceled ? undefined : p);
+    this.input.on('pointerup', drop).on('pointerupoutside', drop);
   }
   private tabs() {
     return CATEGORY_TABS.filter(
@@ -276,8 +297,9 @@ export class WardrobeScene extends BaseScene {
     this.shadows[1].setVisible(false);
     this.placeRoom(this.comparing ? 0 : y + 640 * FEET * factor);
     if (!this.comparing) {
-      this.view.setPosition(FIGURE_X, y).setScale(factor);
-      shadow(0, FIGURE_X, y, factor);
+      const x = this.strands ? STRANDS.x : FIGURE_X;
+      this.view.setPosition(x, y).setScale(factor);
+      shadow(0, x, y, factor);
       return;
     }
     const face = this.mode === 'face';
@@ -382,10 +404,15 @@ export class WardrobeScene extends BaseScene {
                   : 603;
     // The whole figure stands clear of the title, high hair and hats too.
     const middle = this.mode === 'face' && !hair ? 408 : 391;
-    this.placeViews(
-      factor,
-      this.zoom ? middle - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : 407,
-    );
+    const near = (scale: number, at: number, on: number) =>
+      at - (((on - MASTER_H / 2) * 640) / MASTER_H) * scale;
+    if (this.strands && !this.comparing)
+      this.placeViews(STRANDS.scale, near(STRANDS.scale, STRANDS.y, STRANDS.middle));
+    else
+      this.placeViews(
+        factor,
+        this.zoom ? middle - (((focus - MASTER_H / 2) * 640) / MASTER_H) * factor : 407,
+      );
     const changed = this.seen(this.gymnast) !== this.seen(this.startLook);
     // On the card that renderPanel draws again each time.
     this.before?.setVisible(changed && !this.comparing).setDepth(1);
@@ -414,7 +441,7 @@ export class WardrobeScene extends BaseScene {
           this.renderPanel();
         },
         { size: 'normal' },
-      );
+      ).setVisible(!this.strands);
       if (changed) {
         const h = BEFORE[1];
         const hit = this.add
@@ -434,6 +461,7 @@ export class WardrobeScene extends BaseScene {
           this.palette ? 'Klar' : 'Färg',
           () => {
             this.palette = !this.palette;
+            this.strands = false;
             this.list!.offset = 0;
             this.renderPanel();
           },
@@ -453,12 +481,14 @@ export class WardrobeScene extends BaseScene {
       .fillStyle(paint(theme.lavender))
       .fillRoundedRect(SIDE_W + 4, LIST_TOP, 720, 600 + BLEED, theme.panelRadius);
     ui.addAt(sheet, 0);
-    this.list = new ScrollList(this, LIST_TOP + 8, bottom, GAME_WIDTH - 8, SIDE_W, GAME_WIDTH);
+    const top = this.palette && hair && tintable ? this.hairButtons(ui) : LIST_TOP + 8;
+    this.list = new ScrollList(this, top, bottom, GAME_WIDTH - 8, SIDE_W, GAME_WIDTH);
     const cell = (i: number, cols: number, w: number, h = w) => ({
       x: (SIDE_W + GAME_WIDTH) / 2 + ((i % cols) - (cols - 1) / 2) * w,
       y: 10 + h * (Math.floor(i / cols) + 0.5),
     });
-    if (this.palette && tintable) {
+    if (this.strands) this.strandColours(cell);
+    else if (this.palette && tintable) {
       const palette = paletteFor(this.focusLayer);
       // A colour from the start of the game may lie between two dots: the closest one is hers.
       const nearest = nearestColour(palette, colour);
@@ -531,7 +561,7 @@ export class WardrobeScene extends BaseScene {
       const pic = this.add.container(0, -14);
       const paint = this.items.filter((x) => ['blush_heart', 'lips_gloss'].includes(x.id));
       const face = t.region ?? (t.label === 'Smink' ? FACE_REGION : undefined);
-      const own = face ?? (t.label === 'Hår' ? HAIR_REGION : undefined);
+      const own = face ?? (t.label === 'Frisyr' ? HAIR_REGION : undefined);
       if (own) {
         const s = Math.min(size / own.h, 124 / own.w);
         const [w, h] = [own.w * s, own.h * s];
@@ -550,6 +580,7 @@ export class WardrobeScene extends BaseScene {
         if (selected && !this.palette) return;
         this.tab = t.label;
         this.palette = false;
+        this.strands = false;
         this.comparing = false;
         this.list!.offset = 0;
         this.zoom = this.mode === 'face' || ['shoes', 'socks'].includes(t.categories[0]);
@@ -569,6 +600,7 @@ export class WardrobeScene extends BaseScene {
     if ((!this.comparing && !this.palette) || panelCount(this)) return super.goBack();
     if (this.palette) {
       this.palette = false;
+      this.strands = false;
       this.list!.offset = 0;
       this.renderPanel();
     } else this.compare(false);
@@ -581,8 +613,9 @@ export class WardrobeScene extends BaseScene {
   }
   // The old look on again, as a copy: what she changes after that does not reach Före.
   private putBack() {
-    const { outfit, looks } = snapshot(this.startLook);
+    const { outfit, looks, strands } = snapshot(this.startLook);
     this.save((g) => {
+      g.strands = strands;
       g.outfit = outfit;
       g.looks = looks;
     });
@@ -634,8 +667,9 @@ export class WardrobeScene extends BaseScene {
     SaveService.update(() => {
       this.gymnast.outfit = prior.outfit;
       this.gymnast.looks = prior.looks;
+      this.gymnast.strands = prior.strands;
     });
-    this.palette = false;
+    if (!this.strands) this.palette = false;
     this.changed();
   }
   private save(change: (g: Gymnast) => void) {
@@ -653,6 +687,7 @@ export class WardrobeScene extends BaseScene {
   private changes = 0;
   private changed() {
     this.comparing = false;
+    if (this.strands && this.finder?.style !== this.style) this.palette = this.strands = false;
     this.remember();
     this.view.refresh(this.shown(this.gymnast), this.occasion);
     this.renderPanel();
@@ -670,7 +705,11 @@ export class WardrobeScene extends BaseScene {
       });
     } else this.wait(false);
     // Some of what she tried stays in memory for a quick way back, the rest is let go.
-    const worn = [this.gymnast, this.startLook].flatMap((g) => gymnastArt(g, this.occasion));
+    const worn = [this.gymnast, this.startLook].flatMap((g) => [
+      ...gymnastArt(g, this.occasion),
+      ...allStrands(g),
+    ]);
+    if (this.strands) worn.push(...this.strandsNeed);
     letGoOfLayers(this, worn, 8);
   }
   // A sign by her while something she put on is still on its way (a slow network).
@@ -699,7 +738,10 @@ export class WardrobeScene extends BaseScene {
     const look = {
       ...parts,
       ...Object.fromEntries(
-        items.map((i) => [layerOfCategory(i.category) ?? '', { item: i.id, tint: this.colour(i) }]),
+        items.map((i) => [
+          layerOfCategory(i.category) ?? '',
+          { item: i.id, tint: this.colour(i), strands: this.gymnast.strands?.[i.id] },
+        ]),
       ),
     };
     const own = new Set(items.flatMap((i) => itemArt(i.id)));
@@ -710,24 +752,39 @@ export class WardrobeScene extends BaseScene {
       (d) => {
         const small = own.has(d.key) && here(thumbId(d.key));
         if (!small && !here(d.key)) return [];
+        const strands = small
+          ? this.smallStrands(d, t)
+          : strandsTexture(this, d.key, d.strands, d.tint);
         const img = small
           ? this.add
-              .image((t.x - r.x - r.w / 2) * s, (t.y - r.y - r.h / 2) * s, thumbId(d.key))
+              .image(
+                (t.x - r.x - r.w / 2) * s,
+                (t.y - r.y - r.h / 2) * s,
+                strands ?? thumbId(d.key),
+              )
               .setOrigin(0)
               .setDisplaySize(t.w * s, t.h * s)
           : this.add
-              .image(-(r.x + r.w / 2) * s, -(r.y + r.h / 2) * s, d.key)
+              .image(-(r.x + r.w / 2) * s, -(r.y + r.h / 2) * s, strands ?? d.key)
               .setOrigin(0)
-              .setCrop(r.x, r.y, r.w, r.h)
               .setScale(s);
-        if (small) {
-          const k = img.width / t.w;
-          img.setCrop((r.x - t.x) * k, (r.y - t.y) * k, r.w * k, r.h * k);
-        }
-        if (d.tint !== undefined) wornTint(img, d.tint);
+        const k = small ? img.width / t.w : 1;
+        const [x, y] = small ? [r.x - t.x, r.y - t.y] : [r.x, r.y];
+        img.setCrop(x * k, y * k, r.w * k, r.h * k);
+        if (d.tint !== undefined && !strands) wornTint(img, d.tint);
         return [img.setAlpha(d.amount ?? 1)];
       },
     );
+  }
+  // A small picture of a layer of her hair, which shows `of`, with her strands in it.
+  private smallStrands(d: DrawnLayer, of: typeof FACE_REGION): string | undefined {
+    if (!d.strands) return undefined;
+    const key = `${thumbId(d.key)}@strands-${JSON.stringify([d.tint, d.strands])}`;
+    if (this.textures.exists(key)) return key;
+    const source = this.textures.get(thumbId(d.key)).getSourceImage() as HTMLImageElement;
+    const picture = strandsPicture(this, d.key, d.strands, d.tint, source, of);
+    if (picture) this.textures.addCanvas(key, picture);
+    return picture && key;
   }
   // The colour she gave a thing last, else the one it comes in. Hair keeps her hair colour.
   private colour(item: AssetEntry): number | undefined {
@@ -830,5 +887,180 @@ export class WardrobeScene extends BaseScene {
     // Nothing on her changed: where the thing is.
     const under = hiddenUnder(this.look(), this.look()[layer]?.item ?? '');
     if (under) toast(this, `${under}!`, LEGS_Y);
+  }
+
+  // --- strands ---------------------------------------------------------------------
+
+  private get style(): string {
+    return this.look()[HAIR_LAYER]?.item ?? HAIR_DEFAULT;
+  }
+  private get strandsNeed(): string[] {
+    return [...itemArt(this.style), ...strandArt(this.style, { 1: 0 })];
+  }
+  // Her whole hair in one colour, or one strand at a time. Returns where the colours begin.
+  private hairButtons(ui: Phaser.GameObjects.Container): number {
+    const y = LIST_TOP + 8 + HEAD_H / 2 + 4;
+    const room = GAME_WIDTH - SIDE_W;
+    ['Hela håret', 'Slingor'].forEach((label, i) => {
+      const on = this.strands === (i === 1);
+      const x = SIDE_W + 4 + room * (0.26 + 0.48 * i);
+      const run = () => (on ? undefined : this.showStrands(i === 1));
+      ui.add(
+        createButton(this, x, y, label, run, {
+          width: room * 0.46,
+          size: 'tab',
+          tone: on ? 'main' : 'light',
+        }),
+      );
+    });
+    return LIST_TOP + 8 + HEAD_H;
+  }
+  private showStrands(on: boolean) {
+    this.list!.offset = 0;
+    if (!on) {
+      this.strands = false;
+      this.renderPanel();
+      return;
+    }
+    const style = this.style;
+    this.wait(true);
+    ensureArt(this, this.strandsNeed, () => {
+      this.wait(false);
+      if (!this.palette || this.style !== style) return; // she went on to something else
+      if (this.strandsNeed.some((id) => !this.textures.exists(id)))
+        return toast(this, 'Inget internet just nu.\nProva igen om en stund.', LEGS_Y);
+      this.finder = { style, find: new StrandFinder(this, style) };
+      this.strands = true;
+      this.renderPanel();
+      this.glimmer();
+    });
+  }
+  // The strands light up one after the other: here they are.
+  private glimmer() {
+    this.finder!.find.numbers.forEach((n, i) => {
+      const light = this.strandPicture(n)?.setAlpha(0);
+      if (light)
+        this.tweens.add({
+          targets: light,
+          alpha: 0.75,
+          duration: 170,
+          delay: 250 + i * 90,
+          yoyo: true,
+          onComplete: () => light.destroy(),
+        });
+    });
+  }
+  private lit = 0;
+  private strandPicture(n: number): Phaser.GameObjects.Image | undefined {
+    const key = `strand/${++this.lit}`;
+    const at = this.finder?.find.picture(n, key);
+    if (!at) return undefined;
+    const { x, y, scale } = this.view;
+    const k = (640 / MASTER_H) * scale;
+    const image = this.add
+      .image(x + (at.x - MASTER_W / 2) * k, y + (at.y - MASTER_H / 2) * k, key)
+      .setOrigin(0)
+      .setScale(k)
+      .setMask(this.view.mask as Phaser.Display.Masks.GeometryMask);
+    this.children.moveTo(image, this.children.getIndex(this.view) + 1); // under words and buttons
+    return image.once('destroy', () => this.textures.remove(key));
+  }
+  // The colours for one strand. First her own colour back.
+  private strandColours(
+    cell: (i: number, cols: number, w: number) => { x: number; y: number },
+  ): void {
+    const ui = this.panel!;
+    const own = this.look()[HAIR_LAYER]?.tint ?? HAIR_DEFAULT_TINT;
+    const mine = this.gymnast.strands?.[this.style] ?? {};
+    // Not over the two of her, before and now.
+    if (!this.comparing) {
+      const { left, right, top } = STRANDS;
+      const area = this.add
+        .zone((left + right) / 2, (top + LIST_TOP) / 2, right - left, LIST_TOP - top)
+        .setInteractive();
+      area.on('pointerdown', (p: Phaser.Input.Pointer) => {
+        if (this.held) return;
+        this.held = { finger: p.id };
+        this.hold(p);
+      });
+      ui.add(area);
+      if (!Object.keys(mine).length)
+        ui.add(this.addPill('Tryck på en slinga!', STRANDS.x, 664, 370, 32));
+    }
+    const add = (i: number, tint: number, chosen: boolean, colour?: number) => {
+      const { x, y } = cell(i, 5, theme.touch);
+      if (chosen) this.list!.content.add(this.add.circle(x, y, 47, paint(theme.accent)));
+      const dot = this.add.circle(x, y, 38, tint).setStrokeStyle(4, 0xffffff);
+      const hit = this.add.zone(x, y, theme.touch, theme.touch).setInteractive();
+      this.list!.content.add([
+        dot,
+        ...(colour === undefined ? [cross(this, 13, theme.white).setPosition(x, y)] : []),
+        onTap(hit, () => {
+          this.brush = colour;
+          this.renderPanel();
+        }),
+      ]);
+    };
+    add(0, own, this.brush === undefined);
+    // The bright ones first here.
+    const colours = [...HAIR_PALETTE.slice(12), ...HAIR_PALETTE.slice(0, 12)];
+    colours.forEach((c, i) => add(i + 1, c, this.brush === c, c));
+    const rows = Math.ceil((HAIR_PALETTE.length + 1) / 5);
+    let height = 30 + rows * theme.touch;
+    if (Object.keys(mine).length) {
+      const all = () => this.save((g) => delete g.strands?.[this.style]);
+      const x = (SIDE_W + GAME_WIDTH) / 2;
+      this.list!.content.add(
+        createButton(this, x, height + 40, 'Ta bort alla slingor', all, {
+          width: 420,
+          size: 'tab',
+          tone: 'light',
+        }),
+      );
+      height += 110;
+    }
+    this.list!.setContentHeight(height);
+  }
+  // The strand under her finger shows its new colour at once; she can slide to the right one.
+  private hold(p: Phaser.Input.Pointer) {
+    if (p.id !== this.held?.finger) return;
+    if (!this.strands || !this.finder || this.comparing) return this.dropStrand();
+    const k = (640 / MASTER_H) * this.view.scale;
+    const { left, right, top } = STRANDS;
+    const inside = p.x > left && p.x < right && p.worldY > top && p.worldY < LIST_TOP;
+    const x = (p.x - this.view.x) / k + MASTER_W / 2;
+    const y = (p.worldY - this.view.y) / k + MASTER_H / 2;
+    const n = inside ? this.finder.find.at(x, y, Math.round(REACH / k)) : undefined;
+    if (n === this.held.n) return;
+    this.held.picture?.destroy();
+    const picture = n === undefined ? undefined : this.strandPicture(n);
+    if (picture)
+      wornTint(picture, this.colourFor(n!) ?? this.look()[HAIR_LAYER]?.tint ?? HAIR_DEFAULT_TINT);
+    this.held = { finger: p.id, n, picture };
+  }
+  // The same colour once more takes it away.
+  private colourFor(n: number): number | undefined {
+    const now = this.gymnast.strands?.[this.style]?.[n];
+    return now === this.brush ? undefined : this.brush;
+  }
+  // Lets go of it: with the finger `p` in its new colour, else as it was.
+  private dropStrand(p?: Phaser.Input.Pointer) {
+    const { n, picture } = this.held ?? {};
+    this.held = undefined;
+    picture?.destroy();
+    if (!p || n === undefined || !this.strands) return;
+    const { style } = this;
+    const colour = this.colourFor(n);
+    this.save((g) => {
+      // The hair painted on her becomes one she has chosen.
+      g.outfit[HAIR_LAYER] ??= { item: HAIR_DEFAULT, tint: HAIR_DEFAULT_TINT };
+      const mine = { ...g.strands?.[style] };
+      if (colour === undefined) delete mine[n];
+      else mine[n] = colour;
+      g.strands = { ...g.strands, [style]: mine };
+      if (!Object.keys(mine).length) delete g.strands[style];
+    });
+    Sound.play(colour === undefined ? 'tap' : 'sparkle');
+    if (colour !== undefined) burst(this, p.x, p.worldY, 'star', 3, { rise: 70, size: 34 });
   }
 }
