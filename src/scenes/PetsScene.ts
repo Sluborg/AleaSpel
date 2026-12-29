@@ -35,6 +35,7 @@ const PET_SIZE = 460;
 const BRUSH_SIZE = 190;
 const BRUSH_TIPS = { x: -0.21, y: 0.32 }; // from the middle of its picture, in shares of its size
 const FLOOR_Y = 760;
+const PET_FOOT = PET_Y + PET_SIZE * 0.44; // where it sits
 const PET_ROOM = 'bg_pet_room';
 const SHEET_TOP = 790;
 
@@ -83,7 +84,8 @@ export class PetsScene extends BaseScene {
 
   create(data: { petId?: string; adopt?: boolean } = {}): void {
     this.cameras.main.setBackgroundColor(COLORS.wall);
-    backdrop(this, PET_ROOM);
+    // As near as the pet: it is a pet on its rug, not a giant in a small room.
+    backdrop(this, PET_ROOM, undefined, { x: PET_X, y: PET_FOOT, zoom: 1.5 });
     this.mode = 'idle';
     this.adopting = false;
     this.heading = this.addTitle('Djur');
@@ -144,7 +146,9 @@ export class PetsScene extends BaseScene {
     this.pet = new PetView(this, PET_X, PET_Y, PET_SIZE, pet.species, pet.color, pet);
     this.pet.setInteractive({ useHandCursor: true });
     onTap(this.pet, () => this.onPetTap());
-    this.layer.add([followShadow(this, this.pet, PET_SIZE * 0.44, PET_SIZE * 0.72), this.pet]);
+    // A wide soft shadow, and a dark one close under it.
+    const shadow = (w: number) => followShadow(this, this.pet!, PET_FOOT - PET_Y, PET_SIZE * w);
+    this.layer.add([shadow(0.95), shadow(0.62), this.pet]);
 
     if (this.mode !== 'idle') return;
 

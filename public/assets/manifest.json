@@ -2979,6 +2979,69 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "ChatGPT image generation 2026-12-23, T-470, fitted to pet_pony_fur at 1024x1024"
+    },
+    {
+      "id": "base_bare",
+      "category": "base",
+      "layer": "body",
+      "file": "base/bare.png",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "scripts/art/undersuit.py (the suit of assets/source/base/master.png)"
+    },
+    {
+      "id": "under_vest",
+      "category": "undersuit",
+      "layer": "undersuit",
+      "file": "wardrobe/undersuit/under_vest_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "scripts/art/undersuit.py (the suit of assets/source/base/master.png)"
+    },
+    {
+      "id": "under_vest_low",
+      "category": "undersuit",
+      "layer": "undersuit",
+      "file": "wardrobe/undersuit/under_vest_low_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "scripts/art/undersuit.py (the suit of assets/source/base/master.png)"
+    },
+    {
+      "id": "under_legs",
+      "category": "undersuit",
+      "layer": "undersuit",
+      "file": "wardrobe/undersuit/under_legs_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "scripts/art/undersuit.py (the suit of assets/source/base/master.png)"
+    },
+    {
+      "id": "under_legs_low",
+      "category": "undersuit",
+      "layer": "undersuit",
+      "file": "wardrobe/undersuit/under_legs_low_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "scripts/art/undersuit.py (the suit of assets/source/base/master.png)"
+    },
+    {
+      "id": "under_sleeves",
+      "category": "undersuit",
+      "layer": "undersuit",
+      "file": "wardrobe/undersuit/under_sleeves_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "scripts/art/undersuit.py (the suit of assets/source/base/master.png)"
+    },
+    {
+      "id": "under_full",
+      "category": "undersuit",
+      "layer": "undersuit",
+      "file": "wardrobe/undersuit/under_full_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "scripts/art/undersuit.py (the suit of assets/source/base/master.png)"
     }
   ]
 }

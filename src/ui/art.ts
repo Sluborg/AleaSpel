@@ -8,6 +8,7 @@ import type { Tone } from '../data/gymEquipment';
 import { thumbId } from '../services/AssetStream';
 import { drawLayer } from './layerPixels';
 import theme from './theme.json';
+import { layerLike } from './layerPixels';
 import { wornTint } from './wornTint';
 
 // Helpers for delivered art (manifest ids). Every caller falls back to its placeholder when the
@@ -47,8 +48,10 @@ export function backdrop(
   scene: Phaser.Scene,
   key: string,
   area?: { left: number; top: number; right: number; bottom: number },
+  near?: { x: number; y: number; zoom: number }, // nearer, round this point
 ): boolean {
   if (!hasArt(scene, key)) return false;
+  const before = scene.children.length;
   if (COVER.has(key)) {
     cover(scene, key);
     return true;
@@ -67,6 +70,11 @@ export function backdrop(
     if (!area || area.top <= 0) edge(scene, key, i, 'top');
     if (!area || area.bottom >= GAME_HEIGHT) edge(scene, key, i, 'bottom');
   }
+  if (near)
+    for (const o of scene.children.list.slice(before) as Phaser.GameObjects.Image[]) {
+      o.setPosition(near.x + (o.x - near.x) * near.zoom, near.y + (o.y - near.y) * near.zoom);
+      o.setScale(o.scaleX * near.zoom, o.scaleY * near.zoom);
+    }
   return true;
 }
 
@@ -336,23 +344,45 @@ export function visibleBottom(scene: Phaser.Scene, key: string): number {
   return visibleBox(scene, key).bottom;
 }
 
-// Shift the colours of an image around the colour wheel (degrees), for colour variants of art that
-// is already coloured (a multiplying tint can only darken). WebGL only; Canvas keeps the colours.
+// Shift the colours of an image around the colour wheel (degrees), or everything towards one colour,
+// for colour variants of art that is already coloured (a multiplying tint can only darken). The
+// colours are worked out once, into a picture of its own: the phone's own colour filter
+// drew silver black on some phones.
 export function applyHue<T extends Phaser.GameObjects.Image>(img: T, hue?: number | Tone): T {
-  if (!hue) return img;
-  const matrix = img.preFX?.addColorMatrix();
-  if (typeof hue === 'number') matrix?.hue(hue);
-  else {
-    // Everything towards one colour: its light and shade stay, its own colours go (`keep` of them).
-    const row = (c: number) => {
-      const own = (hue.light ?? [0.3, 0.55, 0.15]).map(
-        (l, i) => l * (1 - hue.keep) + (i === c ? hue.keep : 0),
-      );
-      return [...own.map((v) => v * hue.rgb[c]), 0, 0];
-    };
-    matrix?.set([...row(0), ...row(1), ...row(2), 0, 0, 0, 1, 0]);
+  const base = img.texture.key.split('@hue-')[0];
+  if (!hue) return img.texture.key === base ? img : img.setTexture(base);
+  const key = `${base}@hue-${typeof hue === 'number' ? hue : JSON.stringify(hue)}`;
+  if (!img.scene.textures.exists(key)) {
+    const m = hueMatrix(hue);
+    const { image } = img.scene.textures.get(base).get().source;
+    const made = layerLike(img.scene, key, base, (c, w, h) => {
+      c.drawImage(image as HTMLImageElement, 0, 0, w, h);
+      const pixels = c.getImageData(0, 0, w, h);
+      const d = pixels.data; // clamps to 0..255 itself
+      for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+        for (let k = 0; k < 3; k++) d[i + k] = m[k][0] * r + m[k][1] * g + m[k][2] * b;
+      }
+      c.putImageData(pixels, 0, 0);
+    });
+    if (!made) return img;
   }
-  return img;
+  return img.setTexture(key);
+}
+
+// How much of red, green and blue each colour gets.
+function hueMatrix(hue: number | Tone): number[][] {
+  if (typeof hue === 'number') {
+    const d = new Phaser.Display.ColorMatrix().hue(hue).getData();
+    return [0, 5, 10].map((at) => [d[at], d[at + 1], d[at + 2]]);
+  }
+  // Its light and shade stay, its own colours go (`keep` of them).
+  return hue.rgb.map((v, c) =>
+    (hue.light ?? [0.3, 0.55, 0.15]).map(
+      (l, i) => (l * (1 - hue.keep) + (i === c ? hue.keep : 0)) * v,
+    ),
+  );
 }
 
 // An image scaled to fit inside w x h, centred at (x, y).

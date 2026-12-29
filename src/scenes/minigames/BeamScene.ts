@@ -18,6 +18,8 @@ const BEAM_SLOPE = 0.0925; // rise per pixel of the painted beam
 const WALK_MS = 4200; // from one stop to the next
 const FALL = 26; // degrees: past this she loses her balance
 const STEADY = 11; // up to this she stands straight (the green part of the scale)
+const FLIP_ON = 24; // so far a somersault takes her
+const WHEEL_FROM = 88; // a cartwheel needs nearly all of the beam
 const SCALE_Y = 330; // the scale that shows how much she leans
 
 // Bom: she walks along the beam and leans to one side or the other. Hold the arrow on the other
@@ -212,7 +214,7 @@ export class BeamScene extends PatternGameScene {
       // Dismount: up from the beam and down on the mat in front of it, a flip if she did well.
       this.landing = true;
       this.tweens.add({ targets: this.view, x: GAME_WIDTH / 2 + 40, duration: 900 });
-      this.tweens.add({ targets: this.view, angle: got >= 2 ? 360 : 0, duration: 760, delay: 80 });
+      if (got >= 2) this.salto(900, 'salto');
       this.tweens.chain({
         targets: this.view,
         tweens: [
@@ -227,16 +229,22 @@ export class BeamScene extends PatternGameScene {
       });
       return;
     }
+    if (this.tumble) return void this.wheel(done);
     switch (this.move?.pose) {
       case 'flip':
-        this.tweens.add({
+        Sound.play('whoosh');
+        // A step further along the beam, as she turns.
+        this.salto(840);
+        this.tweens.add({ targets: this.view, x: this.view.x + FLIP_ON, duration: 840 });
+        this.tweens.chain({
           targets: this.view,
-          y: this.standY() - 120,
-          angle: 360,
-          duration: 700,
+          tweens: [
+            { y: this.standY() - 170, duration: 420, ease: 'Quad.out' },
+            { y: this.standY(this.view.x + FLIP_ON), duration: 420, ease: 'Quad.in' },
+          ],
           onComplete: () => {
-            this.view.setAngle(0).setY(this.standY());
-            done();
+            Sound.play('thud');
+            void this.landed().then(done);
           },
         });
         break;
@@ -279,6 +287,37 @@ export class BeamScene extends PatternGameScene {
           onComplete: done,
         });
     }
+  }
+
+  // A cartwheel along the beam, and back to where she was.
+  private async wheel(done: () => void): Promise<void> {
+    const back = this.view.x;
+    const hop = (x: number) =>
+      new Promise<void>((resolve) => {
+        const from = this.view.x;
+        this.tweens.add({
+          targets: { t: 0 },
+          t: 1,
+          duration: 380,
+          onUpdate: ({ progress: t }) => {
+            this.view.x = Phaser.Math.Linear(from, x, t);
+            this.view.y = this.standY() - 45 * Math.sin(t * Math.PI);
+          },
+          onComplete: () => {
+            this.view.setPosition(x, this.standY(x));
+            resolve();
+          },
+        });
+      });
+    await hop(WHEEL_FROM);
+    Sound.play('whoosh');
+    // The beam runs uphill: she follows it.
+    const follow = () => this.view.setY(this.standY());
+    this.events.on('postupdate', follow);
+    await this.view.play(this.tumble!, { to: GAME_WIDTH - WHEEL_FROM });
+    this.events.off('postupdate', follow);
+    await hop(back);
+    done();
   }
 
   // She loses her balance: she catches herself, and on she goes from the same place.

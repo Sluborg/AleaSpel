@@ -46,25 +46,26 @@ hipL/R, crotch, wristL/R, handL/R, fingertipsL/R, kneeL/R, ankleL/R, cuffL/R, fo
 
 ## 4. Layer order (back to front)
 
-| Order | Layer       | Contents                                                      |
-| ----- | ----------- | ------------------------------------------------------------- |
-| 10    | hair_back   | Hair behind the head and body (long hair, ponytail backs)     |
-| 20    | body        | The master (skin, face, base unitard, base bun)               |
-| 25    | eyes        | Eyes (with lashes), incl. a skin patch over the master's eyes |
-| 26    | brows       | Eyebrows, incl. a skin patch over the master's brows          |
-| 27    | mouth       | Mouth, incl. a skin patch over the master's mouth             |
-| 28    | eyeshadow   | Make-up (tintable), one layer per kind so they combine        |
-| 29    | blush       | Make-up (tintable)                                            |
-| 30    | lips        | Make-up (tintable)                                            |
-| 31    | facepaint   | Face paint (tintable)                                         |
-| 30    | socks       | Socks, tights, leg warmers                                    |
-| 40    | bottoms     | Shorts, skirts, trousers, leggings                            |
-| 50    | onepiece    | Leotards, dresses, jumpsuits (one-piece outfits)              |
-| 60    | tops        | T-shirts, tank tops, shirts, crop tops                        |
-| 70    | outerwear   | Jackets, hoodies, cardigans, track tops                       |
-| 80    | shoes       | Shoes, gymnastics slippers, boots                             |
-| 90    | accessories | Hair bows, headbands, glasses, bags, medals, wristbands       |
-| 89    | hair_front  | Hair in front of the face and shoulders (fringe, front locks) |
+| Order | Layer       | Contents                                                       |
+| ----- | ----------- | -------------------------------------------------------------- |
+| 10    | hair_back   | Hair behind the head and body (long hair, ponytail backs)      |
+| 20    | body        | Her: the master with bare arms and legs, see Under the clothes |
+| 21    | undersuit   | The base unitard as clothes of her choice                      |
+| 25    | eyes        | Eyes (with lashes), incl. a skin patch over the master's eyes  |
+| 26    | brows       | Eyebrows, incl. a skin patch over the master's brows           |
+| 27    | mouth       | Mouth, incl. a skin patch over the master's mouth              |
+| 28    | eyeshadow   | Make-up (tintable), one layer per kind so they combine         |
+| 29    | blush       | Make-up (tintable)                                             |
+| 30    | lips        | Make-up (tintable)                                             |
+| 31    | facepaint   | Face paint (tintable)                                          |
+| 30    | socks       | Socks, tights, leg warmers                                     |
+| 40    | bottoms     | Shorts, skirts, trousers, leggings                             |
+| 50    | onepiece    | Leotards, dresses, jumpsuits (one-piece outfits)               |
+| 60    | tops        | T-shirts, tank tops, shirts, crop tops                         |
+| 70    | outerwear   | Jackets, hoodies, cardigans, track tops                        |
+| 80    | shoes       | Shoes, gymnastics slippers, boots                              |
+| 90    | accessories | Hair bows, headbands, glasses, bags, medals, wristbands        |
+| 89    | hair_front  | Hair in front of the face and shoulders (fringe, front locks)  |
 
 - One-piece outfits sit between bottoms and tops, so shorts can go under a leotard and a T-shirt
   over it.
@@ -199,12 +200,16 @@ Limits of the key-colour method:
 
 ## 11. Hairstyles
 
+- **Under the clothes** (`scripts/art/undersuit.py`): the grey unitard is lifted off the master and
+  becomes tintable clothes (`undersuit`: vest, long legs, long sleeves, full). The game draws
+  `base_bare` / `base_bald`: arms and legs in the skin colour of her hands and feet, and a white
+  leotard shape that is always there. Art for ChatGPT is still made on the master itself.
 - **Bald base:** `base_bald` (`public/assets/base/bald.png`) is the master with skin where the hair
   was and without the bun. It is derived; the master stays untouched. The game draws it instead of
   the master when a hairstyle is worn (`drawnLayers` in `src/data/wardrobe.ts`).
 - **Painted in code:** `scripts/art/hair/build.py` (Python, setup in the file) paints every style and
   updates the manifest. `paint.py` is the strand painter, `styles.py` has one function per style.
-  A new style is a function plus a row in `STYLES`; it then shows in the Hår tab by itself.
+  A new style is a function plus a row in `STYLES`; it then shows in the Frisyr tab by itself.
 - **Rules that keep hair from clipping:**
   - Above the ears the outline is the master's own hair outline, so hats and headbands fit.
   - Volume on top (top bun, high ponytail, space buns) needs a row in `UNDER_HAT`

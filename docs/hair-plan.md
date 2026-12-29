@@ -29,10 +29,10 @@ underneath. We need a base without hair.
    blond, black, red, plus fun colours: pink, lilac, mint, blue).
 5. **Rendering.** When a hairstyle is worn, the gymnast is drawn on `base_bald` instead of the
    master-derived base; with no hair item (old saves) she gets `hair_bun` automatically, so no
-   save change is needed. The Hår tab has no "none" tile.
+   save change is needed. The Frisyr tab has no "none" tile.
 6. **Hairstyle batch (B30, clothes track).** Six styles on the bald template, medium brown:
    long straight, high ponytail, two space buns, two braids, short bob, curly long.
-7. **Garderob:** Hår is a face tab (zoomed), plus the colour row.
+7. **Garderob:** Frisyr is a face tab (zoomed), plus the colour row.
 
 ## Risks
 

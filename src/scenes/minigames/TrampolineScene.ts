@@ -16,6 +16,7 @@ const LOW = 150; // the first bounce of a round, and how much each good tap adds
 const HIGHER = 85;
 
 const TAP_NOW = 'Tryck när hon landar!';
+const airMs = (height: number) => 700 + height * 1.5; // from one landing to the next
 
 // Studsmatta: tap when she lands and she bounces higher, three times. Then she does her move on the
 // highest jump. A star for every landing.
@@ -103,7 +104,11 @@ export class TrampolineScene extends PatternGameScene {
     if (last) {
       this.asking = false;
       if (!this.told) this.say();
-      this.time.delayedCall(this.good, () => this.hits && this.performPose());
+      const air = airMs(LOW + HIGHER * this.hits);
+      // A somersault begins as she leaves the bed; the rest when a late tap has had its time.
+      const now = this.hits > 0 && this.move?.pose === 'flip';
+      if (now) this.performPose(air);
+      else this.time.delayedCall(this.good, () => this.hits && this.performPose(air - this.good));
     }
     this.bounceUp(LOW + HIGHER * this.hits, !last, () => {
       if (!last) return this.hop(no + 1);
@@ -117,7 +122,7 @@ export class TrampolineScene extends PatternGameScene {
   // One bounce, `height` up. A tap just after the landing counts too, and lifts the bounce that has
   // begun.
   private bounceUp(height: number, asks: boolean, landed: () => void): void {
-    const ms = 700 + height * 1.5;
+    const ms = airMs(height);
     const start = this.clock;
     let toAsk = asks; // once
     const s = this.view.scaleX;
@@ -209,16 +214,11 @@ export class TrampolineScene extends PatternGameScene {
   }
 
   // Her move, in the air.
-  private performPose(): void {
+  private performPose(ms: number): void {
     if (!this.move) return;
     switch (this.move.pose) {
       case 'flip':
-        this.tweens.add({
-          targets: this.view,
-          angle: this.flipAngle(),
-          duration: 600,
-          onComplete: () => this.view.setAngle(0),
-        });
+        this.salto(ms);
         break;
       // Real body poses from the cut-out rig.
       default:

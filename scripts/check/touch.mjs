@@ -156,7 +156,8 @@ const TESTS = {
       if (!side) return p.mouse.up();
       if (!turn) await press(360, 905);
       turn += 0.6 * side;
-      await p.mouse.move(...p.at(360 - 250 * Math.sin(turn), 655 + 250 * Math.cos(turn)));
+      const { x, y } = await p.x(`return x.spot(90+${(turn * 180) / Math.PI})`);
+      await p.mouse.move(...p.at(x, y));
     });
     await p.mouse.up();
     await play(
@@ -1149,16 +1150,60 @@ const TESTS = {
     const log = await p.evaluate(() => window.__log.join());
     ok('cheer: the next round comes after it', log.startsWith('cheer,done,next'), log);
   },
+  // Underställ: the grey suit is there only while she wears nothing else, and her own choice stays.
+  undersuit: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1' }, (s) => {
+      s.gymnasts[0].looks = {};
+      s.gymnasts[0].outfit = {};
+    });
+    const wears = () =>
+      p.x(
+        `return x.view.layers.filter((l) => l.layer === 'undersuit').map((l) => [l.key, l.tint])[0]`,
+      );
+    const wear = async (id) => {
+      await p.x(`x.wear(${id ? `x.items.find((i) => i.id === '${id}')` : 'null'}); return 1`);
+      await p.waitForTimeout(900);
+      return wears();
+    };
+    const tab = (label) => p.x(`x.tab = '${label}'; x.renderPanel(); return 1`);
+    ok('undersuit: nothing on, the grey suit', (await wears())?.[0] === 'under_full');
+    await tab('Tröjor');
+    const tee = await wear('tshirt_basic');
+    ok('undersuit: a top takes it away', tee?.[0] === 'under_vest_low', tee);
+    await tab('Dräkter');
+    await wear('leotard_basic');
+    await tab('Tröjor');
+    ok('undersuit: nothing under a leotard', (await wear(null)) === undefined);
+    await tab('Underställ');
+    ok('undersuit: her own choice', (await wear('under_sleeves'))?.[0] === 'under_sleeves');
+    await p.x('x.setTint("undersuit", 0x5aa9ff); return 1');
+    await p.waitForTimeout(300);
+    const [, tint] = await wears();
+    const kept = (await p.save()).gymnasts[0].looks.vardag.undersuit;
+    ok('undersuit: in her colour, and saved', tint === 0x5aa9ff && kept?.tint === tint, kept);
+    ok('undersuit: taken off again', (await wear(null)) === undefined);
+  },
   late: async (open) => {
-    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump.
-    const p = await open('Floor', { gymnastId: 'g1', practice: true });
-    await p.x(`const pose=x.performPose.bind(x);window.__poses=[];
-      x.performPose=()=>{pose();if(x.performed)window.__poses.push(Math.round(x.view.y))};
-      const up=x.jump.bind(x);x.jump=()=>{up();x.time.delayedCall(1300,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
-      const done=x.roundDone.bind(x);x.roundDone=()=>{window.__done??=window.__poses.length;done()}`);
-    await p.begin();
-    await p.waitForFunction(() => window.__done !== undefined, null, { timeout: 30000 });
-    ok('late: she does the move once', (await p.evaluate(() => window.__done)) === 1);
+    // Fristående: a pattern drawn on her way down still gives the move, in one more little jump. A
+    // somersault and a cartwheel wait for it on the mat, and she turns from the take-off.
+    for (const turn of ['', 'salto_back', 'cartwheel']) {
+      const name = turn || 'tuck';
+      const p = await open('Floor', { gymnastId: 'g1', practice: true });
+      await p.x(`x.pickMove=()=>({id:'t',name:'',shape:'heart',difficulty:1,pose:'${turn ? 'flip' : 'tuck'}'${turn && `,turn:'${turn}'`}});
+        window.__did=[];const play=x.view.play.bind(x.view);
+        x.view.play=(id,fit)=>{if(!window.__end)window.__did.push([id,x.view.y]);return play(id,fit)};
+        const round=x.playRound.bind(x);x.playRound=()=>{round();x.time.delayedCall(2900,()=>{x.evaluated=true;x.award(3);x.onPattern(3)})};
+        const done=x.roundDone.bind(x);x.roundDone=()=>{window.__end=1;done()}`);
+      await p.begin();
+      await p.waitForFunction(() => window.__end, null, { timeout: 30000 });
+      const did = (await p.evaluate(() => window.__did)).filter(
+        ([id]) => !/^(ready|relax)$/.test(id),
+      );
+      const [id, y] = did[0] ?? [];
+      const right = turn ? id === turn && y > 830 : id === 'pose_tuck';
+      ok(`late: she does the ${name} once`, did.length === 1 && right, did);
+      await p.rest();
+    }
   },
   looks: async (open) => {
     // A colour in one look stays in that look, also when the look has just begun as a copy.
@@ -1761,7 +1806,7 @@ const TESTS = {
     const q = await open('Wardrobe', { mode: 'face', occasion: 'vardag' }, dressed);
     await q.waitForTimeout(500);
     ok('face: ...off in Ansikte', (await onHer(q)) === 0);
-    await q.press('Hår');
+    await q.press('Frisyr');
     const { vardag } = (await q.save()).gymnasts[0].looks;
     ok('face: ...and still hers', !!vardag.acc_head && !!vardag.acc_face);
     const small = `x.children.list.filter((o) => o.type === 'RenderTexture').length`;
@@ -2286,6 +2331,62 @@ const TESTS = {
       ok(`barr: beside the track nothing counts, level ${level}`, did[0][1] < 90, did[0][1]);
       for (const [task, n] of did.slice(1))
         ok(`barr: ${task} can be done, level ${level}`, n === 1);
+      // Every shape can be followed both ways, on its middle, with nothing lost at its corners.
+      const shapes = await p.x(`return (async()=>{
+        const f={id:1};let a;const put=(type)=>{const s=x.spot(a);f.x=s.x;f.worldY=s.y;x.input.emit(type,f)};
+        const tick=(run)=>new Promise((done)=>{const u=(t,ms)=>{if(run(Math.min(50,ms))){x.events.off('update',u);done()}};x.events.on('update',u)});
+        const all=x.tracks;const out=[];
+        for(const one of all)for(const side of [1,-1]){x.tracks=[one];x.tasks=['lap','hold','lap'];x.did=0;x.side=side;x.from=x.turned=x.wanted=0;x.flying=false;x.begin();
+          a=90;f.isDown=true;put('pointerdown');let ms=0,off=0;
+          await tick((d)=>{ms+=d;if(x.did>1||ms>15000)return true;off=Math.max(off,x.off?1:0);
+            if(x.did&&Math.abs((((x.gone%360)+360)%360)-180)<8)return;
+            a+=x.side*0.28*d;put('pointermove')});
+          out.push([one.id,side,x.did,off]);f.isDown=false;x.did=0;x.input.emit('pointerup',f)}
+        x.tracks=all;return out})()`);
+      for (const [id, side, n, off] of shapes)
+        ok(`barr: ${id}, way ${side}, level ${level}`, n === 2 && !off, [n, off]);
+      ok('barr: six shapes, round first', shapes.length === 12 && shapes[0][0] === 'circle');
+    }
+  },
+  // A cartwheel, a roll ...: what she stands on, hand or foot, stays on its spot; she comes back to
+  // her place, and the round ends once.
+  tumble: async (open) => {
+    for (const [scene, go] of [
+      ['Floor', 'x.tumbling()'],
+      ['Beam', 'x.round=2;x.view.x=x.stationX(2);x.perform(3)'],
+    ])
+      for (const turn of ['cartwheel', 'round_off', 'handspring', 'roll']) {
+        const p = await open(scene, { gymnastId: 'g2', practice: true });
+        const r = await p.x(`return x.view.prepareRig().then(()=>new Promise((done)=>{
+          const v=x.view;let ends=0;x.roundDone=()=>{ends++};x.move={id:'t',shape:'heart',pose:'flip',turn:'${turn}'};
+          const [x0,y0]=${scene === 'Beam' ? '[x.stationX(2),x.standY(x.stationX(2))]' : '[360,v.y]'};
+          let hi=0,left=v.x,right=v.x;const t0=Date.now();
+          const look=()=>{hi=Math.max(hi,Math.abs(v.spinner.angle));left=Math.min(left,v.x);right=Math.max(right,v.x);
+            if(!ends&&Date.now()-t0<20000)return;x.events.off('postupdate',look);
+            setTimeout(()=>done([ends,Math.round(v.x-x0),Math.round(v.y-y0),Math.round(hi),Math.round(left),Math.round(right)]),300)};
+          x.events.on('postupdate',look);x.gotStars=3;${go}}))`);
+        const [ends, dx, dy, hi, left, right] = r;
+        ok(
+          `tumble: ${turn}, ${scene}`,
+          ends === 1 && !dx && !dy && hi > 80 && left >= 60 && right <= 660 && right - left > 300,
+          r,
+        );
+        await p.rest();
+      }
+  },
+  // Things in another colour have it in their own picture, not from the phone's colour filter.
+  colours: async (open) => {
+    const p = await open('Gift');
+    for (const kind of ['silver', 'gold']) {
+      const [key, r, g, b] = await p.x(`x.way=['plain','${kind}'];x.busy=true;x.turn();
+        return new Promise((done)=>x.time.delayedCall(900,()=>{
+          const key=x.boxArt.texture.key;const {width:w,height:h}=x.boxArt.texture.getSourceImage();
+          const sum=[0,0,0];let n=0;
+          for(let i=0;i<400;i++){const c=x.textures.getPixel(Math.floor((i%20+0.5)*w/20),Math.floor((Math.floor(i/20)+0.5)*h/20),key);
+            if(c&&c.alpha>200){n++;sum[0]+=c.red;sum[1]+=c.green;sum[2]+=c.blue}}
+          done([key,...sum.map((v)=>Math.round(v/n))])}))`);
+      const right = kind === 'silver' ? Math.abs(r - b) < 40 : r > b + 60;
+      ok(`colours: the ${kind} present`, key.includes('@hue-') && r > 120 && right, [r, g, b]);
     }
   },
   // After the handstand she goes on the way of the arrows, wherever near the top she stopped.
@@ -2767,7 +2868,10 @@ const TESTS = {
     await p.waitForTimeout(2600);
     await p.x(`x.wear(x.items.find((i)=>i.id==='dress_basic'))`);
     await p.waitForTimeout(400);
-    ok('under: no word for a dress, its skirt shows', !(await p.said()).join().includes('Under'));
+    ok(
+      'under: no word for a dress, its skirt shows',
+      !(await p.said()).join().includes('Under jackan'),
+    );
   },
   // The window gets lower (split screen, a browser bar): the card and what stands far down come along.
   lowroom: async (open) => {

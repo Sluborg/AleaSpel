@@ -96,7 +96,7 @@ export interface WardrobeData {
   wear?: string; // just bought or unpacked: comes on at once, and back leads to where she got it
 }
 
-const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Hår', 'Smink']);
+const FACE_TABS = new Set(['Ögon', 'Bryn', 'Mun', 'Frisyr', 'Smink']);
 const snapshot = (g: Gymnast): Gymnast => JSON.parse(JSON.stringify(g));
 
 export class WardrobeScene extends BaseScene {
@@ -123,7 +123,7 @@ export class WardrobeScene extends BaseScene {
   private zoom = false;
   private wasBare = false;
   private get bare(): boolean {
-    return this.mode === 'face' && (this.zoom || this.comparing || this.tab === 'Hår');
+    return this.mode === 'face' && (this.zoom || this.comparing || this.tab === 'Frisyr');
   }
   private room: { img: Phaser.GameObjects.Image; x: number; y: number; sx: number; sy: number }[] =
     [];
@@ -531,7 +531,7 @@ export class WardrobeScene extends BaseScene {
       const pic = this.add.container(0, -14);
       const paint = this.items.filter((x) => ['blush_heart', 'lips_gloss'].includes(x.id));
       const face = t.region ?? (t.label === 'Smink' ? FACE_REGION : undefined);
-      const own = face ?? (t.label === 'Hår' ? HAIR_REGION : undefined);
+      const own = face ?? (t.label === 'Frisyr' ? HAIR_REGION : undefined);
       if (own) {
         const s = Math.min(size / own.h, 124 / own.w);
         const [w, h] = [own.w * s, own.h * s];
