@@ -3,6 +3,14 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Elsa, 29 december
+
+- **Alla hopp börjar i knäna:** hon böjer sig, för armarna bakåt och svingar upp dem när hon tar av. Det gäller fristående, bom, studsmatta, hopp och Stjärnhopp, och när hon blir glad.
+- **Rörelsen i luften** börjar när hon lämnar golvet, inte först högst upp. Hon landar mjukt i knäna.
+- **Bommen:** balans, knäböj, arabesk och benlyft är egna rörelser nu, och hon står kvar på foten.
+- **Mellan varven** hoppar hon inte rakt upp längre. Hon hälsar som en gymnast, jublar, vinkar eller niger.
+- **Slingor:** nyp med två fingrar eller tryck på Zooma för att komma närmare. Dra för att flytta bilden, tryck för att färga.
+
 ## Dixi, 29 december
 
 - **Slingor:** i Frisyr, Färg, Slingor zoomar bilden in. Hon väljer en färg och trycker på en slinga. Samma färg en gång till tar bort den. Varje frisyr minns sina egna.
