@@ -51,17 +51,21 @@ const REST: MoveStep = {
 
 // Her arms straight up beside her head, to stand on.
 const ON_HANDS: RigPose = { upperArmL: 150, lowerArmL: 4, upperArmR: -150, lowerArmR: -4 };
-// Curled up in a ball, seen from the side: her knees to the right, the way she goes.
-const BALL: RigPose = {
-  thighL: -112,
-  shinL: 134,
-  thighR: -122,
-  shinR: 138,
-  upperArmL: -44,
-  lowerArmL: -10,
-  upperArmR: -40,
-  lowerArmR: 28,
-  head: 14,
+// Curled up in a ball, seen from the side: her knees to the right, the way she goes, her back round
+// (shorter), her chin down to her knees and her hands round her shins.
+const BALL: Pick<MoveStep, 'pose' | 'stretch'> = {
+  pose: {
+    thighL: -132,
+    shinL: 144,
+    thighR: -140,
+    shinR: 150,
+    upperArmL: -46,
+    lowerArmL: 8,
+    upperArmR: -46,
+    lowerArmR: 58,
+    head: 50,
+  },
+  stretch: { torso: 0.76, thighL: 0.85, thighR: 0.85 },
 };
 // Coming down from a turn: arms out, a little open.
 const OPEN: RigPose = { upperArmL: 105, upperArmR: -105, thighL: 6, thighR: -6 };
@@ -69,9 +73,9 @@ const OPEN: RigPose = { upperArmL: 105, upperArmR: -105, thighL: 6, thighR: -6 }
 // A somersault in the air, `way` 1 forwards: she turns as she leaves the floor, curls up, goes round
 // fast as a ball and stretches out again. The scene lifts her.
 const salto = (way: 1 | -1): MoveStep[] => [
-  { pose: ARMS_UP, angle: 24 * way, duration: 70, ease: 'Sine.easeIn' },
-  { pose: BALL, angle: 110 * way, duration: 140, ease: 'Linear' },
-  { pose: BALL, angle: 295 * way, duration: 250, ease: 'Linear' },
+  { pose: { ...ARMS_UP, head: 14 }, angle: 24 * way, duration: 70, ease: 'Sine.easeIn' },
+  { ...BALL, angle: 110 * way, duration: 140, ease: 'Linear' },
+  { ...BALL, angle: 295 * way, duration: 250, ease: 'Linear' },
   { pose: OPEN, angle: 360 * way, duration: 190, ease: 'Sine.easeOut' },
   { pose: OPEN, angle: 360 * way, duration: 110 },
   { pose: {}, angle: 360 * way, duration: 200, ease: 'Sine.easeInOut' },
@@ -95,6 +99,21 @@ export const MOVES: MoveDef[] = [
       { pose: {}, duration: 210, ease: 'Sine.easeInOut' },
     ],
   },
+  // Her knees give and stretch while she waits to take off.
+  {
+    id: 'ready',
+    ground: true,
+    steps: [
+      {
+        pose: { upperArmL: 30, upperArmR: -30, thighL: 20, shinL: -26, thighR: -20, shinR: 26 },
+        stretch: { thighL: 0.86, thighR: 0.86 },
+        duration: 240,
+      },
+      { pose: { upperArmL: 12, upperArmR: -12 }, duration: 240 },
+    ],
+  },
+  // Back to how she stands, from any pose.
+  { id: 'relax', steps: [{ pose: {}, duration: 260 }] },
   // Over the vault: on her hands on the table after 40% of the flight, then off it.
   {
     id: 'vault_handspring',
@@ -273,8 +292,8 @@ export const MOVES: MoveDef[] = [
         duration: 260,
         ease: 'Sine.easeInOut',
       },
-      { pose: BALL, angle: 90, duration: 190, ease: 'Sine.easeIn' },
-      { pose: BALL, angle: 310, duration: 420, ease: 'Linear' },
+      { ...BALL, angle: 90, duration: 190, ease: 'Sine.easeIn' },
+      { ...BALL, angle: 310, duration: 420, ease: 'Linear' },
       {
         pose: { thighL: -60, shinL: 90, thighR: -70, shinR: 94, upperArmL: -60, upperArmR: -70 },
         angle: 366,
@@ -319,8 +338,8 @@ export const MOVES: MoveDef[] = [
     steps: [
       { scaleY: 0.88, scaleX: 1.07, duration: 160 },
       { pose: ARMS_UP, y: 0.14, scaleY: 1, scaleX: 1, angle: 16, duration: 90, ease: 'Linear' },
-      { pose: BALL, y: 0.4, angle: 90, duration: 150, ease: 'Sine.easeOut' },
-      { pose: BALL, y: 0.4, angle: 300, duration: 260, ease: 'Linear' },
+      { ...BALL, y: 0.4, angle: 90, duration: 150, ease: 'Sine.easeOut' },
+      { ...BALL, y: 0.4, angle: 300, duration: 260, ease: 'Linear' },
       { pose: OPEN, y: 0, angle: 360, duration: 200, ease: 'Sine.easeIn' },
       { scaleY: 0.9, scaleX: 1.06, duration: 100 },
       { ...REST, angle: 360 },

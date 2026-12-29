@@ -701,6 +701,7 @@ export class BarsScene extends PatternGameScene {
           this.view.setPosition(BAR_X, BAR_Y + this.hangY).setAngle(0);
           // On the mat, in front of the bars.
           if (got >= 2) this.salto(850, 'salto');
+          else void this.view.play('relax');
           this.tweens.add({ targets: this.view, x: BAR_X + 90, duration: 850 });
           this.tweens.chain({
             targets: this.view,
