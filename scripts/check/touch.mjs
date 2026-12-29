@@ -1273,6 +1273,90 @@ const TESTS = {
       await saved(),
     );
   },
+  // Closer to her hair: two fingers or the button; then one finger moves the picture, a tap colours.
+  strandzoom: async (open) => {
+    const p = await open('Wardrobe', { gymnastId: 'g1', mode: 'face', tab: 'Frisyr' });
+    await p.press('Färg');
+    await p.press('Slingor', 100);
+    await p.until('x.strands');
+    const saved = async () => (await p.save()).gymnasts[0].strands ?? {};
+    // Fingers from `from` to `to`, all at once.
+    const fingers = (from, to) =>
+      p.x(`const area = () => x.panel.list.find((o) => o.type === 'Zone' && o.x === 362);
+        const on = ${JSON.stringify(from)}.map(([px, py], i) => {
+          const f = { id: i + 1, x: px, y: py, worldX: px, worldY: py, downX: px, downY: py, isDown: true };
+          area().emit('pointerdown', f); return f });
+        for (let k = 1; k <= 8; k++) ${JSON.stringify(to)}.forEach(([px, py], i) => {
+          const f = on[i]; f.x = f.worldX = f.downX + (px - f.downX) * k / 8; f.y = f.worldY = f.downY + (py - f.downY) * k / 8;
+          x.input.emit('pointermove', f) });
+        for (const f of on) { f.isDown = false; x.input.emit('pointerup', f) }
+        return [x.near.scale, x.near.x, x.near.y, x.fingers.size, !!x.grip, !!x.held]`);
+    const apart = await fingers(
+      [
+        [330, 400],
+        [390, 400],
+      ],
+      [
+        [270, 400],
+        [450, 400],
+      ],
+    );
+    ok('strandzoom: two fingers apart come closer', apart[0] > 2.5, apart);
+    ok('strandzoom: ... and colour nothing', !Object.keys(await saved()).length, await saved());
+    ok('strandzoom: every finger is let go', !apart[3] && !apart[4] && !apart[5], apart);
+    const moved = await fingers([[300, 300]], [[450, 360]]);
+    ok('strandzoom: one finger moves it', moved[1] < apart[1] - 20 && moved[0] === apart[0], moved);
+    ok('strandzoom: ... and colours nothing', !Object.keys(await saved()).length, await saved());
+    await fingers([[200, 600]], [[540, 140]]);
+    const far = await fingers([[200, 200]], [[540, 690]]);
+    ok('strandzoom: she never gets lost', far[1] >= 260 && far[2] >= 110, far);
+    const back = await fingers(
+      [
+        [200, 400],
+        [520, 400],
+      ],
+      [
+        [340, 400],
+        [380, 400],
+      ],
+    );
+    ok('strandzoom: together again shows all of it', back.slice(0, 3).join() === '1,512,268', back);
+    await fingers(
+      [
+        [330, 400],
+        [390, 400],
+      ],
+      [
+        [327, 400],
+        [393, 400],
+      ],
+    );
+    ok('strandzoom: hardly closer is not closer', (await p.x('return x.near.scale')) === 1);
+    // One finger on her hair, the other on the list beside it.
+    await p.x(`const area = x.panel.list.find((o) => o.type === 'Zone' && o.x === 362);
+      const f = { id: 1, x: 300, y: 300, worldX: 300, worldY: 300, downX: 300, downY: 300, isDown: true };
+      area.emit('pointerdown', f); x.input.emit('pointerdown', f);
+      x.input.emit('pointerdown', { ...f, id: 2, x: 80, worldX: 80 });
+      f.isDown = false; x.input.emit('pointerup', f)`);
+    ok('strandzoom: a finger beside it colours nothing', !Object.keys(await saved()).length);
+    await p.press('Zooma');
+    ok('strandzoom: Zooma', (await p.x('return x.near.scale')) === 2);
+    const spot = await p.x(`const f = x.finder.find, k = (640 / 1536) * x.view.scale;
+      for (let i = 0; i < f.seen.length; i++) { const px = i % 664, py = (i - px) / 664;
+        const X = x.view.x + (px + 180 - 512) * k, Y = x.view.y + (py + 30 - 768) * k;
+        if (f.seen[i] && f.seen[i] === f.seen[i + 8] && f.seen[i] === f.seen[i - 8] && X > 190 && X < 530 && Y > 200 && Y < 600)
+          return [X, Y, f.seen[i]] }`);
+    await p.tap(spot[0], spot[1]);
+    const mine = Object.values(await saved())[0] ?? {};
+    ok(
+      'strandzoom: a tap colours the one under it',
+      Object.keys(mine).join() === `${spot[2]}`,
+      mine,
+    );
+    ok('strandzoom: ... and she stays as close', (await p.x('return x.near.scale')) === 2);
+    await p.press('Hela');
+    ok('strandzoom: Hela', (await p.x('return x.near.scale')) === 1);
+  },
   late: async (open) => {
     // Fristående: she waits on the mat for the pattern, bends her knees, and does the move from the
     // moment she takes off.
