@@ -452,9 +452,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const lift = (a: number) => Phaser.Math.SmoothStep(Math.abs(a), 60, 140);
     rig.liftShoulders(lift(st.upperArmL ?? 0), lift(st.upperArmR ?? 0));
     rig.joints.skirt.setAngle(skirtAngle).setScale(skirtScaleX, skirtScaleY);
-    rig.headBack.setAngle(st.head ?? 0);
-    rig.headFront.setAngle(st.head ?? 0);
-    for (const c of rig.tails) c.setAngle(st.head ?? 0);
+    for (const c of [rig.headBack, rig.headFront, ...rig.tails])
+      c.setAngle(st.head ?? 0).setScale(1, 1 / len('torso'));
     rig.setLift(
       Math.abs(st.upperArmL ?? 0),
       Math.abs(st.upperArmR ?? 0),
