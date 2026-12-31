@@ -3,6 +3,13 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Fia, 31 december
+
+- **Fyra nya djur:** renkalv, kapybara, myskatt (en rund katt) och lama. De har egna läten, egen favoritmat, mönster, rosett, halsband och mantel.
+- **Mitt rum:** klädskåp, fåtölj och kattklocka finns i Butiken nu.
+- **Gymmet:** skumgrop och pilatesboll finns i Butiken nu. Man kan flytta dem, och de ger stjärnor när man trycker.
+- **Varje vecka från 25 januari till 22 februari** kommer mer: lektält, ljusslinga, svamp, sminkbord, tavla, vimplar, prispall, tv-bänk, nattduksbord, bänk, våningssäng, kilmatta och kritskål.
+
 ## Elsa, 29 december
 
 - **Alla hopp börjar i knäna:** hon böjer sig, för armarna bakåt och svingar upp dem när hon tar av. Det gäller fristående, bom, studsmatta, hopp och Stjärnhopp, och när hon blir glad.
