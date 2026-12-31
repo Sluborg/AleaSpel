@@ -3322,6 +3322,78 @@
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
       "at": [377, 196]
+    },
+    {
+      "id": "socks_legwarmers",
+      "category": "socks",
+      "layer": "socks",
+      "file": "wardrobe/socks/socks_legwarmers_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-543, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "socks_stripes",
+      "category": "socks",
+      "layer": "socks",
+      "file": "wardrobe/socks/socks_stripes_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-543, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "necklace_star",
+      "category": "acc_neck",
+      "layer": "acc_neck",
+      "file": "wardrobe/acc_neck/necklace_star_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-543, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "necklace_beads",
+      "category": "acc_neck",
+      "layer": "acc_neck",
+      "file": "wardrobe/acc_neck/necklace_beads_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-543, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "wrist_scrunchie",
+      "category": "acc_wrist",
+      "layer": "acc_wrist",
+      "file": "wardrobe/acc_wrist/wrist_scrunchie_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-543, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "wrist_watch",
+      "category": "acc_wrist",
+      "layer": "acc_wrist",
+      "file": "wardrobe/acc_wrist/wrist_watch_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-543, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "bow_big",
+      "category": "acc_head",
+      "layer": "acc_head",
+      "file": "wardrobe/acc_head/bow_big_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-543, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "headband_flowers",
+      "category": "acc_head",
+      "layer": "acc_head",
+      "file": "wardrobe/acc_head/headband_flowers_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-543, original AI artwork registered to AleaSpel master, 2026-12-31"
     }
   ]
 }
