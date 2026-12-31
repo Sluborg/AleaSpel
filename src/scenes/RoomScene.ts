@@ -5,7 +5,7 @@ import { News } from '../services/News';
 import Phaser from 'phaser';
 import { BLEED, COLORS, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH, view } from '../config';
 import { DEFAULT_OCCASION } from '../data/occasions';
-import { ART_BASE, FURNITURE, type FurnitureDef } from '../data/furniture';
+import { ART_BASE, FURNITURE, type FurnitureDef, type Reaction } from '../data/furniture';
 import { SaveService, type Gymnast, type Position } from '../services/SaveService';
 import { Sound } from '../services/Sound';
 import {
@@ -52,9 +52,11 @@ export interface Placeable {
   build: () => Phaser.GameObjects.GameObject[];
   onTap?: () => void; // its label says what a tap does (Träna): no selection
   onSelect?: () => void; // its own little reaction when it is picked (a pet, the gymnast)
+  reaction?: Reaction; // floats up when it is tapped, for what is not furniture
   action?: PlaceAction; // what can be done with it, as a button in the bar
   flat?: boolean; // rugs, mats, wall items: always behind standing things
   hangs?: boolean; // from the ceiling, in a cord
+  nail?: boolean; // on its own nail instead
   z?: number; // manual layer (set with the layer buttons)
   foot?: number; // distance from the centre down to where it stands; default height / 2
   ground?: number; // its foot never comes above this (gym apparatus stay off the wall)
@@ -450,7 +452,7 @@ export abstract class RoomScene extends BaseScene {
         else if (obj.getData('selectable')) {
           this.select(obj);
           this.react(obj);
-        }
+        } else this.react(obj);
         return;
       }
       const riders = this.riders.map((r) => r.obj);
@@ -760,7 +762,7 @@ export abstract class RoomScene extends BaseScene {
       const w = item.shadow ?? seen.width * 1.12;
       container.addAt(groundShadow(this, x, item.foot ?? item.height / 2, w), 0);
     }
-    if (item.hangs) {
+    if (item.hangs && !item.nail) {
       // Its cord goes on up, past the top of any phone.
       const cord = this.add.rectangle(
         seen.centerX - item.width / 2,
@@ -788,6 +790,7 @@ export abstract class RoomScene extends BaseScene {
       sign: item.sign ?? 0,
       selectable: item.id.startsWith('furn:') || !!item.action,
       onSelect: item.onSelect,
+      reaction: item.reaction,
       action: item.action,
       def: item.def,
     });
@@ -992,7 +995,8 @@ export abstract class RoomScene extends BaseScene {
   private react(obj: Phaser.GameObjects.Container): void {
     (obj.getData('onSelect') as (() => void) | undefined)?.();
     const def = FURNITURE.find((f) => f.id === obj.getData('def'));
-    if (!def?.reaction) return;
+    const reaction = def?.reaction ?? (obj.getData('reaction') as Reaction | undefined);
+    if (!reaction) return;
     Sound.play('sparkle');
     const { scale } = this.lens;
     this.tweens.add({
@@ -1002,7 +1006,7 @@ export abstract class RoomScene extends BaseScene {
       duration: 90,
       yoyo: true,
     });
-    burst(this, obj.x, obj.y - (obj.height / 2) * scale, def.reaction, 4, {
+    burst(this, obj.x, obj.y - (obj.height / 2) * scale, reaction, 4, {
       spread: (obj.width / 3) * scale,
       depth: STANDING * 3 + 1,
     });
@@ -1085,6 +1089,7 @@ export abstract class RoomScene extends BaseScene {
       flat: def.flat,
       base,
       hangs: def.hangs,
+      nail: def.nail,
       foot: furnitureFoot(this, def),
       stands: def.stands,
       seat: def.seat,

@@ -191,10 +191,10 @@ export interface Whereabouts {
 }
 export function whereIs(item: Pick<ShopItem, 'id' | 'kind'>): Whereabouts {
   if (item.kind === 'gym') {
-    const { flat } = GYM_EQUIPMENT.find((e) => e.id === item.id) ?? {};
+    const { flat, hangs } = GYM_EQUIPMENT.find((e) => e.id === item.id) ?? {};
     return {
       place: 'Gym',
-      text: `${flat ? 'Ligger' : 'Står'} i gymmet.`,
+      text: `${hangs ? 'Hänger' : flat ? 'Ligger' : 'Står'} i gymmet.`,
       later: 'Hamnar i gymmet.',
       scene: 'Gym',
     };

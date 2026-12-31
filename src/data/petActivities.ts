@@ -126,13 +126,13 @@ export interface PetFood {
 }
 
 export const PET_FOODS: PetFood[] = [
-  { id: 'fish', name: 'Fisk', icon: '🐟', favouriteOf: ['cat'] },
+  { id: 'fish', name: 'Fisk', icon: '🐟', favouriteOf: ['cat', 'roundcat'] },
   { id: 'bone', name: 'Ben', icon: '🦴', favouriteOf: ['dog'] },
-  { id: 'carrot', name: 'Morot', icon: '🥕', favouriteOf: ['rabbit', 'guinea'] },
-  { id: 'apple', name: 'Äpple', icon: '🍎', favouriteOf: ['pony'] },
+  { id: 'carrot', name: 'Morot', icon: '🥕', favouriteOf: ['rabbit', 'guinea', 'capybara'] },
+  { id: 'apple', name: 'Äpple', icon: '🍎', favouriteOf: ['pony', 'llama'] },
   { id: 'seeds', name: 'Frön', icon: '🌻', favouriteOf: ['hamster'] },
   { id: 'cheese', name: 'Ost', icon: '🧀', favouriteOf: [] },
-  { id: 'berries', name: 'Bär', icon: '🍓', favouriteOf: [] },
+  { id: 'berries', name: 'Bär', icon: '🍓', favouriteOf: ['reindeer'] },
   { id: 'cookie', name: 'Kaka', icon: '🍪', favouriteOf: [] },
 ];
 

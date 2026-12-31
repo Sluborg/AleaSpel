@@ -230,7 +230,7 @@ Built:
 - Art: `pet_<species>_fur` (tinted with the pet colour) + `pet_<species>_face` from the manifest,
   drawn by `src/ui/PetView.ts`; SVG placeholder (`src/ui/petSvg.ts`) when the ids are missing.
 
-- **Species** as data rows: katt, hund, kanin, marsvin, hamster, ponny (more later).
+- **Species** as data rows: katt, hund, kanin, marsvin, hamster, ponny, renkalv, kapybara, myskatt (a round cat), lama.
 - **Pet editor** ("Välj stil", for new pets and from Stil by the name): species, colour, pattern
   (fläckar, ränder, tigrerad) and accessory (rosett, halsband, täcke) on one card; a pet
   she has wears what she taps at once, and Klar or ✕ keeps it. Later: ears and tail variants.
