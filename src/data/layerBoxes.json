@@ -1320,5 +1320,261 @@
     "h": 256,
     "version": "cd7d56",
     "of": [1024, 1024]
+  },
+  "pet_reindeer_fur": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "8dd7a0",
+    "of": [1024, 1024]
+  },
+  "pet_reindeer_face": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "12444b",
+    "of": [1024, 1024]
+  },
+  "pet_reindeer_spots": {
+    "x": 245,
+    "y": 213,
+    "w": 512,
+    "h": 512,
+    "version": "2f61bb",
+    "of": [1024, 1024]
+  },
+  "pet_reindeer_stripes": {
+    "x": 237,
+    "y": 208,
+    "w": 512,
+    "h": 512,
+    "version": "f5ef9e",
+    "of": [1024, 1024]
+  },
+  "pet_reindeer_tabby": {
+    "x": 259,
+    "y": 211,
+    "w": 512,
+    "h": 512,
+    "version": "cd7432",
+    "of": [1024, 1024]
+  },
+  "pet_reindeer_collar": {
+    "x": 390,
+    "y": 487,
+    "w": 256,
+    "h": 128,
+    "version": "d63d79",
+    "of": [1024, 1024]
+  },
+  "pet_reindeer_bow": {
+    "x": 234,
+    "y": 124,
+    "w": 256,
+    "h": 256,
+    "version": "7f3c41",
+    "of": [1024, 1024]
+  },
+  "pet_reindeer_blanket": {
+    "x": 262,
+    "y": 467,
+    "w": 512,
+    "h": 256,
+    "version": "d30317",
+    "of": [1024, 1024]
+  },
+  "pet_capybara_fur": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "f49cdb",
+    "of": [1024, 1024]
+  },
+  "pet_capybara_face": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "542fd6",
+    "of": [1024, 1024]
+  },
+  "pet_capybara_spots": {
+    "x": 258,
+    "y": 0,
+    "w": 512,
+    "h": 1024,
+    "version": "9e2189",
+    "of": [1024, 1024]
+  },
+  "pet_capybara_stripes": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "79aa9e",
+    "of": [1024, 1024]
+  },
+  "pet_capybara_tabby": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "213b09",
+    "of": [1024, 1024]
+  },
+  "pet_capybara_collar": {
+    "x": 259,
+    "y": 494,
+    "w": 512,
+    "h": 256,
+    "version": "61e140",
+    "of": [1024, 1024]
+  },
+  "pet_capybara_bow": {
+    "x": 224,
+    "y": 105,
+    "w": 256,
+    "h": 256,
+    "version": "179a9f",
+    "of": [1024, 1024]
+  },
+  "pet_capybara_blanket": {
+    "x": 0,
+    "y": 547,
+    "w": 1024,
+    "h": 256,
+    "version": "865905",
+    "of": [1024, 1024]
+  },
+  "pet_roundcat_fur": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "d390f3",
+    "of": [1024, 1024]
+  },
+  "pet_roundcat_face": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "74df12",
+    "of": [1024, 1024]
+  },
+  "pet_roundcat_spots": {
+    "x": 303,
+    "y": 0,
+    "w": 512,
+    "h": 1024,
+    "version": "6b1956",
+    "of": [1024, 1024]
+  },
+  "pet_roundcat_stripes": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "f7812a",
+    "of": [1024, 1024]
+  },
+  "pet_roundcat_tabby": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1024,
+    "version": "f4f097",
+    "of": [1024, 1024]
+  },
+  "pet_roundcat_collar": {
+    "x": 319,
+    "y": 526,
+    "w": 512,
+    "h": 256,
+    "version": "56f8d3",
+    "of": [1024, 1024]
+  },
+  "pet_roundcat_bow": {
+    "x": 231,
+    "y": 98,
+    "w": 256,
+    "h": 256,
+    "version": "00569a",
+    "of": [1024, 1024]
+  },
+  "pet_roundcat_blanket": {
+    "x": 0,
+    "y": 577,
+    "w": 1024,
+    "h": 256,
+    "version": "8a6f6f",
+    "of": [1024, 1024]
+  },
+  "pet_llama_fur": {
+    "x": 255,
+    "y": 0,
+    "w": 512,
+    "h": 1024,
+    "version": "8a9903",
+    "of": [1024, 1024]
+  },
+  "pet_llama_face": {
+    "x": 265,
+    "y": 0,
+    "w": 512,
+    "h": 1024,
+    "version": "200e97",
+    "of": [1024, 1024]
+  },
+  "pet_llama_spots": {
+    "x": 269,
+    "y": 0,
+    "w": 512,
+    "h": 1024,
+    "version": "de1ea4",
+    "of": [1024, 1024]
+  },
+  "pet_llama_stripes": {
+    "x": 266,
+    "y": 0,
+    "w": 512,
+    "h": 1024,
+    "version": "10ef6d",
+    "of": [1024, 1024]
+  },
+  "pet_llama_tabby": {
+    "x": 266,
+    "y": 0,
+    "w": 512,
+    "h": 1024,
+    "version": "5d2ecf",
+    "of": [1024, 1024]
+  },
+  "pet_llama_collar": {
+    "x": 413,
+    "y": 421,
+    "w": 256,
+    "h": 128,
+    "version": "58cb47",
+    "of": [1024, 1024]
+  },
+  "pet_llama_bow": {
+    "x": 279,
+    "y": 67,
+    "w": 256,
+    "h": 256,
+    "version": "9ddd5d",
+    "of": [1024, 1024]
+  },
+  "pet_llama_blanket": {
+    "x": 284,
+    "y": 466,
+    "w": 512,
+    "h": 256,
+    "version": "a143cf",
+    "of": [1024, 1024]
   }
 }
