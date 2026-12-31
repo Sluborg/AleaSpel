@@ -3322,6 +3322,78 @@
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
       "at": [377, 196]
+    },
+    {
+      "id": "equip_mushroom",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_mushroom.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_foampit",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_foampit.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_wedge",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_wedge.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_chalk",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_chalk.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_ball",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_ball.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_bench",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_bench.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_podium",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_podium.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_banner",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_banner.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
     }
   ]
 }
