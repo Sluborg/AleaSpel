@@ -3322,6 +3322,96 @@
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
       "at": [377, 196]
+    },
+    {
+      "id": "bag_backpack",
+      "category": "acc_bag",
+      "layer": "acc_bag",
+      "file": "wardrobe/acc_bag/bag_backpack_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "bag_backpack_back",
+      "category": "acc_bag_back",
+      "layer": "acc_bag_back",
+      "file": "wardrobe/acc_bag/bag_backpack_back_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "bag_tote",
+      "category": "acc_bag",
+      "layer": "acc_bag",
+      "file": "wardrobe/acc_bag/bag_tote_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "glasses_square",
+      "category": "acc_face",
+      "layer": "acc_face",
+      "file": "wardrobe/acc_face/glasses_square_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "glasses_sun",
+      "category": "acc_face",
+      "layer": "acc_face",
+      "file": "wardrobe/acc_face/glasses_sun_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "top_hoodie",
+      "category": "tops",
+      "layer": "tops",
+      "file": "wardrobe/tops/top_hoodie_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "top_stripes",
+      "category": "tops",
+      "layer": "tops",
+      "file": "wardrobe/tops/top_stripes_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "skirt_simple",
+      "category": "bottoms",
+      "layer": "bottoms",
+      "file": "wardrobe/bottoms/skirt_simple_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "socks_crew",
+      "category": "socks",
+      "layer": "socks",
+      "file": "wardrobe/socks/socks_crew_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "icon_game_floor",
+      "category": "icons",
+      "layer": "ui",
+      "file": "icons/icon_game_floor.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-481, original AI artwork for AleaSpel, 2026-12-31"
     }
   ]
 }
