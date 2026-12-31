@@ -2817,7 +2817,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 122]
+      "at": [
+        410,
+        122
+      ]
     },
     {
       "id": "hair_bun_back_strands",
@@ -2827,7 +2830,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [554, 302]
+      "at": [
+        554,
+        302
+      ]
     },
     {
       "id": "hair_bun_top",
@@ -2855,7 +2861,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 126]
+      "at": [
+        410,
+        126
+      ]
     },
     {
       "id": "hair_bun_top_back_strands",
@@ -2865,7 +2874,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [466, 56]
+      "at": [
+        466,
+        56
+      ]
     },
     {
       "id": "hair_ponytail",
@@ -2893,7 +2905,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 124]
+      "at": [
+        410,
+        124
+      ]
     },
     {
       "id": "hair_ponytail_back_strands",
@@ -2903,7 +2918,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [497, 65]
+      "at": [
+        497,
+        65
+      ]
     },
     {
       "id": "hair_ponytail_low",
@@ -2931,7 +2949,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 122]
+      "at": [
+        410,
+        122
+      ]
     },
     {
       "id": "hair_ponytail_low_back_strands",
@@ -2941,7 +2962,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [452, 200]
+      "at": [
+        452,
+        200
+      ]
     },
     {
       "id": "hair_buns_space",
@@ -2969,7 +2993,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 122]
+      "at": [
+        410,
+        122
+      ]
     },
     {
       "id": "hair_buns_space_back_strands",
@@ -2979,7 +3006,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [394, 86]
+      "at": [
+        394,
+        86
+      ]
     },
     {
       "id": "hair_buns_low",
@@ -3007,7 +3037,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 122]
+      "at": [
+        410,
+        122
+      ]
     },
     {
       "id": "hair_buns_low_back_strands",
@@ -3017,7 +3050,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [395, 295]
+      "at": [
+        395,
+        295
+      ]
     },
     {
       "id": "hair_pigtails",
@@ -3045,7 +3081,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 122]
+      "at": [
+        410,
+        122
+      ]
     },
     {
       "id": "hair_pigtails_back_strands",
@@ -3055,7 +3094,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [342, 246]
+      "at": [
+        342,
+        246
+      ]
     },
     {
       "id": "hair_braids",
@@ -3083,7 +3125,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [394, 122]
+      "at": [
+        394,
+        122
+      ]
     },
     {
       "id": "hair_braids_back_strands",
@@ -3093,7 +3138,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [394, 290]
+      "at": [
+        394,
+        290
+      ]
     },
     {
       "id": "hair_braid_side",
@@ -3121,7 +3169,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [410, 122]
+      "at": [
+        410,
+        122
+      ]
     },
     {
       "id": "hair_braid_side_back_strands",
@@ -3131,7 +3182,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [452, 200]
+      "at": [
+        452,
+        200
+      ]
     },
     {
       "id": "hair_long",
@@ -3159,7 +3213,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [393, 122]
+      "at": [
+        393,
+        122
+      ]
     },
     {
       "id": "hair_long_back_strands",
@@ -3169,7 +3226,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [396, 159]
+      "at": [
+        396,
+        159
+      ]
     },
     {
       "id": "hair_long_fringe",
@@ -3197,7 +3257,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [395, 122]
+      "at": [
+        395,
+        122
+      ]
     },
     {
       "id": "hair_long_fringe_back_strands",
@@ -3207,7 +3270,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [396, 159]
+      "at": [
+        396,
+        159
+      ]
     },
     {
       "id": "hair_bob",
@@ -3235,7 +3301,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [395, 122]
+      "at": [
+        395,
+        122
+      ]
     },
     {
       "id": "hair_bob_back_strands",
@@ -3245,7 +3314,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [402, 159]
+      "at": [
+        402,
+        159
+      ]
     },
     {
       "id": "hair_wavy",
@@ -3273,7 +3345,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [370, 122]
+      "at": [
+        370,
+        122
+      ]
     },
     {
       "id": "hair_wavy_back_strands",
@@ -3283,7 +3358,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [395, 197]
+      "at": [
+        395,
+        197
+      ]
     },
     {
       "id": "hair_curly",
@@ -3311,7 +3389,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [358, 122]
+      "at": [
+        358,
+        122
+      ]
     },
     {
       "id": "hair_curly_back_strands",
@@ -3321,7 +3402,10 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [377, 196]
+      "at": [
+        377,
+        196
+      ]
     },
     {
       "id": "furn_wardrobe",
@@ -3412,6 +3496,78 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "Astra T-541, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_mushroom",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_mushroom.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_foampit",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_foampit.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_wedge",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_wedge.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_chalk",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_chalk.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_ball",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_ball.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_bench",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_bench.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_podium",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_podium.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "equip_banner",
+      "category": "equipment",
+      "layer": "room",
+      "file": "equipment/equip_banner.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-542, original AI artwork for AleaSpel, 2026-12-31"
     }
   ]
 }
