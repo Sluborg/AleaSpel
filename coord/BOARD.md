@@ -122,13 +122,17 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-469 | Motion | Arabesque, leg lift, pike and the vault run that look real  | Ready to start (Stefan pastes go) | T-468 | `motion/T-469-moves` |
 | T-470 | Astra  | Pet patterns and collars in fur style, rabbit ears whole    | Done (#120)   | -          | `astra/T-470-pet-looks`  |
 | T-471 | Lead   | Wire the painted pet looks; release of round 1               | Done, live   | T-468, T-470 | `lead/T-471-pet-looks` (#121) |
+| T-540 | Astra  | **1.** Eight leotards for competitions (today there are three) | Ready | -            | `astra/T-540-leotards` |
+| T-541 | Astra  | **3.** Ten new things for the house                            | Ready | T-481        | `astra/T-541-house` |
+| T-542 | Astra  | **5.** Eight things for the gym (today five pictures)          | Ready | T-491        | `astra/T-542-gym` |
+| T-543 | Astra  | **6.** Small things to wear: socks, necklaces, wrists           | Ready | T-542        | `astra/T-543-small` |
 | T-472 | Astra  | Seven things that stand and hang right in the rooms          | Ready to start | -          | `astra/T-472-room-things` |
 | T-475 | Lead   | Round 2: shadows on the apparatus, shoulder spike, what the finders see | Done, live | T-471 | `lead/T-475-round-2` |
 | T-476 | Lead   | Hotfix: the party froze the game                            | Done, live   | T-471      | `lead/T-476-party-freeze` |
 | T-474 | Astra  | What is left: 4, 7 to 11, 13 to 16 (toy box, cup shelf, tree pot, hair, brows, scarf, medal) | Ready to start | T-472      | `astra/T-474-jacket-shoulders` |
 | T-478 | Lead   | Small things from finding round 2                             | Done, live | T-475      | `lead/T-478-small-things` |
 | T-480 | Lead   | Stefan's list: one game per apparatus, what lies on what, tutu, boots, free basics | Done, live | T-478 | `lead/T-480-stefans-list` |
-| T-481 | Art02 | Everyday clothes, free from the start, and a picture for Fristående | Ready to start | T-472 | `astra/T-481-everyday` |
+| T-481 | Astra  | Everyday clothes, free from the start, and a picture for Fristående | Ready to start | T-540 | `astra/T-481-everyday` |
 | T-482 | Lead   | Finding round 3: bar grip, shoulders and armpits, small figure, Tävlingsdag | Done, live (Xena) | T-480 | `lead/T-482-hair-and-fest` |
 | T-484 | Lead   | Clothes in moves: hips of trousers and shorts, dresses, tops under jackets | Done, live (Ylva) | T-482 | `lead/T-484-legs-and-skirts` |
 | T-485 | Lead   | Findings of round 4 and proof 2: bought apparatus, tall phones, hands, face paint, mittens, shoulder tips | Done, live (Zelda) | T-484 | `lead/T-485-shoulder-tips` |
@@ -136,8 +140,8 @@ Astra's own ids (A-01, A-02) are shown in the title.
 | T-487 | Lead | Findings of round 6: colours stay in their look, Smink kept at once, double taps, cheers, late patterns, gold and mint | Done, live (Bella) | T-486 | `lead/T-487-small-things` |
 | T-488 | Lead | Round 7: eye shadow, small pictures, bowl, mouse game, Minitramp; presents that turn into silver and gold; short names | Done, live (Cleo) (#139, #140) | T-487 | `lead/T-488-small-things` |
 | T-492 | Lead | Find what she got: from a present to the thing, NY!, cups from every shelf, the girl opens Lag | Done, live (Dixi) (#141, #142) | T-488 | `lead/T-492-find-things` |
-| T-490 | Art02 | More Christmas things, painted like furn_julgran and furn_pepparkakshus (same light, outline, front angle, transparent, 1024 px): julstrumpa and krans (hang on the wall), tomte, ren (plush), snöglob, ljusslinga (wide, on the wall), pepparkaksgubbe (plush), julmatta (like furn_rug). Clothes on the master: renhorn (headband), julklänning. Goal: Alea asked for more on 24 December | Ready, prompt `coord/prompts/ART02.md` |  |  |
-| T-491 | Art02 | New pets, wished for by Stefan and Alea on 24 December. In this order: ren (baby reindeer, small antlers), capybara, rund katt (a real cat, very round, short legs, small ears, grey: our own design, not a copy of Pusheen), lama (baby llama), then röd panda, räv, pingvin, utter. Each as today's six: 1024x1024, transparent, front view, sitting (lama and ren may stand), feet on y = 940, centred, same light, fur and big eyes as pet_cat. Files per animal: pet_<id>_fur (light grey, tinted in code), _face (eyes, nose, inner ears, natural colour), _spots, _stripes, _tabby, _collar, _bow, _blanket. Ids: reindeer, capybara, roundcat, llama, redpanda, fox, penguin, otter. Deliver the reindeer first | Ready, prompt `coord/prompts/ART02.md` | T-490 |  |
+| T-490 | Art02 | More Christmas things, painted like furn_julgran and furn_pepparkakshus (same light, outline, front angle, transparent, 1024 px): julstrumpa and krans (hang on the wall), tomte, ren (plush), snöglob, ljusslinga (wide, on the wall), pepparkaksgubbe (plush), julmatta (like furn_rug). Clothes on the master: renhorn (headband), julklänning. Goal: Alea asked for more on 24 December | Parked, Christmas is over 6 January (D-122) |  |  |
+| T-491 | Astra  | New pets, wished for by Stefan and Alea on 24 December. In this order: ren (baby reindeer, small antlers), capybara, rund katt (a real cat, very round, short legs, small ears, grey: our own design, not a copy of Pusheen), lama (baby llama), then röd panda, räv, pingvin, utter. Each as today's six: 1024x1024, transparent, front view, sitting (lama and ren may stand), feet on y = 940, centred, same light, fur and big eyes as pet_cat. Files per animal: pet_<id>_fur (light grey, tinted in code), _face (eyes, nose, inner ears, natural colour), _spots, _stripes, _tabby, _collar, _bow, _blanket. Ids: reindeer, capybara, roundcat, llama, redpanda, fox, penguin, otter. Deliver the reindeer first | Ready, prompt `coord/prompts/ART02.md` | T-490 |  |
 | T-483 | Astra  | One Barr in the game and in Gymmet                            | Ready to start | T-472 | `astra/T-483-bars` |
 | T-200 | Lead   | Interactive furniture: lamp, bed, wardrobe                  | Backlog      | T-110        | `lead/T-200-interactions`    |
 | T-210 | Lead   | Things on tables move with the table                        | Backlog      | T-110        | `lead/T-210-supports`        |
@@ -452,6 +456,48 @@ Base for all three: `integrate/alea2`. No `SaveData` change.
 Canvas 1024x1536, registered to the master as in `docs/asset-spec.md`, light grey for tint. Run `npm run validate:art`, then
 `npm run check:outfits -- --sheets 6,13,32,53,64,91` and put three sheets on a review branch. PR to `integrate/alea2`.
 When the jacket has landed Lead removes its special cut rule.
+
+### T-540 to T-543 New content where there is little (Astra, D-122)
+
+**Why:** counted on Elsa, 31 December: 3 leotards, 3 bags, 2 glasses, 4 things for the wrist, 3 socks, 5 gym pictures, 13 pieces for
+the house besides toys and Christmas. The last new clothes in Butiken come on 18 January, after that nothing is new.
+
+**Order of work:** T-540, T-481, T-541, T-491 (the first four pets), T-542, T-543. After that the repairs T-472, T-474, T-483, T-499.
+**One PR per task, and a PR for what is done if usage runs low.** Half a task that is merged is worth more than a whole one that is not.
+
+**Same for all:** pictures and manifest rows only, Lead writes names, prices, dates and scenes. Same painter, light and softness
+as what is in the game. `npm run validate:art` 0 errors, `npm run art:webp` and `npm run art:thumbs`. In the PR one picture with
+all of them beside two old ones, at 412 px width. Own designs, no known characters, no text in the pictures.
+
+**T-540, eight leotards.** Category `onepiece`, 1024x1536, registered to the master, light grey so that they take her colour, the
+same cut at neck, shoulder and leg as the old one named in brackets so that the joints bend as today. The pattern is a lighter and a
+darker tone that both follow the colour; stones and glitter stay white.
+1. `leotard_star`: a big star of small stones over the chest (`leotard_sleeveless`).
+2. `leotard_swirl`: a wide wave from one shoulder to the other hip (`leotard_longsleeve`).
+3. `leotard_mesh`: see-through sleeves and shoulders with small stones (`leotard_longsleeve`).
+4. `leotard_ruffle`: a short frill round the hip (`leotard_sleeveless`).
+5. `leotard_heart`: a heart neckline with a stone edge, thin see-through part above (`leotard_sleeveless`).
+6. `leotard_fade`: light at the shoulders to deep at the hip, glitter where they meet (`leotard_longsleeve`).
+7. `leotard_stripes`: slanting stripes from the sides to the middle (`leotard_basic`).
+8. `leotard_flower`: small flowers climbing from the hip to the shoulder (`leotard_sleeveless`).
+Check with three skin tones, pink, white and black colour, and arms up in Rörelselabbet.
+
+**T-541, ten things for the house.** `furn_<id>`, 1024x1024, seen like `furn_bed` and `furn_desk` (front, a little of the top).
+`wardrobe` (closet, one door ajar), `nightstand`, `vanity` (make-up table with mirror and lights), `bunkbed`, `armchair`, `tv`
+(low bench with a television), `fairylights` (hangs on the wall, three times as wide as high), `picture_gym` (framed picture of a
+gymnast on the beam, hangs), `clock` (round wall clock with cat ears, hangs), `tent` (small play tent with a cushion).
+
+**T-542, eight things for the gym.** `equip_<id>`, 1024x1024, seen like `equip_mat` and `equip_vault`. `mushroom` (round
+practice mushroom), `foampit` (low box full of foam cubes), `wedge` (soft sloping mat), `chalk` (chalk bowl on a stand), `ball`
+(big exercise ball), `bench` (low wooden bench with a water bottle and a towel), `podium` (1, 2, 3 as steps of different height,
+no numbers), `banner` (row of pennants, hangs, three times as wide as high).
+
+**T-543, small things to wear.** Registered like the old ones in the same category. `socks_legwarmers` (knitted, ankle to knee),
+`socks_stripes`, `necklace_star`, `necklace_beads`, `wrist_scrunchie` (hair tie round the wrist), `wrist_watch`, `bow_big` (a big bow
+at the back of the head, works with the ponytail and the bun), `headband_flowers`.
+
+**T-491, the pets:** now only reindeer, capybara, round cat and llama. Each one as `_fur` and `_face` like the cat, with the six looks
+from T-470.
 
 ### T-481 Everyday clothes, free from the start (Astra)
 

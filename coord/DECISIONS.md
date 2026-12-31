@@ -103,3 +103,9 @@ T-474, T-481 and T-483. It has no access to the repo: it paints, Stefan passes t
 
 Astra is back from 26 December 23:00 and takes what replaces pictures already in the repo: T-472, then T-474
 (what is left), T-483 and T-499. New things stay with Art02: T-490, T-491 and T-481. Nobody paints the other's.
+
+## D-122 New content is ordered from Astra (Accepted 2026-12-31, Stefan; replaces the split in D-121)
+
+Stefan asks ChatGPT for new content where the game has little. Astra takes T-540 to T-543 and, from Art02, T-481 and T-491. No
+picture has come from Art02. T-490 (Christmas) rests until next December, the event ends on 6 January. New content goes before the
+repairs T-472, T-474, T-483 and T-499.
