@@ -38,6 +38,10 @@ const EARS: Record<string, [y: number, left: number, right: number]> = {
   guinea: [-310, -233, 225],
   hamster: [-315, -265, 279],
   pony: [-405, -227, 103],
+  reindeer: [-312, -302, 302],
+  capybara: [-332, -216, 214],
+  roundcat: [-312, -226, 306],
+  llama: [-362, -158, 182],
 };
 
 function ensureHeartTexture(scene: Phaser.Scene): string {

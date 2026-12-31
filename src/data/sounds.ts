@@ -111,6 +111,20 @@ export const SOUNDS = {
   pony: [0, 0.12, 0.24, 0.36, 0.48].map((at, i) =>
     voice(at, 760 - i * 70, 620 - i * 70, 0.15, [1500, 1000], 0.5 - i * 0.05),
   ),
+  reindeer: [
+    voice(0, 300, 240, 0.2, [700, 450], 0.7),
+    voice(0.26, 280, 210, 0.26, [650, 400], 0.7),
+  ],
+  capybara: [0, 0.16, 0.32].map((at) => ({
+    at,
+    hz: 620,
+    to: 980,
+    len: 0.13,
+    vol: 0.16,
+    soft: 0.03,
+  })),
+  roundcat: [voice(0, 360, 560, 0.2, [800, 1500]), voice(0.18, 560, 330, 0.5, [1500, 650])],
+  llama: [voice(0, 420, 380, 0.32, [900, 700], 0.7), voice(0.3, 380, 300, 0.34, [700, 500], 0.6)],
 } satisfies Record<string, Tone[]>;
 
 export type SoundId = keyof typeof SOUNDS;

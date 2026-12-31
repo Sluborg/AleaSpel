@@ -59,6 +59,7 @@ type Mode = 'idle' | 'brush' | 'game';
 
 // The colour a new animal of this kind has in the list, and so also on the card after it.
 const firstColor = (species: string) =>
+  petSpecies(species).color ??
   PET_COLORS[(PET_SPECIES.findIndex((s) => s.id === species) + 1) % PET_COLORS.length];
 
 // Lagets djur: the team's pets. Adopt, name, feed, brush, cuddle and play games.
@@ -658,14 +659,20 @@ export class PetsScene extends BaseScene {
   }
 
   private showAdopt(): void {
-    const modal = openPanel(this, 'Välj ett djur', { bottom: 846 });
+    // Rows of three, the last one in the middle when it is short.
+    const [per, high] = [3, 222];
+    const rows = Math.ceil(PET_SPECIES.length / per);
+    const top = 130;
+    const modal = openPanel(this, 'Välj ett djur', { top, bottom: top + 178 + rows * high });
     PET_SPECIES.forEach((sp, i) => {
-      const x = 160 + (i % 3) * 200;
-      const y = 420 + Math.floor(i / 3) * 266;
-      const tile = tileShape(this, x, y + 5, 184, 250);
-      const view = new PetView(this, x, y - 20, 170, sp.id, firstColor(sp.id));
-      const label = this.text(x, y + 85, sp.name, 30, theme.plum);
-      const hit = this.add.zone(x, y + 5, 184, 250).setInteractive({ useHandCursor: true });
+      const row = Math.floor(i / per);
+      const inRow = Math.min(per, PET_SPECIES.length - row * per);
+      const x = GAME_WIDTH / 2 + ((i % per) - (inRow - 1) / 2) * 200;
+      const y = top + 265 + row * high;
+      const tile = tileShape(this, x, y, 184, high - 14);
+      const view = new PetView(this, x, y - 22, 146, sp.id, firstColor(sp.id));
+      const label = this.text(x, y + 76, sp.name, 30, theme.plum);
+      const hit = this.add.zone(x, y, 184, high - 14).setInteractive({ useHandCursor: true });
       onTap(hit, () => {
         modal.close();
         this.editLook(sp.id);
