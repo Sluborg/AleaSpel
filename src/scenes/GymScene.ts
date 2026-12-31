@@ -74,12 +74,17 @@ export class GymScene extends RoomScene {
         y: pos.y,
         build: () => this.equipmentShape(def),
         onTap: def.minigame ? () => this.openGame(def) : undefined,
+        reaction: def.minigame ? undefined : 'star',
         flat: def.flat,
+        hangs: def.hangs,
+        nail: def.hangs,
         sign: def.minigame ? 56 / this.lens.scale : 0,
-        shadow: def.flat ? def.width : def.width * 1.12, // thick mats lie closer
-        box: key && def.minigame ? this.touchBox(key, def, height) : undefined,
+        shadow: def.hangs ? undefined : def.flat ? def.width : def.width * 1.12, // thick mats lie closer
+        box: key ? this.touchBox(key, def, height) : undefined,
         // A beam stands at an angle: its rear foot is on the floor too.
-        ground: FLOOR_Y + 10 + (key && def.flat ? this.lies(key, def) : this.depth(feet)),
+        ground: def.hangs
+          ? undefined
+          : FLOOR_Y + 10 + (key && def.flat ? this.lies(key, def) : this.depth(feet)),
         feet,
         foot: key
           ? (def.minigame ? -15 : 0) +
@@ -93,12 +98,12 @@ export class GymScene extends RoomScene {
   private touchBox(key: string, def: EquipmentDef, height: number): VisibleBox {
     const art = artHeight(this, key, def.width);
     const seen = visibleBox(this, key);
-    const top = (height - art) / 2 - 15;
+    const top = (height - art) / 2 - (def.minigame ? 15 : 0);
     return {
       left: seen.left,
       right: seen.right,
       top: (top + seen.top * art) / height,
-      bottom: (top + seen.bottom * art + 58) / height,
+      bottom: (top + seen.bottom * art + (def.minigame ? 58 : 0)) / height,
     };
   }
 

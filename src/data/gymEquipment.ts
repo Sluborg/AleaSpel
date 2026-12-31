@@ -11,7 +11,7 @@ export interface Tone {
 export interface EquipmentDef {
   id: string;
   name: string;
-  minigame: string; // minigame id from minigames.ts
+  minigame?: string; // minigame id from minigames.ts; without one it only stands there
   width: number;
   height: number;
   color: number;
@@ -20,6 +20,7 @@ export interface EquipmentDef {
   price?: number; // medals; no price = free from the start
   release?: string; // YYYY-MM-DD: not in Butiken before (Veckans nyheter, shop.ts)
   flat?: boolean; // lies on the floor: always behind standing apparatus
+  hangs?: boolean; // on the wall (with flat)
   art?: string; // manifest id when it is not equip_<id without eq_>
   hue?: number | Tone; // colour variant of the art: hue shift in degrees, or all in one colour
 }
@@ -164,5 +165,96 @@ export const GYM_EQUIPMENT: EquipmentDef[] = [
     price: 9,
     art: 'equip_vault',
     hue: { rgb: [1.3, 1.1, 0.5], keep: 0.2 },
+  },
+  // Things that belong in a gym (T-542): nothing to play on them, she builds her own hall.
+  {
+    id: 'eq_foampit',
+    name: 'Skumgrop',
+    width: 330,
+    height: 330,
+    color: 0xffd1e8,
+    defaultX: 960,
+    defaultY: 1110,
+    price: 9,
+    release: '2026-12-31',
+  },
+  {
+    id: 'eq_ball',
+    name: 'Pilatesboll',
+    width: 170,
+    height: 170,
+    color: 0xffd1e8,
+    defaultX: 930,
+    defaultY: 1340,
+    price: 4,
+    release: '2026-12-31',
+  },
+  {
+    id: 'eq_mushroom',
+    name: 'Svampen',
+    width: 210,
+    height: 210,
+    color: 0xffd1e8,
+    defaultX: 1600,
+    defaultY: 1075,
+    price: 7,
+    release: '2027-01-25',
+  },
+  {
+    id: 'eq_banner',
+    name: 'Vimplar',
+    width: 420,
+    height: 420,
+    color: 0xffd1e8,
+    defaultX: 1000,
+    defaultY: 540,
+    price: 5,
+    release: '2027-02-01',
+    hangs: true,
+    flat: true,
+  },
+  {
+    id: 'eq_podium',
+    name: 'Prispall',
+    width: 330,
+    height: 330,
+    color: 0xffd1e8,
+    defaultX: 1880,
+    defaultY: 770,
+    price: 8,
+    release: '2027-02-01',
+  },
+  {
+    id: 'eq_bench',
+    name: 'Bänk',
+    width: 300,
+    height: 300,
+    color: 0xffd1e8,
+    defaultX: 1000,
+    defaultY: 840,
+    price: 5,
+    release: '2027-02-08',
+  },
+  {
+    id: 'eq_wedge',
+    name: 'Kilmatta',
+    width: 330,
+    height: 330,
+    color: 0xffd1e8,
+    defaultX: 1900,
+    defaultY: 1300,
+    price: 5,
+    release: '2027-02-15',
+  },
+  {
+    id: 'eq_chalk',
+    name: 'Kritskål',
+    width: 140,
+    height: 140,
+    color: 0xffd1e8,
+    defaultX: 1230,
+    defaultY: 830,
+    price: 4,
+    release: '2027-02-22',
   },
 ];
