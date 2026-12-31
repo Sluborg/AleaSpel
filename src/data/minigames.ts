@@ -182,7 +182,6 @@ export const MINIGAMES: MinigameDef[] = [
     id: 'floor',
     name: 'Fristående',
     icon: '🎀',
-    picture: 'equip_mat',
     scene: 'Floor',
     moves: [
       'floor_roll',

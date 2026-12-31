@@ -1576,5 +1576,89 @@
     "h": 256,
     "version": "a143cf",
     "of": [1024, 1024]
+  },
+  "bag_backpack": {
+    "x": 424,
+    "y": 400,
+    "w": 176,
+    "h": 240,
+    "version": "9a72b9"
+  },
+  "bag_backpack_back": {
+    "x": 392,
+    "y": 400,
+    "w": 240,
+    "h": 280,
+    "version": "cf44e6"
+  },
+  "bag_tote": {
+    "x": 560,
+    "y": 400,
+    "w": 176,
+    "h": 400,
+    "version": "dcdde1"
+  },
+  "glasses_square": {
+    "x": 400,
+    "y": 224,
+    "w": 224,
+    "h": 104,
+    "version": "7ba8e5"
+  },
+  "glasses_sun": {
+    "x": 400,
+    "y": 224,
+    "w": 224,
+    "h": 104,
+    "version": "03a3ff"
+  },
+  "socks_legwarmers": {
+    "x": 384,
+    "y": 1056,
+    "w": 256,
+    "h": 272,
+    "version": "7a5be8"
+  },
+  "necklace_star": {
+    "x": 456,
+    "y": 376,
+    "w": 112,
+    "h": 112,
+    "version": "f09144"
+  },
+  "necklace_beads": {
+    "x": 448,
+    "y": 376,
+    "w": 128,
+    "h": 88,
+    "version": "7f98d5"
+  },
+  "wrist_scrunchie": {
+    "x": 256,
+    "y": 736,
+    "w": 80,
+    "h": 64,
+    "version": "2e9f4c"
+  },
+  "wrist_watch": {
+    "x": 696,
+    "y": 736,
+    "w": 64,
+    "h": 56,
+    "version": "23d68a"
+  },
+  "bow_big": {
+    "x": 488,
+    "y": 56,
+    "w": 176,
+    "h": 144,
+    "version": "a4c0d6"
+  },
+  "headband_flowers": {
+    "x": 392,
+    "y": 112,
+    "w": 240,
+    "h": 152,
+    "version": "b89216"
   }
 }

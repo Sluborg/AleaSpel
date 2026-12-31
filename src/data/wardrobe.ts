@@ -113,6 +113,8 @@ export interface ItemRule {
   excludes?: string[];
   excludesItem?: RegExp;
   front?: string;
+  // Another picture that belongs to it: a part behind her (order), or stones that keep their own colour.
+  also?: { id: string; order?: number; plain?: true };
   // Worn together with an item that covers it: drawn at this order, or as this other item. The
   // first that fits counts.
   under?: { with: RegExp; order?: number; as?: string }[];
@@ -186,6 +188,10 @@ export const ITEM_RULES: ItemRule[] = [
       as: `lips_on_${m}`,
     })),
   },
+  // The bag itself is on her back, the straps in front.
+  { match: /^bag_backpack$/, also: { id: 'bag_backpack_back', order: 15 } },
+  // Leg warmers go outside the trousers.
+  { match: /^socks_legwarmers/, under: [{ with: /^(leggings|pants)_/, order: 41 }] },
   // Its brim goes round behind her head, behind the hair too.
   { match: /^hat_sun$/, order: 5, front: 'hat_sun_front' },
 ];
@@ -263,7 +269,7 @@ const PARTS = [
 export const isPart = (id: string): boolean => PARTS.includes(id);
 
 export function wardrobeItems(manifest: AssetManifest | undefined): AssetEntry[] {
-  const parts = new Set(ITEM_RULES.map((r) => r.front).concat(PARTS));
+  const parts = new Set(ITEM_RULES.flatMap((r) => [r.front, r.also?.id]).concat(PARTS));
   return (manifest?.assets ?? []).filter(
     (a) =>
       a.category !== 'base' &&
@@ -276,9 +282,9 @@ export function wardrobeItems(manifest: AssetManifest | undefined): AssetEntry[]
 // Every art file a worn item may need: the item, its front part, and for a hairstyle its back
 // part, the bald base and the style it turns into under a hat.
 export function itemArt(id: string): string[] {
-  const { front, under } = itemRule(id) ?? {};
+  const { front, also, under } = itemRule(id) ?? {};
   if (!id.startsWith('hair_'))
-    return [id, front, ...(under ?? []).map((u) => u.as)].filter((i) => i !== undefined);
+    return [id, front, also?.id, ...(under ?? []).map((u) => u.as)].filter((i) => i !== undefined);
   const styles = UNDER_HAT[id] ? [id, UNDER_HAT[id]] : [id];
   return [BALD_BASE_ID, ...styles.flatMap((s) => [s, hairBackId(s)])];
 }
@@ -365,6 +371,15 @@ export function drawnLayers(
         layer,
         order: order || layerOrder(layer),
         tint,
+        amount,
+      });
+    const also = itemRule(key)?.also;
+    if (also && has(also.id))
+      out.push({
+        key: also.id,
+        layer,
+        order: also.order ?? (order || over || drawOrder(layer, key)),
+        tint: also.plain ? undefined : tint,
         amount,
       });
   }
