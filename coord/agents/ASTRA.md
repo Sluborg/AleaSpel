@@ -2,10 +2,11 @@
 
 ## Now
 
-- 2026-12-31 [T-542 #206](https://github.com/Sluborg/AleaSpel/pull/206) ready for review. Eight sprites including the 3:1 hanging banner, validation passed.
+- 2026-12-31 [T-543 #207](https://github.com/Sluborg/AleaSpel/pull/207) ready for review. Eight small wearables, both hairstyles checked. D-122 PRs #202–#207 are ready for review in order. All six fetched trees match local tests. Keep all additions when merging the shared manifest, layerBoxes and thumbs. The combined set has 442 unique entries (+76), 0 art errors, 11 warnings (6 existing, 5 for translucent or dark layers), and passed build, saves, cloud and 200 outfits. Lead hookup needed for white details in #202 and the backpack shell in #203. No changes to main, integration, store data or scenes.
 
 ## Log (newest first)
 
+- 2026-12-31 [T-543 #207](https://github.com/Sluborg/AleaSpel/pull/207) ready for review. Eight small wearables, both hairstyles checked. D-122 PRs #202–#207 are ready for review in order. All six fetched trees match local tests. Keep all additions when merging the shared manifest, layerBoxes and thumbs. The combined set has 442 unique entries (+76), 0 art errors, 11 warnings (6 existing, 5 for translucent or dark layers), and passed build, saves, cloud and 200 outfits. Lead hookup needed for white details in #202 and the backpack shell in #203. No changes to main, integration, store data or scenes.
 - 2026-12-31 [T-542 #206](https://github.com/Sluborg/AleaSpel/pull/206) ready for review. Eight sprites including the 3:1 hanging banner, validation passed.
 - 2026-12-31 [T-491 #205](https://github.com/Sluborg/AleaSpel/pull/205) ready for review. Four pets with 32 layers and y=940 checked. Six existing hair warnings only.
 - 2026-12-31 [T-541 #204](https://github.com/Sluborg/AleaSpel/pull/204) ready for review. Ten items, 439 KiB total. Six existing hair warnings only. Three wall items for Lead to place.
