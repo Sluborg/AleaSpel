@@ -1320,5 +1320,61 @@
     "h": 256,
     "version": "cd7d56",
     "of": [1024, 1024]
+  },
+  "leotard_star": {
+    "x": 408,
+    "y": 392,
+    "w": 208,
+    "h": 408,
+    "version": "6bdf66"
+  },
+  "leotard_swirl": {
+    "x": 272,
+    "y": 392,
+    "w": 480,
+    "h": 408,
+    "version": "e7dbeb"
+  },
+  "leotard_mesh": {
+    "x": 272,
+    "y": 392,
+    "w": 480,
+    "h": 408,
+    "version": "4f3ad4"
+  },
+  "leotard_ruffle": {
+    "x": 384,
+    "y": 392,
+    "w": 256,
+    "h": 408,
+    "version": "99ce35"
+  },
+  "leotard_heart": {
+    "x": 408,
+    "y": 392,
+    "w": 208,
+    "h": 408,
+    "version": "cc4e4d"
+  },
+  "leotard_fade": {
+    "x": 272,
+    "y": 392,
+    "w": 480,
+    "h": 408,
+    "version": "c2c345"
+  },
+  "leotard_stripes": {
+    "x": 400,
+    "y": 392,
+    "w": 224,
+    "h": 408,
+    "version": "279877"
+  },
+  "leotard_flower": {
+    "x": 408,
+    "y": 392,
+    "w": 208,
+    "h": 408,
+    "version": "3136cb"
   }
 }

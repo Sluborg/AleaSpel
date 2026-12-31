@@ -3322,6 +3322,83 @@
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
       "at": [377, 196]
+    },
+    {
+      "id": "leotard_star",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/leotard_star_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-540, original AI artwork registered to AleaSpel master, 2026-12-31",
+      "detail": "wardrobe/onepiece/leotard_star_detail.png"
+    },
+    {
+      "id": "leotard_swirl",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/leotard_swirl_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-540, original AI artwork registered to AleaSpel master, 2026-12-31",
+      "detail": "wardrobe/onepiece/leotard_swirl_detail.png"
+    },
+    {
+      "id": "leotard_mesh",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/leotard_mesh_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-540, original AI artwork registered to AleaSpel master, 2026-12-31",
+      "detail": "wardrobe/onepiece/leotard_mesh_detail.png"
+    },
+    {
+      "id": "leotard_ruffle",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/leotard_ruffle_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-540, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "leotard_heart",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/leotard_heart_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-540, original AI artwork registered to AleaSpel master, 2026-12-31",
+      "detail": "wardrobe/onepiece/leotard_heart_detail.png"
+    },
+    {
+      "id": "leotard_fade",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/leotard_fade_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-540, original AI artwork registered to AleaSpel master, 2026-12-31",
+      "detail": "wardrobe/onepiece/leotard_fade_detail.png"
+    },
+    {
+      "id": "leotard_stripes",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/leotard_stripes_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-540, original AI artwork registered to AleaSpel master, 2026-12-31"
+    },
+    {
+      "id": "leotard_flower",
+      "category": "onepiece",
+      "layer": "onepiece",
+      "file": "wardrobe/onepiece/leotard_flower_tint.png",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-540, original AI artwork registered to AleaSpel master, 2026-12-31"
     }
   ]
 }
