@@ -2817,10 +2817,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        410,
-        122
-      ]
+      "at": [410, 122]
     },
     {
       "id": "hair_bun_back_strands",
@@ -2830,10 +2827,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        554,
-        302
-      ]
+      "at": [554, 302]
     },
     {
       "id": "hair_bun_top",
@@ -2861,10 +2855,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        410,
-        126
-      ]
+      "at": [410, 126]
     },
     {
       "id": "hair_bun_top_back_strands",
@@ -2874,10 +2865,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        466,
-        56
-      ]
+      "at": [466, 56]
     },
     {
       "id": "hair_ponytail",
@@ -2905,10 +2893,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        410,
-        124
-      ]
+      "at": [410, 124]
     },
     {
       "id": "hair_ponytail_back_strands",
@@ -2918,10 +2903,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        497,
-        65
-      ]
+      "at": [497, 65]
     },
     {
       "id": "hair_ponytail_low",
@@ -2949,10 +2931,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        410,
-        122
-      ]
+      "at": [410, 122]
     },
     {
       "id": "hair_ponytail_low_back_strands",
@@ -2962,10 +2941,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        452,
-        200
-      ]
+      "at": [452, 200]
     },
     {
       "id": "hair_buns_space",
@@ -2993,10 +2969,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        410,
-        122
-      ]
+      "at": [410, 122]
     },
     {
       "id": "hair_buns_space_back_strands",
@@ -3006,10 +2979,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        394,
-        86
-      ]
+      "at": [394, 86]
     },
     {
       "id": "hair_buns_low",
@@ -3037,10 +3007,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        410,
-        122
-      ]
+      "at": [410, 122]
     },
     {
       "id": "hair_buns_low_back_strands",
@@ -3050,10 +3017,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        395,
-        295
-      ]
+      "at": [395, 295]
     },
     {
       "id": "hair_pigtails",
@@ -3081,10 +3045,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        410,
-        122
-      ]
+      "at": [410, 122]
     },
     {
       "id": "hair_pigtails_back_strands",
@@ -3094,10 +3055,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        342,
-        246
-      ]
+      "at": [342, 246]
     },
     {
       "id": "hair_braids",
@@ -3125,10 +3083,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        394,
-        122
-      ]
+      "at": [394, 122]
     },
     {
       "id": "hair_braids_back_strands",
@@ -3138,10 +3093,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        394,
-        290
-      ]
+      "at": [394, 290]
     },
     {
       "id": "hair_braid_side",
@@ -3169,10 +3121,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        410,
-        122
-      ]
+      "at": [410, 122]
     },
     {
       "id": "hair_braid_side_back_strands",
@@ -3182,10 +3131,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        452,
-        200
-      ]
+      "at": [452, 200]
     },
     {
       "id": "hair_long",
@@ -3213,10 +3159,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        393,
-        122
-      ]
+      "at": [393, 122]
     },
     {
       "id": "hair_long_back_strands",
@@ -3226,10 +3169,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        396,
-        159
-      ]
+      "at": [396, 159]
     },
     {
       "id": "hair_long_fringe",
@@ -3257,10 +3197,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        395,
-        122
-      ]
+      "at": [395, 122]
     },
     {
       "id": "hair_long_fringe_back_strands",
@@ -3270,10 +3207,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        396,
-        159
-      ]
+      "at": [396, 159]
     },
     {
       "id": "hair_bob",
@@ -3301,10 +3235,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        395,
-        122
-      ]
+      "at": [395, 122]
     },
     {
       "id": "hair_bob_back_strands",
@@ -3314,10 +3245,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        402,
-        159
-      ]
+      "at": [402, 159]
     },
     {
       "id": "hair_wavy",
@@ -3345,10 +3273,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        370,
-        122
-      ]
+      "at": [370, 122]
     },
     {
       "id": "hair_wavy_back_strands",
@@ -3358,10 +3283,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        395,
-        197
-      ]
+      "at": [395, 197]
     },
     {
       "id": "hair_curly",
@@ -3389,10 +3311,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        358,
-        122
-      ]
+      "at": [358, 122]
     },
     {
       "id": "hair_curly_back_strands",
@@ -3402,10 +3321,7 @@
       "tintable": false,
       "license": "Project-owned, painted in code for AleaSpel",
       "source": "scripts/art/hair (strand painter; crown and skin derived from assets/source/base/master.png)",
-      "at": [
-        377,
-        196
-      ]
+      "at": [377, 196]
     },
     {
       "id": "furn_wardrobe",
@@ -3496,6 +3412,294 @@
       "tintable": false,
       "license": "Project-owned, AI-generated for AleaSpel",
       "source": "Astra T-541, original AI artwork for AleaSpel, 2026-12-31"
+    },
+    {
+      "id": "pet_reindeer_fur",
+      "category": "pets",
+      "layer": "fur",
+      "file": "pets/pet_reindeer_fur.webp",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to reindeer, 2026-12-31"
+    },
+    {
+      "id": "pet_reindeer_face",
+      "category": "pets",
+      "layer": "face",
+      "file": "pets/pet_reindeer_face.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to reindeer, 2026-12-31"
+    },
+    {
+      "id": "pet_reindeer_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_reindeer_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to reindeer, 2026-12-31"
+    },
+    {
+      "id": "pet_reindeer_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_reindeer_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to reindeer, 2026-12-31"
+    },
+    {
+      "id": "pet_reindeer_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_reindeer_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to reindeer, 2026-12-31"
+    },
+    {
+      "id": "pet_reindeer_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_reindeer_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to reindeer, 2026-12-31"
+    },
+    {
+      "id": "pet_reindeer_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_reindeer_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to reindeer, 2026-12-31"
+    },
+    {
+      "id": "pet_reindeer_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_reindeer_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to reindeer, 2026-12-31"
+    },
+    {
+      "id": "pet_capybara_fur",
+      "category": "pets",
+      "layer": "fur",
+      "file": "pets/pet_capybara_fur.webp",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to capybara, 2026-12-31"
+    },
+    {
+      "id": "pet_capybara_face",
+      "category": "pets",
+      "layer": "face",
+      "file": "pets/pet_capybara_face.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to capybara, 2026-12-31"
+    },
+    {
+      "id": "pet_capybara_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_capybara_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to capybara, 2026-12-31"
+    },
+    {
+      "id": "pet_capybara_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_capybara_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to capybara, 2026-12-31"
+    },
+    {
+      "id": "pet_capybara_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_capybara_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to capybara, 2026-12-31"
+    },
+    {
+      "id": "pet_capybara_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_capybara_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to capybara, 2026-12-31"
+    },
+    {
+      "id": "pet_capybara_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_capybara_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to capybara, 2026-12-31"
+    },
+    {
+      "id": "pet_capybara_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_capybara_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to capybara, 2026-12-31"
+    },
+    {
+      "id": "pet_roundcat_fur",
+      "category": "pets",
+      "layer": "fur",
+      "file": "pets/pet_roundcat_fur.webp",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to roundcat, 2026-12-31"
+    },
+    {
+      "id": "pet_roundcat_face",
+      "category": "pets",
+      "layer": "face",
+      "file": "pets/pet_roundcat_face.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to roundcat, 2026-12-31"
+    },
+    {
+      "id": "pet_roundcat_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_roundcat_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to roundcat, 2026-12-31"
+    },
+    {
+      "id": "pet_roundcat_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_roundcat_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to roundcat, 2026-12-31"
+    },
+    {
+      "id": "pet_roundcat_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_roundcat_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to roundcat, 2026-12-31"
+    },
+    {
+      "id": "pet_roundcat_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_roundcat_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to roundcat, 2026-12-31"
+    },
+    {
+      "id": "pet_roundcat_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_roundcat_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to roundcat, 2026-12-31"
+    },
+    {
+      "id": "pet_roundcat_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_roundcat_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to roundcat, 2026-12-31"
+    },
+    {
+      "id": "pet_llama_fur",
+      "category": "pets",
+      "layer": "fur",
+      "file": "pets/pet_llama_fur.webp",
+      "tintable": true,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to llama, 2026-12-31"
+    },
+    {
+      "id": "pet_llama_face",
+      "category": "pets",
+      "layer": "face",
+      "file": "pets/pet_llama_face.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to llama, 2026-12-31"
+    },
+    {
+      "id": "pet_llama_spots",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_llama_spots.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to llama, 2026-12-31"
+    },
+    {
+      "id": "pet_llama_stripes",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_llama_stripes.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to llama, 2026-12-31"
+    },
+    {
+      "id": "pet_llama_tabby",
+      "category": "pets",
+      "layer": "pattern",
+      "file": "pets/pet_llama_tabby.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to llama, 2026-12-31"
+    },
+    {
+      "id": "pet_llama_collar",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_llama_collar.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to llama, 2026-12-31"
+    },
+    {
+      "id": "pet_llama_bow",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_llama_bow.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to llama, 2026-12-31"
+    },
+    {
+      "id": "pet_llama_blanket",
+      "category": "pets",
+      "layer": "accessory",
+      "file": "pets/pet_llama_blanket.webp",
+      "tintable": false,
+      "license": "Project-owned, AI-generated for AleaSpel",
+      "source": "Astra T-491, original AI pet art and T-470 cat looks fitted to llama, 2026-12-31"
     },
     {
       "id": "equip_mushroom",
