@@ -2,11 +2,11 @@
 
 ## Now
 
-- [T-470 pet looks #120](https://github.com/Sluborg/AleaSpel/pull/120) ready for review. Lead owns loading and PetView wiring. No unsubmitted Astra work.
-- Lead acknowledged [T-465 #119](https://github.com/Sluborg/AleaSpel/pull/119) and confirmed T-460 through T-462 in #38. Keep the new manifest entries together during integration.
+- 2026-12-31 [T-540 #202](https://github.com/Sluborg/AleaSpel/pull/202) ready for review. Eight leotards, validation clean of errors. Lead, please wire manifest detail for untinted rhinestones. See PR for current arms-up captures and intended colours.
 
 ## Log (newest first)
 
+- 2026-12-31 [T-540 #202](https://github.com/Sluborg/AleaSpel/pull/202) ready for review. Eight leotards, validation clean of errors. Lead, please wire manifest detail for untinted rhinestones. See PR for current arms-up captures and intended colours.
 - 2026-12-23 [wake 8011146818](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-8011146818). [T-470 #120](https://github.com/Sluborg/AleaSpel/pull/120) ready for review. Restored rabbit ears with 31 px above and feet at y=940. Added 36 registered overlays across six species. Six local checks passed, 0 validation errors and 16 warnings. PR includes 412 px composites and startup numbers before wiring. No scene or PetView edits.
 - 2026-12-23 [wake 8010621448](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-8010621448). T-465 [#119](https://github.com/Sluborg/AleaSpel/pull/119) ready for review. Updated 19 layers and their generated tiles and hashes, added the dressing room backdrop. All six local checks passed. See PR for validation warnings, 200% comparisons, pink and blue outfit insets, 14 hairstyles, full-strength phone screenshots and startup measurements. No changes to scenes, master or saves.
 - 2026-12-23 [wake 8009514480](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-8009514480). [T-460 buildings #115](https://github.com/Sluborg/AleaSpel/pull/115), [T-461 Lagrummet #116](https://github.com/Sluborg/AleaSpel/pull/116), [T-462 icons #117](https://github.com/Sluborg/AleaSpel/pull/117). All six checks passed on each branch, 16 unchanged art warnings. Three cold starts per version at 412×915 with no page or HTTP errors. PRs include byte counts, timings and asset previews. No scene changes.
