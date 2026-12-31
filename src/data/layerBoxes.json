@@ -1320,5 +1320,68 @@
     "h": 256,
     "version": "cd7d56",
     "of": [1024, 1024]
+  },
+  "bag_backpack": {
+    "x": 424,
+    "y": 400,
+    "w": 176,
+    "h": 240,
+    "version": "9a72b9"
+  },
+  "bag_backpack_back": {
+    "x": 392,
+    "y": 400,
+    "w": 240,
+    "h": 280,
+    "version": "cf44e6"
+  },
+  "bag_tote": {
+    "x": 560,
+    "y": 400,
+    "w": 176,
+    "h": 400,
+    "version": "dcdde1"
+  },
+  "glasses_square": {
+    "x": 400,
+    "y": 224,
+    "w": 224,
+    "h": 104,
+    "version": "7ba8e5"
+  },
+  "glasses_sun": {
+    "x": 400,
+    "y": 224,
+    "w": 224,
+    "h": 104,
+    "version": "03a3ff"
+  },
+  "top_hoodie": {
+    "x": 272,
+    "y": 352,
+    "w": 480,
+    "h": 432,
+    "version": "68a6e4"
+  },
+  "top_stripes": {
+    "x": 264,
+    "y": 384,
+    "w": 496,
+    "h": 400,
+    "version": "6e054b"
+  },
+  "skirt_simple": {
+    "x": 352,
+    "y": 592,
+    "w": 320,
+    "h": 352,
+    "version": "3081dd"
+  },
+  "socks_crew": {
+    "x": 392,
+    "y": 1160,
+    "w": 240,
+    "h": 288,
+    "version": "e40f95"
   }
 }
