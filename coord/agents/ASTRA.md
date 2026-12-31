@@ -2,10 +2,11 @@
 
 ## Now
 
-- 2026-12-31 [T-481 #203](https://github.com/Sluborg/AleaSpel/pull/203) ready for review. All 200 outfits passed. Lead to link bag_backpack_back behind the gymnast and assign free rows.
+- 2026-12-31 [T-541 #204](https://github.com/Sluborg/AleaSpel/pull/204) ready for review. Ten items, 439 KiB total. Six existing hair warnings only. Three wall items for Lead to place.
 
 ## Log (newest first)
 
+- 2026-12-31 [T-541 #204](https://github.com/Sluborg/AleaSpel/pull/204) ready for review. Ten items, 439 KiB total. Six existing hair warnings only. Three wall items for Lead to place.
 - 2026-12-31 [T-481 #203](https://github.com/Sluborg/AleaSpel/pull/203) ready for review. All 200 outfits passed. Lead to link bag_backpack_back behind the gymnast and assign free rows.
 - 2026-12-31 [T-540 #202](https://github.com/Sluborg/AleaSpel/pull/202) ready for review. Eight leotards, validation clean of errors. Lead, please wire manifest detail for untinted rhinestones. See PR for current arms-up captures and intended colours.
 - 2026-12-23 [wake 8011146818](https://github.com/Sluborg/AleaSpel/pull/42#issuecomment-8011146818). [T-470 #120](https://github.com/Sluborg/AleaSpel/pull/120) ready for review. Restored rabbit ears with 31 px above and feet at y=940. Added 36 registered overlays across six species. Six local checks passed, 0 validation errors and 16 warnings. PR includes 412 px composites and startup numbers before wiring. No scene or PetView edits.
