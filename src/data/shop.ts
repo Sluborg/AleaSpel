@@ -89,6 +89,14 @@ export const CLOTHES_PRICES: Record<string, ClothesRow> = {
   scarf_frost: { name: 'Halsvärmare', price: 4, icon: '🧣', release: '2027-01-07' },
   skates_frost: { name: 'Skridskor', price: 7, icon: '⛸️', release: '2027-01-07' },
   jacket_frost: { name: 'Täckjacka', price: 9, icon: '🧥', release: '2027-01-07' },
+  // Small things to wear (T-543), week by week when the old ones have run out.
+  socks_legwarmers: { name: 'Benvärmare', price: 5, icon: '🧦', release: '2027-01-25' },
+  headband_flowers: { name: 'Blomdiadem', price: 8, icon: '🌸', release: '2027-01-25' },
+  necklace_star: { name: 'Stjärnhalsband', price: 6, icon: '⭐', release: '2027-02-01' },
+  wrist_scrunchie: { name: 'Hårsnodd', price: 4, icon: '🎀', release: '2027-02-01' },
+  bow_big: { name: 'Stor rosett', price: 7, icon: '🎀', release: '2027-02-08' },
+  wrist_watch: { name: 'Klocka', price: 6, icon: '⌚', release: '2027-02-08' },
+  necklace_beads: { name: 'Pärlhalsband', price: 6, icon: '📿', release: '2027-02-15' },
   // Were gift-only; sold too since T-403 (playtest: "dåligt utbud, t.ex. skor"), a bit dearer.
   shoes_boots: { name: 'Glitterboots', price: 10, icon: '👢', gift: true },
   headband_bunny: { name: 'Kanindiadem', price: 9, icon: '🐰', gift: true },
