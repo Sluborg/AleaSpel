@@ -2,10 +2,11 @@
 
 ## Now
 
-- 2026-12-31 [T-541 #204](https://github.com/Sluborg/AleaSpel/pull/204) ready for review. Ten items, 439 KiB total. Six existing hair warnings only. Three wall items for Lead to place.
+- 2026-12-31 [T-491 #205](https://github.com/Sluborg/AleaSpel/pull/205) ready for review. Four pets with 32 layers and y=940 checked. Six existing hair warnings only.
 
 ## Log (newest first)
 
+- 2026-12-31 [T-491 #205](https://github.com/Sluborg/AleaSpel/pull/205) ready for review. Four pets with 32 layers and y=940 checked. Six existing hair warnings only.
 - 2026-12-31 [T-541 #204](https://github.com/Sluborg/AleaSpel/pull/204) ready for review. Ten items, 439 KiB total. Six existing hair warnings only. Three wall items for Lead to place.
 - 2026-12-31 [T-481 #203](https://github.com/Sluborg/AleaSpel/pull/203) ready for review. All 200 outfits passed. Lead to link bag_backpack_back behind the gymnast and assign free rows.
 - 2026-12-31 [T-540 #202](https://github.com/Sluborg/AleaSpel/pull/202) ready for review. Eight leotards, validation clean of errors. Lead, please wire manifest detail for untinted rhinestones. See PR for current arms-up captures and intended colours.
