@@ -3,6 +3,12 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Greta, 31 december
+
+- **Gratis i Garderob:** ryggsäck, tygväska, fyrkantiga glasögon och solglasögon.
+- **Varje vecka från 25 januari till 15 februari** kommer mer i Butiken: benvärmare, blomdiadem, stjärnhalsband, hårsnodd, stor rosett, klocka och pärlhalsband.
+- **Fristående** har fått en egen bild i listan i Mitt gym.
+
 ## Fia, 31 december
 
 - **Fyra nya djur:** renkalv, kapybara, myskatt (en rund katt) och lama. De har egna läten, egen favoritmat, mönster, rosett, halsband och mantel.
