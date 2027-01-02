@@ -213,6 +213,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         st[p.id] = pose[p.id] ?? 0;
         st[`${p.id}_len`] = pose[`${p.id}_len`] ?? 1;
       }
+      for (const id of ['kneeL', 'kneeR']) st[id] = pose[id] ?? 0;
       let way: Way | undefined;
       let gone = 0; // so far along it
       const draw = () => {
@@ -236,7 +237,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
         if (s.scaleX !== undefined) props.scaleX = s.scaleX;
         if (s.scaleY !== undefined) props.scaleY = s.scaleY;
         if (s.angle !== undefined) props.angle = turn(s.angle);
-        if ((s.pose || s.stretch) && this.rig) {
+        if ((s.pose || s.stretch || s.knees) && this.rig) {
+          const { knees = 0 } = s;
+          [props.kneeL, props.kneeR] = Array.isArray(knees) ? knees : [knees, knees];
           for (const p of RIG_PARTS) {
             if (s.pose) props[p.id] = s.pose[p.id] ?? 0;
             props[`${p.id}_len`] = s.stretch?.[p.id] ?? 1;
@@ -418,6 +421,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
       const own = len(p.id);
       rig.joints[p.id].setAngle(st[p.id] ?? 0).setScale(1, p.parent ? own / len(p.parent) : own);
     }
+    const [kneeL, kneeR] = [st.kneeL ?? 0, st.kneeR ?? 0];
+    rig.bendKnees(kneeL, kneeR);
     // Hands reaching in over the body (tuck, pike) go in front of it.
     const inward = (upper = 0, lower = 0) => upper >= 0 && upper <= 30 && upper + lower >= 18;
     rig.setArmsFront(
@@ -432,7 +437,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const sr = st.shinR ?? 0;
     const spread = Math.max(0, tl - tr);
     const meanThigh = (tl + tr) / 2;
-    const thighLen = (len('thighL') + len('thighR')) / 2;
+    const thighLen = (len('thighL') + len('thighR') - 0.5 * (kneeL + kneeR)) / 2;
     const shinLen = (len('shinL') + len('shinR')) / 2;
     const kneeBend = (Math.abs(sl) + Math.abs(sr)) / 2;
     const spreadT = Math.min(1, spread / 124);

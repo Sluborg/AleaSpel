@@ -14,6 +14,9 @@ import type { RigPose } from './rig';
 export interface MoveStep {
   pose?: RigPose;
   stretch?: RigPose;
+  // Her knees bend towards us (0 = straight, 1 = as deep as they go), both or [left, right] on the screen.
+  // Seen from the front a knee never goes out to the side.
+  knees?: number | [number, number];
   y?: number;
   scaleX?: number;
   scaleY?: number;
@@ -75,19 +78,13 @@ const BALL: Pick<MoveStep, 'pose' | 'stretch'> = {
 };
 // Coming down from a turn: arms out, a little open.
 const OPEN: RigPose = { upperArmL: 105, upperArmR: -105, thighL: 6, thighR: -6 };
+// Her feet a little apart, under her knees.
+const APART: RigPose = { thighL: 6, shinL: -6, thighR: -6, shinR: 6 };
 // Ready to jump: deep in her knees, bent forward (shorter), her arms swung back.
-const CROUCH: Pick<MoveStep, 'pose' | 'stretch'> = {
-  pose: {
-    upperArmL: 34,
-    lowerArmL: 12,
-    upperArmR: -34,
-    lowerArmR: -12,
-    thighL: 32,
-    shinL: -31,
-    thighR: -32,
-    shinR: 31,
-  },
-  stretch: { torso: 0.87, thighL: 0.57, thighR: 0.57 },
+const CROUCH: Pick<MoveStep, 'pose' | 'stretch' | 'knees'> = {
+  pose: { ...APART, upperArmL: 34, lowerArmL: 12, upperArmR: -34, lowerArmR: -12 },
+  stretch: { torso: 0.9 },
+  knees: 0.85,
 };
 // Every jump begins like this: down, and up again with her arms; as they pass her head she is off.
 const TAKE_OFF: MoveStep[] = [
@@ -97,8 +94,9 @@ const TAKE_OFF: MoveStep[] = [
 ];
 // ... and ends in her knees.
 const KNEES: MoveStep = {
-  pose: { upperArmL: 82, upperArmR: -82, thighL: 26, shinL: -34, thighR: -26, shinR: 34 },
-  stretch: { thighL: 0.8, thighR: 0.8 },
+  pose: { ...APART, upperArmL: 82, upperArmR: -82 },
+  stretch: { torso: 0.95 },
+  knees: 0.65,
   duration: 120,
   ease: 'Quad.easeOut',
 };
@@ -148,8 +146,9 @@ export const MOVES: MoveDef[] = [
     holds: true,
     steps: [
       {
-        pose: { upperArmL: 42, upperArmR: -42, thighL: 28, shinL: -31, thighR: -28, shinR: 31 },
-        stretch: { thighL: 0.7, thighR: 0.7 },
+        pose: { ...APART, upperArmL: 42, upperArmR: -42 },
+        stretch: { torso: 0.95 },
+        knees: 0.6,
         duration: 100,
         ease: 'Sine.easeOut',
       },
@@ -174,8 +173,9 @@ export const MOVES: MoveDef[] = [
     id: 'step_left',
     steps: [
       {
-        pose: { thighL: 8, shinL: -8, upperArmL: 16, upperArmR: -14, lowerArmR: 26 },
-        stretch: { thighL: 0.6, shinL: 0.9, lowerArmR: 0.65 },
+        pose: { thighL: 4, shinL: -2, upperArmL: 16, upperArmR: -14, lowerArmR: 26 },
+        stretch: { lowerArmR: 0.65 },
+        knees: [0.7, 0],
         duration: 60,
         ease: 'Sine.easeOut',
       },
@@ -187,8 +187,9 @@ export const MOVES: MoveDef[] = [
     id: 'step_right',
     steps: [
       {
-        pose: { thighR: -8, shinR: 8, upperArmR: -16, upperArmL: 14, lowerArmL: -26 },
-        stretch: { thighR: 0.6, shinR: 0.9, lowerArmL: 0.65 },
+        pose: { thighR: -4, shinR: 2, upperArmR: -16, upperArmL: 14, lowerArmL: -26 },
+        stretch: { lowerArmL: 0.65 },
+        knees: [0, 0.7],
         duration: 60,
         ease: 'Sine.easeOut',
       },
@@ -259,8 +260,9 @@ export const MOVES: MoveDef[] = [
     steps: [
       { pose: { upperArmL: 80, upperArmR: -80 }, duration: 220, ease: 'Sine.easeOut' },
       {
-        pose: { upperArmL: 90, upperArmR: -90, thighL: 42, shinL: -34, thighR: -42, shinR: 34 },
-        stretch: { torso: 0.94, thighL: 0.45, thighR: 0.45 },
+        pose: { ...APART, upperArmL: 90, upperArmR: -90 },
+        stretch: { torso: 0.92 },
+        knees: 1,
         duration: 380,
         ease: 'Sine.easeInOut',
       },
@@ -275,8 +277,8 @@ export const MOVES: MoveDef[] = [
     ground: true,
     steps: [
       {
-        pose: { upperArmL: 30, upperArmR: -30, thighL: 20, shinL: -26, thighR: -20, shinR: 26 },
-        stretch: { thighL: 0.86, thighR: 0.86 },
+        pose: { ...APART, upperArmL: 30, upperArmR: -30 },
+        knees: 0.4,
         duration: 240,
       },
       { pose: {}, duration: 240 },
@@ -389,8 +391,8 @@ export const MOVES: MoveDef[] = [
         ease: 'Linear',
       },
       {
-        pose: { upperArmL: 95, upperArmR: -95, thighL: 26, shinL: -34, thighR: -20, shinR: 34 },
-        stretch: { thighL: 0.85, thighR: 0.85 },
+        pose: { ...APART, upperArmL: 95, upperArmR: -95 },
+        knees: 0.55,
         y: 0,
         angle: 358,
         duration: 160,
@@ -439,8 +441,8 @@ export const MOVES: MoveDef[] = [
         ease: 'Linear',
       },
       {
-        pose: { upperArmL: 112, upperArmR: -112, thighL: 24, shinL: -30, thighR: -18, shinR: 30 },
-        stretch: { thighL: 0.86, thighR: 0.86 },
+        pose: { ...APART, upperArmL: 112, upperArmR: -112 },
+        knees: 0.5,
         y: 0,
         angle: 360,
         duration: 170,
@@ -542,13 +544,14 @@ export const MOVES: MoveDef[] = [
           lowerArmL: -14,
           upperArmR: -62,
           lowerArmR: 14,
-          thighL: 22,
-          shinL: -28,
-          thighR: -8,
-          shinR: 44,
+          thighL: 5,
+          shinL: -5,
+          thighR: 8,
+          shinR: 16,
           head: 7,
         },
-        stretch: { torso: 0.95, thighL: 0.78, thighR: 0.78 },
+        stretch: { torso: 0.95 },
+        knees: [0.6, 0.5],
         duration: 300,
         ease: 'Sine.easeInOut',
       },
@@ -581,32 +584,26 @@ export const MOVES: MoveDef[] = [
       { pose: ARMS_UP, duration: 220, ease: 'Sine.easeOut' },
       {
         pose: {
+          ...APART,
           upperArmL: 70,
           lowerArmL: 62,
           upperArmR: -70,
           lowerArmR: -62,
-          thighL: 18,
-          shinL: -24,
-          thighR: -18,
-          shinR: 24,
         },
-        stretch: { thighL: 0.84, thighR: 0.84 },
+        knees: 0.45,
         duration: 170,
         ease: 'Sine.easeInOut',
       },
       { pose: ARMS_UP, duration: 190, ease: 'Sine.easeOut' },
       {
         pose: {
+          ...APART,
           upperArmL: 70,
           lowerArmL: 62,
           upperArmR: -70,
           lowerArmR: -62,
-          thighL: 18,
-          shinL: -24,
-          thighR: -18,
-          shinR: 24,
         },
-        stretch: { thighL: 0.84, thighR: 0.84 },
+        knees: 0.45,
         duration: 170,
         ease: 'Sine.easeInOut',
       },
@@ -631,8 +628,8 @@ export const MOVES: MoveDef[] = [
     ground: true,
     steps: [
       {
-        pose: { upperArmL: 58, upperArmR: -58, thighL: 14, shinL: -18, thighR: -14, shinR: 18 },
-        stretch: { thighL: 0.9, thighR: 0.9 },
+        pose: { ...APART, upperArmL: 58, upperArmR: -58 },
+        knees: 0.35,
         duration: 180,
         ease: 'Sine.easeOut',
       },
@@ -657,17 +654,8 @@ export const MOVES: MoveDef[] = [
       { y: 0.25, duration: 1 },
       { y: 0, duration: 260, ease: 'Quad.easeIn' },
       {
-        pose: {
-          upperArmL: 75,
-          lowerArmL: 10,
-          upperArmR: -75,
-          lowerArmR: -10,
-          thighL: 7,
-          shinL: -9,
-          thighR: -7,
-          shinR: 9,
-        },
-        stretch: { thighL: 0.82, thighR: 0.82 },
+        pose: { ...APART, upperArmL: 75, lowerArmL: 10, upperArmR: -75, lowerArmR: -10 },
+        knees: 0.5,
         scaleY: 0.94,
         scaleX: 1.05,
         duration: 160,
@@ -878,6 +866,7 @@ export const MOVES: MoveDef[] = [
 export function moveUsesRig(move: MoveDef): boolean {
   return move.steps.some(
     (s) =>
+      !!s.knees ||
       (s.pose && Object.values(s.pose).some((v) => v)) ||
       (s.stretch && Object.values(s.stretch).some((v) => v !== 1)),
   );
