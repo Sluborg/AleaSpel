@@ -12,25 +12,25 @@ const only = arg('sheets', '').split(',').filter(Boolean).map(Number); // some s
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
-// The strongest pose of the moves in data/moves.ts.
+// The strongest poses of the moves in data/moves.ts, in the joints of data/skeleton.ts.
+const arms = (raise, plane = 90, elbow = 0, twist = 0) => ({
+  ...{ raiseL: raise, planeL: plane, elbowL: elbow, twistL: twist },
+  ...{ raiseR: raise, planeR: plane, elbowR: elbow, twistR: twist },
+});
+const legs = (hip, knee = 0, out = 0) => ({
+  ...{ hipL: hip, kneeL: knee, outL: out },
+  ...{ hipR: hip, kneeR: knee, outR: out },
+});
 const POSES = {
   stand: null,
-  tuck: {
-    thighL: -6,
-    thighR: 6,
-    upperArmL: -8,
-    lowerArmL: -30,
-    upperArmR: 8,
-    lowerArmR: 30,
-    thighL_len: 0.35,
-    thighR_len: 0.35,
-  },
-  straddle: { thighL: 62, thighR: -62, upperArmL: 95, upperArmR: -95 },
-  armsUp: { upperArmL: 136, lowerArmL: 18, upperArmR: -136, lowerArmR: -18 },
-  star: { upperArmL: 130, upperArmR: -130, thighL: 24, thighR: -24 },
-  armsLow: { upperArmL: -20, lowerArmL: -10, upperArmR: 20, lowerArmR: 10 },
-  barTuck: { upperArmL: 149, upperArmR: -149, thighL: 70, thighR: 70, shinL: -95, shinR: -95 },
-  side: { upperArmL: 95, upperArmR: -95, thighL: 40 },
+  tuck: { turn: 72, ...legs(126, 136), ...arms(-10, 4, 104), lean: 14, curl: 45, nod: 12 },
+  straddle: { ...legs(28, 0, 66), ...arms(118, 78), lean: 10 },
+  armsUp: arms(158, 90, 18, 90),
+  star: { ...legs(0, 0, 34), ...arms(138) },
+  crouch: { turn: 48, ...arms(-45, 15), ...legs(72, 100), lean: 38 },
+  landed: { turn: 48, ...arms(66, 15), ...legs(64, 90), lean: 31 },
+  barTuck: { turn: 72, ...arms(171, 10), ...legs(108, 122) },
+  arabesque: { turn: 72, ...arms(110, 30), hipL: 5, hipR: -88, lean: 54 },
 };
 
 // Random but the same every time, so a fault can be looked up again.

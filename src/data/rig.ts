@@ -246,6 +246,7 @@ export interface RigLayerRule {
   // corners. Measured on each item when it is cut (ui/rig.ts); default: the part's own `round`.
   elbowRound?: number;
   kneeRound?: number;
+  openTop?: true; // ends at her knee: nothing of it goes on up under the thigh
   // A red bow at the waist (left, top, right, bottom): stays whole on the body, however close the
   // sleeve is and wherever the skirt swings.
   redBow?: readonly [number, number, number, number];
@@ -383,6 +384,11 @@ export const ITEM_RIG_RULES: { match: RegExp; rule: RigLayerRule }[] = [
   // Cut just like the body, which it covers everywhere.
   { match: /^under_/, rule: { ...RULE_DEFAULT, id: 'under', hardEdge: true } },
   { match: /^pants_/, rule: { ...RULE_NO_ARMS, id: 'pants', hipRound: 58 } },
+  // They begin right at the knee, so there is nothing to measure: wider than what is under them.
+  {
+    match: /^socks_legwarmers/,
+    rule: { ...RULE_NO_ARMS, id: 'warmers', kneeRound: 52, openTop: true },
+  },
   { match: /^leotard_/, rule: RULE_LEOTARD },
   { match: /^dress_lucia/, rule: { ...RULE_DRESS, id: 'dressBow', redBow: [380, 540, 720, 682] } },
   { match: /^dress_/, rule: RULE_DRESS },
@@ -619,4 +625,3 @@ export function rigLabelMap(
 }
 
 // Joint angles of a pose, in degrees (positive = clockwise on screen). Missing joints are 0.
-export type RigPose = Partial<Record<RigPart, number>>;

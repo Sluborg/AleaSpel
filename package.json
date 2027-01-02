@@ -22,6 +22,7 @@
     "check:furnish": "node scripts/check/furnish.mjs",
     "check:outfits": "node scripts/check/outfits.mjs",
     "check:memory": "node scripts/check/memory.mjs",
+    "check:moves": "node scripts/check-moves.mjs",
     "check:app": "node scripts/check/app.mjs"
   },
   "dependencies": {
