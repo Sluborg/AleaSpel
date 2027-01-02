@@ -3,6 +3,16 @@
 Senaste överst. En rad per sak. Lead fyller på vid varje släpp, i stället för att skriva allt i chatten (D-117).
 Detaljer: `reports/`. Alla fynd: `INCONSISTENCIES.md`.
 
+## Hilma, 2 januari
+
+- **Gymnasten har ett skelett.** Knän, höfter, axlar och armbågar böjs bara så långt som en kropp kan.
+- **Knän böjs framåt.** Låren blir kortare och mörkare på undersidan, och skuggan börjar där låren börjar.
+- **Sidovy** i hopp, landningar, volter och kullerbyttor. Håret svingar med.
+- **Räcket** syns från kortsidan, så att hon svingar runt det på riktigt.
+- **Bommen:** hon håller ut armarna och böjer sig mot fallet.
+- **Hoppet:** hon springer utan att stanna till mellan stegen.
+- **Skutt** åt vänster görs nu med ansiktet åt vänster.
+
 ## Greta, 31 december
 
 - **Gratis i Garderob:** ryggsäck, tygväska, fyrkantiga glasögon och solglasögon.
