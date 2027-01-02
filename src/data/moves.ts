@@ -18,6 +18,7 @@ export interface MoveStep {
   angle?: number;
   duration: number; // ms
   ease?: string; // Phaser ease name
+  easeY?: (v: number) => number; // another one for `y`: what goes up comes down, however she turns
 }
 
 export interface MoveDef {
@@ -65,13 +66,17 @@ const arms = (raise: number, plane = 90, elbow = 0, twist = 0): Pose => ({
   ...armR(raise, plane, elbow, twist),
 });
 const FRONT: Pose = { turn: 0 };
-const SIDE: Pose = { turn: 90 }; // to the right, where she goes
+// To the right, where she goes; a little towards us, so both legs and both arms are seen.
+const SIDE: Pose = { turn: 72 };
+// Half turned: bent knees are seen to go forwards. Seen from the front they only look short.
+const HALF: Pose = { turn: 48 };
 
 // Her head is wider than her shoulders, so arms straight up would go behind it: raised arms lean out
 // and bend at the elbow, beside her head.
 const ARMS_UP: Pose = arms(158, 90, 18, 90);
-// Seen from the side they go straight up by her ears.
-const REACH: Pose = arms(172, 10);
+// Seen from the side they go up in front of her head, and straight up only with her weight on them.
+const REACH: Pose = { ...armL(150, 8), ...armR(160, 14) };
+const ON_HANDS: Pose = arms(172, 10);
 // Overhead grip on the high bar: straight arms, hands wider than her head, palms at GRIP_Y.
 export const BAR_GRIP_POSE: Pose = arms(171.5);
 
@@ -80,37 +85,48 @@ const UP: MoveStep = { body: FRONT, duration: 210, ease: 'Sine.easeInOut' }; // 
 // Curled up in a ball: her back round, her chin down to her knees and her hands round her shins.
 const BALL: Pose = {
   ...SIDE,
-  ...legs(128, 138),
+  ...legs(132, 142),
   ...arms(-16, 4, 110),
   lean: 14,
   curl: 60,
-  nod: 30,
+  nod: 38,
 };
 // Coming down from a turn: arms out, a little open.
-const OPEN: Pose = { ...arms(124, 70), ...legs(12, 10, 5) };
+const OPEN: Pose = { ...arms(116, 60), ...legs(16, 18) };
 // Ready to jump: deep in her knees, bent forward over her feet, her arms swung back.
-const CROUCH: Pose = { ...arms(-45, 15), ...legs(72, 100, 6), lean: 38, nod: -8 };
+const CROUCH: Pose = { ...HALF, ...arms(-45, 15), ...legs(72, 100), lean: 38, nod: -8 };
 // Every jump begins like this: down, and up again with her arms; as they pass her head she is off.
 const TAKE_OFF: MoveStep[] = [
-  { body: CROUCH, duration: 210, ease: 'Sine.easeInOut' },
-  { duration: 40 },
-  { body: ARMS_UP, duration: 170, ease: 'Sine.easeIn' },
+  { body: CROUCH, duration: 220, ease: 'Sine.easeInOut' },
+  { duration: 30 },
+  { body: { ...arms(146, 50, 14, 60) }, duration: 170, ease: 'Sine.easeIn' },
 ];
-// ... and ends in her knees.
+// ... and ends in her knees: they give a lot, she holds it and comes up again.
 const KNEES: MoveStep = {
-  body: { ...arms(84, 50), ...legs(54, 78, 6), lean: 26 },
-  duration: 120,
+  body: { ...HALF, ...armL(62, -5), ...armR(74, 40), ...legs(64, 90), lean: 31 },
+  duration: 130,
   ease: 'Quad.easeOut',
 };
-// A whole jump on the spot, `y` high and `ms` in the air, with `air` on the way up and OPEN down.
-const jump = (y: number, ms: number, air: Partial<MoveStep>): MoveStep[] => [
-  ...TAKE_OFF,
-  { ...air, y, duration: ms / 2, ease: 'Quad.easeOut' },
-  { body: OPEN, y: 0, duration: ms / 2, ease: 'Quad.easeIn' },
+const LANDED: MoveStep[] = [
   KNEES,
-  { duration: 60 },
+  { duration: 110 },
+  { body: { ...arms(70, 70), ...legs(10, 14), lean: 4 }, duration: 190, ease: 'Sine.easeInOut' },
   UP,
 ];
+// A whole jump on the spot, `y` high and `ms` in the air, with `air` on the way up and OPEN down.
+const jump = (y: number, ms: number, air: Pose): MoveStep[] => [
+  ...TAKE_OFF,
+  { body: air, y, duration: ms / 2, ease: 'Quad.easeOut' },
+  { body: { ...HALF, ...OPEN }, y: 0, duration: ms / 2, ease: 'Quad.easeIn' },
+  ...LANDED,
+];
+// A piece of a flight of `ms`, `high` at most, from `from` to `to` ms after she left the floor.
+const flight = (high: number, ms: number, from: number, to: number) => {
+  const at = (when: number) => 4 * high * (when / ms) * (1 - when / ms);
+  const [a, b] = [at(from), at(to)];
+  const easeY = (v: number) => (at(from + (to - from) * v) - a) / (b - a);
+  return { y: b, easeY, duration: to - from };
+};
 // A pose in the air. The scene lifts her: three quarters of it are the flight, as in a somersault.
 const inAir = (body: Pose): MoveStep[] => [
   { body, duration: 210, ease: 'Sine.easeOut' },
@@ -125,7 +141,7 @@ const inAir = (body: Pose): MoveStep[] => [
 const salto = (way: 1 | -1): MoveStep[] => [
   {
     body: { ...SIDE, ...REACH, nod: 10 * way },
-    angle: 24 * way,
+    angle: 30 * way,
     duration: 70,
     ease: 'Sine.easeIn',
   },
@@ -140,7 +156,7 @@ export const MOVES: MoveDef[] = [
   { id: 'salto', steps: salto(1) },
   { id: 'salto_back', steps: salto(-1) },
   // Down on her feet: her knees give, and up.
-  { id: 'stick', ground: true, steps: [KNEES, { duration: 70 }, UP] },
+  { id: 'stick', ground: true, steps: LANDED },
   { id: 'takeoff', ground: true, holds: true, steps: TAKE_OFF },
   // Down on the trampoline and up again: only her knees and a swing of her arms, there is no time.
   {
@@ -149,7 +165,7 @@ export const MOVES: MoveDef[] = [
     holds: true,
     steps: [
       {
-        body: { ...arms(50, 60), ...legs(46, 72, 6), lean: 16 },
+        body: { ...HALF, ...arms(50, 40), ...legs(50, 74), lean: 20 },
         duration: 100,
         ease: 'Sine.easeOut',
       },
@@ -168,6 +184,7 @@ export const MOVES: MoveDef[] = [
   // Running, one step each: a knee up and the other arm forward.
   {
     id: 'step_left',
+    ground: true,
     holds: true,
     steps: [
       {
@@ -191,6 +208,7 @@ export const MOVES: MoveDef[] = [
   },
   {
     id: 'step_right',
+    ground: true,
     holds: true,
     steps: [
       {
@@ -244,7 +262,7 @@ export const MOVES: MoveDef[] = [
           ...armR(100, 78),
           ...legL(5),
           ...legR(-88, 0),
-          lean: 46,
+          lean: 54,
           nod: -14,
         },
         duration: 460,
@@ -293,7 +311,7 @@ export const MOVES: MoveDef[] = [
     id: 'ready',
     ground: true,
     steps: [
-      { body: { ...arms(30, 60), ...legs(34, 54, 5), lean: 14 }, duration: 240 },
+      { body: { ...HALF, ...arms(30, 40), ...legs(38, 56), lean: 17 }, duration: 240 },
       { body: FRONT, duration: 240 },
     ],
   },
@@ -310,15 +328,15 @@ export const MOVES: MoveDef[] = [
     id: 'vault_handspring',
     steps: [
       {
-        body: { ...SIDE, ...REACH, ...legs(-14, 8) },
+        body: { ...SIDE, ...ON_HANDS, ...legs(-14, 8) },
         angle: 60,
         duration: 200,
         ease: 'Sine.easeIn',
       },
-      { body: { ...SIDE, ...REACH, ...legs(-12) }, angle: 160, duration: 200, ease: 'Linear' },
-      { body: { ...SIDE, ...REACH, ...legs(-4) }, angle: 200, duration: 90, ease: 'Linear' },
+      { body: { ...SIDE, ...ON_HANDS, ...legs(-12) }, angle: 160, duration: 200, ease: 'Linear' },
+      { body: { ...SIDE, ...ON_HANDS, ...legs(-4) }, angle: 200, duration: 90, ease: 'Linear' },
       {
-        body: { ...SIDE, ...REACH, ...legs(-22, 10), lean: -14 },
+        body: { ...SIDE, ...ON_HANDS, ...legs(-14, 24), lean: -12 },
         angle: 300,
         duration: 230,
         ease: 'Linear',
@@ -343,8 +361,8 @@ export const MOVES: MoveDef[] = [
         duration: 200,
         ease: 'Linear',
       },
-      { body: { turn: -90, ...REACH, ...legs(10) }, angle: 200, duration: 90, ease: 'Linear' },
-      { body: { ...REACH, ...legs(52), lean: 10 }, angle: 290, duration: 230, ease: 'Linear' },
+      { body: { turn: -72, ...ON_HANDS, ...legs(10) }, angle: 200, duration: 90, ease: 'Linear' },
+      { body: { ...ON_HANDS, ...legs(52), lean: 10 }, angle: 290, duration: 230, ease: 'Linear' },
       { body: OPEN, angle: 360, duration: 180, ease: 'Sine.easeOut' },
       { duration: 300 },
     ],
@@ -436,16 +454,16 @@ export const MOVES: MoveDef[] = [
         duration: 170,
         ease: 'Linear',
       },
-      { body: { turn: -90, ...REACH, ...legs(40) }, angle: 236, duration: 130, ease: 'Linear' },
+      { body: { turn: -72, ...ON_HANDS, ...legs(30) }, angle: 236, duration: 130, ease: 'Linear' },
       {
-        body: { ...arms(140, 10), ...legs(66, 18), lean: 10 },
+        body: { ...arms(150, 10), ...legs(40, 20), lean: 8 },
         y: 0.05,
-        angle: 296,
+        angle: 312,
         duration: 110,
         ease: 'Linear',
       },
       {
-        body: { ...arms(100, 20), ...legs(54, 78), lean: 28 },
+        body: { ...arms(100, 20), ...legs(60, 86), lean: 30 },
         y: 0,
         angle: 358,
         duration: 160,
@@ -465,34 +483,39 @@ export const MOVES: MoveDef[] = [
       { body: { ...SIDE, ...REACH }, duration: 240, ease: 'Sine.easeOut' },
       { body: { ...REACH, ...legR(42, 36), ...legL(-16, 4), lean: 8 }, angle: 6, duration: 180 },
       {
-        body: { ...REACH, ...legR(52, 30), ...legL(-34, 4), lean: 20 },
+        body: { ...ON_HANDS, ...legR(88, 52), ...legL(-14, 2), lean: 20 },
         angle: 62,
         duration: 150,
         ease: 'Sine.easeIn',
       },
       {
-        body: { ...REACH, ...legR(28, 8), ...legL(-44) },
+        body: { ...ON_HANDS, ...legR(40, 12), ...legL(-34) },
         angle: 124,
         duration: 120,
         ease: 'Linear',
       },
-      { body: { ...REACH, ...legR(0), ...legL(-18) }, angle: 190, duration: 150, ease: 'Linear' },
       {
-        body: { ...REACH, ...legs(-16), lean: -10 },
+        body: { ...ON_HANDS, ...legR(0), ...legL(-18) },
+        angle: 190,
+        duration: 150,
+        ease: 'Linear',
+      },
+      {
+        body: { ...ON_HANDS, ...legs(-12, 6), lean: -8 },
         angle: 230,
         y: 0.05,
         duration: 90,
         ease: 'Linear',
       },
       {
-        body: { ...REACH, ...legs(-26, 8), lean: -18 },
+        body: { ...ON_HANDS, ...legs(-14, 28), lean: -12 },
         angle: 272,
         y: 0.24,
         duration: 100,
         ease: 'Linear',
       },
       {
-        body: { ...REACH, ...legs(-26, 18), lean: -18 },
+        body: { ...ON_HANDS, ...legs(-8, 34), lean: -12 },
         angle: 318,
         y: 0.12,
         duration: 100,
@@ -518,26 +541,28 @@ export const MOVES: MoveDef[] = [
     steps: [
       { body: { ...SIDE, ...REACH }, duration: 240, ease: 'Sine.easeOut' },
       {
-        body: { ...legs(102, 130), ...arms(96, 6), lean: 44, curl: 20, nod: 10 },
+        body: { ...legs(102, 130), ...arms(112, 6), lean: 44, curl: 20, nod: 20 },
         angle: 8,
         duration: 300,
         ease: 'Sine.easeInOut',
       },
+      // Her hands on the floor, her seat high and her chin in: over onto her shoulders, not her head.
       {
-        body: { ...legs(88, 84), ...arms(110, 6, 30), lean: 60, curl: 60, nod: 45 },
-        angle: 62,
-        duration: 210,
+        body: { ...legs(95, 25), ...arms(160, 10), lean: 50, curl: 40, nod: 50 },
+        angle: 85,
+        duration: 260,
         ease: 'Sine.easeIn',
       },
-      { body: BALL, angle: 180, duration: 190, ease: 'Linear' },
-      { body: BALL, angle: 318, duration: 260, ease: 'Linear' },
+      { body: BALL, angle: 200, duration: 190, ease: 'Linear' },
+      { body: BALL, angle: 300, duration: 210, ease: 'Linear' },
+      // She reaches forward, and that takes her up on her feet.
       {
-        body: { ...legs(104, 132), ...arms(92, 6), lean: 44, curl: 20 },
+        body: { ...legs(104, 136), ...arms(92, 6), lean: 42, curl: 24, nod: 8 },
         angle: 360,
         duration: 220,
         ease: 'Sine.easeOut',
       },
-      { body: REACH, angle: 360, duration: 340, ease: 'Sine.easeOut' },
+      { body: REACH, angle: 360, duration: 340, ease: 'Sine.easeInOut' },
       { duration: 200 },
       { ...UP, angle: 360, duration: 240 },
     ],
@@ -550,21 +575,22 @@ export const MOVES: MoveDef[] = [
       { scaleY: 1, scaleX: 1, duration: 1400, ease: 'Sine.easeInOut' },
     ],
   },
-  { id: 'happy', ground: true, steps: jump(0.1, 340, { body: ARMS_UP }) },
-  { id: 'jump', ground: true, steps: jump(0.35, 640, { body: ARMS_UP }) },
+  { id: 'happy', ground: true, steps: jump(0.1, 340, ARMS_UP) },
+  { id: 'jump', ground: true, steps: jump(0.35, 640, arms(150, 70, 16, 80)) },
   {
     id: 'flip',
     ground: true,
     steps: [
-      { ...TAKE_OFF[0], body: { ...SIDE, ...CROUCH } },
-      { duration: 40 },
+      { ...TAKE_OFF[0], body: { ...CROUCH, ...SIDE } },
+      { duration: 30 },
       { body: REACH, duration: 170, ease: 'Sine.easeIn' },
-      { body: { ...REACH, nod: 14 }, y: 0.12, angle: 16, duration: 80, ease: 'Linear' },
-      { body: BALL, y: 0.5, angle: 100, duration: 150, ease: 'Sine.easeOut' },
-      { body: BALL, y: 0.5, angle: 290, duration: 250, ease: 'Linear' },
-      { body: OPEN, y: 0, angle: 360, duration: 200, ease: 'Sine.easeIn' },
-      { ...KNEES, angle: 360 },
-      { duration: 60 },
+      { ...flight(0.46, 700, 0, 90), body: { ...REACH, nod: 14 }, angle: 34, ease: 'Linear' },
+      { ...flight(0.46, 700, 90, 230), body: BALL, angle: 120, ease: 'Linear' },
+      { ...flight(0.46, 700, 230, 350), body: BALL, angle: 211, ease: 'Linear' },
+      { ...flight(0.46, 700, 350, 460), body: BALL, angle: 290, ease: 'Linear' },
+      { ...flight(0.46, 700, 460, 700), body: OPEN, angle: 360, ease: 'Sine.easeOut' },
+      { ...KNEES, body: { ...KNEES.body, ...SIDE }, angle: 360 },
+      ...LANDED.slice(1, 3),
       { ...UP, angle: 360 },
     ],
   },
@@ -584,17 +610,17 @@ export const MOVES: MoveDef[] = [
     stands: 'foot',
     steps: [
       {
-        body: { ...arms(90, 80, 10), ...legL(4, 6), ...legR(-12, 12, -10) },
-        duration: 240,
+        body: { turn: 36, ...arms(84, 80, 10), ...legL(6, 8), ...legR(-14, 14, -6) },
+        duration: 260,
         ease: 'Sine.easeInOut',
       },
       {
-        body: { ...arms(78, 80, 16), ...legL(40, 60, 4), ...legR(0, 62, -8), lean: 18, nod: 16 },
-        duration: 300,
+        body: { ...arms(66, 80, 16), ...legL(46, 70, 4), ...legR(-18, 30, -6), lean: 16, nod: 18 },
+        duration: 320,
         ease: 'Sine.easeInOut',
       },
-      { duration: 220 },
-      { ...UP, duration: 320 },
+      { duration: 240 },
+      { ...UP, duration: 340 },
     ],
   },
   // As a gymnast ends: one foot out, chest up, one arm high and then both.
@@ -619,19 +645,19 @@ export const MOVES: MoveDef[] = [
     id: 'cheer',
     ground: true,
     steps: [
-      { body: ARMS_UP, duration: 220, ease: 'Sine.easeOut' },
+      { body: { ...ARMS_UP, turn: 30 }, duration: 220, ease: 'Sine.easeOut' },
       {
-        body: { ...arms(70, 80, 105, 80), ...legs(38, 56, 6), lean: 12 },
+        body: { ...arms(70, 80, 105, 80), turn: 30, ...legs(38, 56), lean: 17 },
         duration: 170,
         ease: 'Sine.easeInOut',
       },
-      { body: ARMS_UP, duration: 190, ease: 'Sine.easeOut' },
+      { body: { ...ARMS_UP, turn: 30 }, duration: 190, ease: 'Sine.easeOut' },
       {
-        body: { ...arms(70, 80, 105, 80), ...legs(38, 56, 6), lean: 12 },
+        body: { ...arms(70, 80, 105, 80), turn: 30, ...legs(38, 56), lean: 17 },
         duration: 170,
         ease: 'Sine.easeInOut',
       },
-      { body: ARMS_UP, duration: 190, ease: 'Sine.easeOut' },
+      { body: { ...ARMS_UP, turn: 30 }, duration: 190, ease: 'Sine.easeOut' },
       { duration: 160 },
       { ...UP, duration: 240 },
     ],
@@ -639,12 +665,12 @@ export const MOVES: MoveDef[] = [
   {
     id: 'wave',
     steps: [
-      { body: armR(128, 84, 62, 78), duration: 320, ease: 'Back.easeOut' },
-      { body: armR(128, 84, 18, 78), duration: 220 },
-      { body: armR(128, 84, 66, 78), duration: 220 },
-      { body: armR(128, 84, 18, 78), duration: 220 },
-      { body: armR(128, 84, 62, 78), duration: 220 },
-      { ...UP, duration: 320 },
+      { body: armL(105, 88, 84, 90), duration: 340, ease: 'Sine.easeOut' },
+      { body: armL(108, 88, 48, 90), duration: 220 },
+      { body: armL(105, 88, 86, 90), duration: 220 },
+      { body: armL(108, 88, 48, 90), duration: 220 },
+      { body: armL(105, 88, 84, 90), duration: 220 },
+      { ...UP, duration: 340 },
     ],
   },
   {
@@ -652,53 +678,56 @@ export const MOVES: MoveDef[] = [
     ground: true,
     steps: [
       {
-        body: { ...arms(70, 70), ...legs(30, 46, 5), lean: 10 },
+        body: { ...arms(70, 70), turn: 30, ...legs(34, 50), lean: 15 },
         duration: 180,
         ease: 'Sine.easeOut',
       },
-      { body: ARMS_UP, duration: 260, ease: 'Sine.easeInOut' },
+      { body: { ...FRONT, ...ARMS_UP }, duration: 260, ease: 'Sine.easeInOut' },
       { duration: 240 },
       { body: arms(148, 90, 18, 90), duration: 240 },
       { body: ARMS_UP, duration: 240 },
       { ...UP, duration: 300 },
     ],
   },
-  { id: 'arms_up', ground: true, steps: jump(0.35, 640, { body: ARMS_UP }) },
+  { id: 'arms_up', ground: true, steps: jump(0.35, 640, arms(150, 70, 16, 80)) },
   {
     id: 'star',
     ground: true,
-    steps: jump(0.32, 700, { body: { ...arms(138), ...legs(0, 0, 34) } }),
+    steps: jump(0.32, 700, { ...FRONT, ...arms(138), ...legs(0, 0, 34) }),
   },
   {
     id: 'landing',
     ground: true,
     steps: [
-      { body: OPEN, y: 0.25, duration: 1 },
+      { body: { ...HALF, ...OPEN }, y: 0.25, duration: 1 },
       { y: 0, duration: 260, ease: 'Quad.easeIn' },
-      { ...KNEES, duration: 160 },
+      KNEES,
       { duration: 250 },
-      { body: ARMS_UP, duration: 320, ease: 'Sine.easeInOut' },
+      { body: { ...FRONT, ...ARMS_UP }, duration: 340, ease: 'Sine.easeInOut' },
       { duration: 400 },
       { ...UP, duration: 300 },
     ],
   },
   // Poses in the air: into the pose as she takes off, hold, and arms out for the landing.
-  { id: 'pose_straight', steps: inAir(ARMS_UP) },
+  { id: 'pose_straight', steps: inAir({ ...FRONT, ...ARMS_UP }) },
   // Seat drop: she sits in the air, her legs straight out in front of her.
   { id: 'pose_sit', steps: inAir({ ...SIDE, ...legs(88, 4), ...arms(-30, 20), lean: -6 }) },
   {
     id: 'pose_tuck',
-    steps: inAir({ ...SIDE, ...legs(112, 128), ...arms(3, 6, 71), lean: 10, curl: 24, nod: 8 }),
+    steps: inAir({ ...SIDE, ...legs(126, 136), ...arms(-10, 4, 104), lean: 14, curl: 45, nod: 12 }),
   },
   {
     id: 'pose_pike',
-    steps: inAir({ ...SIDE, ...legs(92, 2), ...arms(71, 4, 83), lean: 58, curl: 25, nod: 5 }),
+    steps: inAir({ ...SIDE, ...legs(92, 2), ...arms(124, 4), lean: 56, curl: 15, nod: 5 }),
   },
-  { id: 'pose_straddle', steps: inAir({ ...legs(28, 0, 66), ...arms(118, 78), lean: 10 }) },
+  {
+    id: 'pose_straddle',
+    steps: inAir({ ...FRONT, ...legs(28, 0, 66), ...arms(118, 78), lean: 10 }),
+  },
   // A leap along the floor, one leg in front and one behind.
   {
     id: 'pose_skip',
-    steps: inAir({ ...SIDE, ...legL(72, 4), ...legR(-44, 6), ...armR(96, 20), ...armL(100, 82) }),
+    steps: inAir({ ...SIDE, ...legL(72, 4), ...legR(-34, 6), ...armR(96, 20), ...armL(100, 82) }),
   },
   // Bars apparatus poses (played while hands stay gripping the bar in BarsScene).
   {

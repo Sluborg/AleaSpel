@@ -58,7 +58,7 @@ export const BODY_KEYS = Object.keys(STAND) as (keyof Body)[];
 
 // How far the joints of a supple young gymnast go.
 const LIMB = {
-  hip: [-45, 150],
+  hip: [-35, 150],
   out: [-20, 90],
   knee: [0, 145],
   raise: [-65, 180],
@@ -189,9 +189,10 @@ export function figure(b: Body): Figure {
   };
   const trunk = bone(leaning([0, -1, 0]));
   const upright = leaning([0, -1, 0]);
+  const nod = b.nod + 0.7 * b.curl;
   const head = bone(
     unit(
-      mix(upright, 0.45, [0, -cos(b.nod), sin(b.nod)], 1), // she looks ahead, also when she leans
+      mix(upright, 0.45, [0, -cos(nod), sin(nod)], 1), // she looks ahead, also when she leans
     ),
   );
   const turned = (angle: number) => ((angle + 360) % 360) - 180;
