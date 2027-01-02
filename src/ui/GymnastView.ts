@@ -81,6 +81,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
   private outfitGen = 0;
   private playGen = 0;
   private dressing = 0;
+  private held = false; // she stays in the last pose of a move
   private shown: { pose: Partial<Record<string, number>>; frame: number } = { pose: {}, frame: -9 };
   private lift?: number; // off the floor, while she rolls or turns a cartwheel on it
 
@@ -186,6 +187,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     // answer here made a dance that starts its next move run forever, and the game froze.)
     if (!this.scene) return new Promise(() => undefined);
     const move = moveById(moveId);
+    const held = this.held;
     this.stopMove();
     const gen = ++this.playGen;
     if (!move) return Promise.resolve();
@@ -203,8 +205,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
     if (this.rig) this.showRig(needsRig);
     const h = this.viewHeight;
     const feetY = this.feet.y;
-    // Between two steps of a move a frame or two go by without a new pose.
-    const now = this.scene.game.loop.frame - this.shown.frame <= 3;
+    // Between two steps of a move a frame or two go by without a new pose, and a move may end in one.
+    const now = held || this.scene.game.loop.frame - this.shown.frame <= 3;
     const pose: Partial<Record<string, number>> = now
       ? this.shown.pose
       : this.gripMode
@@ -295,6 +297,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         loop: move.loop ? -1 : 0,
         onComplete: () => {
           this.lift = undefined;
+          this.held = gen === this.playGen && !!move.holds;
           if (gen === this.playGen && !move.holds) {
             if (way) this.feet.setPosition(0, feetY);
             this.spinner.setAngle(0);
@@ -399,6 +402,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
 
   // Stops the current move and returns to the rest pose (or bar grip when gripMode is active).
   stopMove(): void {
+    this.held = false;
     this.lift = undefined;
     this.tweenChain?.stop();
     this.tweenChain = undefined;

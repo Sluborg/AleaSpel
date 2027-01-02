@@ -121,14 +121,16 @@ export class VaultScene extends PatternGameScene {
     // A step forward, leaning into it.
     const x = START_X + ((BOARD_X - 60 - START_X) * this.steps) / STEPS;
     this.tweens.add({ targets: this.view, x, duration: 110 });
-    this.stride(side);
-    this.view.setAngle(4 * side).setY(STAND_Y - 14);
-    this.tweens.add({ targets: this.view, y: STAND_Y, angle: 0, duration: 140 });
+    const ms = Phaser.Math.Clamp((this.ran() / Math.max(1, this.steps - 1)) * 1.3, 220, 450);
+    this.stride(side, ms);
+    this.view.setY(STAND_Y - 14);
+    this.tweens.add({ targets: this.view, y: STAND_Y, duration: 140 });
     if (this.steps === STEPS) this.toBoard();
   }
 
-  private stride(side: Side): void {
-    void this.view.play(side === 1 ? 'step_right' : 'step_left');
+  // A step as long as the time to the next one, so that she does not stop and turn to us in between.
+  private stride(side: Side, ms: number): void {
+    void this.view.play(side === 1 ? 'step_right' : 'step_left', { ms });
   }
 
   // The last steps take her onto the board and into her knees; the rings show when she is off.
@@ -161,7 +163,7 @@ export class VaultScene extends PatternGameScene {
           Phaser.Math.Linear(from, BOARD_X, near),
           STAND_Y - Math.abs(Math.sin(near * Math.PI * 2)) * 14,
         );
-        if (near < 1 && near * 2 >= steps) this.stride(steps++ % 2 ? 1 : -1);
+        if (near < 1 && near * 2 >= steps) this.stride(steps++ % 2 ? 1 : -1, run / 2 + 60);
         if (near === 1 && !down) {
           down = true;
           void this.view.play('takeoff', { ms: this.boardIn - 30 });
