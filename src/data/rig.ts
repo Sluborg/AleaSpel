@@ -625,4 +625,3 @@ export function rigLabelMap(
 }
 
 // Joint angles of a pose, in degrees (positive = clockwise on screen). Missing joints are 0.
-export type RigPose = Partial<Record<RigPart, number>>;

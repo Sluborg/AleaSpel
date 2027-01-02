@@ -5,6 +5,7 @@ import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, dressedIn } from '../data/occasions';
 import { BAR_GRIP_POSE, moveById, moveUsesRig } from '../data/moves';
 import { RIG_PARTS, type RigPart } from '../data/rig';
+import { allowed, BODY_KEYS, figure, STAND } from '../data/skeleton';
 import { HAIR_LAYER } from '../data/hair';
 import { HEAD_LAYERS } from '../data/rig';
 import { drawnLayers } from '../data/wardrobe';
@@ -196,8 +197,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         : {};
     const turned = fit.from ?? 0;
     const turn = (angle: number) => turned + angle * (1 - Math.abs(turned) / 360);
-    const gripL = BAR_GRIP_POSE.upperArmL ?? 149;
-    const gripR = BAR_GRIP_POSE.upperArmR ?? -149;
+    const grip = BAR_GRIP_POSE.raiseL ?? 180;
     return new Promise((resolve) => {
       // Every value is tweened on one plain object and copied to the containers each frame:
       // Phaser wraps `angle` to -180..180, so a flip from -180 to -360 would take the wrong way.
@@ -209,11 +209,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         scaleY: 1,
         angle: turned,
       };
-      for (const p of RIG_PARTS) {
-        st[p.id] = pose[p.id] ?? 0;
-        st[`${p.id}_len`] = pose[`${p.id}_len`] ?? 1;
-      }
-      for (const id of ['kneeL', 'kneeR']) st[id] = pose[id] ?? 0;
+      for (const key of BODY_KEYS) st[key] = pose[key] ?? STAND[key];
       let way: Way | undefined;
       let gone = 0; // so far along it
       const draw = () => {
@@ -225,8 +221,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
           const onBar =
             useGripPivot &&
             Math.abs(st.y - feetY) < 1 &&
-            Math.abs((st.upperArmL ?? 0) - gripL) < 15 &&
-            Math.abs((st.upperArmR ?? 0) - gripR) < 15;
+            Math.abs(st.raiseL - grip) < 15 &&
+            Math.abs(st.raiseR - grip) < 15;
           this.rig.setGripHands(onBar && this.fists);
         }
       };
@@ -237,14 +233,9 @@ export class GymnastView extends Phaser.GameObjects.Container {
         if (s.scaleX !== undefined) props.scaleX = s.scaleX;
         if (s.scaleY !== undefined) props.scaleY = s.scaleY;
         if (s.angle !== undefined) props.angle = turn(s.angle);
-        if ((s.pose || s.stretch || s.knees) && this.rig) {
-          const { knees = 0 } = s;
-          [props.kneeL, props.kneeR] = Array.isArray(knees) ? knees : [knees, knees];
-          for (const p of RIG_PARTS) {
-            if (s.pose) props[p.id] = s.pose[p.id] ?? 0;
-            props[`${p.id}_len`] = s.stretch?.[p.id] ?? 1;
-          }
-        }
+        if (s.body && this.rig)
+          for (const key of BODY_KEYS)
+            if (key !== 'turn' || s.body.turn !== undefined) props[key] = s.body[key] ?? STAND[key];
         return { props, duration: s.duration, ease: s.ease ?? 'Sine.easeInOut' };
       });
       if (move.ground && this.rig) {
@@ -373,7 +364,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
     return CONTACTS.map(({ id, part, x, y }) => {
       const [jx, jy] = RIG_PARTS.find((p) => p.id === part)!.joint;
       this.rig!.joints[part].getWorldTransformMatrix(world, tmp);
-      const p = world.transformPoint(x - jx, y - jy);
+      const p = world.transformPoint(...this.rig!.pointOn(part, x - jx, y - jy));
       const at = mine.applyInverse(p.x, p.y);
       return { id, x: at.x, y: at.y };
     });
@@ -411,34 +402,21 @@ export class GymnastView extends Phaser.GameObjects.Container {
     }
   }
 
-  // Joint angles and part lengths (`<part>_len`, 1 = as drawn). Lengths are absolute: a child
-  // undoes its parent's squash, so a shin keeps its length under a foreshortened thigh.
-  private setPose(st: Partial<Record<string, number>>): void {
+  // Bends her joints, as far as her skeleton lets them (data/skeleton.ts).
+  private setPose(pose: Partial<Record<string, number>>): void {
     const rig = this.rig!;
-    const len = (id: string) => st[`${id}_len`] ?? 1;
-    for (const p of RIG_PARTS) {
-      if (p.id === 'skirt') continue;
-      const own = len(p.id);
-      rig.joints[p.id].setAngle(st[p.id] ?? 0).setScale(1, p.parent ? own / len(p.parent) : own);
-    }
-    const [kneeL, kneeR] = [st.kneeL ?? 0, st.kneeR ?? 0];
-    rig.bendKnees(kneeL, kneeR);
-    // Hands reaching in over the body (tuck, pike) go in front of it.
-    const inward = (upper = 0, lower = 0) => upper >= 0 && upper <= 30 && upper + lower >= 18;
-    rig.setArmsFront(
-      inward(st.upperArmR, st.lowerArmR) && inward(-(st.upperArmL ?? 0), -(st.lowerArmL ?? 0)),
-    );
+    const body = allowed(pose);
+    const fig = figure(body);
+    const angle = rig.showFigure(fig, body);
     // One-piece skirt hanging from the waist: widens a little on straddle/star (more would show as a
     // step at the waist), shortens when legs tuck or
     // pike, and swings gently when both legs kick to one side (bars tuck/kip).
-    const tl = st.thighL ?? 0;
-    const tr = st.thighR ?? 0;
-    const sl = st.shinL ?? 0;
-    const sr = st.shinR ?? 0;
+    const { thighL: tl, thighR: tr, shinL: sl, shinR: sr } = angle;
+    const { thighL, thighR, shinL, shinR } = fig.bones;
     const spread = Math.max(0, tl - tr);
     const meanThigh = (tl + tr) / 2;
-    const thighLen = (len('thighL') + len('thighR') - 0.5 * (kneeL + kneeR)) / 2;
-    const shinLen = (len('shinL') + len('shinR')) / 2;
+    const thighLen = (thighL.short + thighR.short) / 2;
+    const shinLen = (shinL.short + shinR.short) / 2;
     const kneeBend = (Math.abs(sl) + Math.abs(sr)) / 2;
     const spreadT = Math.min(1, spread / 124);
     const sideT = Math.min(1, Math.abs(meanThigh) / 80);
@@ -458,18 +436,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
     );
     // Both legs to one side: it swings a little and widens, so it still covers her hips.
     rig.flareSkirt(Math.max(spreadT, sideT * 0.85));
-    // The shoulders follow the arms from a little above level.
-    const lift = (a: number) => Phaser.Math.SmoothStep(Math.abs(a), 60, 140);
-    rig.liftShoulders(lift(st.upperArmL ?? 0), lift(st.upperArmR ?? 0));
     rig.joints.skirt.setAngle(skirtAngle).setScale(skirtScaleX, skirtScaleY);
-    for (const c of [rig.headBack, rig.headFront, ...rig.tails])
-      c.setAngle(st.head ?? 0).setScale(1, 1 / len('torso'));
-    rig.setLift(
-      Math.abs(st.upperArmL ?? 0),
-      Math.abs(st.upperArmR ?? 0),
-      st.thighL ?? 0,
-      -(st.thighR ?? 0),
-    );
+    rig.setLift(Math.abs(angle.upperArmL), Math.abs(angle.upperArmR), angle.thighL, -angle.thighR);
   }
 
   // Builds the jointed rig in the background, one layer per frame, then swaps it in for the

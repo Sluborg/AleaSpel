@@ -1,4 +1,5 @@
 import { wornTint } from '../ui/wornTint';
+import { ARM_REST, type Body, type Figure } from '../data/skeleton';
 import Phaser from 'phaser';
 import {
   HEAD_LAYERS,
@@ -703,15 +704,13 @@ export interface Rig {
   // Crops the extended open fingers at the palm and shows wrapped fists on the bar line; while
   // gripping, the arms are turned each frame to reach them (overrides the pose's arm joints).
   setGripHands: (gripping: boolean) => void;
-  // Draws the arms in front of the body and skirt (hands on the knees) or behind it.
-  setArmsFront: (front: boolean) => void;
   // Widens the skirt towards its hem (0 = as drawn), so spread legs stay under it.
   flareSkirt: (amount: number) => void;
-  // Lifted arms take the shoulders with them, up and in towards the neck (0 = hanging, 1 = up).
-  liftShoulders: (left: number, right: number) => void;
-  // Knees that come towards us, as they bend when she is seen from the front (0 = straight, 1 = deep):
-  // short thighs, a round knee in front and its shadow on the shin.
-  bendKnees: (left: number, right: number) => void;
+  // Turns every bone as her skeleton has it (data/skeleton.ts). The angles are returned, as the joints
+  // have them: from one part to the next.
+  showFigure: (f: Figure, b: Body) => Record<string, number>;
+  // Where a point of her (master pixels from the joint of its part) is drawn now, in that part.
+  pointOn: (part: RigPart, x: number, y: number) => [number, number];
   skirtLength: number; // from the waist to the longest hem, master px
 }
 
@@ -732,13 +731,12 @@ const GRIP_HANDS = [
 ] as const;
 const GRIP_PIVOT = [512, 58] as const;
 
-// A bent knee seen from the front (bendKnees), in master pixels down from the joint of the part. What is
-// this close to the knee comes nearer and stays round, and only what is above it gets short.
+// A leg that points at us or away, in master pixels down from the joint of the part. What is this close to the knee comes nearer and stays round, and only what is above it gets short.
 const KNEE_BALL = 60;
 const ANKLE = 320; // from the knee
 const THIGH_CUTS = [0, 60, 120, 180, 236];
-const SHIN_CUTS = [0, 46, 80, 120, 170, 230, ANKLE];
-const NEARER = 0.13; // so much bigger a knee is that points at us
+const SHIN_CUTS = [0, 46, 80, 120, 170, 230, ANKLE, 340, 356];
+const NEARER = 0.13; // so much bigger the far end of a bone is that points at us
 const SHADOW = [0.83, 0.61, 0.57]; // what is left of red, green and blue in full shadow
 
 // Her body leans over her thighs: the shadow comes in from here down to the joints of her legs (master
@@ -755,11 +753,14 @@ function inShadow(tint: number, amount: number): number {
   return Phaser.Display.Color.GetColor(c.red * r, c.green * g, c.blue * b);
 }
 
-// A piece of a leg across it, from `top` to `bottom`.
-interface LegStrip {
+interface Shaded {
   img: Phaser.GameObjects.Image;
   tint: number;
   shade: boolean;
+}
+
+// A piece of a leg across it, from `top` to `bottom`.
+interface LegStrip extends Shaded {
   x: number;
   y: number; // of the whole picture
   top: number;
@@ -1008,11 +1009,26 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       l.layer === 'outerwear' ? SLEEVE_ALL : (rigLayerRule(l.layer, l.key).coversArm ?? 0),
     ),
   );
+  // The pictures of an arm lie in a frame that is pressed together along the bone, when it points at us.
+  const armFrames = new Map<RigPart, { outer: Phaser.GameObjects.Container; imgs: Shaded[] }>();
+  const armFrame = (id: RigPart) => {
+    let frame = armFrames.get(id);
+    if (!frame) {
+      const [ax, ay, bx, by] = byId.get(id)!.bone;
+      const rest = (Math.atan2(ax - bx, by - ay) * 180) / Math.PI;
+      const inner = scene.add.container(0, 0).setAngle(-rest);
+      const outer = scene.add.container(0, 0, inner).setAngle(rest);
+      joints[id].add(outer);
+      frame = { outer, imgs: [] };
+      armFrames.set(id, frame);
+    }
+    return frame;
+  };
   const legs = (['L', 'R'] as const).map((side) => ({
     thigh: joints[`thigh${side}`],
     shin: joints[`shin${side}`],
     knee: byId.get(`shin${side}`)!.joint[1] - byId.get(`thigh${side}`)!.joint[1],
-    bent: 0,
+    bent: false,
     whole: [] as Phaser.GameObjects.Image[],
     thighs: [] as LegStrip[],
     shins: [] as LegStrip[],
@@ -1050,13 +1066,14 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   };
   const gripCrops: Array<{ img: Phaser.GameObjects.Image; w: number; cropH: number }> = [];
   // The chest in strips, a left and a right half each, so either shoulder can go in; the rest whole.
-  const chest: { img: Phaser.GameObjects.Image; x: number; side: number; k: number }[] = [];
-  // The lowest part of it, at the top of her legs: the same, for their shadow (bendKnees).
-  const hips: {
+  const trunk: {
     img: Phaser.GameObjects.Image;
+    x: number;
+    y: number;
+    side: number; // 0 = the left half of her, 1 = the right, -1 = both
+    k: number; // how much of her shoulder
     tint: number;
-    side: number;
-    ys: number[];
+    ys?: number[]; // at the top of her legs: from here to here (master Y), for their shadow
     edge?: true; // at the side of her hip, not as far as the middle
   }[] = [];
   const addChest = (
@@ -1069,16 +1086,26 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     const { width, height } = scene.textures.get(piece.key).get();
     const mid = Phaser.Math.Clamp(Math.round((512 - piece.x) * res), 0, width);
     const x = piece.x - joint[0];
-    const cut = (left: number, top: number, w: number, h: number) => {
+    const y0 = piece.y - joint[1];
+    const tint = l.tint ?? 0xffffff;
+    const cut = (
+      left: number,
+      top: number,
+      w: number,
+      h: number,
+      side = -1,
+      k = 0,
+      ys?: number[],
+    ) => {
       const img = scene.add
-        .image(x, piece.y - joint[1], piece.key)
+        .image(x, y0, piece.key)
         .setOrigin(0)
         .setScale(1 / res)
         .setCrop(left, top, w, h);
       if (l.tint !== undefined) wornTint(img, l.tint);
       if (l.alpha !== undefined) img.setAlpha(l.alpha);
       (under && piece.y + top / res > SKIRT_CUT_Y ? under : to).add(img);
-      return img;
+      trunk.push({ img, x, y: y0, side, k, tint, ys });
     };
     const step = Math.max(1, Math.round(CHEST_STRIP * res));
     let top = 0;
@@ -1093,8 +1120,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
           [0, 0, mid],
           [1, mid, width - mid],
         ])
-          if (w > 0)
-            hips.push({ img: cut(left, top, w, tall), tint: l.tint ?? 0xffffff, side, ys });
+          if (w > 0) cut(left, top, w, tall, side, 0, ys);
         top = end;
         continue;
       }
@@ -1112,8 +1138,8 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
         cut(0, top, width, Math.min(h + 1, height - top));
       } else {
         const tall = Math.min(h + 1, height - top);
-        if (mid > 0) chest.push({ img: cut(0, top, mid, tall), x, side: 0, k });
-        if (mid < width) chest.push({ img: cut(mid, top, width - mid, tall), x, side: 1, k });
+        if (mid > 0) cut(0, top, mid, tall, 0, k);
+        if (mid < width) cut(mid, top, width - mid, tall, 1, k);
       }
       top += h;
     }
@@ -1208,10 +1234,17 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
           }
         }
       (l.layer === 'hair_back' || behind ? headBack : front ? headFront : c).add(img);
+      if (/Arm[LR]$/.test(p.id) && !front) {
+        const frame = armFrame(p.id);
+        (frame.outer.list[0] as Phaser.GameObjects.Container).add(img);
+        frame.imgs.push({ img, tint: l.tint ?? 0xffffff, shade: true });
+      }
       if (/^(thigh|shin)/.test(p.id)) addLeg(p.id, l, img);
-      if (/^hip/.test(p.id) && !LOOSE.test(l.layer)) {
-        const ys = [piece.y, piece.y + img.height / res];
-        hips.push({ img, tint: l.tint ?? 0xffffff, side: p.id === 'hipL' ? 0 : 1, ys, edge: true });
+      if (/^(hip|side)/.test(p.id)) {
+        const ys = LOOSE.test(l.layer) ? undefined : [piece.y, piece.y + img.height / res];
+        const side = p.id.endsWith('L') ? 0 : 1;
+        const tint = l.tint ?? 0xffffff;
+        trunk.push({ img, x: img.x, y: img.y, side, k: 0, tint, ys, edge: true });
       }
       if (p.id === 'lowerArmL' || p.id === 'lowerArmR') {
         const frame = scene.textures.get(piece.key).get();
@@ -1228,87 +1261,202 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   for (const p of RIG_PARTS) if (p.front && p.parent) joints[p.parent].add(joints[p.id]);
   torso.addAt(overSkirt, torso.getIndex(joints.skirt) + 1);
   torso.add(headFront);
-  const shoulders = (['upperArmL', 'upperArmR'] as const).map((id) => {
-    const { joint } = byId.get(id)!;
-    return { c: joints[id], x: joints[id].x, y: joints[id].y, k: shoulderAt(joint[1]) };
-  });
-  const liftShoulders = (left: number, right: number) => {
-    const lift = [left, right];
-    for (const { img, x, side, k } of chest) {
-      const s = 1 - SHOULDER_IN * k * lift[side];
-      img.setX(x * s).setScale(s / res, 1 / res);
-    }
-    shoulders.forEach(({ c, x, y, k }, side) =>
-      c.setPosition(x * (1 - SHOULDER_IN * k * lift[side]), y - SHOULDER_UP * lift[side]),
-    );
+  const part = (v: number) => Phaser.Math.Clamp(v, 0, 1);
+  const at = (id: RigPart) => {
+    const { joint, parent } = byId.get(id)!;
+    const from = parent ? byId.get(parent)!.joint : [0, 0];
+    return [joint[0] - from[0], joint[1] - from[1]];
   };
+  let skirtWide = 1;
   const flareSkirt = (amount: number) => {
     for (const { img, x, t } of strips) {
-      const k = 1 + amount * Math.pow(t, 0.7);
+      const k = (1 + amount * Math.pow(t, 0.7)) * skirtWide;
       img.setX(x * k).setScale(k / res, 1 / res);
     }
   };
-
-  const part = (v: number) => Phaser.Math.Clamp(v, 0, 1);
   const hipShade = (k: number, y: number) =>
     0.7 * k * part((y - HIP_SHADE_Y) / (HIP_Y - HIP_SHADE_Y));
-  const bendKnees = (left: number, right: number) => {
-    let changed = false;
-    for (const [i, k] of [left, right].entries()) {
+  const turned = (angle: number) => ((((angle + 180) % 360) + 360) % 360) - 180;
+  const arms = (['L', 'R'] as const).map((side) => ({
+    upper: joints[`upperArm${side}`],
+    lower: joints[`lowerArm${side}`],
+    elbow: at(`lowerArm${side}`),
+  }));
+  // How a leg is drawn now: where a point this far down a part goes.
+  const ways = new Map<RigPart, (y: number) => number>();
+
+  const showFigure = (f: Figure, b: Body): Record<string, number> => {
+    const { wide, short: tall } = f.trunk;
+    const angles: Record<string, number> = { torso: f.trunk.angle, head: f.head - f.trunk.angle };
+    const sideways = Math.abs(f.near);
+    // An arm out to the side takes its shoulder with it, up and in towards the neck.
+    const lift = [b.raiseL * Math.sin(b.planeL / 57.3), b.raiseR * Math.sin(b.planeR / 57.3)].map(
+      (a) => Phaser.Math.SmoothStep(a, 60, 140) * (1 - sideways),
+    );
+    const shade = (k: number) => [b.hipL, b.hipR].map((hip) => k * part(hip / 90));
+    const [hipL, hipR] = shade(1 - 0.5 * sideways);
+    for (const { img, x, y, side, k, tint, ys, edge } of trunk) {
+      const sx = wide * (side < 0 ? 1 : 1 - SHOULDER_IN * k * lift[side]);
+      img.setPosition(x * sx, y * tall).setScale(sx / res, tall / res);
+      if (!ys) continue;
+      const own = side ? hipR : hipL;
+      const inner = edge ? own : (hipL + hipR) / 2;
+      const [l, r] = side ? [inner, own] : [own, inner];
+      const dark = (amount: number, yy: number) => inShadow(tint, hipShade(amount, yy));
+      img.setTint(dark(l, ys[0]), dark(r, ys[0]), dark(l, ys[1]), dark(r, ys[1]));
+    }
+    skirtWide = wide;
+    for (const id of ['sideL', 'sideR', 'hipL', 'hipR', 'skirt'] as const)
+      joints[id].setPosition(at(id)[0] * wide, at(id)[1] * tall);
+    for (const c of [joints.head, headBack, headFront, ...tails.map((t) => t.c)])
+      c.setPosition(0, at('head')[1] * tall);
+
+    for (const [i, side] of (['L', 'R'] as const).entries()) {
+      const near = f.near * (i ? -1 : 1);
+      const far = 0.4 * Math.max(0, -near);
+      // The leg.
       const leg = legs[i];
-      if (leg.bent === k) continue;
-      leg.bent = k;
-      changed = true;
-      for (const img of leg.whole) img.setVisible(!k);
+      const [thighBone, shinBone] = [f.bones[`thigh${side}`], f.bones[`shin${side}`]];
+      const [hip, knee] = i ? [b.hipR, b.kneeR] : [b.hipL, b.kneeL];
+      const [hx, hy] = at(`thigh${side}`);
+      leg.thigh.setPosition(hx * f.across, hy * tall + near * 9);
+      angles[`thigh${side}`] = turned(thighBone.angle - f.trunk.angle);
+      angles[`shin${side}`] = turned(shinBone.angle - thighBone.angle);
+      const bent =
+        Math.abs(thighBone.short - 1) > 0.002 ||
+        Math.abs(shinBone.short - 1) > 0.002 ||
+        sideways > 0.002 ||
+        hip > 0.5;
       const ball = leg.knee - KNEE_BALL;
-      const near = 1 + NEARER * k;
-      const short = 1 - 0.7 * k;
-      // Where a point of the thigh goes, how wide it is there and how dark: below her body it is in
-      // a little shadow, and the knee is in the light.
+      const big = 1 + NEARER * thighBone.depth;
+      const bigger = big + NEARER * shinBone.depth;
+      const above = Math.max(0.04, (leg.knee * thighBone.short - KNEE_BALL * big) / ball);
       const thigh = (y: number) =>
-        y <= 0 ? y : y < ball ? y * short : ball * short + (y - ball) * near;
-      const shin = (y: number) => (y <= 0 ? y : y - 0.1 * k * Math.min(y, ANKLE));
-      const put = (
-        strips: LegStrip[],
-        to: (y: number) => number,
-        wide: (y: number) => number,
-        dark: (y: number) => number,
-      ) => {
-        for (const s of strips) {
-          const [a, b] = [to(s.top), to(s.bottom)];
-          const tall = (b - a) / (s.bottom - s.top);
-          const w = wide((s.top + s.bottom) / 2);
-          s.img
-            .setVisible(k > 0)
-            .setPosition(s.x * w, a - (s.top - s.y) * tall)
-            .setScale(w / res, tall / res);
-          const [up, down] = [s.top, s.bottom].map((y) => inShadow(s.tint, s.shade ? dark(y) : 0));
-          s.img.setTint(up, up, down, down);
+        y <= 0 ? y : y < ball ? y * above : ball * above + (y - ball) * big;
+      const below = Math.max(0.12, shinBone.short);
+      const shin = (y: number) => (y <= 0 ? y : y - (1 - below) * Math.min(y, ANKLE));
+      ways.set(`thigh${side}`, thigh);
+      ways.set(`shin${side}`, shin);
+      leg.shin.setPosition(at(`shin${side}`)[0], thigh(leg.knee));
+      if (bent || leg.bent) {
+        if (bent !== leg.bent) for (const img of leg.whole) img.setVisible(!bent);
+        leg.bent = bent;
+        const put = (
+          all: LegStrip[],
+          to: (y: number) => number,
+          size: (y: number) => number,
+          dark: (y: number) => number,
+        ) => {
+          for (const s of all) {
+            const [from, end] = [to(s.top), to(s.bottom)];
+            const k = (end - from) / (s.bottom - s.top);
+            const w = size((s.top + s.bottom) / 2);
+            s.img
+              .setVisible(bent)
+              .setPosition(s.x * w, from - (s.top - s.y) * k)
+              .setScale(w / res, k / res);
+            const [up, down] = [s.top, s.bottom].map((y) =>
+              inShadow(s.tint, s.shade ? part(dark(y)) : 0),
+            );
+            s.img.setTint(up, up, down, down);
+          }
+        };
+        const hipDark = i ? hipR : hipL;
+        const kneeDark = 0.75 * part(knee / 100) * (1 - 0.5 * sideways);
+        const [lit, lower] = [0.45 * thighBone.dark, 0.45 * shinBone.dark];
+        // Below her body it is in a little shadow, and the knee is in the light.
+        put(
+          leg.thighs,
+          thigh,
+          (y) => 1 + (big - 1) * part(y / ball),
+          (y) =>
+            far +
+            lit * part(y / ball) +
+            hipShade(hipDark, y + HIP_Y) * (1 - 0.85 * part((y - 60) / (ball - 60))),
+        );
+        put(
+          leg.shins,
+          shin,
+          (y) => big + (bigger - big) * part(y / ANKLE),
+          (y) => far + lower + kneeDark * (1 - part((y - 30) / 190)) ** 1.5,
+        );
+      }
+      // The arm.
+      const [upperBone, lowerBone] = [f.bones[`upperArm${side}`], f.bones[`lowerArm${side}`]];
+      const rest = i ? -ARM_REST : ARM_REST;
+      angles[`upperArm${side}`] = turned(upperBone.angle - f.trunk.angle - rest);
+      angles[`lowerArm${side}`] = turned(lowerBone.angle - upperBone.angle);
+      const arm = arms[i];
+      const [sx, sy] = at(`upperArm${side}`);
+      const k = shoulderAt(byId.get(`upperArm${side}`)!.joint[1]);
+      arm.upper.setPosition(
+        sx * (1 - SHOULDER_IN * k * lift[i]) * f.across,
+        sy * tall - SHOULDER_UP * lift[i] + near * 10,
+      );
+      const upperShort = Math.max(0.25, upperBone.short);
+      arm.lower.setPosition(arm.elbow[0] * upperShort, arm.elbow[1] * upperShort);
+      const elbow = i ? b.elbowR : b.elbowL;
+      for (const [id, one, short, crease] of [
+        [`upperArm${side}`, upperBone, upperShort, 0],
+        [`lowerArm${side}`, lowerBone, Math.max(0.35, lowerBone.short), 0.3 * part(elbow / 110)],
+      ] as const) {
+        const frame = armFrames.get(id);
+        if (!frame) continue;
+        frame.outer.setScale(1 + 0.1 * one.depth, short);
+        const dark = far + 0.45 * one.dark;
+        for (const { img, tint } of frame.imgs) {
+          const [up, down] = [dark + crease, dark].map((v) => inShadow(tint, part(v)));
+          img.setTint(up, up, down, down);
         }
-      };
-      put(
-        leg.thighs,
-        thigh,
-        (y) => 1 + NEARER * k * part(y / ball),
-        (y) => hipShade(k, y + HIP_Y) * (1 - 0.85 * part((y - 60) / (ball - 60))),
-      );
-      put(
-        leg.shins,
-        shin,
-        (y) => 1 + NEARER * k * (1 - part(y / 200)),
-        (y) => 0.75 * k * (1 - part((y - 30) / 190)) ** 1.5,
-      );
-      leg.shin.y = thigh(leg.knee);
+      }
     }
-    if (!changed) return;
-    const middle = (left + right) / 2;
-    for (const { img, tint, side, ys, edge } of hips) {
-      const own = side ? right : left;
-      const inner = edge ? own : middle;
-      const [a, b] = side ? [inner, own] : [own, inner];
-      const at = (k: number, y: number) => inShadow(tint, hipShade(k, y));
-      img.setTint(at(a, ys[0]), at(b, ys[0]), at(a, ys[1]), at(b, ys[1]));
+    for (const p of RIG_PARTS) if (p.id in angles) joints[p.id].setAngle(angles[p.id]);
+    for (const c of [headBack, headFront, ...tails.map((t) => t.c)]) c.setAngle(angles.head);
+    layer(f, b);
+    return angles;
+  };
+  // What is nearer lies over what is behind it: her arm on this side of her, or one she holds out to us,
+  // over her body, and her nearer leg over the other.
+  const placed = ['', ''];
+  let first = '';
+  const layer = (f: Figure, b: Body) => {
+    for (const [i, side] of (['L', 'R'] as const).entries()) {
+      const arm = arms[i];
+      const near = f.near * (i ? -1 : 1);
+      const [upper, lower] = [f.bones[`upperArm${side}`], f.bones[`lowerArm${side}`]];
+      const before = near > 0.5 || (near > -0.5 && upper.depth > 0.5);
+      // Only her forearm: her hands on her knees. The upper arm stays behind, so the shoulder keeps its
+      // edge.
+      const reaches =
+        !before && near > -0.3 && lower.depth > 0.35 && (i ? b.planeR : b.planeL) < 70;
+      const place = before ? 'all' : reaches ? 'forearm' : '';
+      if (place !== placed[i]) {
+        placed[i] = place;
+        arm.upper.addAt(arm.lower, 0);
+        if (before) torso.addAt(arm.upper, torso.getIndex(overSkirt) + 1);
+        else torso.addAt(arm.upper, torso.getIndex(legs[0].thigh));
+        if (reaches) torso.addAt(arm.lower, torso.getIndex(overSkirt) + 1);
+      }
+      if (reaches) {
+        const { x, y } = arm.lower;
+        const [ex, ey] = turn(arm.upper.angle, x, y);
+        arm.lower
+          .setPosition(arm.upper.x + ex, arm.upper.y + ey)
+          .setAngle(arm.upper.angle + arm.lower.angle);
+      }
     }
+    const nearL = f.near * 2 + f.bones.thighL.depth - f.bones.thighR.depth;
+    const top = nearL > 0.05 ? 'L' : 'R';
+    if (top !== first) {
+      first = top;
+      const [under, over] = top === 'L' ? [legs[1], legs[0]] : [legs[0], legs[1]];
+      if (torso.getIndex(under.thigh) > torso.getIndex(over.thigh))
+        torso.moveAbove(over.thigh, under.thigh);
+    }
+  };
+  const pointOn = (id: RigPart, x: number, y: number): [number, number] => {
+    const way = ways.get(id);
+    return [x, way ? way(y) : y];
   };
 
   // Grip: the fists stay on the bar line (horizontal in the scene through the grip pivot) however
@@ -1402,29 +1550,6 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     scene.events.off(Phaser.Scenes.Events.POST_UPDATE, updateGrip),
   );
 
-  // In front: the forearm hangs from the torso, above the clothes, at the elbow of the upper arm
-  // (which stays behind the body, so the shoulder keeps its edge).
-  let armsFront = false;
-  const forearms = (['L', 'R'] as const).map((side) => {
-    const upper = joints[`upperArm${side}`];
-    const lower = joints[`lowerArm${side}`];
-    return { upper, lower, x: lower.x, y: lower.y };
-  });
-  const setArmsFront = (front: boolean) => {
-    if (front !== armsFront) {
-      armsFront = front;
-      for (const { upper, lower, x, y } of forearms) {
-        if (front) torso.addAt(lower, torso.getIndex(overSkirt) + 1);
-        else upper.addAt(lower.setPosition(x, y), 0);
-      }
-    }
-    if (!front) return;
-    for (const { upper, lower, x, y } of forearms) {
-      const [ex, ey] = turn(upper.angle, x, y * upper.scaleY);
-      lower.setPosition(upper.x + ex, upper.y + ey).setAngle(upper.angle + lower.angle);
-    }
-  };
-
   const setGripHands = (gripping: boolean) => {
     if (gripping === grippingNow) return;
     grippingNow = gripping;
@@ -1459,10 +1584,9 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     headBack,
     headFront,
     setGripHands,
-    setArmsFront,
     flareSkirt,
-    liftShoulders,
-    bendKnees,
+    showFigure,
+    pointOn,
     skirtLength,
   };
 }
