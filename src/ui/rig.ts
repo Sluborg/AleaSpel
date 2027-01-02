@@ -729,8 +729,8 @@ const HAND_PALM_Y = 812;
 // the fists sit (the arms pass beside her head), and the
 // bar point between them that bars moves turn around (GRIP_Y in GymnastView).
 const GRIP_HANDS = [
-  { centre: [434, 58], hold: -58, upper: 'upperArmL', lower: 'lowerArmL', angle: 160 },
-  { centre: [590, 58], hold: 58, upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
+  { centre: [434, 58], hold: -92, upper: 'upperArmL', lower: 'lowerArmL', angle: 160 },
+  { centre: [590, 58], hold: 92, upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
 ] as const;
 const GRIP_PIVOT = [512, 58] as const;
 
@@ -761,6 +761,7 @@ function inShadow(tint: number, amount: number): number {
 // Hair that hangs at one side, from a tie here (master pixels from the joint of her head).
 const SWINGS = /^hair_(ponytail|braid_side)/;
 const TIE = [30, -270];
+const TAIL = 98; // ... and how far to the side of it the tail hangs
 
 interface Shaded {
   img: Phaser.GameObjects.Image;
@@ -1088,12 +1089,15 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
   let over = 1; // 1 = to the right, as drawn, -1 = to the left
   let swing = 0;
   const hangHair = () => {
+    // On its way to the other side it slides behind her head, and is never so narrow as a spike.
+    const wide = Math.sign(over || 1) * Math.max(0.55, Math.abs(over));
+    const slide = TAIL * (over - wide);
     for (const { img, x, y } of swinging) {
-      const [hx, hy] = turn(swing * over, (x - TIE[0]) * over, y - TIE[1]);
+      const [hx, hy] = turn(swing * wide, (x - TIE[0]) * wide, y - TIE[1]);
       img
-        .setPosition(TIE[0] * over + hx, TIE[1] + hy)
-        .setAngle(swing * over)
-        .setScale(over / res, 1 / res);
+        .setPosition(TIE[0] * wide + slide + hx, TIE[1] + hy)
+        .setAngle(swing * wide)
+        .setScale(wide / res, 1 / res);
     }
   };
   const swingHair = (angle: number) => {
@@ -1434,7 +1438,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
           thigh,
           (y) => 1 + (big - 1) * part(y / ball),
           (y) =>
-            far +
+            far * part(0.25 + y / 100) +
             lit * part(y / ball) +
             0.14 * part(knee / 100) * part((y - ball) / KNEE_BALL) +
             hipShade(hipDark, y + HIP_Y) * (1 - 0.85 * part((y - 60) / (ball - 60))),
@@ -1513,12 +1517,12 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       const near = f.near * (i ? -1 : 1);
       const [upper, lower] = [f.bones[`upperArm${side}`], f.bones[`lowerArm${side}`]];
       // Not an arm she holds up: her face is in front of that.
-      const up = Math.abs(turned(upper.angle - f.trunk.angle)) > 112;
+      const up = [upper, lower].some((b) => Math.abs(turned(b.angle - f.trunk.angle)) > 112);
       const before = !up && (near > 0.5 || (near > -0.5 && upper.depth > 0.5));
       // Only her forearm: her hands on her knees. The upper arm stays behind, so the shoulder keeps its
       // edge.
       const reaches =
-        !before && near > -0.3 && lower.depth > 0.35 && (i ? b.planeR : b.planeL) < 70;
+        !before && !up && near > -0.3 && lower.depth > 0.35 && (i ? b.planeR : b.planeL) < 70;
       const place = before ? 'all' : reaches ? 'forearm' : near > 0.5 ? 'up' : '';
       if (place !== placed[i]) {
         placed[i] = place;

@@ -65,34 +65,32 @@ const WOOD = 0xf0a75c;
 const WOOD_DARK = 0xc97c38;
 
 // A bar seen from its end, a little from above: it goes in from the post near us (left, lower) to the one
-// behind (right, higher), so what swings around it turns in the picture as it does in the gym. Everything
-// behind the gymnast is drawn in `back` and what is in front of her in `front`.
+// behind (right, higher), so what swings around it turns in the picture as it does in the gym. All of it is
+// drawn behind her, with her fists over it: she is never hidden, and that is worth more than the near post
+// being right.
 export const BAR_SLOPE = 0.4; // so far up for every step to the right along it
 export function highBar(
-  back: Phaser.GameObjects.Graphics,
-  front: Phaser.GameObjects.Graphics,
+  g: Phaser.GameObjects.Graphics,
   x: number,
   y: number,
   floorY: number,
   half = 92, // from her hands to a post, across the picture
 ): void {
   const up = half * BAR_SLOPE;
-  const grip = 15; // from here the near half of it is in front of her
-  const post = (g: Phaser.GameObjects.Graphics, side: -1 | 1, k: number) => {
+  const post = (side: -1 | 1, k: number) => {
     const [px, top, foot] = [x + half * side, y - up * side, floorY - up * side];
     g.fillStyle(paint(theme.shadow), 0.14).fillEllipse(px, foot + 18 * k, 150 * k, 30 * k);
     tube(g, px - 13 * k, top, 26 * k, foot - top, 0xffffff, 0xd9d0e6);
     tube(g, px - 58 * k, foot - 12 * k, 116 * k, 32 * k, LILAC, LILAC_DARK);
     tube(g, px - 21 * k, top - 26 * k, 42 * k, 52 * k, LILAC, LILAC_DARK);
   };
-  const rail = (g: Phaser.GameObjects.Graphics, from: number, to: number) => {
+  const rail = () => {
     const at = (v: number, lower: number): [number, number] => [x + v, y - v * BAR_SLOPE + lower];
-    g.lineStyle(19, WOOD_DARK, 1).lineBetween(...at(from, 0), ...at(to, 0));
-    g.lineStyle(13, WOOD, 1).lineBetween(...at(from, -2.5), ...at(to, -2.5));
-    g.lineStyle(3, 0xffffff, 0.4).lineBetween(...at(from, -6), ...at(to, -6));
+    g.lineStyle(19, WOOD_DARK, 1).lineBetween(...at(-half, 0), ...at(half, 0));
+    g.lineStyle(13, WOOD, 1).lineBetween(...at(-half, -2.5), ...at(half, -2.5));
+    g.lineStyle(3, 0xffffff, 0.4).lineBetween(...at(-half, -6), ...at(half, -6));
   };
-  post(back, 1, 0.94);
-  rail(back, -half, half);
-  rail(front, -half, -grip);
-  post(front, -1, 1.06);
+  post(1, 0.94);
+  rail();
+  post(-1, 1.06);
 }

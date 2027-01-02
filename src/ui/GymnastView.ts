@@ -56,6 +56,8 @@ const CONTACTS: { id: string; part: RigPart; x: number; y: number }[] = [
   { id: 'handL', part: 'lowerArmL', x: 296, y: 862 },
   { id: 'handR', part: 'lowerArmR', x: 728, y: 862 },
   { id: 'head', part: 'head', x: 512, y: 128 },
+  { id: 'templeL', part: 'head', x: 404, y: 240 },
+  { id: 'templeR', part: 'head', x: 620, y: 240 },
   { id: 'shoulderL', part: 'torso', x: 424, y: 440 },
   { id: 'shoulderR', part: 'torso', x: 600, y: 440 },
   { id: 'hipL', part: 'torso', x: 402, y: 770 },

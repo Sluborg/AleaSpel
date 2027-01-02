@@ -178,7 +178,7 @@ export class BarsScene extends PatternGameScene {
     this.pivot = this.add.container(BAR_X, BAR_Y);
     this.pivot.add(this.view);
     this.view.setPosition(0, this.hangY);
-    highBar(this.frame, this.add.graphics(), BAR_X, BAR_Y, 1030);
+    highBar(this.frame, BAR_X, BAR_Y, 1030);
     const shadow = followShadow(this, this.view, GYMNAST_H / 2 - 8, 130, () => 1070);
     this.children.moveBelow(shadow, this.pivot);
     void this.view.setGripMode(true);

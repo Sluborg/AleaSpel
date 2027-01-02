@@ -76,7 +76,7 @@ export class MoveLabScene extends BaseScene {
     this.addBackButton();
     this.shadow = this.add.ellipse(GAME_WIDTH / 2, 748, 220, 38, 0x000000, 0.25);
     this.barRail = this.add.graphics().setVisible(false);
-    highBar(this.barRail, this.barRail, GAME_WIDTH / 2, BAR_Y, 760);
+    highBar(this.barRail, GAME_WIDTH / 2, BAR_Y, 760);
 
     this.status = this.add
       .text(GAME_WIDTH / 2, 148, 'Tryck på en rörelse', {
