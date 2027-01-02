@@ -142,19 +142,19 @@ export class BeamScene extends PatternGameScene {
 
     const t = Math.min(1, this.walked / WALK_MS);
     const x = Phaser.Math.Linear(this.fromX, this.stationX(this.round), t);
-    const step = Math.abs(Math.sin(t * Math.PI * 7)) * 7;
-    this.stand(x, step);
+    this.stand(x, Math.sin(t * Math.PI * 7));
     this.drawGauge();
     if (t >= 1) this.arrive();
   }
 
-  // On the beam at x, leaning around her feet.
-  private stand(x: number, up = 0): void {
+  // On the beam at x, leaning around her feet, with a foot up (-1 to 1, which one) as she walks.
+  private stand(x: number, step = 0): void {
     const h = GYMNAST_H / 2 - 8;
     const a = Phaser.Math.DegToRad(this.lean);
     this.view
-      .setPosition(x + Math.sin(a) * h, this.standY(x) + h - Math.cos(a) * h - up)
+      .setPosition(x + Math.sin(a) * h, this.standY(x) + h - Math.cos(a) * h - Math.abs(step) * 4)
       .setAngle(this.lean);
+    this.view.balance(this.lean, step);
   }
 
   private drawGauge(): void {

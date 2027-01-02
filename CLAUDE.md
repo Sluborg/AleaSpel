@@ -47,7 +47,9 @@ src/
                      BaseScene (title, back button), PlaceholderScene (empty scenes)
   data/              game content as data (menu (the five places), furniture, wardrobe, pets, pet games/foods,
                      minigames: shapes, moves, games; competition rivals; gym equipment; shop;
-                     clothing occasions; colours (palette, first colour per garment); music (tunes as notes), sounds (effects))
+                     clothing occasions; skeleton (her joints, how far they go, how
+                     they look) and moves (every move as joint angles; `npm run check:moves`);
+                     colours (palette, first colour per garment); music (tunes as notes), sounds (effects))
   services/          SaveService, PetCare, Gesture (finger-pattern recognizer), Difficulty (levels),
                      House (exterior choices), Gifts (Fredagspaket), News (NY! on what she just got), Sound (music and effects,
                      made in code from data; use Sound.play(id), never audio files),

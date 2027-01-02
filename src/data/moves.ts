@@ -89,7 +89,7 @@ const UP: MoveStep = { body: FRONT, duration: 210, ease: 'Sine.easeInOut' }; // 
 const BALL: Pose = {
   ...SIDE,
   ...legs(132, 142),
-  ...arms(-16, 4, 110),
+  ...arms(-25, 30, 122),
   lean: 14,
   curl: 60,
   nod: 38,
@@ -123,7 +123,7 @@ const LANDED: MoveStep[] = [
     ease: 'Sine.easeOut',
   },
   {
-    body: { ...armL(60, 20), ...armR(70, 60), ...legs(10, 14), lean: 4 },
+    body: { ...armL(30, 70), ...armR(70, 60), ...legs(10, 14), lean: 4 },
     duration: 230,
     ease: 'Sine.easeInOut',
   },
@@ -575,13 +575,8 @@ export const MOVES: MoveDef[] = [
         duration: 110,
         ease: 'Linear',
       },
-      {
-        body: { ...BALL, ...arms(64, 6, 60), curl: 60 },
-        angle: 215,
-        duration: 100,
-        ease: 'Linear',
-      },
-      { body: BALL, angle: 300, duration: 210, ease: 'Linear' },
+      { body: BALL, angle: 215, duration: 120, ease: 'Linear' },
+      { body: BALL, angle: 300, duration: 190, ease: 'Linear' },
       // She reaches forward, and that takes her up on her feet.
       {
         body: { ...legs(104, 136), ...arms(92, 6), lean: 42, curl: 24, nod: 8 },

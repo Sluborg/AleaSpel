@@ -5,7 +5,7 @@ import { ASSET_MANIFEST_KEY, type AssetManifest } from '../data/assets';
 import { DEFAULT_OCCASION, dressedIn } from '../data/occasions';
 import { BAR_GRIP_POSE, moveById, moveUsesRig } from '../data/moves';
 import { RIG_PARTS, type RigPart } from '../data/rig';
-import { allowed, BODY_KEYS, figure, STAND } from '../data/skeleton';
+import { allowed, BODY_KEYS, figure, mirrored, STAND } from '../data/skeleton';
 import { HAIR_LAYER } from '../data/hair';
 import { HEAD_LAYERS } from '../data/rig';
 import { drawnLayers } from '../data/wardrobe';
@@ -149,13 +149,38 @@ export class GymnastView extends Phaser.GameObjects.Container {
   // come after.
   swing(speed: number): void {
     if (!this.gripMode || !this.rig || this.tweenChain?.isPlaying()) return;
-    this.behind = Phaser.Math.Linear(this.behind, Phaser.Math.Clamp(speed / 16, -24, 34), 0.15);
+    this.behind = Phaser.Math.Linear(this.behind, Phaser.Math.Clamp(speed / 18, -18, 20), 0.15);
     const hip = this.behind;
     const knee = Math.max(0, -hip * 0.9);
     this.setPose({ ...BAR_GRIP_POSE, hipL: hip, hipR: hip + 3, kneeL: knee, kneeR: knee });
     this.swingHair();
   }
   private behind = 0;
+
+  // Walking on something narrow, leaning `lean` degrees as a whole: her arms are out, and she bends
+  // against it at her waist. `step`: -1 to 1, the foot she lifts.
+  balance(lean: number, step: number): void {
+    if (!this.rig || this.gripMode || this.tweenChain?.isPlaying()) return;
+    this.poised = Math.min(1, this.poised + 0.08);
+    const k = this.poised;
+    const arm = (v: number) => Phaser.Math.Linear(STAND.raiseL, v, k);
+    const [l, r] = [Math.max(0, -step) * k, Math.max(0, step) * k];
+    const pose = {
+      side: -1.15 * lean * k,
+      raiseL: arm(96 + 1.6 * lean),
+      raiseR: arm(96 - 1.6 * lean),
+      elbowL: 8 * k,
+      elbowR: 8 * k,
+      ...{ hipL: 34 * l, kneeL: 58 * l, outL: 8 * l },
+      ...{ hipR: 34 * r, kneeR: 58 * r, outR: 8 * r },
+    };
+    this.showRig(true);
+    this.setPose(pose, 1);
+    this.shows(pose);
+    this.held = true;
+    this.swingHair();
+  }
+  private poised = 0;
 
   // Moves the spinner pivot between BODY_MID_Y and GRIP_Y without shifting the gymnast on screen.
   private setPivot(pivot: 'mid' | 'grip'): void {
@@ -212,6 +237,8 @@ export class GymnastView extends Phaser.GameObjects.Container {
       : this.gripMode
         ? BAR_GRIP_POSE
         : {};
+    // She lands facing the way she came down.
+    const flip = moveId === 'stick' && (pose.turn ?? 0) < -20;
     const turned = fit.from ?? 0;
     const turn = (angle: number) => turned + angle * (1 - Math.abs(turned) / 360);
     const grip = BAR_GRIP_POSE.raiseL ?? 180;
@@ -250,9 +277,10 @@ export class GymnastView extends Phaser.GameObjects.Container {
         if (s.scaleX !== undefined) props.scaleX = s.scaleX;
         if (s.scaleY !== undefined) props.scaleY = s.scaleY;
         if (s.angle !== undefined) props.angle = turn(s.angle);
-        if (s.body && this.rig)
+        const body = s.body && flip ? mirrored(s.body) : s.body;
+        if (body && this.rig)
           for (const key of BODY_KEYS)
-            if (key !== 'turn' || s.body.turn !== undefined) props[key] = s.body[key] ?? STAND[key];
+            if (key !== 'turn' || body.turn !== undefined) props[key] = body[key] ?? STAND[key];
         return { props, duration: s.duration, ease: s.ease ?? 'Sine.easeInOut', easeY: s.easeY };
       });
       if (move.ground && this.rig) {
@@ -403,6 +431,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
   // Stops the current move and returns to the rest pose (or bar grip when gripMode is active).
   stopMove(): void {
     this.held = false;
+    this.poised = 0;
     this.lift = undefined;
     this.tweenChain?.stop();
     this.tweenChain = undefined;

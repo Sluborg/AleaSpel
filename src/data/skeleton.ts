@@ -93,6 +93,15 @@ const leastRaised = (plane: number): number => Math.min(0, -65 + Math.max(0, pla
 const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v));
 
 // The pose her skeleton allows that is closest to `want`.
+// The same pose facing the other way.
+export const mirrored = (pose: Partial<Body>): Partial<Body> =>
+  Object.fromEntries(
+    Object.entries(pose).map(([key, v]) => [
+      key.replace(/[LR]$/, (s) => (s === 'L' ? 'R' : 'L')),
+      key === 'turn' || key === 'side' ? -v : v,
+    ]),
+  );
+
 export function allowed(want: Partial<Record<string, number>>): Body {
   const body = { ...STAND };
   for (const key of BODY_KEYS)

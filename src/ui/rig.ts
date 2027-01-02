@@ -1342,12 +1342,20 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       const sx = wide * (side < 0 ? 1 : 1 - SHOULDER_IN * k * lift[side]);
       img.setPosition(x * sx, y * tall).setScale(sx / res, tall / res);
       if (!ys) continue;
-      const off = 0.3 * Math.max(0, f.near * (side ? 1 : -1)) * (edge ? 1 : 0);
+      const away = 0.3 * Math.max(0, f.near * (side ? 1 : -1));
       const own = side ? hipR : hipL;
       const inner = edge ? own : (hipL + hipR) / 2;
       const [l, r] = side ? [inner, own] : [own, inner];
-      const dark = (amount: number, yy: number) => inShadow(tint, part(off + hipShade(amount, yy)));
-      img.setTint(dark(l, ys[0]), dark(r, ys[0]), dark(l, ys[1]), dark(r, ys[1]));
+      const dark = (amount: number, yy: number, outer: boolean) => {
+        const hip = part((yy - HIP_SHADE_Y) / (HIP_Y - HIP_SHADE_Y));
+        return inShadow(tint, part(away * (edge ? 1 : outer ? hip : 0) + hipShade(amount, yy)));
+      };
+      img.setTint(
+        dark(l, ys[0], !side),
+        dark(r, ys[0], !!side),
+        dark(l, ys[1], !side),
+        dark(r, ys[1], !!side),
+      );
     }
     skirtWide = wide;
     ways.set('torso', (x, y) => [x * wide, y * tall]);

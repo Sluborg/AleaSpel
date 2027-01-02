@@ -35,6 +35,14 @@ is cut at runtime (no new art), one layer per frame, the first time a pose plays
 (`view.prepareRig()` warms it up early). Limbs tuck behind their parent with a mirrored round end
 at the joint; skirts and shoes never split onto arms, tops never onto legs.
 
+**Status 2027-01-02: she has a skeleton.** A move no longer turns pictures, it bends joints:
+`MoveStep.body` in `src/data/moves.ts` says how far her hips, knees, shoulders, elbows, back and head
+bend and how far she is turned to the side. `src/data/skeleton.ts` keeps every joint within what a body
+can do (knees only bend backwards, and so on) and works out how it looks from where we stand: a thigh
+that comes towards us gets shorter and its lower side darker, from the hip down. `showFigure` in
+`src/ui/rig.ts` draws it, with what is nearer in front. `npm run check:moves` fails for a pose no body
+can take, a joint that goes too fast, or weight that is not over her feet.
+
 1. Split the master into parts with masks: head+neck, torso+hips, upper arm L/R, lower arm+hand
    L/R, upper leg L/R, lower leg+foot L/R. Joints = the measured anchors (shoulders, elbows =
    midpoint shoulder-wrist, hips, knees, ankles).
