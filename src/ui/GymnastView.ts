@@ -81,6 +81,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
   private outfitGen = 0;
   private playGen = 0;
   private dressing = 0;
+  left = false; // she faces left in her moves, and not right
   private held = false; // she stays in the last pose of a move
   private shown: { pose: Partial<Record<string, number>>; frame: number } = { pose: {}, frame: -9 };
   private lift?: number; // off the floor, while she rolls or turns a cartwheel on it
@@ -238,7 +239,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
         ? BAR_GRIP_POSE
         : {};
     // She lands facing the way she came down.
-    const flip = moveId === 'stick' && (pose.turn ?? 0) < -20;
+    const flip = this.left || (moveId === 'stick' && (pose.turn ?? 0) < -20);
     const turned = fit.from ?? 0;
     const turn = (angle: number) => turned + angle * (1 - Math.abs(turned) / 360);
     const grip = BAR_GRIP_POSE.raiseL ?? 180;
