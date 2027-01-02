@@ -1,4 +1,5 @@
 import { wornTint } from '../ui/wornTint';
+import { BAR_SLOPE } from './apparatus';
 import { ARM_REST, type Body, type Figure } from '../data/skeleton';
 import Phaser from 'phaser';
 import {
@@ -728,8 +729,8 @@ const HAND_PALM_Y = 812;
 // the fists sit (the arms pass beside her head), and the
 // bar point between them that bars moves turn around (GRIP_Y in GymnastView).
 const GRIP_HANDS = [
-  { centre: [434, 58], hold: 352, upper: 'upperArmL', lower: 'lowerArmL', angle: 160 },
-  { centre: [590, 58], hold: 672, upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
+  { centre: [434, 58], hold: -58, upper: 'upperArmL', lower: 'lowerArmL', angle: 160 },
+  { centre: [590, 58], hold: 58, upper: 'upperArmR', lower: 'lowerArmR', angle: -160 },
 ] as const;
 const GRIP_PIVOT = [512, 58] as const;
 
@@ -1556,7 +1557,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     const u: [number, number] = [v0[0] - e[0], v0[1] - e[1]];
     const fist = (
       mitten ? buildGripMitten(scene, mitten.tint ?? 0xffffff) : buildGripHand(scene)
-    ).setPosition(h.hold, h.centre[1]);
+    ).setPosition(GRIP_PIVOT[0] + h.hold, h.centre[1]);
     root.add(fist);
     return { ...h, upper, lower, v0, e, u, fist };
   });
@@ -1611,18 +1612,19 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     if (!grippingNow || !root.visible) return;
     root.getWorldTransformMatrix(rootM, tmp);
     joints.torso.getWorldTransformMatrix(torsoM, tmp);
-    // The bar line runs level through the grip pivot.
+    // The bar goes in through the grip pivot, up to the right in the picture (highBar).
     rootM.transformPoint(GRIP_PIVOT[0], GRIP_PIVOT[1], pt);
-    const barY = pt.y;
+    const [barX, barY] = [pt.x, pt.y];
+    const size = Math.hypot(rootM.a, rootM.b);
     // Keep each fist level: undo the root's turn (mirrored when the gymnast is flipped).
     const turned = Math.atan2(-rootM.c, rootM.d);
     const flipped = rootM.a * rootM.d - rootM.b * rootM.c < 0;
     for (const g of grips) {
-      rootM.transformPoint(g.hold, g.centre[1], pt);
-      const wx = pt.x;
-      rootM.applyInverse(wx, barY, pt);
-      g.fist.setPosition(pt.x, pt.y).setRotation(flipped ? turned : -turned);
-      torsoM.applyInverse(wx, barY, pt);
+      const [wx, wy] = [barX + g.hold * size, barY - g.hold * size * BAR_SLOPE];
+      const along = -Math.atan(BAR_SLOPE);
+      rootM.applyInverse(wx, wy, pt);
+      g.fist.setPosition(pt.x, pt.y).setRotation(flipped ? turned - along : along - turned);
+      torsoM.applyInverse(wx, wy, pt);
       reach(g, pt.x, pt.y);
     }
   };

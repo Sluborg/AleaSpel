@@ -78,7 +78,7 @@ const ARMS_UP: Pose = arms(158, 90, 18, 90);
 const REACH: Pose = { ...armL(150, 8), ...armR(160, 14) };
 const ON_HANDS: Pose = arms(172, 10);
 // Overhead grip on the high bar: straight arms, hands wider than her head, palms at GRIP_Y.
-export const BAR_GRIP_POSE: Pose = arms(171.5);
+export const BAR_GRIP_POSE: Pose = { ...SIDE, ...arms(171.5, 10) };
 
 const UP: MoveStep = { body: FRONT, duration: 210, ease: 'Sine.easeInOut' }; // ... and she stands
 

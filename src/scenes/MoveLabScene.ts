@@ -3,6 +3,7 @@ import { COLORS, FONT, GAME_WIDTH } from '../config';
 import { MOVES } from '../data/moves';
 import { SaveService } from '../services/SaveService';
 import { createButton } from '../ui/Button';
+import { highBar } from '../ui/apparatus';
 import { GymnastView } from '../ui/GymnastView';
 import { BaseScene } from './BaseScene';
 
@@ -75,10 +76,7 @@ export class MoveLabScene extends BaseScene {
     this.addBackButton();
     this.shadow = this.add.ellipse(GAME_WIDTH / 2, 748, 220, 38, 0x000000, 0.25);
     this.barRail = this.add.graphics().setVisible(false);
-    this.barRail.fillStyle(0x7a7a85, 1);
-    this.barRail.fillRect(120, 360, 18, 400).fillRect(GAME_WIDTH - 138, 360, 18, 400);
-    this.barRail.fillStyle(0xd9b48c, 1);
-    this.barRail.fillRoundedRect(108, BAR_Y - 9, GAME_WIDTH - 216, 18, 9);
+    highBar(this.barRail, this.barRail, GAME_WIDTH / 2, BAR_Y, 760);
 
     this.status = this.add
       .text(GAME_WIDTH / 2, 148, 'Tryck på en rörelse', {

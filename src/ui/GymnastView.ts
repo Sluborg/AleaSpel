@@ -142,6 +142,18 @@ export class GymnastView extends Phaser.GameObjects.Container {
     return this.prepareRig().then(apply);
   }
 
+  // Hanging on the bar and turning around it this fast (degrees a second, clockwise more than 0): her legs
+  // come after.
+  swing(speed: number): void {
+    if (!this.gripMode || !this.rig || this.tweenChain?.isPlaying()) return;
+    this.behind = Phaser.Math.Linear(this.behind, Phaser.Math.Clamp(speed / 16, -24, 34), 0.15);
+    const hip = this.behind;
+    const knee = Math.max(0, -hip * 0.9);
+    this.setPose({ ...BAR_GRIP_POSE, hipL: hip, hipR: hip + 3, kneeL: knee, kneeR: knee });
+    this.swingHair();
+  }
+  private behind = 0;
+
   // Moves the spinner pivot between BODY_MID_Y and GRIP_Y without shifting the gymnast on screen.
   private setPivot(pivot: 'mid' | 'grip'): void {
     const targetY = pivot === 'grip' ? GRIP_Y : BODY_MID_Y;
