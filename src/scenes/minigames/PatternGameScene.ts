@@ -264,10 +264,12 @@ export abstract class PatternGameScene extends BaseScene {
     void this.view.play(`pose_${pose ?? 'straight'}`, { ms: ms * SALTO_ALL });
   }
 
-  // A skip to the side, on her way to where the next move begins.
+  // A skip to the side, facing the way she goes, on her way to where the next move begins.
   protected async skip(x: number, y = this.view.y, height = 90): Promise<void> {
+    this.view.left = x < this.view.x;
     const air = () => void this.view.play('pose_skip', { ms: SKIP_MS * SALTO_ALL });
     await this.leap({ x, y, top: Math.min(y, this.view.y) - height, ms: SKIP_MS, ready: 260, air });
+    this.view.left = false;
   }
 
   // A move that she does on the floor, on her hands or rolling: its row in data/moves.ts.

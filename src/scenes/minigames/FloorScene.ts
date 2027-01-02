@@ -12,7 +12,8 @@ const APEX = 555; // her head stays below the move card
 const JUMP_MS = 1400;
 // Where a cartwheel begins and where it ends at most.
 const LEFT = 66;
-const RIGHT = GAME_WIDTH - 66;
+const RIGHT = GAME_WIDTH - 78; // a step is taken past it in a landing
+const ROLL_LEFT = 195; // a roll is short: in the middle of the mat
 // Her time to draw: she bends her knees so many times.
 const BOUNCES = 6;
 const BOUNCE_MS = 2900 / BOUNCES;
@@ -94,8 +95,9 @@ export class FloorScene extends PatternGameScene {
 
   // A cartwheel, a roll: along the mat, and back to the middle.
   private async tumbling(): Promise<void> {
-    if (this.view.x > LEFT + 4) {
-      await this.skip(LEFT);
+    const left = this.tumble === 'roll' ? ROLL_LEFT : LEFT;
+    if (this.view.x > left + 4) {
+      await this.skip(left);
       await this.landed();
     }
     Sound.play('whoosh');

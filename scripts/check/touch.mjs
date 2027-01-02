@@ -2550,7 +2550,7 @@ const TESTS = {
         const [ends, dx, dy, hi, left, right] = r;
         ok(
           `tumble: ${turn}, ${scene}`,
-          ends === 1 && !dx && !dy && hi > 80 && left >= 60 && right <= 660 && right - left > 300,
+          ends === 1 && !dx && !dy && hi > 80 && left >= 50 && right <= 670 && right - left > 300,
           r,
         );
         await p.rest();

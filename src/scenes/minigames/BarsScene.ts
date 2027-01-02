@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config';
-import { bars, equipment } from '../../ui/apparatus';
+import { equipment, highBar } from '../../ui/apparatus';
 import { artImage, backdrop, followShadow } from '../../ui/art';
 import { burst } from '../../ui/effects';
 import { MINIGAMES } from '../../data/minigames';
@@ -163,15 +163,7 @@ export class BarsScene extends PatternGameScene {
     }
     if (equipment(this, 'equip_mat', GAME_WIDTH / 2, 1050, 700)) {
       this.frame = this.add.graphics();
-      bars(this.frame, 118, GAME_WIDTH - 118, BAR_Y, 829, 1010);
-      return;
-    }
-    g.fillStyle(0x4f8fd0, 1).fillRoundedRect(20, 960, GAME_WIDTH - 40, 90, 20);
-    // Uprights, the low bar behind and the high bar in front.
-    g.fillStyle(0x7a7a85, 1);
-    g.fillRect(120, 530, 20, 470).fillRect(GAME_WIDTH - 140, 530, 20, 470);
-    g.fillStyle(0xc9a06c, 1).fillRoundedRect(130, 820, GAME_WIDTH - 260, 18, 9);
-    g.fillStyle(0xd9b48c, 1).fillRoundedRect(110, BAR_Y - 9, GAME_WIDTH - 220, 18, 9);
+    } else g.fillStyle(0x4f8fd0, 1).fillRoundedRect(20, 960, GAME_WIDTH - 40, 90, 20);
   }
 
   protected gymnastStart() {
@@ -186,6 +178,7 @@ export class BarsScene extends PatternGameScene {
     this.pivot = this.add.container(BAR_X, BAR_Y);
     this.pivot.add(this.view);
     this.view.setPosition(0, this.hangY);
+    highBar(this.frame, BAR_X, BAR_Y, 1030);
     const shadow = followShadow(this, this.view, GYMNAST_H / 2 - 8, 130, () => 1070);
     this.children.moveBelow(shadow, this.pivot);
     void this.view.setGripMode(true);
@@ -368,6 +361,7 @@ export class BarsScene extends PatternGameScene {
     this.stray(!!finger && finger.angle === undefined && moves);
     const most = (TOP_SPEED * ms) / 1000;
     const before = this.gone;
+    const was = this.turned;
     this.turned += Phaser.Math.Clamp(this.wanted - this.turned, -most, most);
     if (finger?.angle === undefined) this.base += this.gone - before;
     this.base = Math.min(this.base, this.gone);
@@ -382,6 +376,7 @@ export class BarsScene extends PatternGameScene {
     // Let go on top of the bar she swings down to the end of a lap she has not done: once more.
     if (this.gone >= (this.once ? 719 : 359) && this.gone - this.base < OWN) this.shift(-1);
     this.pivot.setAngle(this.turned);
+    this.view.swing(((this.turned - was) / ms) * 1000);
     this.watch(free || this.task === 'hold' || finger?.angle === undefined);
     if (!this.greenAt) {
       const around = this.task === 'two' ? 720 : 360;
