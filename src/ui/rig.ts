@@ -1352,6 +1352,14 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
     for (const c of [joints.head, headBack, headFront, ...tails.map((t) => t.c)])
       c.setPosition(0, at('head')[1] * tall);
 
+    // The foot she stands on is the lower one; both when they are about as low.
+    const low = (['L', 'R'] as const).map((side) =>
+      [f.bones[`thigh${side}`], f.bones[`shin${side}`]].reduce(
+        (sum, { short, angle }) => sum + short * Math.cos(angle / 57.3),
+        0,
+      ),
+    );
+    const stands = low.map((y) => 1 - part((Math.max(...low) - y - 0.12) / 0.2));
     for (const [i, side] of (['L', 'R'] as const).entries()) {
       const near = f.near * (i ? -1 : 1);
       const far = 0.3 * Math.max(0, -near);
@@ -1377,7 +1385,7 @@ export function buildRig(scene: Phaser.Scene, cut: RigCut[], res: number): Rig {
       const below = Math.max(0.12, shinBone.short);
       const shin = (y: number) => (y <= 0 ? y : y - (1 - below) * Math.min(y, ANKLE));
       // The foot is flat on the floor under a leg that leans.
-      const flat = floor * Phaser.Math.Clamp(-0.85 * turned(shinBone.angle), -38, 38);
+      const flat = floor * stands[i] * Phaser.Math.Clamp(-0.85 * turned(shinBone.angle), -38, 38);
       const toes = 0.75 * f.faces; // seen from the side they point where she faces
       leg.foot.setPosition(0, shin(ANKLE)).setAngle(flat);
       ways.set(`thigh${side}`, (x, y) => [x, thigh(y)]);

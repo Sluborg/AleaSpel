@@ -470,7 +470,10 @@ export class GymnastView extends Phaser.GameObjects.Container {
     const sideT = Math.min(1, Math.abs(meanThigh) / 80);
     const bendT = Math.min(1, kneeBend / 100);
     const lenFactor = 0.55 * thighLen + 0.45 * shinLen;
-    const skirtAngle = Phaser.Math.Clamp(meanThigh * 0.55, -20, 20);
+    // Seen from the side it lies over her thighs in front and hangs down behind.
+    const turned = Math.abs(fig.near);
+    const most = 20 + 26 * turned;
+    const skirtAngle = Phaser.Math.Clamp(meanThigh * (0.55 + 0.1 * turned), -most, most);
     const skirtScaleX = 1 + spreadT * 0.04 + (1 - thighLen) * 0.06 + bendT * 0.04;
     // Spread legs lift the skirt: its hem ends where they come out, and it widens over them.
     const lifted = Math.min(1, 270 / Math.max(1, rig.skirtLength));
@@ -483,7 +486,7 @@ export class GymnastView extends Phaser.GameObjects.Container {
       ),
     );
     // Both legs to one side: it swings a little and widens, so it still covers her hips.
-    rig.flareSkirt(Math.max(spreadT, sideT * 0.85));
+    rig.flareSkirt(Math.max(spreadT, sideT * 0.85) * (1 - 0.35 * turned));
     rig.joints.skirt.setAngle(skirtAngle).setScale(skirtScaleX, skirtScaleY);
     rig.setLift(Math.abs(angle.upperArmL), Math.abs(angle.upperArmR), angle.thighL, -angle.thighR);
   }

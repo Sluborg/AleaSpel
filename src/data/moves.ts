@@ -645,19 +645,19 @@ export const MOVES: MoveDef[] = [
     id: 'cheer',
     ground: true,
     steps: [
-      { body: { ...ARMS_UP, turn: 30 }, duration: 220, ease: 'Sine.easeOut' },
+      { body: { ...ARMS_UP, turn: -32 }, duration: 220, ease: 'Sine.easeOut' },
       {
-        body: { ...arms(70, 80, 105, 80), turn: 30, ...legs(38, 56), lean: 17 },
+        body: { ...arms(70, 80, 105, 80), turn: -32, ...legs(38, 56), lean: 17 },
         duration: 170,
         ease: 'Sine.easeInOut',
       },
-      { body: { ...ARMS_UP, turn: 30 }, duration: 190, ease: 'Sine.easeOut' },
+      { body: { ...ARMS_UP, turn: -32 }, duration: 190, ease: 'Sine.easeOut' },
       {
-        body: { ...arms(70, 80, 105, 80), turn: 30, ...legs(38, 56), lean: 17 },
+        body: { ...arms(70, 80, 105, 80), turn: -32, ...legs(38, 56), lean: 17 },
         duration: 170,
         ease: 'Sine.easeInOut',
       },
-      { body: { ...ARMS_UP, turn: 30 }, duration: 190, ease: 'Sine.easeOut' },
+      { body: { ...ARMS_UP, turn: -32 }, duration: 190, ease: 'Sine.easeOut' },
       { duration: 160 },
       { ...UP, duration: 240 },
     ],
@@ -678,7 +678,7 @@ export const MOVES: MoveDef[] = [
     ground: true,
     steps: [
       {
-        body: { ...arms(70, 70), turn: 30, ...legs(34, 50), lean: 15 },
+        body: { ...arms(70, 70), turn: -32, ...legs(34, 50), lean: 15 },
         duration: 180,
         ease: 'Sine.easeOut',
       },
